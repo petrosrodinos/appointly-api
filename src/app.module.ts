@@ -1,10 +1,27 @@
 import { Module } from '@nestjs/common';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
+import { ConfigModule } from './core/config/config.module';
+import { MailModule } from './modules/internal/mail/mail.module';
+import { SmsModule } from './modules/internal/sms/sms.module';
+import { AiModule } from './modules/internal/ai/ai.module';
+import { RedisModule } from './core/databases/redis/redis.module';
+import { RedisCacheModule } from './modules/internal/redis-cache/redis-cache.module';
+import { GraphQLModule } from './core/databases/graphql/graphql.module';
+import { AuthModule } from './modules/auth/auth.module';
 
 @Module({
-  imports: [],
+  imports: [
+    ConfigModule,
+    MailModule,
+    SmsModule,
+    AiModule,
+    RedisModule,
+    RedisCacheModule,
+    // GraphQLModule,
+    AuthModule,
+  ],
   controllers: [AppController],
   providers: [AppService],
 })
-export class AppModule {}
+export class AppModule { }

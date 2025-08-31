@@ -13,3 +13,28 @@ datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
 }
+
+model User {
+  id                  Int                 @id @default(autoincrement())
+  uuid                String              @unique @default(uuid())
+  email     String   @unique
+  phone     String?   @unique
+  password  String
+
+  role      AuthRole
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  @@index([email])
+  @@index([phone])
+  @@index([uuid])
+  @@map("users")
+}
+
+
+enum AuthRole {
+  USER
+  ADMIN
+  SUPER_ADMIN
+  SUPPORT
+}
