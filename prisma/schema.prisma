@@ -20,15 +20,114 @@ model User {
   email     String   @unique
   phone     String?   @unique
   password  String
-
   role      AuthRole
+  email_verified        Boolean @default(false)
+  phone_verified        Boolean @default(false)
   created_at DateTime @default(now())
   updated_at DateTime @updatedAt
+  Account Account[]
 
   @@index([email])
   @@index([phone])
   @@index([uuid])
   @@map("users")
+}
+
+model Account {
+  id                  Int                 @id @default(autoincrement())
+  uuid                String              @unique @default(uuid())
+  user_uuid             String
+  first_name        String?
+  last_name        String?
+  email        String?
+  phone        String?
+  account_type        AccountType
+  category        String?
+  title        String?
+  description        String?
+  logo        String?
+  banner        String?
+  address        Json
+  active        Boolean @default(true)
+  verified        Boolean @default(false)
+  archived        Boolean @default(false)
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+  user User @relation(fields: [user_uuid], references: [uuid])
+  oppening_hours OpenningHour[]
+  services Service[]
+  client_bookings Booking[] @relation("client_bookings")
+  provider_bookings Booking[] @relation("provider_bookings")
+  @@index([uuid])
+  @@index([user_uuid])
+  @@map("accounts")
+}
+
+
+model OpenningHour {
+  id                  Int                 @id @default(autoincrement())
+  uuid                String              @unique @default(uuid())
+  account_uuid        String
+  day                 String
+  open_time           String
+  close_time          String
+  enabled             Boolean @default(true)
+  slots               Int?
+  service_uuid        String?
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+  account Account @relation(fields: [account_uuid], references: [uuid])
+  service Service? @relation(fields: [service_uuid], references: [uuid])
+  @@index([uuid])
+  @@index([account_uuid])
+  @@map("openning_hours")
+}
+
+model Service {
+  id                  Int                 @id @default(autoincrement())
+  uuid                String              @unique @default(uuid())
+  account_uuid        String
+  name                String
+  description         String
+  price               Int
+  slots               Int?
+  location_types       LocationType[]
+  payment_types        PaymentType[]
+  visible             Boolean @default(true)
+  stripe_product_id   String?
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+  account Account @relation(fields: [account_uuid], references: [uuid])
+  openning_hours OpenningHour[]
+  bookings Booking[]
+  @@index([uuid])
+  @@index([account_uuid])
+  @@map("services")
+}
+
+model Booking {
+  id                  Int                 @id @default(autoincrement())
+  uuid                String              @unique @default(uuid())
+  service_uuid        String
+  provider_uuid        String
+  client_uuid        String
+  date                String
+  time                String
+  status              BookingStatus @default(PENDING)
+  client_notes        String?
+  provider_notes    String?
+  price               Int
+  meta                Json?
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+  client Account @relation("client_bookings", fields: [client_uuid], references: [uuid])
+  provider Account @relation("provider_bookings", fields: [provider_uuid], references: [uuid])
+  service Service @relation(fields: [service_uuid], references: [uuid])
+  @@index([uuid])
+  @@index([provider_uuid])
+  @@index([service_uuid])
+  @@index([client_uuid])
+  @@map("bookings")
 }
 
 
@@ -37,4 +136,33 @@ enum AuthRole {
   ADMIN
   SUPER_ADMIN
   SUPPORT
+}
+
+enum AccountType {
+  CLIENT
+  PROVIDER
+
+}
+
+enum LocationType {
+  ONLINE
+  OFFICE
+  HOME
+}
+
+enum PaymentType {
+  CASH
+  CARD
+}
+
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  COMPLETED
+  REJECTED
+  PENDING_PAYMENT
+  PENDING_APPROVAL
+  CANCELLED
+  NO_SHOW
 }
