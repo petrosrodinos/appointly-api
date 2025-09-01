@@ -10,6 +10,7 @@ import { RedisCacheModule } from './modules/internal/redis-cache/redis-cache.mod
 import { GraphQLModule } from './core/databases/graphql/graphql.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { AccountModule } from './modules/account/account.module';
+import { UsersModule } from './modules/users/users.module';
 
 @Module({
   imports: [
@@ -22,6 +23,7 @@ import { AccountModule } from './modules/account/account.module';
     // GraphQLModule,
     AuthModule,
     AccountModule,
+    UsersModule,
   ],
   controllers: [AppController],
   providers: [AppService],
