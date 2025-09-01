@@ -1,0 +1,215 @@
+import { Injectable, NotFoundException, ConflictException, BadRequestException } from '@nestjs/common';
+import { CreateAccountDto } from './dto/create-account.dto';
+import { UpdateAccountDto } from './dto/update-account.dto';
+import { PrismaService } from '@/core/databases/prisma/prisma.service';
+import { AccountQueryType } from './dto/account-query.schema';
+
+@Injectable()
+export class AccountService {
+  constructor(private readonly prisma: PrismaService) { }
+
+  async create(user_uuid: string, createAccountDto: CreateAccountDto) {
+    try {
+      const user = await this.prisma.user.findUnique({
+        where: { uuid: user_uuid }
+      });
+
+      if (!user) {
+        throw new NotFoundException('User not found');
+      }
+
+      const existingAccount = await this.prisma.account.findFirst({
+        where: {
+          user_uuid: user_uuid,
+          account_type: createAccountDto.account_type
+        }
+      });
+
+      if (existingAccount) {
+        throw new ConflictException('Account of this type already exists for this user');
+      }
+
+      const account = await this.prisma.account.create({
+        data: {
+          ...createAccountDto,
+          user_uuid: user_uuid,
+        },
+      });
+
+      return account;
+    } catch (error) {
+      console.log(error);
+      throw new BadRequestException('Failed to create account');
+    }
+  }
+
+  async findAll(query: AccountQueryType) {
+    try {
+      const accounts = await this.prisma.account.findMany({
+        where: {
+          account_type: query.account_type,
+          email: query.email,
+          phone: query.phone,
+          first_name: query.first_name,
+          last_name: query.last_name,
+          country: query.country,
+          city: query.city,
+          address: query.address,
+        },
+        include: {
+          user: {
+            select: {
+              id: true,
+              uuid: true,
+              email: true,
+              role: true
+            }
+          },
+
+        },
+        orderBy: { created_at: 'desc' }
+      })
+
+      return accounts;
+    } catch (error) {
+      throw new BadRequestException('Failed to fetch accounts');
+    }
+  }
+
+  async findOne(uuid: string) {
+    try {
+      const account = await this.prisma.account.findUnique({
+        where: { uuid },
+      });
+
+      if (!account) {
+        throw new NotFoundException('Account not found');
+      }
+
+      return account;
+    } catch (error) {
+      if (error instanceof NotFoundException) {
+        throw error;
+      }
+      throw new BadRequestException('Failed to fetch account');
+    }
+  }
+
+  async findByUserUuid(user_uuid: string) {
+    try {
+      const accounts = await this.prisma.account.findMany({
+        where: { user_uuid },
+        include: {
+          user: {
+            select: {
+              id: true,
+              uuid: true,
+              email: true,
+              role: true
+            }
+          },
+        },
+        orderBy: { created_at: 'desc' }
+      });
+
+      return accounts;
+    } catch (error) {
+      throw new BadRequestException('Failed to fetch user accounts');
+    }
+  }
+
+  async update(uuid: string, user_uuid: string, updateAccountDto: UpdateAccountDto) {
+    try {
+      const existingAccount = await this.prisma.account.findUnique({
+        where: { uuid, user_uuid }
+      });
+
+      if (!existingAccount) {
+        throw new NotFoundException('Account not found');
+      }
+
+      const account = await this.prisma.account.update({
+        where: { uuid, user_uuid },
+        data: updateAccountDto,
+      });
+
+      return account;
+    } catch (error) {
+      if (error instanceof NotFoundException) {
+        throw error;
+      }
+      throw new BadRequestException('Failed to update account');
+    }
+  }
+
+  async remove(uuid: string) {
+    try {
+      const existingAccount = await this.prisma.account.findUnique({
+        where: { uuid }
+      });
+
+      if (!existingAccount) {
+        throw new NotFoundException('Account not found');
+      }
+
+      await this.prisma.account.delete({
+        where: { uuid }
+      });
+
+      return { message: 'Account deleted successfully' };
+    } catch (error) {
+      if (error instanceof NotFoundException) {
+        throw error;
+      }
+      throw new BadRequestException('Failed to delete account');
+    }
+  }
+
+  async archive(uuid: string) {
+    try {
+      const existingAccount = await this.prisma.account.findUnique({
+        where: { uuid }
+      });
+
+      if (!existingAccount) {
+        throw new NotFoundException('Account not found');
+      }
+
+      const account = await this.prisma.account.update({
+        where: { uuid },
+        data: { archived: true },
+      });
+
+      return account;
+    } catch (error) {
+      if (error instanceof NotFoundException) {
+        throw error;
+      }
+      throw new BadRequestException('Failed to archive account');
+    }
+  }
+
+  async verify(uuid: string) {
+    try {
+      const existingAccount = await this.prisma.account.findUnique({
+        where: { uuid }
+      });
+
+      if (!existingAccount) {
+        throw new NotFoundException('Account not found');
+      }
+
+      const account = await this.prisma.account.update({
+        where: { uuid },
+        data: { verified: true },
+      });
+
+      return account;
+    } catch (error) {
+      if (error instanceof NotFoundException) {
+        throw error;
+      }
+      throw new BadRequestException('Failed to verify account');
+    }
+  }
+}

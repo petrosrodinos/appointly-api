@@ -47,7 +47,11 @@ model Account {
   description        String?
   logo        String?
   banner        String?
-  address        Json
+  country        String?
+  city        String?
+  address        String?
+  zip_code        String?
+  coordinates        Json?
   active        Boolean @default(true)
   verified        Boolean @default(false)
   archived        Boolean @default(false)
@@ -141,7 +145,7 @@ enum AuthRole {
 enum AccountType {
   CLIENT
   PROVIDER
-
+  EMPLOYEE
 }
 
 enum LocationType {

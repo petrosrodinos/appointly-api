@@ -1,0 +1,13 @@
+---
+description: This an nestjs api project for a appointments booking platform
+globs:
+alwaysApply: true
+---
+
+Follow naming conventions
+always separate files into separate files following the folder structure below
+never create readme.md files
+use snake_case for object keys
+use camelCase for function names, functionparameters,variable names and hooks
+
+Folder structure
