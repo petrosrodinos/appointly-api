@@ -58,7 +58,7 @@ model Account {
   created_at DateTime @default(now())
   updated_at DateTime @updatedAt
   user User @relation(fields: [user_uuid], references: [uuid], onDelete: Cascade)
-  oppening_hours OpenningHour[]
+  oppening_hours OpeningHour[]
   services Service[]
   client_bookings Booking[] @relation("client_bookings")
   provider_bookings Booking[] @relation("provider_bookings")
@@ -68,7 +68,7 @@ model Account {
 }
 
 
-model OpenningHour {
+model OpeningHour {
   id                  Int                 @id @default(autoincrement())
   uuid                String              @unique @default(uuid())
   account_uuid        String
@@ -102,7 +102,7 @@ model Service {
   created_at DateTime @default(now())
   updated_at DateTime @updatedAt
   account Account @relation(fields: [account_uuid], references: [uuid], onDelete: Cascade)
-  openning_hours OpenningHour[]
+  openning_hours OpeningHour[]
   bookings Booking[]
   @@index([uuid])
   @@index([account_uuid])

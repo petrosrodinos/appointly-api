@@ -11,6 +11,7 @@ import { GraphQLModule } from './core/databases/graphql/graphql.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { AccountModule } from './modules/account/account.module';
 import { UsersModule } from './modules/users/users.module';
+import { OpeningHoursModule } from './modules/opening-hours/opening-hours.module';
 
 @Module({
   imports: [
@@ -24,6 +25,7 @@ import { UsersModule } from './modules/users/users.module';
     AuthModule,
     AccountModule,
     UsersModule,
+    OpeningHoursModule,
   ],
   controllers: [AppController],
   providers: [AppService],

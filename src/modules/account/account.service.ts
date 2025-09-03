@@ -39,7 +39,7 @@ export class AccountService {
       const token = await this.jwtService.signToken({
         uuid: userWithAccount.uuid,
         role: userWithAccount.role,
-        account_id: userWithAccount.accounts[0].uuid,
+        account_uuid: userWithAccount.accounts[0].uuid,
       });
 
       const expires_in = this.jwtService.getExpirationTime(token);
@@ -106,10 +106,10 @@ export class AccountService {
     }
   }
 
-  async findByUserUuid(user_uuid: string) {
+  async findByUserUuid(user_uuid: string, query: AccountQueryType) {
     try {
       const accounts = await this.prisma.account.findMany({
-        where: { user_uuid },
+        where: { user_uuid, ...query },
         include: {
           user: {
             select: {

@@ -81,7 +81,7 @@ export class EmailAuthService {
             const token = await this.jwtService.signToken({
                 uuid: user.uuid,
                 role: user.role,
-                account_id: user?.accounts?.[0]?.uuid,
+                account_uuid: user?.accounts?.[0]?.uuid,
             });
 
             const expires_in = this.jwtService.getExpirationTime(token);

@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, HttpCode, HttpStatus, UseGuards, Query } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Query } from '@nestjs/common';
 import { AccountService } from './account.service';
 import { CreateAccountDto } from './dto/create-account.dto';
 import { UpdateAccountDto } from './dto/update-account.dto';
@@ -9,7 +9,7 @@ import { AuthRoles } from '../auth/interfaces/auth.interface';
 import { ZodValidationPipe } from '@/shared/pipes/zod.validation.pipe';
 import { AccountQuerySchema, AccountQueryType } from './dto/account-query.schema';
 
-@Controller('account')
+@Controller('accounts')
 export class AccountController {
   constructor(private readonly accountService: AccountService) { }
 
@@ -27,8 +27,8 @@ export class AccountController {
 
   @Get('user')
   @UseGuards(JwtGuard)
-  findByUserUuid(@CurrentUser('uuid') user_uuid: string) {
-    return this.accountService.findByUserUuid(user_uuid);
+  findByUserUuid(@CurrentUser('uuid') user_uuid: string, @Query(new ZodValidationPipe(AccountQuerySchema)) query: AccountQueryType) {
+    return this.accountService.findByUserUuid(user_uuid, query);
   }
 
   @Get(':uuid')
