@@ -25,4 +25,10 @@ export class AuthResponse {
         created_at: Date;
         updated_at: Date;
     };
+
+    @ApiProperty({
+        description: 'Token expiration time',
+        example: 1714857600
+    })
+    expires_in: number;
 }

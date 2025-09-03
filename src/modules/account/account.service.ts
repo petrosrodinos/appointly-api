@@ -3,20 +3,15 @@ import { CreateAccountDto } from './dto/create-account.dto';
 import { UpdateAccountDto } from './dto/update-account.dto';
 import { PrismaService } from '@/core/databases/prisma/prisma.service';
 import { AccountQueryType } from './dto/account-query.schema';
+import { AuthResponse } from '../auth/entities/auth-response.entity';
+import { CreateJwtService } from '@/shared/utils/jwt/jwt.service';
 
 @Injectable()
 export class AccountService {
-  constructor(private readonly prisma: PrismaService) { }
+  constructor(private readonly prisma: PrismaService, private readonly jwtService: CreateJwtService) { }
 
-  async create(user_uuid: string, createAccountDto: CreateAccountDto) {
+  async create(user_uuid: string, createAccountDto: CreateAccountDto): Promise<AuthResponse> {
     try {
-      const user = await this.prisma.user.findUnique({
-        where: { uuid: user_uuid }
-      });
-
-      if (!user) {
-        throw new NotFoundException('User not found');
-      }
 
       const existingAccount = await this.prisma.account.findFirst({
         where: {
@@ -29,14 +24,30 @@ export class AccountService {
         throw new ConflictException('Account of this type already exists for this user');
       }
 
-      const account = await this.prisma.account.create({
+      await this.prisma.account.create({
         data: {
           ...createAccountDto,
           user_uuid: user_uuid,
         },
       });
 
-      return account;
+      const userWithAccount = await this.prisma.user.findUnique({
+        where: { uuid: user_uuid },
+        include: { accounts: true },
+      });
+
+      const token = await this.jwtService.signToken({
+        uuid: userWithAccount.uuid,
+        role: userWithAccount.role,
+        account_id: userWithAccount.accounts[0].uuid,
+      });
+
+      const expires_in = this.jwtService.getExpirationTime(token);
+
+      delete userWithAccount.password;
+
+      return { user: userWithAccount, access_token: token, expires_in: expires_in };
+
     } catch (error) {
       console.log(error);
       throw new BadRequestException('Failed to create account');
