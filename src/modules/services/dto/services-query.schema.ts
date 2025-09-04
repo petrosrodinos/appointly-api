@@ -1,0 +1,19 @@
+import { LocationType, PaymentType } from "generated/prisma";
+import { z } from "zod";
+
+export const ServicesQuerySchema = z.object({
+    account_uuid: z.string().optional(),
+    name: z.string().optional(),
+    description: z.string().optional(),
+    price: z.number().optional(),
+    slots: z.number().optional(),
+    location_types: z.array(z.nativeEnum(LocationType)).optional(),
+    payment_types: z.array(z.nativeEnum(PaymentType)).optional(),
+    visible: z.boolean().optional(),
+    order: z.enum(['asc', 'desc']).optional(),
+    limit: z.number().optional(),
+    page: z.number().optional(),
+    search: z.string().optional(),
+});
+
+export type ServicesQueryType = z.infer<typeof ServicesQuerySchema>;
