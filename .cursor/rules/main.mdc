@@ -4,6 +4,7 @@ globs:
 alwaysApply: true
 ---
 
+follow scalable,maintainable architecture with modularity and separation of concerns
 always separate files into separate files following the folder structure below
 never create readme.md files
 use snake_case for object keys and interface keys

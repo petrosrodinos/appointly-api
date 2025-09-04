@@ -11,8 +11,8 @@ export const ServicesQuerySchema = z.object({
     payment_types: z.array(z.nativeEnum(PaymentType)).optional(),
     visible: z.boolean().optional(),
     order: z.enum(['asc', 'desc']).optional(),
-    limit: z.number().optional(),
-    page: z.number().optional(),
+    limit: z.string().optional().transform(val => parseInt(val)),
+    page: z.string().optional().transform(val => parseInt(val)),
     search: z.string().optional(),
 });
 

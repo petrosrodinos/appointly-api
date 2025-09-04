@@ -1,0 +1,50 @@
+export interface UploadImageRequest {
+    file: Buffer;
+    filename: string;
+    contentType: string;
+    folder?: string;
+    public?: boolean;
+}
+
+export interface UploadImageResponse {
+    url: string;
+    filename: string;
+    size: number;
+    contentType: string;
+    bucket: string;
+    path: string;
+}
+
+export interface DeleteImageRequest {
+    filename: string;
+    folder?: string;
+}
+
+export interface DeleteImageResponse {
+    success: boolean;
+    filename: string;
+}
+
+export interface ListImagesRequest {
+    folder?: string;
+    prefix?: string;
+    maxResults?: number;
+}
+
+export interface ListImagesResponse {
+    images: Array<{
+        name: string;
+        url: string;
+        size: number;
+        contentType: string;
+        created: Date;
+    }>;
+    nextPageToken?: string;
+}
+
+export interface GcsConfig {
+    project_id: string;
+    bucket_name: string;
+    credentials_path?: string;
+    credentials?: object;
+}

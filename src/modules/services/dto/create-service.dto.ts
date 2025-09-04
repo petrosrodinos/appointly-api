@@ -1,10 +1,7 @@
-import { IsString, IsNumber, IsOptional, IsBoolean, IsArray, IsUUID, Min, IsEnum } from 'class-validator';
+import { IsString, IsNumber, IsOptional, IsBoolean, IsArray, Min, IsEnum } from 'class-validator';
 import { LocationType, PaymentType } from 'generated/prisma';
 
 export class CreateServiceDto {
-    @IsUUID()
-    account_uuid: string;
-
     @IsString()
     name: string;
 

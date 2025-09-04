@@ -11,6 +11,7 @@ export class OpeningHoursController {
   constructor(private readonly openingHoursService: OpeningHoursService) { }
 
   @Post()
+  @UseGuards(JwtGuard)
   create(@CurrentUser('account_uuid') account_uuid: string, @Body() createOpeningHourDto: CreateOpeningHourDto) {
     return this.openingHoursService.create(account_uuid, createOpeningHourDto);
   }
@@ -26,6 +27,7 @@ export class OpeningHoursController {
   }
 
   @Patch(':uuid')
+  @UseGuards(JwtGuard)
   update(@Param('uuid') uuid: string, @CurrentUser('account_uuid') account_uuid: string, @Body() updateOpeningHourDto: UpdateOpeningHourDto) {
     return this.openingHoursService.update(uuid, account_uuid, updateOpeningHourDto);
   }
@@ -37,6 +39,7 @@ export class OpeningHoursController {
   }
 
   @Delete(':uuid')
+  @UseGuards(JwtGuard)
   remove(@Param('uuid') uuid: string, @CurrentUser('account_uuid') account_uuid: string) {
     return this.openingHoursService.remove(uuid, account_uuid);
   }

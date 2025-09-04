@@ -1,22 +1,33 @@
-import { Injectable, NotFoundException, ConflictException } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateServiceDto } from './dto/create-service.dto';
 import { UpdateServiceDto } from './dto/update-service.dto';
 import { PrismaService } from '@/core/databases/prisma/prisma.service';
 import { Service, PaginatedServicesResponse } from './entities/service.entity';
-import { LocationType, PaymentType } from 'generated/prisma';
 import { ServicesQueryType } from './dto/services-query.schema';
 
 @Injectable()
 export class ServicesService {
   constructor(private readonly prisma: PrismaService) { }
 
-  async create(createServiceDto: CreateServiceDto): Promise<Service> {
+  async create(account_uuid: string, createServiceDto: CreateServiceDto): Promise<Service> {
+    if (!account_uuid) {
+      throw new Error('Account UUID is required');
+    }
 
-    const { account_uuid, ...serviceData } = createServiceDto;
     const service = await this.prisma.service.create({
       data: {
-        ...serviceData,
-        account: { connect: { uuid: account_uuid } },
+        name: createServiceDto.name,
+        description: createServiceDto.description,
+        price: createServiceDto.price,
+        slots: createServiceDto.slots,
+        location_types: createServiceDto.location_types,
+        payment_types: createServiceDto.payment_types,
+        visible: createServiceDto.visible ?? true,
+        account: {
+          connect: {
+            uuid: account_uuid,
+          },
+        },
       },
     });
 
