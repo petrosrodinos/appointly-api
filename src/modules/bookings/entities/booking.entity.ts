@@ -1,0 +1,18 @@
+import { BookingStatus } from '../interfaces/booking.interface';
+
+export class Booking {
+    id: number;
+    uuid: string;
+    service_uuid: string;
+    provider_uuid: string;
+    client_uuid: string;
+    date: string;
+    time: string;
+    status: BookingStatus;
+    client_notes?: string;
+    provider_notes?: string;
+    price: number;
+    meta?: any;
+    created_at: Date;
+    updated_at: Date;
+}

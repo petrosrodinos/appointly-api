@@ -13,6 +13,7 @@ import { AccountModule } from './modules/account/account.module';
 import { UsersModule } from './modules/users/users.module';
 import { OpeningHoursModule } from './modules/opening-hours/opening-hours.module';
 import { ServicesModule } from './modules/services/services.module';
+import { BookingsModule } from './modules/bookings/bookings.module';
 
 @Module({
   imports: [
@@ -28,6 +29,7 @@ import { ServicesModule } from './modules/services/services.module';
     UsersModule,
     OpeningHoursModule,
     ServicesModule,
+    BookingsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

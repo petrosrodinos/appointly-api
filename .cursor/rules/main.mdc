@@ -9,5 +9,7 @@ always separate files into separate files following the folder structure below
 never create readme.md files
 use snake_case for object keys and interface keys
 use camelCase for function names, functionparameters,variable names and hooks
-at controllers with post,patch,put,delete method always use the @CurrentUser decorator to get the current user like @CurrentUser('account_uuid') account_uuid: string or @CurrentUser('user_uuid') user_uuid: string
+at controllers with post,patch,put,delete method always use the @CurrentUser decorator to get the current account like @CurrentUser('account_uuid') account_uuid: string
+always use @UseGuards(JwtGuard) for authenticated routes
 at get controllers methods always zod validation pipe to validate the query like @Query(new ZodValidationPipe(AccountQuerySchema)) query: AccountQueryType
+always use try catch block to handle errors and throw bad request exception with the error message
