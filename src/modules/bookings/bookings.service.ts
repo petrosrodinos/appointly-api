@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException, ForbiddenException, BadRequestException } from '@nestjs/common';
 import { PrismaService } from '../../core/databases/prisma/prisma.service';
-import { CreateBookingDto } from './dto/create-booking.dto';
+import { CreateBookingFromProviderDto } from './dto/create-booking.dto';
 import { UpdateBookingDto } from './dto/update-booking.dto';
 import { BookingQueryType } from './dto/booking-query.dto';
 import { BookingStatus, BookingStatuses } from './interfaces/booking.interface';
@@ -9,7 +9,7 @@ import { BookingStatus, BookingStatuses } from './interfaces/booking.interface';
 export class BookingsService {
   constructor(private readonly prisma: PrismaService) { }
 
-  async create(createBookingDto: CreateBookingDto, account_uuid: string) {
+  async createFromProvider(createBookingDto: CreateBookingFromProviderDto, account_uuid: string) {
     try {
       const { service_uuid, client_uuid, ...bookingData } = createBookingDto;
 
@@ -29,6 +29,7 @@ export class BookingsService {
           service_uuid,
           provider_uuid: account_uuid,
           client_uuid,
+          price: service.price,
           status: bookingData.status || BookingStatuses.PENDING,
         }
       });
@@ -36,7 +37,7 @@ export class BookingsService {
       return booking;
     } catch (error) {
       console.log(error);
-      throw new BadRequestException(error.message);
+      throw new BadRequestException('Failed to create booking');
     }
   }
 
@@ -48,8 +49,12 @@ export class BookingsService {
       provider_uuid,
       client_uuid,
       service_uuid,
+      date,
+      time,
       date_from,
       date_to,
+      time_from,
+      time_to,
       search,
     } = query;
 
@@ -76,6 +81,14 @@ export class BookingsService {
       where.service_uuid = service_uuid;
     }
 
+    if (date) {
+      where.date = date;
+    }
+
+    if (time) {
+      where.time = time;
+    }
+
     if (date_from && date_to) {
       where.date = {
         gte: date_from,
@@ -87,6 +100,14 @@ export class BookingsService {
       where.date = { lte: date_to };
     }
 
+    if (time_from && time_to) {
+      where.time = { gte: time_from, lte: time_to };
+    } else if (time_from) {
+      where.time = { gte: time_from };
+    } else if (time_to) {
+      where.time = { lte: time_to };
+    }
+
     if (search) {
       where.OR = [
         ...where.OR,
@@ -96,6 +117,9 @@ export class BookingsService {
       ];
     }
 
+    const orderBy = query.order_direction === 'asc' ? 'asc' : 'desc';
+    const orderByField = query.order_by ? query.order_by : 'created_at';
+
     const [bookings, total] = await Promise.all([
       this.prisma.booking.findMany({
         where,
@@ -104,7 +128,7 @@ export class BookingsService {
           client: true,
           provider: true,
         },
-        orderBy: { created_at: 'desc' },
+        orderBy: { [orderByField]: orderBy },
         skip: (page - 1) * limit,
         take: limit,
       }),

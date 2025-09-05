@@ -66,17 +66,10 @@ export class AccountService {
           country: query.country,
           city: query.city,
           address: query.address,
-        },
-        include: {
-          user: {
-            select: {
-              id: true,
-              uuid: true,
-              email: true,
-              role: true
-            }
-          },
-
+          active: query.active,
+          verified: query.verified,
+          archived: query.archived,
+          zip_code: query.zip_code,
         },
         orderBy: { created_at: 'desc' }
       })

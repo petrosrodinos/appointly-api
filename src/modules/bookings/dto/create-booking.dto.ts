@@ -1,7 +1,7 @@
-import { IsString, IsOptional, IsInt, IsEnum, IsObject } from 'class-validator';
+import { IsString, IsOptional, IsEnum, IsObject } from 'class-validator';
 import { BookingStatus, BookingStatuses } from '../interfaces/booking.interface';
 
-export class CreateBookingDto {
+export class CreateBookingFromProviderDto {
     @IsString()
     service_uuid: string;
 
@@ -26,8 +26,28 @@ export class CreateBookingDto {
     @IsString()
     provider_notes?: string;
 
-    @IsInt()
-    price: number;
+    @IsOptional()
+    @IsObject()
+    meta?: any;
+}
+
+
+export class CreateBookingFromClientDto {
+    @IsString()
+    service_uuid: string;
+
+    @IsString()
+    provider_uuid: string;
+
+    @IsString()
+    date: string;
+
+    @IsString()
+    time: string;
+
+    @IsOptional()
+    @IsString()
+    client_notes?: string;
 
     @IsOptional()
     @IsObject()

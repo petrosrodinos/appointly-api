@@ -76,8 +76,8 @@ export class ServicesService {
       ];
     }
 
-    const orderBy = query.order === 'asc' ? 'asc' : 'desc';
-    const orderByField = query.order ? 'created_at' : 'created_at';
+    const orderBy = query.order_direction === 'asc' ? 'asc' : 'desc';
+    const orderByField = query.order_by ? query.order_by : 'created_at';
 
     const page = query.page || 1;
     const limit = query.limit || 10;

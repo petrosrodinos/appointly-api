@@ -8,9 +8,15 @@ export const BookingQuerySchema = z.object({
     provider_uuid: z.string().optional(),
     client_uuid: z.string().optional(),
     service_uuid: z.string().optional(),
+    time: z.string().optional(),
+    time_from: z.string().optional(),
+    time_to: z.string().optional(),
+    date: z.string().optional(),
     date_from: z.string().optional(),
     date_to: z.string().optional(),
     search: z.string().optional(),
+    order_by: z.enum(['created_at', 'updated_at', 'date', 'time', 'status', 'price']).optional(),
+    order_direction: z.enum(['asc', 'desc']).optional(),
 });
 
 export type BookingQueryType = z.infer<typeof BookingQuerySchema>;
