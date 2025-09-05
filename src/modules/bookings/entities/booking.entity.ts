@@ -1,3 +1,4 @@
+import { LocationType, PaymentType } from 'generated/prisma/client';
 import { BookingStatus } from '../interfaces/booking.interface';
 
 export class Booking {
@@ -11,7 +12,10 @@ export class Booking {
     status: BookingStatus;
     client_notes?: string;
     provider_notes?: string;
+    location: LocationType;
+    payment_type: PaymentType;
     price: number;
+    duration: number;
     meta?: any;
     created_at: Date;
     updated_at: Date;

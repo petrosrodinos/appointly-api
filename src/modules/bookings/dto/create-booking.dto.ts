@@ -1,5 +1,6 @@
-import { IsString, IsOptional, IsEnum, IsObject } from 'class-validator';
+import { IsString, IsOptional, IsEnum, IsObject, IsNumber } from 'class-validator';
 import { BookingStatus, BookingStatuses } from '../interfaces/booking.interface';
+import { LocationType, PaymentType } from 'generated/prisma/client';
 
 export class CreateBookingFromProviderDto {
     @IsString()
@@ -13,6 +14,18 @@ export class CreateBookingFromProviderDto {
 
     @IsString()
     time: string;
+
+    @IsNumber()
+    price: number;
+
+    @IsString()
+    location: LocationType;
+
+    @IsString()
+    payment_type: PaymentType;
+
+    @IsNumber()
+    duration: number;
 
     @IsOptional()
     @IsEnum(BookingStatuses)

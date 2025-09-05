@@ -56,23 +56,27 @@ export class AccountService {
 
   async findAll(query: AccountQueryType) {
     try {
+      let where: any = {};
+
+      // Filter out undefined values and build where clause
+      Object.entries(query).forEach(([key, value]) => {
+        if (value !== undefined && value !== null && value !== '') {
+          where[key] = value;
+        }
+      });
+
+      if (query.phone_or_email && query.phone_or_email.trim() !== '') {
+        where.OR = [
+          { phone: { contains: query.phone_or_email, mode: 'insensitive' } },
+          { email: { contains: query.phone_or_email, mode: 'insensitive' } },
+        ];
+        delete where.phone_or_email;
+      }
+
       const accounts = await this.prisma.account.findMany({
-        where: {
-          account_type: query.account_type,
-          email: query.email,
-          phone: query.phone,
-          first_name: query.first_name,
-          last_name: query.last_name,
-          country: query.country,
-          city: query.city,
-          address: query.address,
-          active: query.active,
-          verified: query.verified,
-          archived: query.archived,
-          zip_code: query.zip_code,
-        },
+        where: where,
         orderBy: { created_at: 'desc' }
-      })
+      });
 
       return accounts;
     } catch (error) {

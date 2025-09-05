@@ -7,6 +7,8 @@ import { CurrentUser } from '../../shared/decorators/current-user.decorator';
 import { ZodValidationPipe } from '../../shared/pipes/zod.validation.pipe';
 import { JwtGuard } from '@/shared/guards/jwt.guard';
 import { BookingStatus } from './interfaces/booking.interface';
+import { Roles } from '@/shared/decorators/roles.decorator';
+import { AuthRoles } from '../auth/interfaces/auth.interface';
 
 @Controller('bookings')
 export class BookingsController {
@@ -47,5 +49,11 @@ export class BookingsController {
   @UseGuards(JwtGuard)
   remove(@Param('uuid') uuid: string, @CurrentUser('account_uuid') account_uuid: string) {
     return this.bookingsService.remove(uuid, account_uuid);
+  }
+
+  @Delete()
+  @UseGuards(JwtGuard)
+  removeAll() {
+    return this.bookingsService.deleteAllBookings();
   }
 }

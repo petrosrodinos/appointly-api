@@ -8,6 +8,7 @@ export class Service {
     description: string;
     price: number;
     slots?: number;
+    duration: number;
     location_types: LocationType[];
     payment_types: PaymentType[];
     visible: boolean;

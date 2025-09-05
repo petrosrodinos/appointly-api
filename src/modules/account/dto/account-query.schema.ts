@@ -5,6 +5,7 @@ export const AccountQuerySchema = z.object({
     account_type: z.nativeEnum(AccountType).optional(),
     email: z.string().optional(),
     phone: z.string().optional(),
+    phone_or_email: z.string().optional(),
     first_name: z.string().optional(),
     last_name: z.string().optional(),
     country: z.string().optional(),

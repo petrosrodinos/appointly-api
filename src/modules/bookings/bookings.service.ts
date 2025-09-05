@@ -30,6 +30,7 @@ export class BookingsService {
           provider_uuid: account_uuid,
           client_uuid,
           price: service.price,
+          duration: service.duration,
           status: bookingData.status || BookingStatuses.PENDING,
         }
       });
@@ -46,8 +47,6 @@ export class BookingsService {
       page = 1,
       limit = 10,
       status,
-      provider_uuid,
-      client_uuid,
       service_uuid,
       date,
       time,
@@ -69,13 +68,6 @@ export class BookingsService {
       where.status = status;
     }
 
-    if (provider_uuid) {
-      where.provider_uuid = provider_uuid;
-    }
-
-    if (client_uuid) {
-      where.client_uuid = client_uuid;
-    }
 
     if (service_uuid) {
       where.service_uuid = service_uuid;
@@ -241,4 +233,12 @@ export class BookingsService {
 
     return updatedBooking;
   }
+
+
+  async deleteAllBookings() {
+    await this.prisma.booking.deleteMany();
+  }
+
+
 }
+

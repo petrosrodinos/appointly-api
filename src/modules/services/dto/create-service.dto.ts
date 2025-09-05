@@ -17,6 +17,10 @@ export class CreateServiceDto {
     @Min(1)
     slots?: number;
 
+    @IsNumber()
+    @Min(1)
+    duration: number;
+
     @IsArray()
     @IsEnum(LocationType, { each: true })
     location_types: LocationType[];
