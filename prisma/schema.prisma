@@ -125,6 +125,7 @@ model Booking {
   duration            Int
   location            LocationType
   payment_type        PaymentType
+  status_change_description        String? @default("")
   meta                Json?
   created_at DateTime @default(now())
   updated_at DateTime @updatedAt

@@ -16,6 +16,7 @@ export class Booking {
     payment_type: PaymentType;
     price: number;
     duration: number;
+    status_change_description?: string;
     meta?: any;
     created_at: Date;
     updated_at: Date;

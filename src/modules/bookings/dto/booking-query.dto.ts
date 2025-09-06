@@ -15,7 +15,7 @@ export const BookingQuerySchema = z.object({
     date_from: z.string().optional(),
     date_to: z.string().optional(),
     search: z.string().optional(),
-    order_by: z.enum(['created_at', 'updated_at', 'date', 'time', 'status', 'price']).optional(),
+    order_by: z.enum(['created_at', 'updated_at', 'date', 'time', 'status', 'price', 'date_time']).optional(),
     order_direction: z.enum(['asc', 'desc']).optional(),
 });
 

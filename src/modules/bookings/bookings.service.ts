@@ -1,9 +1,10 @@
-import { Injectable, NotFoundException, ForbiddenException, BadRequestException } from '@nestjs/common';
+import { Injectable, NotFoundException, ForbiddenException, BadRequestException, ConflictException } from '@nestjs/common';
 import { PrismaService } from '../../core/databases/prisma/prisma.service';
-import { CreateBookingFromProviderDto } from './dto/create-booking.dto';
+import { CreateBookingFromProviderDto, UpdateBookingStatusDto } from './dto/create-booking.dto';
 import { UpdateBookingDto } from './dto/update-booking.dto';
 import { BookingQueryType } from './dto/booking-query.dto';
-import { BookingStatus, BookingStatuses } from './interfaces/booking.interface';
+import { BookingStatuses } from './interfaces/booking.interface';
+import { ErrorCodes } from '../../shared/constants/error-codes';
 
 @Injectable()
 export class BookingsService {
@@ -11,21 +12,29 @@ export class BookingsService {
 
   async createFromProvider(createBookingDto: CreateBookingFromProviderDto, account_uuid: string) {
     try {
-      const { service_uuid, client_uuid, ...bookingData } = createBookingDto;
+      const { service_uuid, client_uuid, date, time, ...bookingData } = createBookingDto;
 
       const service = await this.prisma.service.findUnique({
         where: { uuid: service_uuid, account_uuid: account_uuid },
-        include: { account: true }
       });
 
       if (!service) {
         throw new NotFoundException('Service not found');
       }
 
+      const bookingExists = await this.prisma.booking.findFirst({
+        where: { provider_uuid: account_uuid, date, time },
+      });
+
+      if (bookingExists) {
+        throw new ConflictException(ErrorCodes.Bookings.BOOKING_ALREADY_EXISTS);
+      }
 
       const booking = await this.prisma.booking.create({
         data: {
           ...bookingData,
+          date,
+          time,
           service_uuid,
           provider_uuid: account_uuid,
           client_uuid,
@@ -37,8 +46,7 @@ export class BookingsService {
 
       return booking;
     } catch (error) {
-      console.log(error);
-      throw new BadRequestException('Failed to create booking');
+      throw new BadRequestException(error.message);
     }
   }
 
@@ -106,11 +114,16 @@ export class BookingsService {
         { client_notes: { contains: search, mode: 'insensitive' } },
         { provider_notes: { contains: search, mode: 'insensitive' } },
         { service: { name: { contains: search, mode: 'insensitive' } } },
+        { uuid: { contains: search, mode: 'insensitive' } },
       ];
     }
 
     const orderBy = query.order_direction === 'asc' ? 'asc' : 'desc';
-    const orderByField = query.order_by ? query.order_by : 'created_at';
+    let orderByField = query.order_by ? query.order_by : 'created_at';
+
+    if (orderByField === 'date_time') {
+      orderByField = 'date';
+    }
 
     const [bookings, total] = await Promise.all([
       this.prisma.booking.findMany({
@@ -170,25 +183,45 @@ export class BookingsService {
   }
 
   async update(uuid: string, updateBookingDto: UpdateBookingDto, account_uuid: string) {
-    const booking = await this.prisma.booking.findUnique({
-      where: { uuid },
-      include: { provider: true }
-    });
 
-    if (!booking) {
-      throw new NotFoundException('Booking not found');
+    try {
+      const booking = await this.prisma.booking.findUnique({
+        where: {
+          uuid,
+          OR: [
+            { provider_uuid: account_uuid },
+            { client_uuid: account_uuid },
+          ],
+        }
+      });
+
+      if (!booking) {
+        throw new NotFoundException('Booking not found');
+      }
+
+      const bookingExists = await this.prisma.booking.findFirst({
+        where: {
+          OR: [
+            { provider_uuid: account_uuid },
+            { client_uuid: account_uuid },
+          ],
+          date: updateBookingDto.date, time: updateBookingDto.time
+        },
+      });
+
+      if (bookingExists) {
+        throw new ConflictException(ErrorCodes.Bookings.BOOKING_ALREADY_EXISTS);
+      }
+
+      const updatedBooking = await this.prisma.booking.update({
+        where: { uuid },
+        data: updateBookingDto,
+      });
+
+      return updatedBooking;
+    } catch (error) {
+      throw new BadRequestException(error.message);
     }
-
-    if (booking.provider_uuid !== account_uuid && booking.client_uuid !== account_uuid) {
-      throw new ForbiddenException('You can only update bookings for your own bookings');
-    }
-
-    const updatedBooking = await this.prisma.booking.update({
-      where: { uuid },
-      data: updateBookingDto,
-    });
-
-    return updatedBooking;
   }
 
   async remove(uuid: string, account_uuid: string) {
@@ -208,27 +241,24 @@ export class BookingsService {
     return { message: 'Booking deleted successfully' };
   }
 
-  async updateStatus(uuid: string, status: BookingStatus, account_uuid: string) {
+  async updateStatus(uuid: string, updateBookingStatusDto: UpdateBookingStatusDto, account_uuid: string) {
     const booking = await this.prisma.booking.findUnique({
-      where: { uuid },
+      where: {
+        uuid,
+        OR: [
+          { provider_uuid: account_uuid },
+          { client_uuid: account_uuid },
+        ],
+      },
     });
 
     if (!booking) {
       throw new NotFoundException('Booking not found');
     }
 
-    if (booking.provider_uuid !== account_uuid && booking.client_uuid !== account_uuid) {
-      throw new ForbiddenException('You can only update status for your own bookings');
-    }
-
     const updatedBooking = await this.prisma.booking.update({
       where: { uuid },
-      data: { status },
-      include: {
-        service: true,
-        client: true,
-        provider: true,
-      },
+      data: { status: updateBookingStatusDto.status, status_change_description: updateBookingStatusDto.status_change_description },
     });
 
     return updatedBooking;

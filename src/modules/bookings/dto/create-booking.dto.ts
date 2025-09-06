@@ -66,3 +66,13 @@ export class CreateBookingFromClientDto {
     @IsObject()
     meta?: any;
 }
+
+export class UpdateBookingStatusDto {
+
+    @IsEnum(BookingStatuses)
+    status: BookingStatus;
+
+    @IsOptional()
+    @IsString()
+    status_change_description?: string;
+}
