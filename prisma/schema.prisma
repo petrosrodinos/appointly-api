@@ -20,7 +20,7 @@ model User {
   email     String   @unique
   phone     String?   @unique
   password  String
-  role      AuthRole
+  role      AuthRole @default(USER)
   email_verified        Boolean @default(false)
   phone_verified        Boolean @default(false)
   created_at DateTime @default(now())

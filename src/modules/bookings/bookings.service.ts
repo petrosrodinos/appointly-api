@@ -5,6 +5,7 @@ import { UpdateBookingDto } from './dto/update-booking.dto';
 import { BookingQueryType } from './dto/booking-query.dto';
 import { BookingStatuses } from './interfaces/booking.interface';
 import { ErrorCodes } from '../../shared/constants/error-codes';
+import { Prisma } from 'generated/prisma';
 
 @Injectable()
 export class BookingsService {
@@ -46,6 +47,9 @@ export class BookingsService {
 
       return booking;
     } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError) {
+        throw new BadRequestException('Could not create booking');
+      }
       throw new BadRequestException(error.message);
     }
   }

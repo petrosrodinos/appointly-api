@@ -1,7 +1,9 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { PrismaService } from '@/core/databases/prisma/prisma.service';
+import { AuthRoles } from '../auth/interfaces/auth.interface';
+import { AccountTypes } from '../account/interfaces/account.interface';
 
 @Injectable()
 export class UsersService {
@@ -11,7 +13,27 @@ export class UsersService {
   ) { }
 
   create(createUserDto: CreateUserDto) {
-    return 'This action adds a new user';
+    try {
+      return this.prisma.user.create({
+        data: {
+          email: createUserDto.email,
+          phone: createUserDto.phone,
+          password: '',
+          role: AuthRoles.USER,
+          accounts: {
+            create: {
+              account_type: AccountTypes.CLIENT,
+              first_name: createUserDto.first_name,
+              last_name: createUserDto.last_name,
+              email: createUserDto.email,
+              phone: createUserDto.phone,
+            },
+          },
+        },
+      });
+    } catch (error) {
+      throw new BadRequestException(error.message);
+    }
   }
 
   findAll() {

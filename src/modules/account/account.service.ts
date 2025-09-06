@@ -49,7 +49,6 @@ export class AccountService {
       return { user: userWithAccount, access_token: token, expires_in: expires_in };
 
     } catch (error) {
-      console.log(error);
       throw new BadRequestException('Failed to create account');
     }
   }
