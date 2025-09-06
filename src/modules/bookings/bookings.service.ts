@@ -60,6 +60,7 @@ export class BookingsService {
       limit = 10,
       status,
       service_uuid,
+      client_uuid,
       date,
       time,
       date_from,
@@ -80,6 +81,9 @@ export class BookingsService {
       where.status = status;
     }
 
+    if (client_uuid) {
+      where.client_uuid = client_uuid;
+    }
 
     if (service_uuid) {
       where.service_uuid = service_uuid;
@@ -117,7 +121,10 @@ export class BookingsService {
         ...where.OR,
         { client_notes: { contains: search, mode: 'insensitive' } },
         { provider_notes: { contains: search, mode: 'insensitive' } },
-        { service: { name: { contains: search, mode: 'insensitive' } } },
+        { client: { first_name: { contains: search, mode: 'insensitive' } } },
+        { client: { last_name: { contains: search, mode: 'insensitive' } } },
+        { client: { email: { contains: search, mode: 'insensitive' } } },
+        { client: { phone: { contains: search, mode: 'insensitive' } } },
         { uuid: { contains: search, mode: 'insensitive' } },
       ];
     }

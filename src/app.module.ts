@@ -7,13 +7,13 @@ import { SmsModule } from './modules/internal/sms/sms.module';
 import { AiModule } from './modules/internal/ai/ai.module';
 import { RedisModule } from './core/databases/redis/redis.module';
 import { RedisCacheModule } from './modules/internal/redis-cache/redis-cache.module';
-import { GraphQLModule } from './core/databases/graphql/graphql.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { AccountModule } from './modules/account/account.module';
 import { UsersModule } from './modules/users/users.module';
 import { OpeningHoursModule } from './modules/opening-hours/opening-hours.module';
 import { ServicesModule } from './modules/services/services.module';
 import { BookingsModule } from './modules/bookings/bookings.module';
+import { CustomersModule } from './modules/customers/customers.module';
 
 @Module({
   imports: [
@@ -30,6 +30,7 @@ import { BookingsModule } from './modules/bookings/bookings.module';
     OpeningHoursModule,
     ServicesModule,
     BookingsModule,
+    CustomersModule
   ],
   controllers: [AppController],
   providers: [AppService],
