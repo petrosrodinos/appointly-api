@@ -31,6 +31,19 @@ export class BookingsService {
         throw new ConflictException(ErrorCodes.Bookings.BOOKING_ALREADY_EXISTS);
       }
 
+      const customer = await this.prisma.customer.findFirst({
+        where: { provider_uuid: account_uuid, client_uuid },
+      });
+
+      if (!customer) {
+        await this.prisma.customer.create({
+          data: {
+            provider_uuid: account_uuid,
+            client_uuid,
+          },
+        });
+      }
+
       const booking = await this.prisma.booking.create({
         data: {
           ...bookingData,
@@ -131,9 +144,15 @@ export class BookingsService {
 
     const orderBy = query.order_direction === 'asc' ? 'asc' : 'desc';
     let orderByField = query.order_by ? query.order_by : 'created_at';
+    let orderByClause: any;
 
     if (orderByField === 'date_time') {
-      orderByField = 'date';
+      orderByClause = [
+        { date: orderBy },
+        { time: orderBy }
+      ];
+    } else {
+      orderByClause = { [orderByField]: orderBy };
     }
 
     const [bookings, total] = await Promise.all([
@@ -144,7 +163,7 @@ export class BookingsService {
           client: true,
           provider: true,
         },
-        orderBy: { [orderByField]: orderBy },
+        orderBy: orderByClause,
         skip: (page - 1) * limit,
         take: limit,
       }),
