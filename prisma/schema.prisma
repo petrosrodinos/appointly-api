@@ -50,6 +50,7 @@ model Account {
   country        String?
   city        String?
   address        String?
+  area        String?
   zip_code        String?
   coordinates        Json?
   active        Boolean @default(true)
@@ -127,8 +128,11 @@ model Booking {
   provider_notes    String?
   price               Int
   duration            Int
-  location            LocationType
+  location_type            LocationType
   payment_type        PaymentType
+  city                String?
+  address             String?
+  area                String?
   status_change_description        String? @default("")
   meta                Json?
   created_at DateTime @default(now())

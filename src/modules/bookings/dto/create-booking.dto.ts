@@ -19,10 +19,19 @@ export class CreateBookingFromProviderDto {
     price: number;
 
     @IsString()
-    location: LocationType;
+    location_type: LocationType;
 
     @IsString()
     payment_type: PaymentType;
+
+    @IsString()
+    city?: string;
+
+    @IsString()
+    address?: string;
+
+    @IsString()
+    area?: string;
 
     @IsNumber()
     duration: number;

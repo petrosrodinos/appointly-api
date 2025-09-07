@@ -5,7 +5,7 @@ import { UpdateBookingDto } from './dto/update-booking.dto';
 import { BookingQueryType } from './dto/booking-query.dto';
 import { BookingStatuses } from './interfaces/booking.interface';
 import { ErrorCodes } from '../../shared/constants/error-codes';
-import { Prisma } from 'generated/prisma';
+import { AccountType, Prisma } from 'generated/prisma';
 
 @Injectable()
 export class BookingsService {
@@ -31,6 +31,31 @@ export class BookingsService {
         throw new ConflictException(ErrorCodes.Bookings.BOOKING_ALREADY_EXISTS);
       }
 
+      const account = await this.prisma.account.findUnique({
+        where: { uuid: client_uuid },
+      });
+
+      if (!account) {
+        throw new NotFoundException('Account not found');
+      }
+
+      if (!account.city && createBookingDto.city) {
+        account.city = createBookingDto.city;
+      }
+
+      if (!account.address && createBookingDto.address) {
+        account.address = createBookingDto.address;
+      }
+
+      if (!account.area && createBookingDto.area) {
+        account.area = createBookingDto.area;
+      }
+
+      await this.prisma.account.update({
+        where: { uuid: client_uuid },
+        data: { city: account?.city, address: account?.address, area: account?.area },
+      });
+
       const customer = await this.prisma.customer.findFirst({
         where: { provider_uuid: account_uuid, client_uuid },
       });
@@ -43,6 +68,8 @@ export class BookingsService {
           },
         });
       }
+
+
 
       const booking = await this.prisma.booking.create({
         data: {

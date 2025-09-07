@@ -12,7 +12,10 @@ export class Booking {
     status: BookingStatus;
     client_notes?: string;
     provider_notes?: string;
-    location: LocationType;
+    location_type: LocationType;
+    city?: string;
+    address?: string;
+    area?: string;
     payment_type: PaymentType;
     price: number;
     duration: number;
