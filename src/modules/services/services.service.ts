@@ -113,6 +113,9 @@ export class ServicesService {
   async findOne(uuid: string): Promise<Service> {
     const service = await this.prisma.service.findUnique({
       where: { uuid },
+      include: {
+        account: true,
+      },
     });
 
     if (!service) {

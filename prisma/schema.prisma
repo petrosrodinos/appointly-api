@@ -97,7 +97,7 @@ model Service {
   account_uuid        String
   name                String
   description         String
-  price               Int
+  price               Int @default(0)
   slots               Int @default(1)
   duration            Int @default(60)
   location_types       LocationType[]

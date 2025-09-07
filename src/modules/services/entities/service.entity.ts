@@ -1,4 +1,4 @@
-import { LocationType, PaymentType } from 'generated/prisma';
+import { Account, LocationType, PaymentType } from 'generated/prisma';
 
 export class Service {
     id: number;
@@ -15,6 +15,7 @@ export class Service {
     stripe_product_id?: string;
     created_at: Date;
     updated_at: Date;
+    account?: Account;
 }
 
 export class PaginatedServicesResponse {
