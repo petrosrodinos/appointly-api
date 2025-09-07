@@ -6,6 +6,7 @@ import { BookingQueryType } from './dto/booking-query.dto';
 import { BookingStatuses } from './interfaces/booking.interface';
 import { ErrorCodes } from '../../shared/constants/error-codes';
 import { AccountType, Prisma } from 'generated/prisma';
+import { DateTime } from 'luxon';
 
 @Injectable()
 export class BookingsService {
@@ -13,7 +14,7 @@ export class BookingsService {
 
   async createFromProvider(createBookingDto: CreateBookingFromProviderDto, account_uuid: string) {
     try {
-      const { service_uuid, client_uuid, date, time, ...bookingData } = createBookingDto;
+      const { service_uuid, client_uuid, date, start_time, ...bookingData } = createBookingDto;
 
       const service = await this.prisma.service.findUnique({
         where: { uuid: service_uuid, account_uuid: account_uuid },
@@ -24,7 +25,7 @@ export class BookingsService {
       }
 
       const bookingExists = await this.prisma.booking.findFirst({
-        where: { provider_uuid: account_uuid, date, time },
+        where: { provider_uuid: account_uuid, date, start_time },
       });
 
       if (bookingExists) {
@@ -70,12 +71,17 @@ export class BookingsService {
       }
 
 
+      const startTime = DateTime.fromFormat(createBookingDto.start_time, 'HH:mm');
+      const endTime = startTime.plus({ minutes: service.duration });
+      const end_time = endTime.toFormat('HH:mm');
+
 
       const booking = await this.prisma.booking.create({
         data: {
           ...bookingData,
           date,
-          time,
+          start_time,
+          end_time: end_time,
           service_uuid,
           provider_uuid: account_uuid,
           client_uuid,
@@ -102,7 +108,7 @@ export class BookingsService {
       service_uuid,
       client_uuid,
       date,
-      time,
+      start_time,
       date_from,
       date_to,
       time_from,
@@ -133,8 +139,8 @@ export class BookingsService {
       where.date = date;
     }
 
-    if (time) {
-      where.time = time;
+    if (start_time) {
+      where.start_time = start_time;
     }
 
     if (date_from && date_to) {
@@ -262,7 +268,7 @@ export class BookingsService {
             { provider_uuid: account_uuid },
             { client_uuid: account_uuid },
           ],
-          date: updateBookingDto.date, time: updateBookingDto.time
+          date: updateBookingDto.date, start_time: updateBookingDto.start_time
         },
       });
 

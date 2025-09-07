@@ -122,7 +122,8 @@ model Booking {
   provider_uuid        String
   client_uuid        String
   date                String
-  time                String
+  start_time          String
+  end_time                String
   status              BookingStatus @default(PENDING)
   client_notes        String?
   provider_notes    String?

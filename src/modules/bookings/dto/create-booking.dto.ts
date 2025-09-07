@@ -13,7 +13,7 @@ export class CreateBookingFromProviderDto {
     date: string;
 
     @IsString()
-    time: string;
+    start_time: string;
 
     @IsNumber()
     price: number;

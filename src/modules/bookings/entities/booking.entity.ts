@@ -8,7 +8,8 @@ export class Booking {
     provider_uuid: string;
     client_uuid: string;
     date: string;
-    time: string;
+    start_time: string;
+    end_time: string;
     status: BookingStatus;
     client_notes?: string;
     provider_notes?: string;

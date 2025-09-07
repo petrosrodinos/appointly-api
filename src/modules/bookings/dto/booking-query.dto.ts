@@ -7,14 +7,15 @@ export const BookingQuerySchema = z.object({
     status: z.nativeEnum(BookingStatuses).optional(),
     client_uuid: z.string().optional(),
     service_uuid: z.string().optional(),
-    time: z.string().optional(),
+    start_time: z.string().optional(),
+    end_time: z.string().optional(),
     time_from: z.string().optional(),
     time_to: z.string().optional(),
     date: z.string().optional(),
     date_from: z.string().optional(),
     date_to: z.string().optional(),
     search: z.string().optional(),
-    order_by: z.enum(['created_at', 'date', 'time', 'price', 'duration', 'date_time']).optional(),
+    order_by: z.enum(['created_at', 'date', 'start_time', 'price', 'duration', 'date_time']).optional(),
     order_direction: z.enum(['asc', 'desc']).optional(),
 });
 
