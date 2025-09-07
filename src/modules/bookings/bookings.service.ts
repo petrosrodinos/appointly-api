@@ -5,7 +5,7 @@ import { UpdateBookingDto } from './dto/update-booking.dto';
 import { BookingQueryType } from './dto/booking-query.dto';
 import { BookingStatuses } from './interfaces/booking.interface';
 import { ErrorCodes } from '../../shared/constants/error-codes';
-import { AccountType, Prisma } from 'generated/prisma';
+import { Prisma } from 'generated/prisma';
 import { DateTime } from 'luxon';
 
 @Injectable()
@@ -24,11 +24,38 @@ export class BookingsService {
         throw new NotFoundException('Service not found');
       }
 
-      const bookingExists = await this.prisma.booking.findFirst({
-        where: { provider_uuid: account_uuid, date, start_time },
+      const startTime = DateTime.fromFormat(createBookingDto.start_time, 'HH:mm');
+      const endTime = startTime.plus({ minutes: service.duration });
+      const end_time = endTime.toFormat('HH:mm');
+
+      const overlappingBooking = await this.prisma.booking.findFirst({
+        where: {
+          provider_uuid: account_uuid,
+          date,
+          OR: [
+            {
+              AND: [
+                { start_time: { lte: createBookingDto.start_time } },
+                { end_time: { gt: createBookingDto.start_time } }
+              ]
+            },
+            {
+              AND: [
+                { start_time: { lt: end_time } },
+                { end_time: { gte: end_time } }
+              ]
+            },
+            {
+              AND: [
+                { start_time: { gte: createBookingDto.start_time } },
+                { end_time: { lte: end_time } }
+              ]
+            }
+          ]
+        },
       });
 
-      if (bookingExists) {
+      if (overlappingBooking) {
         throw new ConflictException(ErrorCodes.Bookings.BOOKING_ALREADY_EXISTS);
       }
 
@@ -69,11 +96,6 @@ export class BookingsService {
           },
         });
       }
-
-
-      const startTime = DateTime.fromFormat(createBookingDto.start_time, 'HH:mm');
-      const endTime = startTime.plus({ minutes: service.duration });
-      const end_time = endTime.toFormat('HH:mm');
 
 
       const booking = await this.prisma.booking.create({
@@ -262,18 +284,57 @@ export class BookingsService {
         throw new NotFoundException('Booking not found');
       }
 
-      const bookingExists = await this.prisma.booking.findFirst({
-        where: {
-          OR: [
-            { provider_uuid: account_uuid },
-            { client_uuid: account_uuid },
-          ],
-          date: updateBookingDto.date, start_time: updateBookingDto.start_time
-        },
-      });
+      if (updateBookingDto.date && updateBookingDto.start_time) {
+        const service = await this.prisma.service.findUnique({
+          where: { uuid: booking.service_uuid },
+        });
 
-      if (bookingExists) {
-        throw new ConflictException(ErrorCodes.Bookings.BOOKING_ALREADY_EXISTS);
+        if (service) {
+          const startTime = DateTime.fromFormat(updateBookingDto.start_time, 'HH:mm');
+          const endTime = startTime.plus({ minutes: service.duration });
+          const end_time = endTime.toFormat('HH:mm');
+
+          const overlappingBooking = await this.prisma.booking.findFirst({
+            where: {
+              uuid: { not: uuid },
+              AND: [
+                {
+                  OR: [
+                    { provider_uuid: account_uuid },
+                    { client_uuid: account_uuid },
+                  ]
+                },
+                { date: updateBookingDto.date },
+                {
+                  OR: [
+                    {
+                      AND: [
+                        { start_time: { lte: updateBookingDto.start_time } },
+                        { end_time: { gt: updateBookingDto.start_time } }
+                      ]
+                    },
+                    {
+                      AND: [
+                        { start_time: { lt: end_time } },
+                        { end_time: { gte: end_time } }
+                      ]
+                    },
+                    {
+                      AND: [
+                        { start_time: { gte: updateBookingDto.start_time } },
+                        { end_time: { lte: end_time } }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+          });
+
+          if (overlappingBooking) {
+            throw new ConflictException(ErrorCodes.Bookings.BOOKING_ALREADY_EXISTS);
+          }
+        }
       }
 
       const updatedBooking = await this.prisma.booking.update({
