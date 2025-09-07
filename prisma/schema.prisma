@@ -98,7 +98,7 @@ model Service {
   name                String
   description         String
   price               Int
-  slots               Int?
+  slots               Int @default(1)
   duration            Int @default(60)
   location_types       LocationType[]
   payment_types        PaymentType[]
@@ -162,6 +162,7 @@ model Customer {
   @@index([provider_uuid])
   @@index([client_uuid])
   @@index([uuid])
+  @@unique([provider_uuid, client_uuid], name: "unique_customer")
   @@map("customers")
 }
 

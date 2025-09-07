@@ -28,7 +28,7 @@ export class BookingsService {
       const endTime = startTime.plus({ minutes: service.duration });
       const end_time = endTime.toFormat('HH:mm');
 
-      const overlappingBooking = await this.prisma.booking.findFirst({
+      const timeOverlapQuery = {
         where: {
           provider_uuid: account_uuid,
           date,
@@ -53,9 +53,42 @@ export class BookingsService {
             }
           ]
         },
-      });
+      };
 
-      if (overlappingBooking) {
+      const slotCountQuery = service.slots && service.slots > 0 ? {
+        where: {
+          provider_uuid: account_uuid,
+          date,
+          service_uuid,
+          OR: [
+            {
+              AND: [
+                { start_time: { lte: createBookingDto.start_time } },
+                { end_time: { gt: createBookingDto.start_time } }
+              ]
+            },
+            {
+              AND: [
+                { start_time: { lt: end_time } },
+                { end_time: { gte: end_time } }
+              ]
+            },
+            {
+              AND: [
+                { start_time: { gte: createBookingDto.start_time } },
+                { end_time: { lte: end_time } }
+              ]
+            }
+          ]
+        },
+      } : null;
+
+      const [overlappingBooking, existingBookingsCount] = await Promise.all([
+        this.prisma.booking.findFirst(timeOverlapQuery),
+        slotCountQuery ? this.prisma.booking.count(slotCountQuery) : Promise.resolve(0)
+      ]);
+
+      if (overlappingBooking && existingBookingsCount >= service.slots) {
         throw new ConflictException(ErrorCodes.Bookings.BOOKING_ALREADY_EXISTS);
       }
 
@@ -84,18 +117,19 @@ export class BookingsService {
         data: { city: account?.city, address: account?.address, area: account?.area },
       });
 
-      const customer = await this.prisma.customer.findFirst({
-        where: { provider_uuid: account_uuid, client_uuid },
-      });
-
-      if (!customer) {
-        await this.prisma.customer.create({
-          data: {
+      await this.prisma.customer.upsert({
+        where: {
+          unique_customer: {
             provider_uuid: account_uuid,
-            client_uuid,
-          },
-        });
-      }
+            client_uuid
+          }
+        },
+        create: {
+          provider_uuid: account_uuid,
+          client_uuid
+        },
+        update: {}
+      });
 
 
       const booking = await this.prisma.booking.create({
@@ -294,7 +328,7 @@ export class BookingsService {
           const endTime = startTime.plus({ minutes: service.duration });
           const end_time = endTime.toFormat('HH:mm');
 
-          const overlappingBooking = await this.prisma.booking.findFirst({
+          const timeOverlapQuery = {
             where: {
               uuid: { not: uuid },
               AND: [
@@ -329,10 +363,48 @@ export class BookingsService {
                 }
               ]
             },
-          });
+          };
+
+          const slotCountQuery = service.slots && service.slots > 0 ? {
+            where: {
+              uuid: { not: uuid },
+              provider_uuid: account_uuid,
+              date: updateBookingDto.date,
+              service_uuid: booking.service_uuid,
+              OR: [
+                {
+                  AND: [
+                    { start_time: { lte: updateBookingDto.start_time } },
+                    { end_time: { gt: updateBookingDto.start_time } }
+                  ]
+                },
+                {
+                  AND: [
+                    { start_time: { lt: end_time } },
+                    { end_time: { gte: end_time } }
+                  ]
+                },
+                {
+                  AND: [
+                    { start_time: { gte: updateBookingDto.start_time } },
+                    { end_time: { lte: end_time } }
+                  ]
+                }
+              ]
+            },
+          } : null;
+
+          const [overlappingBooking, existingBookingsCount] = await Promise.all([
+            this.prisma.booking.findFirst(timeOverlapQuery),
+            slotCountQuery ? this.prisma.booking.count(slotCountQuery) : Promise.resolve(0)
+          ]);
 
           if (overlappingBooking) {
             throw new ConflictException(ErrorCodes.Bookings.BOOKING_ALREADY_EXISTS);
+          }
+
+          if (service.slots && service.slots > 0 && existingBookingsCount >= service.slots) {
+            throw new ConflictException(ErrorCodes.Bookings.NO_AVAILABLE_SLOTS);
           }
         }
       }
