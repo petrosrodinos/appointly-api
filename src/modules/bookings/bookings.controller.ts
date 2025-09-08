@@ -1,12 +1,11 @@
 import { Controller, Get, Post, Body, Patch, Param, Delete, Query, UseGuards, Put } from '@nestjs/common';
 import { BookingsService } from './bookings.service';
-import { CreateBookingFromProviderDto, UpdateBookingStatusDto } from './dto/create-booking.dto';
+import { CreateBookingFromClientDto, CreateBookingFromProviderDto, UpdateBookingStatusDto } from './dto/create-booking.dto';
 import { UpdateBookingDto } from './dto/update-booking.dto';
 import { BookingQuerySchema, BookingQueryType } from './dto/booking-query.dto';
 import { CurrentUser } from '../../shared/decorators/current-user.decorator';
 import { ZodValidationPipe } from '../../shared/pipes/zod.validation.pipe';
 import { JwtGuard } from '@/shared/guards/jwt.guard';
-import { BookingStatus } from './interfaces/booking.interface';
 import { Roles } from '@/shared/decorators/roles.decorator';
 import { AuthRoles } from '../auth/interfaces/auth.interface';
 
@@ -18,6 +17,12 @@ export class BookingsController {
   @UseGuards(JwtGuard)
   createFromProvider(@Body() createBookingDto: CreateBookingFromProviderDto, @CurrentUser('account_uuid') account_uuid: string) {
     return this.bookingsService.createFromProvider(createBookingDto, account_uuid);
+  }
+
+  @Post('client')
+  @UseGuards(JwtGuard)
+  createFromClient(@Body() createBookingDto: CreateBookingFromClientDto) {
+    return this.bookingsService.createFromClient(createBookingDto);
   }
 
   @Get()
@@ -42,6 +47,11 @@ export class BookingsController {
   @UseGuards(JwtGuard)
   updateStatus(@Param('uuid') uuid: string, @Body() updateBookingStatusDto: UpdateBookingStatusDto, @CurrentUser('account_uuid') account_uuid: string) {
     return this.bookingsService.updateStatus(uuid, updateBookingStatusDto, account_uuid);
+  }
+
+  @Get('availability/:service_uuid')
+  serviceAvailability(@Param('service_uuid') service_uuid: string, @Query('date') date: string) {
+    return this.bookingsService.serviceAvailability(service_uuid, date);
   }
 
 

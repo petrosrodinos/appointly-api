@@ -1,13 +1,14 @@
 import { Injectable, NotFoundException, ForbiddenException, BadRequestException, ConflictException } from '@nestjs/common';
 import { PrismaService } from '../../core/databases/prisma/prisma.service';
-import { CreateBookingFromProviderDto, UpdateBookingStatusDto } from './dto/create-booking.dto';
+import { CreateBookingFromClientDto, CreateBookingFromProviderDto, UpdateBookingStatusDto } from './dto/create-booking.dto';
 import { UpdateBookingDto } from './dto/update-booking.dto';
 import { BookingQueryType } from './dto/booking-query.dto';
 import { BookingStatuses } from './interfaces/booking.interface';
 import { ErrorCodes } from '../../shared/constants/error-codes';
 import { Prisma } from 'generated/prisma';
 import { DateTime } from 'luxon';
-
+import { AuthRoles } from '../auth/interfaces/auth.interface';
+import { AccountTypes } from '../account/interfaces/account.interface';
 @Injectable()
 export class BookingsService {
   constructor(private readonly prisma: PrismaService) { }
@@ -144,6 +145,164 @@ export class BookingsService {
           price: service.price,
           duration: service.duration,
           status: bookingData.status || BookingStatuses.PENDING,
+        }
+      });
+
+      return booking;
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError) {
+        throw new BadRequestException('Could not create booking');
+      }
+      throw new BadRequestException(error.message);
+    }
+  }
+
+
+  async createFromClient(createBookingDto: CreateBookingFromClientDto) {
+    try {
+      const { service_uuid, date, start_time, ...bookingData } = createBookingDto;
+
+      const service = await this.prisma.service.findUnique({
+        where: { uuid: service_uuid },
+      });
+
+      if (!service) {
+        throw new NotFoundException('Service not found');
+      }
+
+      const startTime = DateTime.fromFormat(createBookingDto.start_time, 'HH:mm');
+      const endTime = startTime.plus({ minutes: service.duration });
+      const end_time = endTime.toFormat('HH:mm');
+
+      const timeOverlapQuery = {
+        where: {
+          provider_uuid: service.account_uuid,
+          date,
+          OR: [
+            {
+              AND: [
+                { start_time: { lte: createBookingDto.start_time } },
+                { end_time: { gt: createBookingDto.start_time } }
+              ]
+            },
+            {
+              AND: [
+                { start_time: { lt: end_time } },
+                { end_time: { gte: end_time } }
+              ]
+            },
+            {
+              AND: [
+                { start_time: { gte: createBookingDto.start_time } },
+                { end_time: { lte: end_time } }
+              ]
+            }
+          ]
+        },
+      };
+
+      const slotCountQuery = service.slots && service.slots > 0 ? {
+        where: {
+          provider_uuid: service.account_uuid,
+          date,
+          service_uuid,
+          OR: [
+            {
+              AND: [
+                { start_time: { lte: createBookingDto.start_time } },
+                { end_time: { gt: createBookingDto.start_time } }
+              ]
+            },
+            {
+              AND: [
+                { start_time: { lt: end_time } },
+                { end_time: { gte: end_time } }
+              ]
+            },
+            {
+              AND: [
+                { start_time: { gte: createBookingDto.start_time } },
+                { end_time: { lte: end_time } }
+              ]
+            }
+          ]
+        },
+      } : null;
+
+      const [overlappingBooking, existingBookingsCount] = await Promise.all([
+        this.prisma.booking.findFirst(timeOverlapQuery),
+        slotCountQuery ? this.prisma.booking.count(slotCountQuery) : Promise.resolve(0)
+      ]);
+
+      if (overlappingBooking && existingBookingsCount >= service.slots) {
+        throw new ConflictException(ErrorCodes.Bookings.BOOKING_ALREADY_EXISTS);
+      }
+
+      let client = await this.prisma.user.findFirst({
+        where: {
+          OR: [
+            { email: createBookingDto.email },
+            { phone: createBookingDto.phone },
+          ]
+        },
+        include: {
+          accounts: true
+        }
+      });
+
+      if (!client) {
+        client = await this.prisma.user.create({
+          data: {
+            email: createBookingDto.email,
+            phone: createBookingDto.phone,
+            password: "",
+            role: AuthRoles.USER,
+            accounts: {
+              create: {
+                account_type: AccountTypes.CLIENT,
+                first_name: createBookingDto.first_name,
+                last_name: createBookingDto.last_name,
+                email: createBookingDto.email,
+                phone: createBookingDto.phone,
+              }
+            }
+          },
+          include: {
+            accounts: true
+          }
+        });
+      }
+
+      const clientAccount = client.accounts[0];
+
+
+      await this.prisma.customer.upsert({
+        where: {
+          unique_customer: {
+            provider_uuid: service.account_uuid,
+            client_uuid: clientAccount.uuid
+          }
+        },
+        create: {
+          provider_uuid: service.account_uuid,
+          client_uuid: clientAccount.uuid
+        },
+        update: {}
+      });
+
+
+      const booking = await this.prisma.booking.create({
+        data: {
+          ...bookingData,
+          date,
+          start_time,
+          end_time: end_time,
+          service_uuid,
+          provider_uuid: service.account_uuid,
+          client_uuid: clientAccount.uuid,
+          price: service.price,
+          duration: service.duration,
+          status: BookingStatuses.PENDING,
         }
       });
 
@@ -458,6 +617,110 @@ export class BookingsService {
     });
 
     return updatedBooking;
+  }
+
+
+  async serviceAvailability(service_uuid: string, date: string) {
+    try {
+      const service = await this.prisma.service.findUnique({
+        where: { uuid: service_uuid },
+        include: {
+          openning_hours: true,
+        },
+      });
+
+      if (!service) {
+        throw new NotFoundException('Service not found');
+      }
+
+      let openingHours = service.openning_hours;
+
+      if (!openingHours?.length) {
+        openingHours = await this.prisma.openingHour.findMany({
+          where: { account_uuid: service.account_uuid },
+        });
+      }
+
+      const dayOfWeek = DateTime.fromISO(date).toFormat('EEEE').toLowerCase();
+
+      const openingHoursList = openingHours.filter(
+        oh => oh.day.toLowerCase() === dayOfWeek && oh.enabled
+      );
+
+
+      if (openingHoursList.length === 0) {
+        return [];
+      }
+
+      const serviceDuration = service.duration;
+      const allTimeSlots: string[] = [];
+
+      openingHoursList.forEach(openingHours => {
+        const startTime = DateTime.fromFormat(openingHours.open_time, 'HH:mm');
+        const endTime = DateTime.fromFormat(openingHours.close_time, 'HH:mm');
+        let currentTime = startTime;
+
+        while (currentTime < endTime) {
+          const nextTime = currentTime.plus({ minutes: serviceDuration });
+          if (nextTime <= endTime) {
+            allTimeSlots.push(currentTime.toFormat('HH:mm'));
+          }
+          currentTime = currentTime.plus({ minutes: 30 });
+        }
+      });
+
+      const existingBookings = await this.prisma.booking.findMany({
+        where: {
+          service_uuid,
+          date,
+          status: {
+            in: ['PENDING', 'CONFIRMED', 'PENDING_PAYMENT', 'PENDING_APPROVAL']
+          }
+        },
+        select: {
+          start_time: true,
+          end_time: true,
+        }
+      });
+
+      const slotBookingCounts = new Map<string, number>();
+
+      allTimeSlots.forEach(slot => {
+        slotBookingCounts.set(slot, 0);
+      });
+
+      existingBookings.forEach(booking => {
+        const bookingStart = DateTime.fromFormat(booking.start_time, 'HH:mm');
+        const bookingEnd = DateTime.fromFormat(booking.end_time, 'HH:mm');
+
+        allTimeSlots.forEach(slot => {
+          const slotTime = DateTime.fromFormat(slot, 'HH:mm');
+          const slotEnd = slotTime.plus({ minutes: serviceDuration });
+
+          if (
+            (slotTime >= bookingStart && slotTime < bookingEnd) ||
+            (slotEnd > bookingStart && slotEnd <= bookingEnd) ||
+            (slotTime <= bookingStart && slotEnd >= bookingEnd)
+          ) {
+            const currentCount = slotBookingCounts.get(slot) || 0;
+            slotBookingCounts.set(slot, currentCount + 1);
+          }
+        });
+      });
+
+      const maxSlots = service.slots || 1;
+      const availableSlots = allTimeSlots
+        .filter(slot => (slotBookingCounts.get(slot) || 0) < maxSlots)
+        .sort((a, b) => {
+          const timeA = DateTime.fromFormat(a, 'HH:mm');
+          const timeB = DateTime.fromFormat(b, 'HH:mm');
+          return timeA.diff(timeB).milliseconds;
+        });
+
+      return availableSlots;
+    } catch (error) {
+      throw new BadRequestException(error.message);
+    }
   }
 
 

@@ -59,17 +59,41 @@ export class CreateBookingFromClientDto {
     service_uuid: string;
 
     @IsString()
-    provider_uuid: string;
-
-    @IsString()
     date: string;
 
     @IsString()
-    time: string;
+    start_time: string;
 
     @IsOptional()
     @IsString()
     client_notes?: string;
+
+    @IsString()
+    location_type: LocationType;
+
+    @IsString()
+    payment_type: PaymentType;
+
+    @IsString()
+    city?: string;
+
+    @IsString()
+    address?: string;
+
+    @IsString()
+    area?: string;
+
+    @IsString()
+    first_name: string;
+
+    @IsString()
+    last_name: string;
+
+    @IsString()
+    phone?: string;
+
+    @IsString()
+    email?: string;
 
     @IsOptional()
     @IsObject()
