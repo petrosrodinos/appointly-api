@@ -79,7 +79,6 @@ model OpeningHour {
   open_time           String
   close_time          String
   enabled             Boolean @default(true)
-  slots               Int?
   service_uuid        String?
   created_at DateTime @default(now())
   updated_at DateTime @updatedAt
@@ -134,7 +133,8 @@ model Booking {
   city                String?
   address             String?
   area                String?
-  status_change_description        String? @default("")
+  provider_status_change_description        String? @default("")
+  client_status_change_description        String? @default("")
   meta                Json?
   created_at DateTime @default(now())
   updated_at DateTime @updatedAt

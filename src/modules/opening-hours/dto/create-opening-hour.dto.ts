@@ -16,11 +16,6 @@ export class CreateOpeningHourDto {
     enabled?: boolean;
 
     @IsOptional()
-    @IsInt()
-    @Min(1)
-    slots?: number;
-
-    @IsOptional()
     @IsString()
     service_uuid?: string;
 }

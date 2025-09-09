@@ -34,7 +34,6 @@ export class OpeningHoursService {
           open_time: createOpeningHourDto.open_time,
           close_time: createOpeningHourDto.close_time,
           enabled: createOpeningHourDto.enabled ?? true,
-          slots: createOpeningHourDto.slots,
           service_uuid: createOpeningHourDto.service_uuid,
         },
       });

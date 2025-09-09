@@ -638,9 +638,19 @@ export class BookingsService {
       throw new NotFoundException('Booking not found');
     }
 
+    let updateData: any = { status: updateBookingStatusDto.status };
+
+    if (booking.provider_uuid === account_uuid) {
+      updateData.provider_status_change_description = updateBookingStatusDto.provider_status_change_description;
+    }
+
+    if (booking.client_uuid === account_uuid) {
+      updateData.client_status_change_description = updateBookingStatusDto.client_status_change_description;
+    }
+
     const updatedBooking = await this.prisma.booking.update({
       where: { uuid },
-      data: { status: updateBookingStatusDto.status, status_change_description: updateBookingStatusDto.status_change_description },
+      data: updateData,
     });
 
     return updatedBooking;

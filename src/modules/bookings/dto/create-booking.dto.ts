@@ -107,5 +107,9 @@ export class UpdateBookingStatusDto {
 
     @IsOptional()
     @IsString()
-    status_change_description?: string;
+    provider_status_change_description?: string;
+
+    @IsOptional()
+    @IsString()
+    client_status_change_description?: string;
 }
