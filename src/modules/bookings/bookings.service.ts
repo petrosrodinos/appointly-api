@@ -331,12 +331,7 @@ export class BookingsService {
       search,
     } = query;
 
-    const where: any = {
-      OR: [
-        { provider_uuid: account_uuid },
-        { client_uuid: account_uuid },
-      ],
-    };
+    const where: any = {};
 
     if (status) {
       where.status = status;
@@ -377,17 +372,32 @@ export class BookingsService {
       where.time = { lte: time_to };
     }
 
+    const userAccessCondition = {
+      OR: [
+        { provider_uuid: account_uuid },
+        { client_uuid: account_uuid }
+      ]
+    };
+
     if (search) {
-      where.OR = [
-        ...where.OR,
-        { client_notes: { contains: search, mode: 'insensitive' } },
-        { provider_notes: { contains: search, mode: 'insensitive' } },
-        { client: { first_name: { contains: search, mode: 'insensitive' } } },
-        { client: { last_name: { contains: search, mode: 'insensitive' } } },
-        { client: { email: { contains: search, mode: 'insensitive' } } },
-        { client: { phone: { contains: search, mode: 'insensitive' } } },
-        { uuid: { contains: search, mode: 'insensitive' } },
+      const searchCondition = {
+        OR: [
+          { client_notes: { contains: search, mode: 'insensitive' } },
+          { provider_notes: { contains: search, mode: 'insensitive' } },
+          { client: { first_name: { contains: search, mode: 'insensitive' } } },
+          { client: { last_name: { contains: search, mode: 'insensitive' } } },
+          { client: { email: { contains: search, mode: 'insensitive' } } },
+          { client: { phone: { contains: search, mode: 'insensitive' } } },
+          { uuid: { contains: search, mode: 'insensitive' } },
+        ]
+      };
+
+      where.AND = [
+        userAccessCondition,
+        searchCondition
       ];
+    } else {
+      where.AND = [userAccessCondition];
     }
 
     const orderBy = query.order_direction === 'asc' ? 'asc' : 'desc';
@@ -397,7 +407,7 @@ export class BookingsService {
     if (orderByField === 'date_time') {
       orderByClause = [
         { date: orderBy },
-        { time: orderBy }
+        { start_time: orderBy }
       ];
     } else {
       orderByClause = { [orderByField]: orderBy };
