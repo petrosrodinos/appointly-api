@@ -17,6 +17,12 @@ export class BookingsService {
     try {
       const { service_uuid, client_uuid, date, start_time, ...bookingData } = createBookingDto;
 
+      const isPastDate = DateTime.fromFormat(date, 'yyyy-MM-dd').diff(DateTime.now(), 'days').days < 0;
+
+      if (isPastDate) {
+        throw new BadRequestException('Cannot create booking for past date');
+      }
+
       const service = await this.prisma.service.findUnique({
         where: { uuid: service_uuid, account_uuid: account_uuid },
       });
@@ -160,7 +166,13 @@ export class BookingsService {
 
   async createFromClient(createBookingDto: CreateBookingFromClientDto) {
     try {
-      const { service_uuid, date, start_time, ...bookingData } = createBookingDto;
+      const { service_uuid, date, start_time } = createBookingDto;
+
+      const isPastDate = DateTime.fromFormat(date, 'yyyy-MM-dd').diff(DateTime.now(), 'days').days < 0;
+
+      if (isPastDate) {
+        throw new BadRequestException('Cannot create booking for past date');
+      }
 
       const service = await this.prisma.service.findUnique({
         where: { uuid: service_uuid },
@@ -293,7 +305,6 @@ export class BookingsService {
 
       const booking = await this.prisma.booking.create({
         data: {
-          ...bookingData,
           date,
           start_time,
           end_time: end_time,
@@ -303,6 +314,12 @@ export class BookingsService {
           price: service.price,
           duration: service.duration,
           status: BookingStatuses.PENDING,
+          address: createBookingDto.address,
+          city: createBookingDto.city,
+          area: createBookingDto.area,
+          location_type: createBookingDto.location_type,
+          payment_type: createBookingDto.payment_type,
+          client_notes: createBookingDto.client_notes,
         }
       });
 
