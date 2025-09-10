@@ -64,6 +64,10 @@ export class CreateAccountDto {
     coordinates?: any;
 
     @IsOptional()
+    @IsString()
+    timezone?: string;
+
+    @IsOptional()
     @IsBoolean()
     active?: boolean;
 

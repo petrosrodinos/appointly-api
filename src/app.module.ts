@@ -14,6 +14,7 @@ import { OpeningHoursModule } from './modules/opening-hours/opening-hours.module
 import { ServicesModule } from './modules/services/services.module';
 import { BookingsModule } from './modules/bookings/bookings.module';
 import { CustomersModule } from './modules/customers/customers.module';
+import { GoogleMapsModule } from './modules/google-maps/google-maps.module';
 
 @Module({
   imports: [
@@ -30,7 +31,8 @@ import { CustomersModule } from './modules/customers/customers.module';
     OpeningHoursModule,
     ServicesModule,
     BookingsModule,
-    CustomersModule
+    CustomersModule,
+    GoogleMapsModule
   ],
   controllers: [AppController],
   providers: [AppService],

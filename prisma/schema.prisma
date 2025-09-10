@@ -53,6 +53,7 @@ model Account {
   area        String?
   zip_code        String?
   coordinates        Json?
+  timezone        String?
   active        Boolean @default(true)
   verified        Boolean @default(false)
   archived        Boolean @default(false)
@@ -135,6 +136,7 @@ model Booking {
   area                String?
   provider_status_change_description        String? @default("")
   client_status_change_description        String? @default("")
+  creator_type        AccountType @default(PROVIDER)
   meta                Json?
   created_at DateTime @default(now())
   updated_at DateTime @updatedAt

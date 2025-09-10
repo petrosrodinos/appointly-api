@@ -151,6 +151,7 @@ export class BookingsService {
           price: service.price,
           duration: service.duration,
           status: bookingData.status || BookingStatuses.PENDING,
+          creator_type: AccountTypes.PROVIDER,
         }
       });
 
@@ -320,6 +321,7 @@ export class BookingsService {
           location_type: createBookingDto.location_type,
           payment_type: createBookingDto.payment_type,
           client_notes: createBookingDto.client_notes,
+          creator_type: AccountTypes.CLIENT,
         }
       });
 
@@ -740,10 +742,11 @@ export class BookingsService {
 
       const existingBookings = await this.prisma.booking.findMany({
         where: {
-          service_uuid,
+          provider_uuid: service.account_uuid,
+          // service_uuid,
           date,
           status: {
-            in: ['PENDING', 'CONFIRMED', 'PENDING_PAYMENT', 'PENDING_APPROVAL']
+            in: [BookingStatuses.PENDING, BookingStatuses.CONFIRMED, BookingStatuses.PENDING_PAYMENT, BookingStatuses.PENDING_APPROVAL]
           }
         },
         select: {
