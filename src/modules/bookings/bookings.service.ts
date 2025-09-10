@@ -624,36 +624,68 @@ export class BookingsService {
   }
 
   async updateStatus(uuid: string, updateBookingStatusDto: UpdateBookingStatusDto, account_uuid: string) {
-    const booking = await this.prisma.booking.findUnique({
-      where: {
-        uuid,
-        OR: [
-          { provider_uuid: account_uuid },
-          { client_uuid: account_uuid },
-        ],
-      },
-    });
+    try {
+      const booking = await this.prisma.booking.findUnique({
+        where: {
+          uuid,
+          OR: [
+            { provider_uuid: account_uuid },
+            { client_uuid: account_uuid },
+          ],
+        },
+      });
 
-    if (!booking) {
-      throw new NotFoundException('Booking not found');
+      if (!booking) {
+        throw new NotFoundException('Booking not found');
+      }
+
+      let updateData: any = { status: updateBookingStatusDto.status, provider_status_change_description: updateBookingStatusDto.provider_status_change_description };
+
+
+      const updatedBooking = await this.prisma.booking.update({
+        where: { uuid },
+        data: updateData,
+      });
+
+      return updatedBooking;
+    } catch (error) {
+      throw new BadRequestException(error.message);
     }
+  }
 
-    let updateData: any = { status: updateBookingStatusDto.status };
 
-    if (booking.provider_uuid === account_uuid) {
-      updateData.provider_status_change_description = updateBookingStatusDto.provider_status_change_description;
+  async updateStatusClient(uuid: string, updateBookingStatusDto: UpdateBookingStatusDto) {
+
+    try {
+      const booking = await this.prisma.booking.findUnique({
+        where: {
+          uuid,
+        },
+      });
+
+      if (!booking) {
+        throw new NotFoundException('Booking not found');
+      }
+
+      if (updateBookingStatusDto.status != BookingStatuses.CANCELLED) {
+        throw new BadRequestException('Booking is not cancelled');
+      }
+
+      let updateData: any = {
+        status: updateBookingStatusDto.status,
+        client_status_change_description: updateBookingStatusDto.client_status_change_description,
+      };
+
+
+      const updatedBooking = await this.prisma.booking.update({
+        where: { uuid },
+        data: updateData,
+      });
+
+      return updatedBooking;
+    } catch (error) {
+      throw new BadRequestException(error.message);
     }
-
-    if (booking.client_uuid === account_uuid) {
-      updateData.client_status_change_description = updateBookingStatusDto.client_status_change_description;
-    }
-
-    const updatedBooking = await this.prisma.booking.update({
-      where: { uuid },
-      data: updateData,
-    });
-
-    return updatedBooking;
   }
 
 

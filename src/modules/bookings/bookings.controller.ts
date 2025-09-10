@@ -6,8 +6,6 @@ import { BookingQuerySchema, BookingQueryType } from './dto/booking-query.dto';
 import { CurrentUser } from '../../shared/decorators/current-user.decorator';
 import { ZodValidationPipe } from '../../shared/pipes/zod.validation.pipe';
 import { JwtGuard } from '@/shared/guards/jwt.guard';
-import { Roles } from '@/shared/decorators/roles.decorator';
-import { AuthRoles } from '../auth/interfaces/auth.interface';
 
 @Controller('bookings')
 export class BookingsController {
@@ -47,6 +45,12 @@ export class BookingsController {
   @UseGuards(JwtGuard)
   updateStatus(@Param('uuid') uuid: string, @Body() updateBookingStatusDto: UpdateBookingStatusDto, @CurrentUser('account_uuid') account_uuid: string) {
     return this.bookingsService.updateStatus(uuid, updateBookingStatusDto, account_uuid);
+  }
+
+  @Put(':uuid/client')
+  @UseGuards(JwtGuard)
+  updateStatusClient(@Param('uuid') uuid: string, @Body() updateBookingStatusDto: UpdateBookingStatusDto) {
+    return this.bookingsService.updateStatusClient(uuid, updateBookingStatusDto);
   }
 
   @Get('availability/:service_uuid')
