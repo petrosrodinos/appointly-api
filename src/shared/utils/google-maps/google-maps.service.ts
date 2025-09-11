@@ -21,8 +21,6 @@ export class GoogleMapsService {
             const res = await fetch(url);
             const data = await res.json();
 
-            console.log(data);
-
             return {
                 timeZoneId: data.timeZoneId, // e.g. "Europe/Athens"
                 timeZoneName: data.timeZoneName, // e.g. "Eastern European Summer Time"
