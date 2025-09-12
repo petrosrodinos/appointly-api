@@ -20,13 +20,6 @@ export class GcsConfig {
             const credentialsPath = this.configService.get('GCS_CREDENTIALS_PATH');
             const credentials = this.configService.get('GCS_CREDENTIALS');
 
-            console.log('projectId', {
-                projectId,
-                bucketName,
-                credentialsPath,
-                credentials
-            });
-
             if (!projectId || !bucketName) {
                 this.logger.error('GCS_PROJECT_ID and GCS_BUCKET_NAME are required');
                 return;

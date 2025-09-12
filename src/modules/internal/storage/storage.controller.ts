@@ -3,6 +3,7 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import { MulterFile } from '../../../shared/types/multer.types';
 import { GcsIntegrationService } from '@/integrations/storage/gcs/gcs.service';
 import { UploadImageRequest, DeleteImageRequest, ListImagesRequest } from '@/integrations/storage/gcs/gcs.interfaces';
+import { memoryStorage } from 'multer';
 
 @Controller('storage')
 export class StorageController {
@@ -11,18 +12,16 @@ export class StorageController {
     ) { }
 
     @Post('upload')
-    @UseInterceptors(FileInterceptor('file'))
+    @UseInterceptors(FileInterceptor('file', {
+        storage: memoryStorage(),
+    }))
     async uploadImage(
         @UploadedFile() file: MulterFile,
-        @Body('folder') folder?: string,
-        @Body('public') isPublic?: boolean
     ) {
         const request: UploadImageRequest = {
             file: file.buffer,
             filename: file.originalname,
             contentType: file.mimetype,
-            folder,
-            public: isPublic || false
         };
 
         return this.gcsService.uploadImage(request);
@@ -34,14 +33,12 @@ export class StorageController {
         @Body('filename') filename: string,
         @Body('contentType') contentType: string,
         @Body('folder') folder?: string,
-        @Body('public') isPublic?: boolean
     ) {
         return this.gcsService.uploadImageFromBase64(
             base64Data,
             filename,
             contentType,
             folder,
-            isPublic || false
         );
     }
 

@@ -65,7 +65,6 @@ export class GcsIntegrationService {
             filename,
             contentType,
             folder,
-            public: isPublic
         };
 
         return this.uploadImage(request);
@@ -81,4 +80,24 @@ export class GcsIntegrationService {
         const buffer = Buffer.from(base64Data, 'base64');
         return this.uploadImageFromBuffer(buffer, filename, contentType, folder, isPublic);
     }
+
+    public async uploadMultipleImages(requests: UploadImageRequest[]): Promise<UploadImageResponse[]> {
+        try {
+
+            const uploadPromises = requests.map((request, index) =>
+                this.uploadImage(request).catch(error => {
+                    this.logger.error(`Failed to upload image ${index + 1} (${request.filename}):`, error);
+                    throw new Error(`Failed to upload image ${request.filename}: ${error.message}`);
+                })
+            );
+
+            const results = await Promise.all(uploadPromises);
+
+            return results;
+        } catch (error) {
+            this.logger.error('Upload multiple images error:', error.message);
+            throw new Error(`Failed to upload multiple images: ${error.message}`);
+        }
+    }
+
 }

@@ -3,7 +3,7 @@ export interface UploadImageRequest {
     filename: string;
     contentType: string;
     folder?: string;
-    public?: boolean;
+    bucket?: string;
 }
 
 export interface UploadImageResponse {

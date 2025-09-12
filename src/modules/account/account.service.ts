@@ -24,10 +24,11 @@ export class AccountService {
         throw new ConflictException('Account of this type already exists for this user');
       }
 
+      const { logo, banner, ...accountData } = createAccountDto;
       await this.prisma.account.create({
         data: {
-          ...createAccountDto,
-          user_uuid: user_uuid,
+          ...accountData,
+          user_uuid,
         },
       });
 
@@ -135,9 +136,13 @@ export class AccountService {
         throw new NotFoundException('Account not found');
       }
 
+      const { logo, banner, ...accountData } = updateAccountDto;
+
       const account = await this.prisma.account.update({
         where: { uuid, user_uuid },
-        data: updateAccountDto,
+        data: {
+          ...accountData,
+        },
       });
 
       return account;

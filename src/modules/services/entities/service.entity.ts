@@ -1,4 +1,4 @@
-import { Account, LocationType, PaymentType } from 'generated/prisma';
+import { Account, LocationType, PaymentType, Document } from 'generated/prisma';
 
 export class Service {
     id: number;
@@ -16,6 +16,7 @@ export class Service {
     created_at: Date;
     updated_at: Date;
     account?: Account;
+    images?: Document[];
 }
 
 export class PaginatedServicesResponse {

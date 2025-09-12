@@ -1,0 +1,125 @@
+import { BadRequestException, Injectable } from '@nestjs/common';
+import { CreateDocumentDto, CreateDocumentsDto } from './dto/create-document.dto';
+import { UpdateDocumentDto } from './dto/update-document.dto';
+import { GcsIntegrationService } from '@/integrations/storage/gcs/gcs.service';
+import { PrismaService } from '@/core/databases/prisma/prisma.service';
+import { UploadImageRequest, UploadImageResponse } from '@/integrations/storage/gcs/gcs.interfaces';
+
+@Injectable()
+export class DocumentsService {
+
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly gcsService: GcsIntegrationService
+  ) { }
+
+
+  async create(createDocumentDto: CreateDocumentDto): Promise<UploadImageResponse> {
+
+    try {
+      const request: UploadImageRequest = {
+        file: createDocumentDto.file.buffer,
+        filename: createDocumentDto.file.originalname,
+        contentType: createDocumentDto.file.mimetype,
+      };
+
+      const imageData = await this.gcsService.uploadImage(request);
+
+      const document = await this.prisma.document.create({
+        data: {
+          filename: imageData.filename,
+          url: imageData.url,
+          mimetype: imageData.contentType,
+          size: imageData.size,
+          path: imageData.path,
+          account_uuid: createDocumentDto.account_uuid,
+          service_uuid: createDocumentDto.service_uuid,
+        },
+      });
+
+      return imageData;
+    } catch (error) {
+      throw new BadRequestException('Failed to create document');
+    }
+  }
+
+  async createMultiple(createDocumentsDto: CreateDocumentsDto): Promise<UploadImageResponse[]> {
+
+    try {
+
+      const requests: UploadImageRequest[] = createDocumentsDto.files.map((file) => ({
+        file: file.buffer,
+        filename: file.originalname,
+        contentType: file.mimetype,
+      }));
+
+      const imageData = await this.gcsService.uploadMultipleImages(requests);
+
+      await this.prisma.document.createMany({
+        data: imageData.map((image) => ({
+          filename: image.filename,
+          url: image.url,
+          mimetype: image.contentType,
+          size: image.size,
+          path: image.path,
+          account_uuid: createDocumentsDto.account_uuid,
+          service_uuid: createDocumentsDto.service_uuid,
+        })),
+      });
+
+      return imageData;
+    } catch (error) {
+      throw new BadRequestException('Failed to create documents');
+    }
+  }
+
+  async findAll() {
+    try {
+      const documents = await this.prisma.document.findMany();
+      return documents;
+    } catch (error) {
+      throw new BadRequestException('Failed to fetch documents');
+    }
+  }
+
+  async findOne(uuid: string) {
+    try {
+      const document = await this.prisma.document.findUnique({
+        where: { uuid },
+      });
+      return document;
+    } catch (error) {
+      throw new BadRequestException('Failed to fetch document');
+    }
+  }
+
+  async update(uuid: string, account_uuid: string, updateDocumentDto: UpdateDocumentDto) {
+    try {
+      const document = await this.prisma.document.update({
+        where: { uuid, account_uuid },
+        data: updateDocumentDto,
+      });
+      return document;
+    } catch (error) {
+      throw new BadRequestException('Failed to update document');
+    }
+  }
+
+  async remove(uuid: string, account_uuid: string) {
+    try {
+
+      const document = await this.prisma.document.delete({
+        where: { uuid, account_uuid },
+      });
+
+      await this.gcsService.deleteImage({
+        filename: document.filename,
+        folder: document.path,
+      });
+
+      return document;
+    } catch (error) {
+      throw new BadRequestException('Failed to delete document');
+    }
+  }
+}

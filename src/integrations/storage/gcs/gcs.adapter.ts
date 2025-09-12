@@ -22,7 +22,7 @@ export class GcsAdapter {
         try {
 
             const storage = this.gcsConfig.getStorageClient();
-            const bucketName = this.gcsConfig.getBucketName();
+            const bucketName = request.bucket || this.gcsConfig.getBucketName();
             const bucket = storage.bucket(bucketName);
 
             const folder = request.folder || this.folder;

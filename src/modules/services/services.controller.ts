@@ -1,4 +1,5 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, Query, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, Query, UseGuards, UseInterceptors, UploadedFiles } from '@nestjs/common';
+import { FilesInterceptor } from '@nestjs/platform-express';
 import { ServicesService } from './services.service';
 import { CreateServiceDto } from './dto/create-service.dto';
 import { UpdateServiceDto } from './dto/update-service.dto';
@@ -6,6 +7,7 @@ import { CurrentUser } from '@/shared/decorators/current-user.decorator';
 import { ZodValidationPipe } from '@/shared/pipes/zod.validation.pipe';
 import { ServicesQuerySchema, ServicesQueryType } from './dto/services-query.schema';
 import { JwtGuard } from '@/shared/guards/jwt.guard';
+import { memoryStorage } from 'multer';
 
 @Controller('services')
 export class ServicesController {
@@ -44,5 +46,31 @@ export class ServicesController {
   @UseGuards(JwtGuard)
   remove(@Param('uuid') uuid: string, @CurrentUser('account_uuid') account_uuid: string) {
     return this.servicesService.remove(uuid, account_uuid);
+  }
+
+  @Post(':service_uuid/images')
+  @UseGuards(JwtGuard)
+  @UseInterceptors(FilesInterceptor('images', 10, {
+    storage: memoryStorage(),
+    fileFilter: (req, file, callback) => {
+      if (!file.mimetype.match(/\/(jpg|jpeg|png|gif|webp)$/)) {
+        return callback(new Error('Only image files are allowed!'), false);
+      }
+      callback(null, true);
+    },
+  }))
+  uploadImages(
+    @CurrentUser('account_uuid') account_uuid: string,
+    @Param('service_uuid') service_uuid: string,
+    @UploadedFiles() files: Express.Multer.File[]
+  ) {
+    return this.servicesService.uploadImages(service_uuid, account_uuid, files);
+  }
+
+
+  @Delete(':service_uuid/images/:image_uuid')
+  @UseGuards(JwtGuard)
+  deleteImage(@CurrentUser('account_uuid') account_uuid: string, @Param('image_uuid') image_uuid: string) {
+    return this.servicesService.deleteImage(account_uuid, image_uuid);
   }
 }
