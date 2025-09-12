@@ -1,6 +1,6 @@
 import { Controller, Get, Post, Body, Patch, Param, Delete, Query, UseGuards, Put } from '@nestjs/common';
 import { BookingsService } from './bookings.service';
-import { CreateBookingFromClientDto, CreateBookingFromProviderDto, UpdateBookingStatusDto } from './dto/create-booking.dto';
+import { CreateBookingFromClientDto, CreateBookingFromProviderDto, UpdateBookingClientDto, UpdateBookingStatusDto } from './dto/create-booking.dto';
 import { UpdateBookingDto } from './dto/update-booking.dto';
 import { BookingQuerySchema, BookingQueryType } from './dto/booking-query.dto';
 import { CurrentUser } from '../../shared/decorators/current-user.decorator';
@@ -49,8 +49,8 @@ export class BookingsController {
 
   @Put(':uuid/client')
   @UseGuards(JwtGuard)
-  updateStatusClient(@Param('uuid') uuid: string, @Body() updateBookingStatusDto: UpdateBookingStatusDto) {
-    return this.bookingsService.updateStatusClient(uuid, updateBookingStatusDto);
+  updateBookingClient(@Param('uuid') uuid: string, @Body() updateBookingClientDto: UpdateBookingClientDto) {
+    return this.bookingsService.updateBookingClient(uuid, updateBookingClientDto);
   }
 
   @Get('availability/:service_uuid')

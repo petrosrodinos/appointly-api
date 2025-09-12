@@ -109,6 +109,17 @@ export class UpdateBookingStatusDto {
     @IsString()
     provider_status_change_description?: string;
 
+
+}
+
+export class UpdateBookingClientDto {
+    @IsOptional()
+    @IsString()
+    client_notes?: string;
+
+    @IsEnum(BookingStatuses)
+    status: BookingStatus;
+
     @IsOptional()
     @IsString()
     client_status_change_description?: string;

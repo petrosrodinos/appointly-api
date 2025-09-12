@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException, ForbiddenException, BadRequestException, ConflictException } from '@nestjs/common';
 import { PrismaService } from '../../core/databases/prisma/prisma.service';
-import { CreateBookingFromClientDto, CreateBookingFromProviderDto, UpdateBookingStatusDto } from './dto/create-booking.dto';
+import { CreateBookingFromClientDto, CreateBookingFromProviderDto, UpdateBookingClientDto, UpdateBookingStatusDto } from './dto/create-booking.dto';
 import { UpdateBookingDto } from './dto/update-booking.dto';
 import { BookingQueryType } from './dto/booking-query.dto';
 import { BookingStatuses } from './interfaces/booking.interface';
@@ -656,7 +656,7 @@ export class BookingsService {
   }
 
 
-  async updateStatusClient(uuid: string, updateBookingStatusDto: UpdateBookingStatusDto) {
+  async updateBookingClient(uuid: string, updateBookingClientDto: UpdateBookingClientDto) {
 
     try {
       const booking = await this.prisma.booking.findUnique({
@@ -669,13 +669,14 @@ export class BookingsService {
         throw new NotFoundException('Booking not found');
       }
 
-      if (updateBookingStatusDto.status != BookingStatuses.CANCELLED) {
+      if (updateBookingClientDto.status != booking.status && updateBookingClientDto.status != BookingStatuses.CANCELLED) {
         throw new BadRequestException('Booking is not cancelled');
       }
 
       let updateData: any = {
-        status: updateBookingStatusDto.status,
-        client_status_change_description: updateBookingStatusDto.client_status_change_description,
+        status: updateBookingClientDto.status,
+        client_status_change_description: updateBookingClientDto.client_status_change_description,
+        client_notes: updateBookingClientDto.client_notes,
       };
 
 
