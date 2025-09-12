@@ -12,6 +12,7 @@ import { GcsConfig } from './gcs.config';
 @Injectable()
 export class GcsAdapter {
     private readonly logger = new Logger(GcsAdapter.name);
+    private readonly folder = 'documents';
 
     constructor(
         private gcsConfig: GcsConfig,
@@ -19,11 +20,12 @@ export class GcsAdapter {
 
     public async uploadImage(request: UploadImageRequest): Promise<UploadImageResponse> {
         try {
+
             const storage = this.gcsConfig.getStorageClient();
             const bucketName = this.gcsConfig.getBucketName();
             const bucket = storage.bucket(bucketName);
 
-            const folder = request.folder || 'images';
+            const folder = request.folder || this.folder;
             const filename = `${folder}/${Date.now()}-${request.filename}`;
 
             const file = bucket.file(filename);
@@ -32,7 +34,7 @@ export class GcsAdapter {
                 metadata: {
                     contentType: request.contentType,
                 },
-                public: request.public || false,
+                // public: request.public || false,
             });
 
             return new Promise((resolve, reject) => {
@@ -43,9 +45,9 @@ export class GcsAdapter {
 
                 stream.on('finish', async () => {
                     try {
-                        if (request.public) {
-                            await file.makePublic();
-                        }
+                        // if (request.public) {
+                        //     await file.makePublic();
+                        // }
 
                         const [metadata] = await file.getMetadata();
                         const url = `https://storage.googleapis.com/${bucketName}/${filename}`;
@@ -78,10 +80,7 @@ export class GcsAdapter {
             const bucketName = this.gcsConfig.getBucketName();
             const bucket = storage.bucket(bucketName);
 
-            const folder = request.folder || 'images';
-            const filename = `${folder}/${request.filename}`;
-
-            const file = bucket.file(filename);
+            const file = bucket.file(request.filename);
             await file.delete();
 
             return {
@@ -100,7 +99,7 @@ export class GcsAdapter {
             const bucketName = this.gcsConfig.getBucketName();
             const bucket = storage.bucket(bucketName);
 
-            const folder = request.folder || 'images';
+            const folder = request.folder || this.folder;
             const prefix = request.prefix ? `${folder}/${request.prefix}` : `${folder}/`;
             const maxResults = request.maxResults || 100;
 
@@ -140,7 +139,7 @@ export class GcsAdapter {
             const bucketName = this.gcsConfig.getBucketName();
             const bucket = storage.bucket(bucketName);
 
-            const folderPath = folder || 'images';
+            const folderPath = folder || this.folder;
             const fullPath = `${folderPath}/${filename}`;
 
             const file = bucket.file(fullPath);

@@ -14,35 +14,46 @@ export class GcsConfig {
     }
 
     private initGcs() {
-        const projectId = this.configService.get('GCS_PROJECT_ID');
-        const bucketName = this.configService.get('GCS_BUCKET_NAME');
-        const credentialsPath = this.configService.get('GCS_CREDENTIALS_PATH');
-        const credentials = this.configService.get('GCS_CREDENTIALS');
+        try {
+            const projectId = this.configService.get('GCS_PROJECT_ID');
+            const bucketName = this.configService.get('GCS_BUCKET_NAME');
+            const credentialsPath = this.configService.get('GCS_CREDENTIALS_PATH');
+            const credentials = this.configService.get('GCS_CREDENTIALS');
 
-        if (!projectId || !bucketName) {
-            this.logger.error('GCS_PROJECT_ID and GCS_BUCKET_NAME are required');
-            return;
+            console.log('projectId', {
+                projectId,
+                bucketName,
+                credentialsPath,
+                credentials
+            });
+
+            if (!projectId || !bucketName) {
+                this.logger.error('GCS_PROJECT_ID and GCS_BUCKET_NAME are required');
+                return;
+            }
+
+            this.config = {
+                project_id: projectId,
+                bucket_name: bucketName,
+                credentials_path: credentialsPath,
+                credentials: credentials ? JSON.parse(credentials) : undefined
+            };
+
+            const storageOptions: any = {
+                projectId: this.config.project_id
+            };
+
+            if (this.config.credentials_path) {
+                storageOptions.keyFilename = this.config.credentials_path;
+            } else if (this.config.credentials) {
+                storageOptions.credentials = this.config.credentials;
+            }
+
+            this.storageClient = new Storage(storageOptions);
+            this.logger.debug('Google Cloud Storage initialized');
+        } catch (error) {
+            this.logger.error('Error initializing Google Cloud Storage', error);
         }
-
-        this.config = {
-            project_id: projectId,
-            bucket_name: bucketName,
-            credentials_path: credentialsPath,
-            credentials: credentials ? JSON.parse(credentials) : undefined
-        };
-
-        const storageOptions: any = {
-            projectId: this.config.project_id
-        };
-
-        if (this.config.credentials_path) {
-            storageOptions.keyFilename = this.config.credentials_path;
-        } else if (this.config.credentials) {
-            storageOptions.credentials = this.config.credentials;
-        }
-
-        this.storageClient = new Storage(storageOptions);
-        this.logger.debug('Google Cloud Storage initialized');
     }
 
     getStorageClient(): Storage {
