@@ -5,6 +5,7 @@ import { PrismaService } from '@/core/databases/prisma/prisma.service';
 import { Service, PaginatedServicesResponse } from './entities/service.entity';
 import { ServicesQueryType } from './dto/services-query.schema';
 import { DocumentsService } from '../documents/documents.service';
+import { UploadImageResponse } from '@/integrations/storage/gcs/gcs.interfaces';
 
 @Injectable()
 export class ServicesService {
@@ -202,7 +203,7 @@ export class ServicesService {
     return updatedService;
   }
 
-  async uploadImages(service_uuid: string, account_uuid: string, files: Express.Multer.File[]): Promise<any> {
+  async uploadImages(service_uuid: string, account_uuid: string, files: Express.Multer.File[]): Promise<UploadImageResponse[]> {
     try {
       const service = await this.prisma.service.findUnique({
         where: { uuid: service_uuid, account_uuid },

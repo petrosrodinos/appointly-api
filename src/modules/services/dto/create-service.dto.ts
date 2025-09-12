@@ -12,10 +12,9 @@ export class CreateServiceDto {
     @Min(0)
     price: number;
 
-    @IsOptional()
     @IsNumber()
     @Min(1)
-    slots?: number;
+    slots: number;
 
     @IsNumber()
     @Min(1)
