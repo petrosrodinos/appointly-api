@@ -60,8 +60,8 @@ model Account {
   created_at DateTime @default(now())
   updated_at DateTime @updatedAt
 
-  logo   Document? @relation("logo", fields: [logo_uuid], references: [uuid])
-  banner   Document? @relation("banner", fields: [banner_uuid], references: [uuid])
+  logo   Document? @relation("logo", fields: [logo_uuid], references: [uuid], onDelete: Cascade)
+  banner   Document? @relation("banner", fields: [banner_uuid], references: [uuid], onDelete: Cascade)
   user User @relation(fields: [user_uuid], references: [uuid], onDelete: Cascade)
   oppening_hours OpeningHour[]
   services Service[]

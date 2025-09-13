@@ -5,10 +5,14 @@ import { PrismaService } from '@/core/databases/prisma/prisma.service';
 import { AccountQueryType } from './dto/account-query.schema';
 import { AuthResponse } from '../auth/entities/auth-response.entity';
 import { CreateJwtService } from '@/shared/utils/jwt/jwt.service';
+import { DocumentsService } from '../documents/documents.service';
 
 @Injectable()
 export class AccountService {
-  constructor(private readonly prisma: PrismaService, private readonly jwtService: CreateJwtService) { }
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly documentsService: DocumentsService,
+    private readonly jwtService: CreateJwtService) { }
 
   async create(user_uuid: string, createAccountDto: CreateAccountDto): Promise<AuthResponse> {
     try {
@@ -108,12 +112,14 @@ export class AccountService {
       const accounts = await this.prisma.account.findMany({
         where: { user_uuid, ...query },
         include: {
+          logo: true,
+          banner: true,
           user: {
             select: {
               id: true,
               uuid: true,
               email: true,
-              role: true
+              role: true,
             }
           },
         },
@@ -152,6 +158,112 @@ export class AccountService {
       }
       throw new BadRequestException('Failed to update account');
     }
+  }
+
+  async addLogo(account_uuid: string, file: Express.Multer.File) {
+    try {
+
+      const accountWithLogo = await this.prisma.account.findUnique({
+        where: { uuid: account_uuid },
+        select: { logo_uuid: true },
+      });
+
+      if (accountWithLogo.logo_uuid) {
+        await this.documentsService.remove(accountWithLogo.logo_uuid, account_uuid);
+      }
+
+      const document = await this.documentsService.create({
+        file,
+        account_uuid,
+      });
+
+      const updatedAccount = await this.prisma.account.update({
+        where: { uuid: account_uuid },
+        data: { logo_uuid: document.uuid },
+      });
+
+      return updatedAccount;
+    } catch (error) {
+
+      throw new BadRequestException('Failed to add logo');
+    }
+  }
+
+  async addBanner(account_uuid: string, file: Express.Multer.File) {
+    try {
+
+      const accountWithBanner = await this.prisma.account.findUnique({
+        where: { uuid: account_uuid },
+        select: { banner_uuid: true },
+      });
+
+      if (accountWithBanner.banner_uuid) {
+        await this.documentsService.remove(accountWithBanner.banner_uuid, account_uuid);
+      }
+
+      const document = await this.documentsService.create({
+        file,
+        account_uuid,
+      });
+
+      const updatedAccount = await this.prisma.account.update({
+        where: { uuid: account_uuid },
+        data: { banner_uuid: document.uuid },
+      });
+
+      return updatedAccount;
+    } catch (error) {
+
+      throw new BadRequestException('Failed to add banner');
+    }
+  }
+
+  async removeLogo(account_uuid: string) {
+
+    try {
+
+      const accountWithLogo = await this.prisma.account.findUnique({
+        where: { uuid: account_uuid },
+        select: { logo_uuid: true },
+      });
+
+      await this.documentsService.remove(accountWithLogo.logo_uuid, account_uuid);
+
+      const updatedAccount = await this.prisma.account.update({
+        where: { uuid: account_uuid },
+        data: { logo_uuid: null },
+      });
+
+      return updatedAccount;
+    } catch (error) {
+
+      throw new BadRequestException('Failed to remove logo');
+    }
+  }
+
+
+  async removeBanner(account_uuid: string) {
+
+    try {
+
+      const accountWithBanner = await this.prisma.account.findUnique({
+        where: { uuid: account_uuid },
+        select: { banner_uuid: true },
+      });
+
+      await this.documentsService.remove(accountWithBanner.banner_uuid, account_uuid);
+
+      const updatedAccount = await this.prisma.account.update({
+        where: { uuid: account_uuid },
+        data: { banner_uuid: null },
+      });
+
+      return updatedAccount;
+    } catch (error) {
+
+      throw new BadRequestException('Failed to remove logo');
+    }
+
   }
 
   async remove(uuid: string) {

@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Query } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Query, UseInterceptors, UploadedFile } from '@nestjs/common';
 import { AccountService } from './account.service';
 import { CreateAccountDto } from './dto/create-account.dto';
 import { UpdateAccountDto } from './dto/update-account.dto';
@@ -8,6 +8,8 @@ import { Roles } from '@/shared/decorators/roles.decorator';
 import { AuthRoles } from '../auth/interfaces/auth.interface';
 import { ZodValidationPipe } from '@/shared/pipes/zod.validation.pipe';
 import { AccountQuerySchema, AccountQueryType } from './dto/account-query.schema';
+import { memoryStorage } from 'multer';
+import { FileInterceptor } from '@nestjs/platform-express';
 
 @Controller('accounts')
 export class AccountController {
@@ -36,17 +38,48 @@ export class AccountController {
     return this.accountService.findOne(uuid);
   }
 
+  @Patch('logo')
+  @UseGuards(JwtGuard)
+  @UseInterceptors(FileInterceptor('logo', {
+    storage: memoryStorage(),
+  }))
+  addLogo(@CurrentUser('account_uuid') account_uuid: string, @UploadedFile() file: Express.Multer.File) {
+    return this.accountService.addLogo(account_uuid, file);
+  }
+
+  @Patch('banner')
+  @UseGuards(JwtGuard)
+  @UseInterceptors(FileInterceptor('banner', {
+    storage: memoryStorage(),
+  }))
+  addBanner(@CurrentUser('account_uuid') account_uuid: string, @UploadedFile() file: Express.Multer.File) {
+    return this.accountService.addBanner(account_uuid, file);
+  }
+
   @Patch(':uuid')
   @UseGuards(JwtGuard)
   update(@Param('uuid') uuid: string, @CurrentUser('uuid') user_uuid: string, @Body() updateAccountDto: UpdateAccountDto) {
     return this.accountService.update(uuid, user_uuid, updateAccountDto);
   }
 
+
+  @Delete('logo')
+  @UseGuards(JwtGuard)
+  removeLogo(@CurrentUser('account_uuid') account_uuid: string) {
+    return this.accountService.removeLogo(account_uuid);
+  }
+
+  @Delete('banner')
+  @UseGuards(JwtGuard)
+  removeBanner(@CurrentUser('account_uuid') account_uuid: string) {
+    return this.accountService.removeBanner(account_uuid);
+  }
+
   @Patch(':uuid/archive')
   @UseGuards(JwtGuard)
   @Roles(AuthRoles.ADMIN)
-  archive(@Param('uuid') uuid: string) {
-    return this.accountService.archive(uuid);
+  archive(@CurrentUser('uuid') user_uuid: string) {
+    return this.accountService.archive(user_uuid);
   }
 
   @Patch(':uuid/verify')

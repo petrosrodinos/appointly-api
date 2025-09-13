@@ -4,6 +4,7 @@ import { UpdateDocumentDto } from './dto/update-document.dto';
 import { GcsIntegrationService } from '@/integrations/storage/gcs/gcs.service';
 import { PrismaService } from '@/core/databases/prisma/prisma.service';
 import { UploadImageRequest, UploadImageResponse } from '@/integrations/storage/gcs/gcs.interfaces';
+import { Document } from 'generated/prisma';
 
 @Injectable()
 export class DocumentsService {
@@ -14,7 +15,7 @@ export class DocumentsService {
   ) { }
 
 
-  async create(createDocumentDto: CreateDocumentDto): Promise<UploadImageResponse> {
+  async create(createDocumentDto: CreateDocumentDto): Promise<Document> {
 
     try {
       const request: UploadImageRequest = {
@@ -37,7 +38,7 @@ export class DocumentsService {
         },
       });
 
-      return imageData;
+      return document;
     } catch (error) {
       throw new BadRequestException('Failed to create document');
     }

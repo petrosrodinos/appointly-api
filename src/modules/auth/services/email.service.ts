@@ -64,7 +64,12 @@ export class EmailAuthService {
                     email: dto.email,
                 },
                 include: {
-                    accounts: true,
+                    accounts: {
+                        include: {
+                            logo: true,
+                            banner: true,
+                        },
+                    },
                 }
             });
 
