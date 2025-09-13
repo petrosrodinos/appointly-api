@@ -88,10 +88,15 @@ export class AccountService {
     }
   }
 
+
   async findOne(uuid: string) {
     try {
-      const account = await this.prisma.account.findUnique({
+      const account = await this.prisma.account.findFirst({
         where: { uuid },
+        include: {
+          logo: true,
+          banner: true,
+        },
       });
 
       if (!account) {
@@ -100,6 +105,7 @@ export class AccountService {
 
       return account;
     } catch (error) {
+      console.log(error);
       if (error instanceof NotFoundException) {
         throw error;
       }
@@ -107,7 +113,7 @@ export class AccountService {
     }
   }
 
-  async findByUserUuid(user_uuid: string, query: AccountQueryType) {
+  async getUserAccounts(user_uuid: string, query: AccountQueryType) {
     try {
       const accounts = await this.prisma.account.findMany({
         where: { user_uuid, ...query },

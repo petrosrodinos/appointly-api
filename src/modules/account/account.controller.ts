@@ -27,13 +27,21 @@ export class AccountController {
     return this.accountService.findAll(query);
   }
 
-  @Get('user')
+  @Get('current')
   @UseGuards(JwtGuard)
-  findByUserUuid(@CurrentUser('uuid') user_uuid: string, @Query(new ZodValidationPipe(AccountQuerySchema)) query: AccountQueryType) {
-    return this.accountService.findByUserUuid(user_uuid, query);
+  getCurrentAccount(@CurrentUser('account_uuid') account_uuid: string) {
+    return this.accountService.findOne(account_uuid);
   }
 
+  @Get('user')
+  @UseGuards(JwtGuard)
+  getUserAccounts(@CurrentUser('uuid') user_uuid: string, @Query(new ZodValidationPipe(AccountQuerySchema)) query: AccountQueryType) {
+    return this.accountService.getUserAccounts(user_uuid, query);
+  }
+
+
   @Get(':uuid')
+  @UseGuards(JwtGuard)
   findOne(@Param('uuid') uuid: string) {
     return this.accountService.findOne(uuid);
   }
