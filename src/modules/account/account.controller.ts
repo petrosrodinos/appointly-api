@@ -24,7 +24,7 @@ export class AccountController {
 
   @Get()
   @UseGuards(JwtGuard)
-  @Roles(AuthRoles.ADMIN)
+  // @Roles(AuthRoles.ADMIN)
   findAll(@Query(new ZodValidationPipe(AccountQuerySchema)) query: AccountQueryType) {
     return this.accountService.findAll(query);
   }

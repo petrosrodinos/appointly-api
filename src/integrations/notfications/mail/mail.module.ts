@@ -3,6 +3,8 @@ import { ConfigModule } from '@nestjs/config';
 import { SendGridAdapter } from './sendgrid/sendgrid.adapter';
 import { MailIntegrationService } from './mail.service';
 import { SendgridConfig } from './sendgrid/sendgrid.config';
+import { TemplateService } from './services/template.service';
+import { BookingEmailService } from './services/booking-email.service';
 
 @Module({
     imports: [ConfigModule],
@@ -10,8 +12,10 @@ import { SendgridConfig } from './sendgrid/sendgrid.config';
         MailIntegrationService,
         SendGridAdapter,
         SendgridConfig,
+        TemplateService,
+        BookingEmailService,
         Logger
     ],
-    exports: [MailIntegrationService, SendGridAdapter],
+    exports: [MailIntegrationService, SendGridAdapter, BookingEmailService],
 })
 export class MailIntegrationModule { }
