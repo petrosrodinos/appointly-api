@@ -7,7 +7,7 @@ import { CreateJwtService } from '@/shared/utils/jwt/jwt.service';
 import { AuthRoles } from '../interfaces/auth.interface';
 import { WaitlistDto } from '../dto/waitlist.dto';
 import { MailIntegrationService } from '@/integrations/notfications/mail/mail.service';
-import { EmailConfig } from '@/shared/constants/email';
+import { EmailConfig } from '@/shared/constants/email/email';
 
 @Injectable()
 export class EmailAuthService {
@@ -123,7 +123,7 @@ export class EmailAuthService {
 
             await this.mailService.sendEmail({
                 to: dto.email,
-                from: EmailConfig.email_addresses.alert,
+                from: EmailConfig.email_addresses.confirmation,
                 subject: EmailConfig.templates.waitlist.subject,
                 template_id: EmailConfig.templates.waitlist.template_id,
             });

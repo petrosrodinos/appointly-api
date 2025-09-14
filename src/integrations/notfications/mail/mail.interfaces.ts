@@ -28,7 +28,7 @@ export interface AddRecipientsToList {
 
 export interface EmailFromAddress {
     verification: string;
-    alert: string;
+    confirmation: string;
 }
 
 export interface GetListRecipients {

@@ -1,7 +1,7 @@
 import { Injectable, Logger } from "@nestjs/common";
 import { CreateContact, CreateEmail, EmailFromAddress } from "../mail.interfaces";
 import { SendgridConfig } from "./sendgrid.config";
-import { EmailConfig } from "src/shared/constants/email";
+import { EmailConfig } from "@/shared/constants/email/email";
 
 @Injectable()
 export class SendGridAdapter {
@@ -22,7 +22,7 @@ export class SendGridAdapter {
         try {
             const msg = {
                 to: create_email.to,
-                from: create_email.from || this.emailFromAddresses.alert,
+                from: create_email.from || this.emailFromAddresses.confirmation,
                 subject: create_email.subject,
                 text: create_email.text,
                 html: create_email.html,
