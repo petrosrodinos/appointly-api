@@ -6,6 +6,7 @@ import { AccountQueryType } from './dto/account-query.schema';
 import { AuthResponse } from '../auth/entities/auth-response.entity';
 import { CreateJwtService } from '@/shared/utils/jwt/jwt.service';
 import { DocumentsService } from '../documents/documents.service';
+import { groupBy } from 'lodash';
 
 @Injectable()
 export class AccountService {
@@ -58,6 +59,7 @@ export class AccountService {
     }
   }
 
+
   async findAll(query: AccountQueryType) {
     try {
       let where: any = {};
@@ -105,7 +107,43 @@ export class AccountService {
 
       return account;
     } catch (error) {
-      console.log(error);
+      console.log("error", error);
+      if (error instanceof NotFoundException) {
+        throw error;
+      }
+      throw new BadRequestException('Failed to fetch account');
+    }
+  }
+
+
+  async findProvider(uuid: string) {
+    try {
+      const account = await this.prisma.account.findFirst({
+        where: { uuid },
+        include: {
+          services: {
+            include: {
+              images: true,
+            }
+          },
+          oppening_hours: true,
+          logo: true,
+          banner: true,
+        },
+      });
+
+      if (!account) {
+        throw new NotFoundException('Account not found');
+      }
+
+      if (account.oppening_hours?.length) {
+        (account as any).oppening_hours = groupBy(account.oppening_hours, 'day');
+      }
+
+
+      return account;
+    } catch (error) {
+      console.log("error", error);
       if (error instanceof NotFoundException) {
         throw error;
       }

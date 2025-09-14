@@ -10,6 +10,7 @@ import { ZodValidationPipe } from '@/shared/pipes/zod.validation.pipe';
 import { AccountQuerySchema, AccountQueryType } from './dto/account-query.schema';
 import { memoryStorage } from 'multer';
 import { FileInterceptor } from '@nestjs/platform-express';
+import { AccountTypes } from './interfaces/account.interface';
 
 @Controller('accounts')
 export class AccountController {
@@ -23,7 +24,18 @@ export class AccountController {
 
   @Get()
   @UseGuards(JwtGuard)
+  @Roles(AuthRoles.ADMIN)
   findAll(@Query(new ZodValidationPipe(AccountQuerySchema)) query: AccountQueryType) {
+    return this.accountService.findAll(query);
+  }
+
+  @Get('providers')
+  findProviders(@Query(new ZodValidationPipe(AccountQuerySchema)) query: AccountQueryType) {
+
+    query.account_type = AccountTypes.PROVIDER;
+    query.active = true;
+    query.archived = false;
+
     return this.accountService.findAll(query);
   }
 
@@ -33,18 +45,23 @@ export class AccountController {
     return this.accountService.findOne(account_uuid);
   }
 
+
   @Get('user')
   @UseGuards(JwtGuard)
   getUserAccounts(@CurrentUser('uuid') user_uuid: string, @Query(new ZodValidationPipe(AccountQuerySchema)) query: AccountQueryType) {
     return this.accountService.getUserAccounts(user_uuid, query);
   }
 
-
   @Get(':uuid')
-  @UseGuards(JwtGuard)
   findOne(@Param('uuid') uuid: string) {
     return this.accountService.findOne(uuid);
   }
+
+  @Get('providers/:uuid')
+  findProvider(@Param('uuid') uuid: string) {
+    return this.accountService.findProvider(uuid);
+  }
+
 
   @Patch('logo')
   @UseGuards(JwtGuard)

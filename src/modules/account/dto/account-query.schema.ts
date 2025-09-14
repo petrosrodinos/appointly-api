@@ -11,9 +11,9 @@ export const AccountQuerySchema = z.object({
     country: z.string().optional(),
     city: z.string().optional(),
     address: z.string().optional(),
-    active: z.boolean().optional(),
-    verified: z.boolean().optional(),
-    archived: z.boolean().optional(),
+    active: z.string().transform((val) => val === "true").optional(),
+    verified: z.string().transform((val) => val === "true").optional(),
+    archived: z.string().transform((val) => val === "true").optional(),
     zip_code: z.string().optional(),
 });
 

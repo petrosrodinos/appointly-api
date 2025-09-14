@@ -130,8 +130,12 @@ export class ServicesService {
       const service = await this.prisma.service.findUnique({
         where: { uuid },
         include: {
-          account: true,
           images: true,
+          account: {
+            include: {
+              logo: true,
+            },
+          },
         },
       });
 
