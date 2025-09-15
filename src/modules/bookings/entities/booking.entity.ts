@@ -13,6 +13,8 @@ export class Booking {
     status: BookingStatus;
     client_notes?: string;
     provider_notes?: string;
+    provider_status_change_description?: string;
+    client_status_change_description?: string;
     location_type: LocationType;
     city?: string;
     address?: string;

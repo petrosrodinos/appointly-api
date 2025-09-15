@@ -27,7 +27,7 @@ export class BookingEmailUtils {
                 city: booking.city,
                 area: booking.area,
                 client_notes: booking.client_notes,
-                provider_notes: booking.provider_notes,
+                provider_status_change_description: booking.provider_status_change_description,
             },
             service: {
                 name: service.name,

@@ -15,7 +15,7 @@ export interface BookingConfirmationData {
         city?: string;
         area?: string;
         client_notes?: string;
-        provider_notes?: string;
+        provider_status_change_description?: string;
     };
     service: {
         name: string;

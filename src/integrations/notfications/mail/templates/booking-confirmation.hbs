@@ -160,9 +160,9 @@
           </span>
         </div>
 
-        {{#if booking.provider_notes}}
+        {{#if booking.provider_status_change_description}}
           <div class='invoice-section'>
-            <h2>Provider Notes</h2>
+            <h2>Business Reason</h2>
             {{#if
               (or
                 (eq booking.status 'REJECTED') (eq booking.status 'CANCELLED')
@@ -173,7 +173,7 @@
                   class='status-badge status-{{booking.status}}'
                 >{{booking.status}}</strong>
                 with reason:
-                {{booking.provider_notes}}</p>
+                {{booking.provider_status_change_description}}</p>
             {{else}}
             {{/if}}
           </div>
