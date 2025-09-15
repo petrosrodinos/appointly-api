@@ -1,4 +1,4 @@
-import { CreateEmail } from '../mail.interfaces';
+import { CreateEmail } from './mail.interfaces';
 
 export interface BookingConfirmationData {
     booking: {

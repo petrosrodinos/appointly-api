@@ -1,9 +1,9 @@
 import { Logger, Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { SendGridAdapter } from './sendgrid/sendgrid.adapter';
-import { MailIntegrationService } from './mail.service';
+import { MailIntegrationService } from './services/mail.service';
 import { SendgridConfig } from './sendgrid/sendgrid.config';
-import { TemplateService } from './services/template.service';
+import { TemplateService } from './utils/templates.utils';
 import { BookingEmailService } from './services/booking-email.service';
 
 @Module({

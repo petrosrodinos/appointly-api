@@ -1,22 +1,28 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { MailIntegrationService } from '../mail.service';
 import { BookingConfirmationData, BookingConfirmationEmail } from '../interfaces/booking-confirmation.interface';
 import { EmailConfig } from '@/shared/constants/email/email';
+import { TemplateService } from '../utils/templates.utils';
+import { CreateEmail } from '../interfaces/mail.interfaces';
+import { SendGridAdapter } from '../sendgrid/sendgrid.adapter';
 
 @Injectable()
 export class BookingEmailService {
     private readonly logger = new Logger(BookingEmailService.name);
 
     constructor(
-        private mailService: MailIntegrationService
+        private templateService: TemplateService,
+        private sendgridAdapter: SendGridAdapter,
     ) { }
+
 
     async sendBookingConfirmation(
         bookingData: BookingConfirmationData,
         clientEmail: string,
         subject?: string
     ): Promise<void> {
+
         try {
+
             const emailData: BookingConfirmationEmail = {
                 to: clientEmail,
                 subject: subject || `Booking Confirmation - ${bookingData.service.name}`,
@@ -24,8 +30,7 @@ export class BookingEmailService {
                 template_data: bookingData
             };
 
-            await this.mailService.sendBookingConfirmationEmail(emailData);
-            this.logger.log(`Booking confirmation email sent to ${clientEmail}`);
+            await this.sendBookingConfirmationEmail(emailData);
         } catch (error) {
             this.logger.error(`Failed to send booking confirmation email to ${clientEmail}:`, error);
             throw error;
@@ -45,8 +50,7 @@ export class BookingEmailService {
                 template_data: bookingData
             };
 
-            await this.mailService.sendBookingConfirmationEmail(emailData);
-            this.logger.log(`Booking update email sent to ${clientEmail}`);
+            await this.sendBookingConfirmationEmail(emailData);
         } catch (error) {
             this.logger.error(`Failed to send booking update email to ${clientEmail}:`, error);
             throw error;
@@ -66,11 +70,30 @@ export class BookingEmailService {
                 template_data: bookingData
             };
 
-            await this.mailService.sendBookingConfirmationEmail(emailData);
-            this.logger.log(`Booking cancellation email sent to ${clientEmail}`);
+            await this.sendBookingConfirmationEmail(emailData);
         } catch (error) {
             this.logger.error(`Failed to send booking cancellation email to ${clientEmail}:`, error);
             throw error;
         }
     }
+
+
+    public async sendBookingConfirmationEmail(emailData: BookingConfirmationEmail) {
+        try {
+            const html = await this.templateService.renderBookingConfirmation(emailData.template_data);
+
+            const emailPayload: CreateEmail = {
+                to: emailData.to,
+                subject: emailData.subject,
+                from: emailData.from,
+                html: html,
+            };
+
+            return await this.sendgridAdapter.sendEmail(emailPayload);
+        } catch (error) {
+            this.logger.error('Failed to send booking confirmation email:', error);
+            throw new Error('Failed to send booking confirmation email');
+        }
+    }
+
 }

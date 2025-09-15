@@ -9,7 +9,6 @@ import { Prisma } from 'generated/prisma';
 import { DateTime } from 'luxon';
 import { AuthRoles } from '../auth/interfaces/auth.interface';
 import { AccountTypes } from '../account/interfaces/account.interface';
-import { MailIntegrationService } from '@/integrations/notfications/mail/mail.service';
 import { BookingEmailService } from '@/integrations/notfications/mail/services/booking-email.service';
 import { BookingEmailUtils } from '@/integrations/notfications/mail/utils/booking-email.utils';
 import { ConfigService } from '@nestjs/config';
@@ -17,7 +16,6 @@ import { ConfigService } from '@nestjs/config';
 export class BookingsService {
   constructor(
     private readonly prisma: PrismaService,
-    private mailService: MailIntegrationService,
     private bookingEmailService: BookingEmailService,
     private configService: ConfigService,
   ) { }
@@ -172,15 +170,12 @@ export class BookingsService {
 
 
         if (service.account && account.email) {
-          const baseUrl = this.configService.get('APP_URL');
-          const urls = BookingEmailUtils.generateUrls(baseUrl, booking.uuid);
 
           const bookingData = BookingEmailUtils.buildBookingConfirmationData(
             booking,
             service,
             service.account,
             account,
-            urls.booking_url
           );
 
           await this.bookingEmailService.sendBookingConfirmation(
@@ -362,22 +357,18 @@ export class BookingsService {
         }
       });
 
-      // Send booking confirmation email
       try {
         const provider = await this.prisma.account.findUnique({
           where: { uuid: service.account_uuid },
         });
 
         if (provider && clientAccount.email) {
-          const baseUrl = this.configService.get('APP_URL');
-          const urls = BookingEmailUtils.generateUrls(baseUrl, booking.uuid);
 
           const bookingData = BookingEmailUtils.buildBookingConfirmationData(
             booking,
             service,
             provider,
             clientAccount,
-            urls.booking_url
           );
 
           await this.bookingEmailService.sendBookingConfirmation(
@@ -387,7 +378,6 @@ export class BookingsService {
           );
         }
       } catch (emailError) {
-        // Log email error but don't fail the booking creation
         console.error('Failed to send booking confirmation email:', emailError);
       }
 
@@ -724,18 +714,15 @@ export class BookingsService {
         }
       });
 
-      // Send appropriate email based on status change
       try {
         if (booking.client.email) {
-          const baseUrl = this.configService.get('APP_URL');
-          const urls = BookingEmailUtils.generateUrls(baseUrl, booking.uuid);
+
 
           const bookingData = BookingEmailUtils.buildBookingConfirmationData(
             updatedBooking,
             updatedBooking.service,
             updatedBooking.provider,
             updatedBooking.client,
-            urls.booking_url
           );
 
           switch (updateBookingStatusDto.status) {
@@ -770,7 +757,6 @@ export class BookingsService {
           }
         }
       } catch (emailError) {
-        // Log email error but don't fail the status update
         console.error('Failed to send booking status update email:', emailError);
       }
 

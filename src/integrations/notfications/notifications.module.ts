@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { MailIntegrationModule } from './mail/mail.module';
 import { SmsIntegrationModule } from './sms/sms.module';
-import { MailIntegrationService } from './mail/mail.service';
+import { MailIntegrationService } from './mail/services/mail.service';
 import { SmsIntegrationService } from './sms/sms.service';
 
 @Module({

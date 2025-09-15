@@ -6,7 +6,7 @@ import * as path from 'path';
 @Injectable()
 export class TemplateService {
     private readonly logger = new Logger(TemplateService.name);
-    private readonly templatesPath = path.join(process.cwd(), 'dist', 'src', 'integrations', 'notfications', 'mail', 'templates');
+    private readonly templatesPath = path.join(process.cwd(), 'dist', 'integrations', 'notfications', 'mail', 'templates');
     private compiledTemplates = new Map<string, HandlebarsTemplateDelegate>();
 
     constructor() {
@@ -27,7 +27,7 @@ export class TemplateService {
 
         Handlebars.registerHelper('formatPrice', (price: number) => {
             if (typeof price !== 'number') return '0.00';
-            return (price / 100).toFixed(2);
+            return (price).toFixed(2);
         });
 
         Handlebars.registerHelper('eq', (a: any, b: any) => {
@@ -67,7 +67,5 @@ export class TemplateService {
         return this.renderTemplate('booking-confirmation', data);
     }
 
-    clearCache(): void {
-        this.compiledTemplates.clear();
-    }
+
 }

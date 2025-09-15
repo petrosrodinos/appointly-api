@@ -1,8 +1,8 @@
 const fs = require('fs');
 const path = require('path');
 
-const sourceDir = path.join(__dirname, '..', 'src', 'integrations', 'notifications', 'mail', 'templates');
-const destDir = path.join(__dirname, '..', 'dist', 'src', 'integrations', 'notifications', 'mail', 'templates');
+const sourceDir = path.join(__dirname, '..', 'src', 'integrations', 'notfications', 'mail', 'templates');
+const destDir = path.join(__dirname, '..', 'dist', 'src', 'integrations', 'notfications', 'mail', 'templates');
 
 // Create destination directory if it doesn't exist
 if (!fs.existsSync(destDir)) {

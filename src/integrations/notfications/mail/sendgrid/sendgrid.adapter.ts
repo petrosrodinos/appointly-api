@@ -1,5 +1,5 @@
 import { Injectable, Logger } from "@nestjs/common";
-import { CreateContact, CreateEmail, EmailFromAddress } from "../mail.interfaces";
+import { CreateContact, CreateEmail, EmailFromAddress } from "../interfaces/mail.interfaces";
 import { SendgridConfig } from "./sendgrid.config";
 import { EmailConfig } from "@/shared/constants/email/email";
 

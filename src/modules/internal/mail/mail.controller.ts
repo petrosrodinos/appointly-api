@@ -5,7 +5,7 @@ import { Roles } from 'src/shared/decorators/roles.decorator';
 import { UseGuards } from '@nestjs/common';
 import { JwtGuard } from 'src/shared/guards/jwt.guard';
 import { RolesGuard } from 'src/shared/guards/roles.guard';
-import { CreateContact } from '@/integrations/notfications/mail/mail.interfaces';
+import { CreateContact } from '@/integrations/notfications/mail/interfaces/mail.interfaces';
 import { AuthRoles } from 'src/modules/auth/interfaces/auth.interface';
 
 @Controller('mail')

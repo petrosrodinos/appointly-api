@@ -9,8 +9,9 @@ export class BookingEmailUtils {
         service: Service,
         provider: Account,
         client: Account,
-        booking_url: string,
     ): BookingConfirmationData {
+        const baseUrl = process.env.APP_URL;
+        const urls = this.generateUrls(baseUrl, booking.uuid);
         return {
             booking: {
                 uuid: booking.uuid,
@@ -44,7 +45,7 @@ export class BookingEmailUtils {
                 last_name: client.last_name,
                 email: client.email || '',
             },
-            booking_url
+            booking_url: urls.booking_url,
         };
     }
 

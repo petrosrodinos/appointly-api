@@ -6,7 +6,7 @@ import * as bcrypt from 'bcrypt';
 import { CreateJwtService } from '@/shared/utils/jwt/jwt.service';
 import { AuthRoles } from '../interfaces/auth.interface';
 import { WaitlistDto } from '../dto/waitlist.dto';
-import { MailIntegrationService } from '@/integrations/notfications/mail/mail.service';
+import { MailIntegrationService } from '@/integrations/notfications/mail/services/mail.service';
 import { EmailConfig } from '@/shared/constants/email/email';
 
 @Injectable()
