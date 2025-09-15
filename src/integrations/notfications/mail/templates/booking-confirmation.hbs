@@ -91,6 +91,30 @@
         background: #fef3c7;
         color: #92400e;
       }
+      .status-REJECTED {
+        background: #fee2e2;
+        color: #991b1b;
+      }
+      .status-CANCELLED {
+        background: #fee2e2;
+        color: #991b1b;
+      }
+      .status-NO_SHOW {
+        background: #fee2e2;
+        color: #991b1b;
+      }
+      .status-PENDING_PAYMENT {
+        background: #fee2e2;
+        color: #991b1b;
+      }
+      .status-PENDING_APPROVAL {
+        background: #fee2e2;
+        color: #991b1b;
+      }
+      .status-COMPLETED {
+        background: #d1fae5;
+        color: #065f46;
+      }
       .cta {
         margin-top: 24px;
         text-align: center;
@@ -135,6 +159,25 @@
             {{booking.status}}
           </span>
         </div>
+
+        {{#if booking.provider_notes}}
+          <div class='invoice-section'>
+            <h2>Provider Notes</h2>
+            {{#if
+              (or
+                (eq booking.status 'REJECTED') (eq booking.status 'CANCELLED')
+              )
+            }}
+              <p>Your booking was
+                <strong
+                  class='status-badge status-{{booking.status}}'
+                >{{booking.status}}</strong>
+                with reason:
+                {{booking.provider_notes}}</p>
+            {{else}}
+            {{/if}}
+          </div>
+        {{/if}}
 
         <!-- Service Info -->
         <div class='invoice-section'>

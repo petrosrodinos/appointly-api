@@ -79,6 +79,7 @@ export class BookingEmailService {
 
 
     public async sendBookingConfirmationEmail(emailData: BookingConfirmationEmail) {
+
         try {
             const html = await this.templateService.renderBookingConfirmation(emailData.template_data);
 

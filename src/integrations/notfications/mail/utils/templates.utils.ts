@@ -2,6 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import * as Handlebars from 'handlebars';
 import * as fs from 'fs';
 import * as path from 'path';
+import helpers from 'handlebars-helpers';
 
 @Injectable()
 export class TemplateService {
@@ -32,6 +33,10 @@ export class TemplateService {
 
         Handlebars.registerHelper('eq', (a: any, b: any) => {
             return a === b;
+        });
+
+        Handlebars.registerHelper('or', (a: any, b: any) => {
+            return a || b;
         });
     }
 
