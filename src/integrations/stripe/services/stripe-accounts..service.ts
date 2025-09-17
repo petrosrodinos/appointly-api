@@ -1,0 +1,143 @@
+import { Injectable, BadRequestException } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import Stripe from 'stripe';
+import {
+    OnboardingLinkResponse,
+    StripeConnectAccount,
+} from '../stripe.interface';
+import { Account } from 'generated/prisma';
+
+@Injectable()
+export class StripeIntegrationService {
+    private stripe: Stripe;
+
+    constructor(private configService: ConfigService) {
+        const secretKey = this.configService.get<string>('stripe.secret_key');
+        if (!secretKey) {
+            throw new Error('Stripe secret key is required');
+        }
+        this.stripe = new Stripe(secretKey, {
+            apiVersion: '2025-08-27.basil',
+        });
+    }
+
+    async createConnectAccount(
+        account: Account,
+    ): Promise<StripeConnectAccount> {
+        try {
+            const stripeAccount = await this.stripe.accounts.create({
+                type: 'express',
+                country: 'GR',
+                email: account.email,
+                business_type: 'individual',
+                capabilities: {
+                    card_payments: { requested: true },
+                    transfers: { requested: true },
+                },
+                metadata: {
+                    account_uuid: account.uuid,
+                    phone: account.phone,
+                    email: account.email,
+                    first_name: account.first_name,
+                    last_name: account.last_name,
+                    country: account.country,
+                    city: account.city,
+                },
+            });
+
+            return {
+                account_id: stripeAccount.id,
+                charges_enabled: stripeAccount.charges_enabled,
+                details_submitted: stripeAccount.details_submitted,
+                payouts_enabled: stripeAccount.payouts_enabled,
+                finished_onboarding: stripeAccount.charges_enabled && stripeAccount.payouts_enabled,
+                capabilities: {
+                    transfers: stripeAccount.capabilities?.transfers === "active",
+                    card_payments: stripeAccount.capabilities?.card_payments === "active",
+                }
+            };
+
+        } catch (error) {
+            throw new BadRequestException(
+                `Failed to create Stripe Connect account: ${error.message}`,
+            );
+        }
+    }
+
+    async generateOnboardingLink(
+        stripe_account_id: string,
+    ): Promise<OnboardingLinkResponse> {
+        try {
+            const accountLink = await this.stripe.accountLinks.create({
+                account: stripe_account_id,
+                refresh_url: 'https://appointly.com/stripe/onboarding/refresh',
+                return_url: 'https://appointly.com/stripe/onboarding/return',
+                type: 'account_onboarding',
+            });
+
+            return {
+                object: accountLink.object,
+                created: accountLink.created,
+                expires_at: accountLink.expires_at,
+                url: accountLink.url,
+            };
+
+        } catch (error) {
+            throw new BadRequestException(
+                `Failed to generate onboarding link: ${error.message}`,
+            );
+        }
+    }
+
+    async getConnectAccount(stripe_account_id: string): Promise<StripeConnectAccount> {
+        try {
+            const account = await this.stripe.accounts.retrieve(stripe_account_id);
+
+            return {
+                account_id: account.id,
+                charges_enabled: account.charges_enabled,
+                details_submitted: account.details_submitted,
+                payouts_enabled: account.payouts_enabled,
+                finished_onboarding: account.charges_enabled && account.payouts_enabled,
+                capabilities: {
+                    transfers: account.capabilities?.transfers === "active",
+                    card_payments: account.capabilities?.card_payments === "active",
+                }
+            };
+
+        } catch (error) {
+            throw new BadRequestException(
+                `Failed to retrieve Stripe Connect account: ${error.message}`,
+            );
+        }
+    }
+
+    async getAccountLoginLink(stripe_account_id: string): Promise<string> {
+
+        try {
+
+            const loginLink = await this.stripe.accounts.createLoginLink(stripe_account_id);
+
+            if (!loginLink?.url) {
+                throw new Error("Could not get login link");
+            }
+
+            return loginLink?.url;
+
+        } catch (error) {
+            throw new BadRequestException(
+                `Failed to generate account login link: ${error.message}`,
+            );
+        }
+    }
+
+    async deleteConnectAccount(stripe_account_id: string): Promise<void> {
+        try {
+            await this.stripe.accounts.del(stripe_account_id);
+        } catch (error) {
+            throw new BadRequestException(
+                `Failed to delete Stripe Connect account: ${error.message}`,
+            );
+        }
+    }
+}

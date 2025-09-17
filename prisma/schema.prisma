@@ -57,6 +57,7 @@ model Account {
   active        Boolean @default(true)
   verified        Boolean @default(false)
   archived        Boolean @default(false)
+  stripe_account_id String? @unique
   created_at DateTime @default(now())
   updated_at DateTime @updatedAt
 

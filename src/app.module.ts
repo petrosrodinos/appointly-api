@@ -17,6 +17,7 @@ import { CustomersModule } from './modules/customers/customers.module';
 import { GoogleMapsModule } from './modules/google-maps/google-maps.module';
 import { StorageModule } from './modules/internal/storage/storage.module';
 import { DocumentsModule } from './modules/documents/documents.module';
+import { StripeModule } from './modules/stripe/stripe.module';
 
 @Module({
   imports: [
@@ -36,7 +37,8 @@ import { DocumentsModule } from './modules/documents/documents.module';
     CustomersModule,
     GoogleMapsModule,
     StorageModule,
-    DocumentsModule
+    DocumentsModule,
+    StripeModule
   ],
   controllers: [AppController],
   providers: [AppService],
