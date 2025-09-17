@@ -31,7 +31,10 @@ export class StripeService {
                 },
             });
 
-            return stripeAccount;
+            return await this.stripeIntegrationService.generateOnboardingLink(
+                account.stripe_account_id,
+            );
+
 
         } catch (error) {
             throw new BadRequestException(error.message);
@@ -85,7 +88,11 @@ export class StripeService {
                 throw new NotFoundException('Account not found');
             }
 
-            return await this.stripeIntegrationService.getAccountLoginLink(account.stripe_account_id);
+            const loginLink = await this.stripeIntegrationService.getAccountLoginLink(account.stripe_account_id);
+
+            return {
+                url: loginLink,
+            }
 
         } catch (error) {
             throw new BadRequestException(error.message);

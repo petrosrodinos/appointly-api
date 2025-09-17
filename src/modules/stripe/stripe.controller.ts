@@ -25,7 +25,7 @@ export class StripeController {
         }
     }
 
-    @Post('accounts/onboarding-link')
+    @Get('accounts/onboarding-link')
     async generateOnboardingLink(@CurrentUser('account_uuid') account_uuid: string) {
         try {
             return await this.stripeService.generateOnboardingLink(account_uuid);
