@@ -31,8 +31,4 @@ export class CreateServiceDto {
     @IsOptional()
     @IsBoolean()
     visible?: boolean;
-
-    @IsOptional()
-    @IsString()
-    stripe_product_id?: string;
 }

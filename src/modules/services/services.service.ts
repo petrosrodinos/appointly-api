@@ -6,16 +6,27 @@ import { Service, PaginatedServicesResponse } from './entities/service.entity';
 import { ServicesQueryType } from './dto/services-query.schema';
 import { DocumentsService } from '../documents/documents.service';
 import { UploadImageResponse } from '@/integrations/storage/gcs/gcs.interfaces';
+import { StripeService } from '../stripe/stripe.service';
+import { StripeProductsService } from '@/integrations/stripe/services/stripe-products.service';
 
 @Injectable()
 export class ServicesService {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly documentsService: DocumentsService
+    private readonly documentsService: DocumentsService,
+    private readonly stripeProductsService: StripeProductsService
   ) { }
 
   async create(account_uuid: string, createServiceDto: CreateServiceDto): Promise<Service> {
     try {
+
+      const account = await this.prisma.account.findUnique({
+        where: { uuid: account_uuid },
+      });
+
+      const stripeProduct = await this.stripeProductsService.createProduct(account.stripe_account_id, account_uuid, createServiceDto);
+
+      const stripePrice = await this.stripeProductsService.createPrice(account.stripe_account_id, stripeProduct.id, account_uuid, createServiceDto);
 
       const service = await this.prisma.service.create({
         data: {
@@ -27,7 +38,8 @@ export class ServicesService {
           location_types: createServiceDto.location_types,
           payment_types: createServiceDto.payment_types,
           visible: createServiceDto.visible ?? true,
-          stripe_product_id: createServiceDto.stripe_product_id,
+          stripe_product_id: stripeProduct.id,
+          stripe_price_id: stripePrice.id,
           account: {
             connect: {
               uuid: account_uuid,
@@ -35,6 +47,7 @@ export class ServicesService {
           },
         },
       });
+
 
       return service;
     } catch (error) {

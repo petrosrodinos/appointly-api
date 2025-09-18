@@ -18,3 +18,4 @@ export interface OnboardingLinkResponse {
     expires_at: number;
     url: string;
 }
+

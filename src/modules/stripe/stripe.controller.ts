@@ -4,6 +4,7 @@ import {
     Get,
     UseGuards,
     Delete,
+    Param,
 } from '@nestjs/common';
 import { StripeService } from './stripe.service';
 import { JwtGuard } from '../../shared/guards/jwt.guard';
@@ -56,6 +57,27 @@ export class StripeController {
     async deleteConnectAccount(@CurrentUser('account_uuid') account_uuid: string) {
         try {
             return await this.stripeService.deleteConnectAccount(account_uuid);
+        } catch (error) {
+            throw error;
+        }
+    }
+
+
+    @Get('products')
+    async listProducts(
+        @CurrentUser('account_uuid') account_uuid: string) {
+        try {
+            return await this.stripeService.listProducts(account_uuid);
+        } catch (error) {
+            throw error;
+        }
+    }
+
+
+    @Get('services/:service_uuid/prices')
+    async listPrices(@CurrentUser('account_uuid') account_uuid: string, @Param('service_uuid') service_uuid: string) {
+        try {
+            return await this.stripeService.listPrices(account_uuid, service_uuid);
         } catch (error) {
             throw error;
         }

@@ -109,7 +109,8 @@ model Service {
   location_types       LocationType[]
   payment_types        PaymentType[]
   visible             Boolean @default(true)
-  stripe_product_id   String?
+  stripe_product_id   String? @unique
+  stripe_price_id   String? @unique
   created_at DateTime @default(now())
   updated_at DateTime @updatedAt
   account Account @relation(fields: [account_uuid], references: [uuid], onDelete: Cascade)

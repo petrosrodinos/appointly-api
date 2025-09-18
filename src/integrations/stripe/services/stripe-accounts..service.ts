@@ -1,27 +1,21 @@
 import { Injectable, BadRequestException } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import Stripe from 'stripe';
 import {
     OnboardingLinkResponse,
     StripeConnectAccount,
-} from '../stripe.interface';
+} from '../interfaces/stripe-accounts.interface';
 import { Account } from 'generated/prisma';
+import { StripeConfig } from '../stripe.config';
+import { ConfigService } from '@nestjs/config';
 
 @Injectable()
 export class StripeIntegrationService {
     private stripe: Stripe;
     private appUrl: string;
 
-    constructor(private configService: ConfigService) {
-        const secretKey = this.configService.get<string>('stripe.secret_key');
+    constructor(private stripeConfig: StripeConfig, private configService: ConfigService) {
+        this.stripe = this.stripeConfig.getStripeClient();
         this.appUrl = this.configService.get<string>('APP_URL');
-
-        if (!secretKey) {
-            throw new Error('Stripe secret key is required');
-        }
-        this.stripe = new Stripe(secretKey, {
-            apiVersion: '2025-08-27.basil',
-        });
     }
 
     async createConnectAccount(
@@ -143,4 +137,37 @@ export class StripeIntegrationService {
             );
         }
     }
+
+    async getConnectedBalance(stripe_account_id: string) {
+        try {
+            return this.stripe.balance.retrieve({}, { stripeAccount: stripe_account_id });
+        } catch (error) {
+            throw new error;
+        }
+    }
+
+    async listBalanceTransactions(stripe_account_id: string, params = { limit: 50 }) {
+        try {
+            return this.stripe.balanceTransactions.list(params, { stripeAccount: stripe_account_id });
+        } catch (error) {
+            throw new error;
+        }
+    }
+
+    async listCharges(stripe_account_id: string, params = { limit: 50 }) {
+        try {
+            return this.stripe.charges.list(params, { stripeAccount: stripe_account_id });
+        } catch (error) {
+            throw new error;
+        }
+    }
+
+    async listPayouts(stripe_account_id: string, params = { limit: 50 }) {
+        try {
+            return this.stripe.payouts.list(params, { stripeAccount: stripe_account_id });
+        } catch (error) {
+            throw new error;
+        }
+    }
+
 }

@@ -1,11 +1,19 @@
 import { Injectable, BadRequestException, NotFoundException } from '@nestjs/common';
 import { StripeIntegrationService } from '@/integrations/stripe/services/stripe-accounts..service';
+import { StripeProductsService } from '@/integrations/stripe/services/stripe-products.service';
 import { PrismaService } from '@/core/databases/prisma/prisma.service';
+import {
+    CreateProductRequest,
+    CreatePriceRequest,
+    StripeProduct,
+    StripePrice,
+} from '@/integrations/stripe/interfaces/stripe-products.interface';
 
 @Injectable()
 export class StripeService {
     constructor(
         private readonly stripeIntegrationService: StripeIntegrationService,
+        private readonly stripeProductsService: StripeProductsService,
         private readonly prisma: PrismaService,
     ) { }
 
@@ -127,6 +135,42 @@ export class StripeService {
             return {
                 message: 'Stripe Connect account deleted successfully',
             };
+        } catch (error) {
+            throw new BadRequestException(error.message);
+        }
+    }
+
+
+    async listProducts(account_uuid: string): Promise<StripeProduct[]> {
+        try {
+            const account = await this.prisma.account.findUnique({
+                where: { uuid: account_uuid },
+            });
+
+            if (!account || !account.stripe_account_id) {
+                throw new NotFoundException('Account or Stripe account not found');
+            }
+
+            return await this.stripeProductsService.listProducts(
+                account.stripe_account_id,
+            );
+        } catch (error) {
+            throw new BadRequestException(error.message);
+        }
+    }
+
+    async listPrices(account_uuid: string, service_uuid: string): Promise<StripePrice[]> {
+        try {
+
+            const service = await this.prisma.service.findUnique({
+                where: { uuid: service_uuid, account_uuid },
+            });
+
+            if (!service || !service.stripe_product_id) {
+                throw new NotFoundException('Service not found');
+            }
+
+            return await this.stripeProductsService.listPrices(service.stripe_product_id);
         } catch (error) {
             throw new BadRequestException(error.message);
         }
