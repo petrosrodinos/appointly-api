@@ -31,9 +31,14 @@ export class StripeService {
                 },
             });
 
-            return await this.stripeIntegrationService.generateOnboardingLink(
-                account.stripe_account_id,
+            const onboardingLink = await this.stripeIntegrationService.generateOnboardingLink(
+                stripeAccount.account_id,
             );
+
+            return {
+                onboarding_link: onboardingLink,
+                stripeAccount: stripeAccount,
+            };
 
 
         } catch (error) {

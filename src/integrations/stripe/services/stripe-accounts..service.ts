@@ -10,9 +10,12 @@ import { Account } from 'generated/prisma';
 @Injectable()
 export class StripeIntegrationService {
     private stripe: Stripe;
+    private appUrl: string;
 
     constructor(private configService: ConfigService) {
         const secretKey = this.configService.get<string>('stripe.secret_key');
+        this.appUrl = this.configService.get<string>('APP_URL');
+
         if (!secretKey) {
             throw new Error('Stripe secret key is required');
         }
@@ -70,8 +73,8 @@ export class StripeIntegrationService {
         try {
             const accountLink = await this.stripe.accountLinks.create({
                 account: stripe_account_id,
-                refresh_url: 'https://appointly.com/stripe/onboarding/refresh',
-                return_url: 'https://appointly.com/stripe/onboarding/return',
+                refresh_url: `${this.appUrl}/dashboard/profile/payments`,
+                return_url: `${this.appUrl}/dashboard/profile/payments`,
                 type: 'account_onboarding',
             });
 
