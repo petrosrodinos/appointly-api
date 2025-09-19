@@ -1,5 +1,5 @@
 import { Injectable, BadRequestException, NotFoundException } from '@nestjs/common';
-import { StripeIntegrationService } from '@/integrations/stripe/services/stripe-accounts..service';
+import { StripeAccountsService } from '@/integrations/stripe/services/stripe-accounts..service';
 import { StripeProductsService } from '@/integrations/stripe/services/stripe-products.service';
 import { PrismaService } from '@/core/databases/prisma/prisma.service';
 import {
@@ -10,7 +10,7 @@ import {
 @Injectable()
 export class StripeService {
     constructor(
-        private readonly stripeIntegrationService: StripeIntegrationService,
+        private readonly stripeAccountsService: StripeAccountsService,
         private readonly stripeProductsService: StripeProductsService,
         private readonly prisma: PrismaService,
     ) { }
@@ -26,7 +26,7 @@ export class StripeService {
                 throw new BadRequestException('Account already has a stripe account');
             }
 
-            const stripeAccount = await this.stripeIntegrationService.createConnectAccount(
+            const stripeAccount = await this.stripeAccountsService.createConnectAccount(
                 account,
             );
 
@@ -37,7 +37,7 @@ export class StripeService {
                 },
             });
 
-            const onboardingLink = await this.stripeIntegrationService.generateOnboardingLink(
+            const onboardingLink = await this.stripeAccountsService.generateOnboardingLink(
                 stripeAccount.account_id,
             );
 
@@ -63,7 +63,7 @@ export class StripeService {
                 throw new NotFoundException('Account not found');
             }
 
-            return await this.stripeIntegrationService.generateOnboardingLink(
+            return await this.stripeAccountsService.generateOnboardingLink(
                 account.stripe_account_id,
             );
 
@@ -83,7 +83,7 @@ export class StripeService {
                 throw new NotFoundException('Account not found');
             }
 
-            return await this.stripeIntegrationService.getConnectAccount(account.stripe_account_id);
+            return await this.stripeAccountsService.getConnectAccount(account.stripe_account_id);
         } catch (error) {
             throw new BadRequestException(error.message);
         }
@@ -99,7 +99,7 @@ export class StripeService {
                 throw new NotFoundException('Account not found');
             }
 
-            const loginLink = await this.stripeIntegrationService.getAccountLoginLink(account.stripe_account_id);
+            const loginLink = await this.stripeAccountsService.getAccountLoginLink(account.stripe_account_id);
 
             return {
                 url: loginLink,
@@ -121,7 +121,7 @@ export class StripeService {
                 throw new NotFoundException('Account not found');
             }
 
-            await this.stripeIntegrationService.deleteConnectAccount(account.stripe_account_id);
+            await this.stripeAccountsService.deleteConnectAccount(account.stripe_account_id);
 
             await this.prisma.account.update({
                 where: { uuid: account_uuid },

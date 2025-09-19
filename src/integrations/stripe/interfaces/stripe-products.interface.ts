@@ -31,3 +31,16 @@ export interface CreatePriceRequest {
     type: 'one_time' | 'recurring';
     metadata?: Record<string, string>;
 }
+
+export interface UpdatePriceRequest {
+    price?: number;
+    active?: boolean;
+    metadata?: Record<string, string>;
+}
+
+export interface UpdateProductRequest {
+    active?: boolean;
+    name?: string;
+    description?: string;
+    metadata?: Record<string, string>;
+}

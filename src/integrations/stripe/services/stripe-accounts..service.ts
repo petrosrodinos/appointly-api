@@ -9,7 +9,7 @@ import { StripeConfig } from '../stripe.config';
 import { ConfigService } from '@nestjs/config';
 
 @Injectable()
-export class StripeIntegrationService {
+export class StripeAccountsService {
     private stripe: Stripe;
     private appUrl: string;
 

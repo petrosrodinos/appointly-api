@@ -3,24 +3,23 @@ import Stripe from 'stripe';
 import {
     StripeProduct,
     StripePrice,
+    UpdateProductRequest,
+    UpdatePriceRequest,
 } from '../interfaces/stripe-products.interface';
 import { StripeConfig } from '../stripe.config';
 import { CreateServiceDto } from '@/modules/services/dto/create-service.dto';
-import { ConfigService } from '@nestjs/config';
 
 @Injectable()
 export class StripeProductsService {
     private stripe: Stripe;
-    private appUrl: string;
 
-    constructor(private stripeConfig: StripeConfig, private configService: ConfigService) {
+    constructor(private stripeConfig: StripeConfig) {
         this.stripe = this.stripeConfig.getStripeClient();
-        this.appUrl = this.configService.get<string>('APP_URL');
 
     }
 
     async createProduct(
-        stripe_account_id: string,
+        stripe_account_id: string | undefined,
         account_uuid: string,
         service: CreateServiceDto,
     ): Promise<StripeProduct> {
@@ -29,12 +28,13 @@ export class StripeProductsService {
                 name: service.name,
                 description: service.description,
                 metadata: {
-                    stripe_account_id,
                     account_uuid,
                 },
-            }, {
-                stripeAccount: stripe_account_id,
-            });
+            },
+                {
+                    stripeAccount: stripe_account_id ?? undefined,
+                }
+            );
 
             return {
                 id: product.id,
@@ -53,7 +53,7 @@ export class StripeProductsService {
     }
 
     async createPrice(
-        stripe_account_id: string,
+        stripe_account_id: string | undefined,
         stripe_product_id: string,
         account_uuid: string,
         service: CreateServiceDto,
@@ -65,12 +65,11 @@ export class StripeProductsService {
                 unit_amount: service.price * 100,
                 currency: 'eur',
                 metadata: {
-                    stripe_account_id,
                     account_uuid,
                     service_name: service.name,
                 },
             }, {
-                stripeAccount: stripe_account_id,
+                stripeAccount: stripe_account_id ?? undefined,
             });
 
             return {
@@ -90,15 +89,83 @@ export class StripeProductsService {
         }
     }
 
-
-    async getProduct(product_id: string): Promise<StripeProduct> {
+    async updateProduct(product_id: string, stripe_account_id: string | undefined, product: UpdateProductRequest): Promise<void> {
         try {
-            const product = await this.stripe.products.retrieve(product_id);
+            await this.stripe.products.update(product_id, {
+                active: product.active,
+                name: product.name,
+                description: product.description,
+                metadata: product.metadata,
+            }, {
+                stripeAccount: stripe_account_id ?? undefined,
+            });
+        } catch (error) {
+            throw new BadRequestException(
+                `Failed to update Stripe product: ${error.message}`,
+            );
+        }
+    }
+
+    async deleteProduct(product_id: string, stripe_account_id: string | undefined): Promise<void> {
+        try {
+            await this.stripe.products.del(product_id, {
+                stripeAccount: stripe_account_id ?? undefined,
+            });
+        } catch (error) {
+            throw new BadRequestException(
+                `Failed to delete Stripe product: ${error.message}`,
+            );
+        }
+    }
+
+    async changePrice(
+        product_id: string,
+        old_price_id: string,
+        stripe_account_id: string | undefined,
+        newAmount: number,
+    ): Promise<string> {
+        try {
+            await this.stripe.prices.update(old_price_id, {
+                active: false,
+            }, { stripeAccount: stripe_account_id ?? undefined });
+
+            const newPrice = await this.stripe.prices.create({
+                product: product_id,
+                unit_amount: newAmount * 100,
+                currency: 'eur',
+            }, { stripeAccount: stripe_account_id ?? undefined });
+
+            return newPrice.id;
+        } catch (error) {
+            throw new BadRequestException(`Failed to change price: ${error.message}`);
+        }
+    }
+
+    async updatePrice(price_id: string, stripe_account_id: string | undefined, price: UpdatePriceRequest): Promise<void> {
+        try {
+            await this.stripe.prices.update(price_id, {
+                active: price.active,
+                metadata: price.metadata,
+            }, {
+                stripeAccount: stripe_account_id ?? undefined,
+            });
+        } catch (error) {
+            throw new BadRequestException(
+                `Failed to update Stripe price: ${error.message}`,
+            );
+        }
+    }
+
+    async getProduct(product_id: string, stripe_account_id: string | undefined): Promise<StripeProduct> {
+        try {
+            const product = await this.stripe.products.retrieve(product_id, {
+                stripeAccount: stripe_account_id ?? undefined,
+            });
 
             return {
                 id: product.id,
                 name: product.name,
-                description: product.description || undefined,
+                description: product.description,
                 active: product.active,
                 created: product.created,
                 metadata: product.metadata,
@@ -110,9 +177,11 @@ export class StripeProductsService {
         }
     }
 
-    async getPrice(price_id: string): Promise<StripePrice> {
+    async getPrice(price_id: string, stripe_account_id: string | undefined): Promise<StripePrice> {
         try {
-            const price = await this.stripe.prices.retrieve(price_id);
+            const price = await this.stripe.prices.retrieve(price_id, {
+                stripeAccount: stripe_account_id ?? undefined,
+            });
 
             return {
                 id: price.id,
@@ -131,19 +200,19 @@ export class StripeProductsService {
         }
     }
 
-    async listProducts(stripe_account_id?: string): Promise<StripeProduct[]> {
+    async listProducts(stripe_account_id?: string | undefined): Promise<StripeProduct[]> {
         try {
             const products = await this.stripe.products.list({
                 limit: 50,
             }, {
-                stripeAccount: stripe_account_id,
+                stripeAccount: stripe_account_id ?? undefined,
             });
 
             return products.data
                 .map((product) => ({
                     id: product.id,
                     name: product.name,
-                    description: product.description || undefined,
+                    description: product.description,
                     active: product.active,
                     created: product.created,
                     metadata: product.metadata,
@@ -155,14 +224,14 @@ export class StripeProductsService {
         }
     }
 
-    async listPrices(product_id: string, stripe_account_id?: string): Promise<StripePrice[]> {
+    async listPrices(product_id: string, stripe_account_id?: string | undefined): Promise<StripePrice[]> {
         try {
 
             const prices = await this.stripe.prices.list({
                 product: product_id,
                 limit: 50,
             }, {
-                stripeAccount: stripe_account_id,
+                stripeAccount: stripe_account_id ?? undefined,
             });
 
             return prices.data.map((price) => ({

@@ -14,7 +14,8 @@ export class StripePaymentsService {
         this.appUrl = this.configService.get<string>('APP_URL');
     }
 
-    async createCheckoutSession(stripe_account_id: string, price_id: string, booking_uuid: string, platform_fee?: number): Promise<Stripe.Response<Stripe.Checkout.Session>> {
+    async createCheckoutSession(stripe_account_id: string, price_id: string, booking_uuid: string, platform_fee?: number | null): Promise<Stripe.Response<Stripe.Checkout.Session>> {
+
         const session = await this.stripe.checkout.sessions.create(
             {
                 payment_method_types: ["card"],
@@ -26,13 +27,13 @@ export class StripePaymentsService {
                 ],
                 mode: "payment",
                 payment_intent_data: {
-                    application_fee_amount: platform_fee,
+                    application_fee_amount: platform_fee ? platform_fee : undefined,
                     transfer_data: {
                         destination: stripe_account_id,
                     },
                 },
-                success_url: `${this.appUrl}/bookings/${booking_uuid}?session_id={CHECKOUT_SESSION_ID}`,
-                cancel_url: `${this.appUrl}/bookings/${booking_uuid}`,
+                success_url: `${this.appUrl}/booking/${booking_uuid}?session_id={CHECKOUT_SESSION_ID}`,
+                cancel_url: `${this.appUrl}/booking/${booking_uuid}`,
             }
         );
 

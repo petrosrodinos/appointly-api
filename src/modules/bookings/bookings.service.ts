@@ -251,7 +251,7 @@ export class BookingsService {
       let session = null;
 
       if (createBookingDto.payment_type === PaymentType.STRIPE) {
-        session = await this.stripePaymentsService.createCheckoutSession(service.account.stripe_account_id, service.stripe_price_id, booking.uuid);
+        session = await this.stripePaymentsService.createCheckoutSession(service.account.stripe_account_id, service.stripe_price_id, booking.uuid, null);
       }
 
       try {

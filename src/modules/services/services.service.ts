@@ -23,9 +23,9 @@ export class ServicesService {
         where: { uuid: account_uuid },
       });
 
-      const stripeProduct = await this.stripeProductsService.createProduct(account.stripe_account_id, account_uuid, createServiceDto);
+      const stripeProduct = await this.stripeProductsService.createProduct(undefined, account_uuid, createServiceDto);
 
-      const stripePrice = await this.stripeProductsService.createPrice(account.stripe_account_id, stripeProduct.id, account_uuid, createServiceDto);
+      const stripePrice = await this.stripeProductsService.createPrice(undefined, stripeProduct.id, account_uuid, createServiceDto);
 
       const service = await this.prisma.service.create({
         data: {
@@ -53,6 +53,7 @@ export class ServicesService {
       throw new BadRequestException('Failed to create service');
     }
   }
+
 
   async findAll(query: ServicesQueryType): Promise<PaginatedServicesResponse> {
     try {
@@ -137,6 +138,7 @@ export class ServicesService {
     }
   }
 
+
   async findOne(uuid: string): Promise<Service> {
     try {
       const service = await this.prisma.service.findUnique({
@@ -166,21 +168,51 @@ export class ServicesService {
     try {
       const existingService = await this.prisma.service.findUnique({
         where: { uuid, account_uuid },
+        include: {
+          account: {
+            select: {
+              stripe_account_id: true,
+            },
+          },
+        },
       });
 
       if (!existingService) {
         throw new NotFoundException(`Service not found`);
       }
 
-      const updateData = updateServiceDto;
+      const [updatedService] = await Promise.all([
+        this.prisma.service.update({
+          where: { uuid, account_uuid },
+          data: updateServiceDto,
+          include: {
+            images: true,
+          },
+        }),
+        this.stripeProductsService.updateProduct(existingService.stripe_product_id,
+          undefined,
+          {
+            name: updateServiceDto.name,
+            description: updateServiceDto.description,
+          }),
+      ]);
 
-      const updatedService = await this.prisma.service.update({
-        where: { uuid, account_uuid },
-        data: updateData,
-        include: {
-          images: true,
-        },
-      });
+      if (updateServiceDto.price != existingService.price) {
+
+        const newPriceId = await this.stripeProductsService.changePrice(
+          existingService.stripe_product_id,
+          existingService.stripe_price_id,
+          undefined,
+          updateServiceDto.price
+        );
+
+        await this.prisma.service.update({
+          where: { uuid, account_uuid },
+          data: {
+            stripe_price_id: newPriceId,
+          },
+        });
+      }
 
       return updatedService;
     } catch (error) {
@@ -189,34 +221,81 @@ export class ServicesService {
   }
 
   async remove(uuid: string, account_uuid: string): Promise<void> {
-    const existingService = await this.prisma.service.findUnique({
-      where: { uuid, account_uuid },
-    });
 
-    if (!existingService) {
-      throw new NotFoundException(`Service with UUID ${uuid} not found`);
+    try {
+      const existingService = await this.prisma.service.findUnique({
+        where: { uuid, account_uuid },
+        include: {
+          account: {
+            select: { stripe_account_id: true },
+          },
+        },
+      });
+
+      if (!existingService) {
+        throw new NotFoundException(`Service with UUID ${uuid} not found`);
+      }
+
+
+      try {
+        await this.stripeProductsService.updatePrice(
+          existingService.stripe_price_id,
+          undefined,
+          { active: false }
+        );
+
+        await this.stripeProductsService.updateProduct(
+          existingService.stripe_product_id,
+          undefined,
+          { active: false }
+        );
+      } catch (error) {
+      }
+
+      await this.prisma.service.delete({
+        where: { uuid },
+      });
+
+    } catch (error) {
+      throw new BadRequestException(`Failed to delete service: ${error.message}`);
     }
-
-    await this.prisma.service.delete({
-      where: { uuid },
-    });
   }
 
   async toggleVisibility(uuid: string, account_uuid: string): Promise<Service> {
-    const service = await this.prisma.service.findUnique({
-      where: { uuid, account_uuid },
-    });
 
-    if (!service) {
-      throw new NotFoundException(`Service with UUID ${uuid} not found`);
+    try {
+      const service = await this.prisma.service.findUnique({
+        where: { uuid, account_uuid },
+        include: {
+          account: {
+            select: {
+              stripe_account_id: true,
+            },
+          },
+        },
+      });
+
+      if (!service) {
+        throw new NotFoundException(`Service with UUID ${uuid} not found`);
+      }
+
+      const [updatedService] = await Promise.all([
+        this.prisma.service.update({
+          where: { uuid, account_uuid },
+          data: { visible: !service.visible },
+        }),
+        this.stripeProductsService.updateProduct(service.stripe_product_id,
+          undefined,
+          {
+            active: !service.visible,
+          }),
+        this.stripeProductsService.updatePrice(service.stripe_price_id, undefined, { active: !service.visible })
+      ]);
+
+      return updatedService;
+    } catch (error) {
+      throw new BadRequestException(`Failed to toggle visibility: ${error.message}`);
     }
-
-    const updatedService = await this.prisma.service.update({
-      where: { uuid, account_uuid },
-      data: { visible: !service.visible },
-    });
-
-    return updatedService;
   }
 
   async uploadImages(service_uuid: string, account_uuid: string, files: Express.Multer.File[]): Promise<UploadImageResponse[]> {
