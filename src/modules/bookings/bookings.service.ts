@@ -5,19 +5,20 @@ import { UpdateBookingDto } from './dto/update-booking.dto';
 import { BookingQueryType } from './dto/booking-query.dto';
 import { BookingStatuses } from './interfaces/booking.interface';
 import { ErrorCodes } from '../../shared/constants/error-codes';
-import { Prisma } from 'generated/prisma';
+import { Prisma, PaymentType } from 'generated/prisma';
 import { DateTime } from 'luxon';
 import { AuthRoles } from '../auth/interfaces/auth.interface';
 import { AccountTypes } from '../account/interfaces/account.interface';
 import { BookingEmailService } from '@/integrations/notfications/mail/services/booking-email.service';
 import { BookingEmailUtils } from '@/integrations/notfications/mail/utils/booking-email.utils';
-import { ConfigService } from '@nestjs/config';
+import { bookingUtils } from './utils/booking.utils';
+import { StripePaymentsService } from '@/integrations/stripe/services/stripe-payments.service';
 @Injectable()
 export class BookingsService {
   constructor(
     private readonly prisma: PrismaService,
     private bookingEmailService: BookingEmailService,
-    private configService: ConfigService,
+    private stripePaymentsService: StripePaymentsService,
   ) { }
 
   async createFromProvider(createBookingDto: CreateBookingFromProviderDto, account_uuid: string) {
@@ -41,64 +42,7 @@ export class BookingsService {
         throw new NotFoundException('Service not found');
       }
 
-      const startTime = DateTime.fromFormat(createBookingDto.start_time, 'HH:mm');
-      const endTime = startTime.plus({ minutes: service.duration });
-      const end_time = endTime.toFormat('HH:mm');
-
-      const timeOverlapQuery = {
-        where: {
-          provider_uuid: account_uuid,
-          date,
-          OR: [
-            {
-              AND: [
-                { start_time: { lte: createBookingDto.start_time } },
-                { end_time: { gt: createBookingDto.start_time } }
-              ]
-            },
-            {
-              AND: [
-                { start_time: { lt: end_time } },
-                { end_time: { gte: end_time } }
-              ]
-            },
-            {
-              AND: [
-                { start_time: { gte: createBookingDto.start_time } },
-                { end_time: { lte: end_time } }
-              ]
-            }
-          ]
-        },
-      };
-
-      const slotCountQuery = service.slots && service.slots > 0 ? {
-        where: {
-          provider_uuid: account_uuid,
-          date,
-          service_uuid,
-          OR: [
-            {
-              AND: [
-                { start_time: { lte: createBookingDto.start_time } },
-                { end_time: { gt: createBookingDto.start_time } }
-              ]
-            },
-            {
-              AND: [
-                { start_time: { lt: end_time } },
-                { end_time: { gte: end_time } }
-              ]
-            },
-            {
-              AND: [
-                { start_time: { gte: createBookingDto.start_time } },
-                { end_time: { lte: end_time } }
-              ]
-            }
-          ]
-        },
-      } : null;
+      const { timeOverlapQuery, slotCountQuery, end_time } = bookingUtils(createBookingDto, service, date);
 
       const [overlappingBooking, existingBookingsCount] = await Promise.all([
         this.prisma.booking.findFirst(timeOverlapQuery),
@@ -209,70 +153,17 @@ export class BookingsService {
 
       const service = await this.prisma.service.findUnique({
         where: { uuid: service_uuid },
+        include: {
+          account: true,
+        },
       });
 
       if (!service) {
         throw new NotFoundException('Service not found');
       }
 
-      const startTime = DateTime.fromFormat(createBookingDto.start_time, 'HH:mm');
-      const endTime = startTime.plus({ minutes: service.duration });
-      const end_time = endTime.toFormat('HH:mm');
+      const { timeOverlapQuery, slotCountQuery, end_time } = bookingUtils(createBookingDto, service, date);
 
-      const timeOverlapQuery = {
-        where: {
-          provider_uuid: service.account_uuid,
-          date,
-          OR: [
-            {
-              AND: [
-                { start_time: { lte: createBookingDto.start_time } },
-                { end_time: { gt: createBookingDto.start_time } }
-              ]
-            },
-            {
-              AND: [
-                { start_time: { lt: end_time } },
-                { end_time: { gte: end_time } }
-              ]
-            },
-            {
-              AND: [
-                { start_time: { gte: createBookingDto.start_time } },
-                { end_time: { lte: end_time } }
-              ]
-            }
-          ]
-        },
-      };
-
-      const slotCountQuery = service.slots && service.slots > 0 ? {
-        where: {
-          provider_uuid: service.account_uuid,
-          date,
-          service_uuid,
-          OR: [
-            {
-              AND: [
-                { start_time: { lte: createBookingDto.start_time } },
-                { end_time: { gt: createBookingDto.start_time } }
-              ]
-            },
-            {
-              AND: [
-                { start_time: { lt: end_time } },
-                { end_time: { gte: end_time } }
-              ]
-            },
-            {
-              AND: [
-                { start_time: { gte: createBookingDto.start_time } },
-                { end_time: { lte: end_time } }
-              ]
-            }
-          ]
-        },
-      } : null;
 
       const [overlappingBooking, existingBookingsCount] = await Promise.all([
         this.prisma.booking.findFirst(timeOverlapQuery),
@@ -357,17 +248,20 @@ export class BookingsService {
         }
       });
 
-      try {
-        const provider = await this.prisma.account.findUnique({
-          where: { uuid: service.account_uuid },
-        });
+      let session = null;
 
-        if (provider && clientAccount.email) {
+      if (createBookingDto.payment_type === PaymentType.STRIPE) {
+        session = await this.stripePaymentsService.createCheckoutSession(service.account.stripe_account_id, service.stripe_price_id, booking.uuid);
+      }
+
+      try {
+
+        if (service.account && clientAccount.email) {
 
           const bookingData = BookingEmailUtils.buildBookingConfirmationData(
             booking,
             service,
-            provider,
+            service.account,
             clientAccount,
           );
 
@@ -381,7 +275,11 @@ export class BookingsService {
         console.error('Failed to send booking confirmation email:', emailError);
       }
 
-      return booking;
+      return {
+        booking,
+        session,
+      };
+
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError) {
         throw new BadRequestException('Could not create booking');

@@ -221,6 +221,8 @@ enum LocationType {
 enum PaymentType {
   CASH
   CARD
+  STRIPE
+  BANK_TRANSFER
 }
 
 

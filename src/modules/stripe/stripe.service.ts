@@ -3,8 +3,6 @@ import { StripeIntegrationService } from '@/integrations/stripe/services/stripe-
 import { StripeProductsService } from '@/integrations/stripe/services/stripe-products.service';
 import { PrismaService } from '@/core/databases/prisma/prisma.service';
 import {
-    CreateProductRequest,
-    CreatePriceRequest,
     StripeProduct,
     StripePrice,
 } from '@/integrations/stripe/interfaces/stripe-products.interface';
@@ -164,13 +162,16 @@ export class StripeService {
 
             const service = await this.prisma.service.findUnique({
                 where: { uuid: service_uuid, account_uuid },
+                include: {
+                    account: true,
+                },
             });
 
             if (!service || !service.stripe_product_id) {
                 throw new NotFoundException('Service not found');
             }
 
-            return await this.stripeProductsService.listPrices(service.stripe_product_id);
+            return await this.stripeProductsService.listPrices(service.stripe_product_id, service.account.stripe_account_id);
         } catch (error) {
             throw new BadRequestException(error.message);
         }

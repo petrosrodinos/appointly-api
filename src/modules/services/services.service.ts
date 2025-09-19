@@ -6,7 +6,6 @@ import { Service, PaginatedServicesResponse } from './entities/service.entity';
 import { ServicesQueryType } from './dto/services-query.schema';
 import { DocumentsService } from '../documents/documents.service';
 import { UploadImageResponse } from '@/integrations/storage/gcs/gcs.interfaces';
-import { StripeService } from '../stripe/stripe.service';
 import { StripeProductsService } from '@/integrations/stripe/services/stripe-products.service';
 
 @Injectable()

@@ -6,13 +6,17 @@ import {
 } from '../interfaces/stripe-products.interface';
 import { StripeConfig } from '../stripe.config';
 import { CreateServiceDto } from '@/modules/services/dto/create-service.dto';
+import { ConfigService } from '@nestjs/config';
 
 @Injectable()
 export class StripeProductsService {
     private stripe: Stripe;
+    private appUrl: string;
 
-    constructor(private stripeConfig: StripeConfig) {
+    constructor(private stripeConfig: StripeConfig, private configService: ConfigService) {
         this.stripe = this.stripeConfig.getStripeClient();
+        this.appUrl = this.configService.get<string>('APP_URL');
+
     }
 
     async createProduct(
@@ -86,6 +90,7 @@ export class StripeProductsService {
         }
     }
 
+
     async getProduct(product_id: string): Promise<StripeProduct> {
         try {
             const product = await this.stripe.products.retrieve(product_id);
@@ -126,14 +131,15 @@ export class StripeProductsService {
         }
     }
 
-    async listProducts(stripe_account_id: string): Promise<StripeProduct[]> {
+    async listProducts(stripe_account_id?: string): Promise<StripeProduct[]> {
         try {
             const products = await this.stripe.products.list({
                 limit: 50,
+            }, {
+                stripeAccount: stripe_account_id,
             });
 
             return products.data
-                .filter((product) => product.metadata?.stripe_account_id === stripe_account_id)
                 .map((product) => ({
                     id: product.id,
                     name: product.name,
@@ -149,17 +155,20 @@ export class StripeProductsService {
         }
     }
 
-    async listPrices(product_id: string): Promise<StripePrice[]> {
+    async listPrices(product_id: string, stripe_account_id?: string): Promise<StripePrice[]> {
         try {
+
             const prices = await this.stripe.prices.list({
                 product: product_id,
                 limit: 50,
+            }, {
+                stripeAccount: stripe_account_id,
             });
 
             return prices.data.map((price) => ({
                 id: price.id,
                 product_id: price.product as string,
-                unit_amount: price.unit_amount || 0,
+                unit_amount: (price.unit_amount / 100) || 0,
                 currency: price.currency,
                 active: price.active,
                 type: price.type as 'one_time' | 'recurring',

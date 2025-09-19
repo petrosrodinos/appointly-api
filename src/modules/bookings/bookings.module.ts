@@ -4,11 +4,12 @@ import { BookingsController } from './bookings.controller';
 import { PrismaService } from '../../core/databases/prisma/prisma.service';
 import { MailIntegrationModule } from '@/integrations/notfications/mail/mail.module';
 import { ConfigModule } from '@nestjs/config';
+import { StripeIntegrationModule } from '@/integrations/stripe/stripe.module';
 
 @Module({
-  imports: [MailIntegrationModule, ConfigModule],
+  imports: [MailIntegrationModule, ConfigModule, StripeIntegrationModule],
   controllers: [BookingsController],
-  providers: [BookingsService, PrismaService,],
+  providers: [BookingsService, PrismaService],
   exports: [BookingsService],
 })
 export class BookingsModule { }
