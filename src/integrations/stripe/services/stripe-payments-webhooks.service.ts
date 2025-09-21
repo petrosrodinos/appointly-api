@@ -6,15 +6,23 @@ import { PrismaService } from '@/core/databases/prisma/prisma.service';
 import { PaymentIntentWithCharges } from '../interfaces/stripe-webhooks.interface';
 import { BookingStatus, PaymentStatus } from 'generated/prisma';
 import { StripePaymentsService } from './stripe-payments.service';
+import { BookingEmailUtils } from '@/integrations/notfications/mail/utils/booking-email.utils';
+import { BookingEmailService } from '@/integrations/notfications/mail/services/booking-email.service';
 
 
 @Injectable()
-export class StripeWebhooksService {
+export class StripePaymentsWebhooksService {
     private stripe: Stripe;
     private webhookSecret: string;
     private relativeEvents: Set<string>;
 
-    constructor(private stripeConfig: StripeConfig, private configService: ConfigService, private prisma: PrismaService, private stripePaymentsService: StripePaymentsService) {
+    constructor(
+        private stripeConfig: StripeConfig,
+        private configService: ConfigService,
+        private prisma: PrismaService,
+        private stripePaymentsService: StripePaymentsService,
+        private bookingEmailService: BookingEmailService,
+    ) {
         this.stripe = this.stripeConfig.getStripeClient();
         this.webhookSecret = this.configService.get<string>('STRIPE_WEBHOOK_SECRET');
         this.relativeEvents = this.stripeConfig.getRelativeEvents();
@@ -41,7 +49,6 @@ export class StripeWebhooksService {
 
                 case "checkout.session.completed": {
                     const session = event.data.object as Stripe.Checkout.Session;
-
 
                     const bookingUuid = session.metadata?.booking_uuid;
                     if (!bookingUuid) {
@@ -137,10 +144,28 @@ export class StripeWebhooksService {
 
                     const bookingUuid = charge.metadata?.booking_uuid;
                     if (bookingUuid) {
-                        await this.prisma.booking.update({
+                        const booking = await this.prisma.booking.update({
                             where: { uuid: bookingUuid, status: { not: BookingStatus.CONFIRMED } },
                             data: { status: BookingStatus.CONFIRMED },
+                            include: {
+                                service: true,
+                                provider: true,
+                                client: true,
+                            },
                         });
+
+                        const bookingData = BookingEmailUtils.buildBookingConfirmationData(
+                            booking,
+                            booking.service,
+                            booking.provider,
+                            booking.client,
+                        );
+
+                        await this.bookingEmailService.sendBookingConfirmation(
+                            bookingData,
+                            booking.client.email,
+                            `Booking Created - ${booking.service.name}`
+                        );
                     }
 
                     break;
