@@ -1,103 +1,131 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { CreatePaymentDto } from './dto/create-payment.dto';
 import { UpdatePaymentDto } from './dto/update-payment.dto';
 import { PrismaService } from '@/core/databases/prisma/prisma.service';
 import { PaymentQueryType } from './dto/payment-query.dto';
 import { PaginatedPaymentsResponse } from './entities/payment.entity';
+import { StripePaymentsService } from '@/integrations/stripe/services/stripe-payments.service';
+import { PaymentStatus } from 'generated/prisma';
 
 @Injectable()
 export class PaymentsService {
 
-  constructor(private readonly prisma: PrismaService) { }
+  constructor(private readonly prisma: PrismaService, private readonly stripePaymentsService: StripePaymentsService) { }
 
   create(createPaymentDto: CreatePaymentDto, account_uuid: string) {
-    return this.prisma.payment.create({
-      data: {
-        provider_uuid: account_uuid,
-        booking_uuid: createPaymentDto.booking_uuid,
-        client_uuid: createPaymentDto.client_uuid,
-        amount: createPaymentDto.amount,
-        status: createPaymentDto.status,
-        metadata: createPaymentDto.metadata,
-        currency: 'usd',
-      },
-    });
+    try {
+      return this.prisma.payment.create({
+        data: {
+          provider_uuid: account_uuid,
+          booking_uuid: createPaymentDto.booking_uuid,
+          client_uuid: createPaymentDto.client_uuid,
+          amount: createPaymentDto.amount,
+          status: createPaymentDto.status,
+          metadata: createPaymentDto.metadata,
+          currency: 'usd',
+        },
+      });
+    } catch (error) {
+      throw new BadRequestException('Failed to create payment');
+    }
   }
 
   async findAll(account_uuid: string, query: PaymentQueryType): Promise<PaginatedPaymentsResponse> {
-    const { booking_uuid, client_uuid, status, search, date_from, date_to, page = 1, limit = 10, order_by = 'created_at', order_direction = 'desc' } = query;
+    try {
+      const { booking_uuid, client_uuid, status, search, date_from, date_to, page = 1, limit = 10, order_by = 'created_at', order_direction = 'desc' } = query;
 
-    const where: any = {
-      provider_uuid: account_uuid,
-    };
+      const where: any = {
+        provider_uuid: account_uuid,
+      };
 
-    if (booking_uuid) {
-      where.booking_uuid = booking_uuid;
-    }
+      if (booking_uuid) {
+        where.booking_uuid = booking_uuid;
+      }
 
-    if (client_uuid) {
-      where.client_uuid = client_uuid;
-    }
+      if (client_uuid) {
+        where.client_uuid = client_uuid;
+      }
 
-    if (status) {
-      where.status = status;
-    }
+      if (status) {
+        where.status = status;
+      }
 
-    if (search) {
-      where.OR = [
-        { booking_uuid: { contains: search, mode: 'insensitive' } },
-        { client_uuid: { contains: search, mode: 'insensitive' } },
-        { booking: { service: { uuid: { contains: search, mode: 'insensitive' } } } },
-        { client: { last_name: { contains: search, mode: 'insensitive' } } },
-        { client: { email: { contains: search, mode: 'insensitive' } } },
-        { client: { phone: { contains: search, mode: 'insensitive' } } },
-        { booking: { service: { name: { contains: search, mode: 'insensitive' } } } },
-      ];
-    }
+      if (search) {
+        where.OR = [
+          { booking_uuid: { contains: search, mode: 'insensitive' } },
+          { client_uuid: { contains: search, mode: 'insensitive' } },
+          { booking: { service: { uuid: { contains: search, mode: 'insensitive' } } } },
+          { client: { last_name: { contains: search, mode: 'insensitive' } } },
+          { client: { email: { contains: search, mode: 'insensitive' } } },
+          { client: { phone: { contains: search, mode: 'insensitive' } } },
+          { booking: { service: { name: { contains: search, mode: 'insensitive' } } } },
+        ];
+      }
 
-    if (date_from) {
-      where.created_at = { gte: new Date(date_from) };
-    }
+      if (date_from) {
+        where.created_at = { gte: new Date(date_from) };
+      }
 
-    if (date_to) {
-      where.created_at = { lte: new Date(date_to) };
-    }
+      if (date_to) {
+        where.created_at = { lte: new Date(date_to) };
+      }
 
-    const [data, total] = await Promise.all([
-      this.prisma.payment.findMany({
-        where,
-        orderBy: {
-          [order_by]: order_direction,
-        },
-        skip: (page - 1) * limit,
-        take: limit,
-        include: {
-          booking: {
-            include: {
-              service: true,
-            },
+      const [data, total] = await Promise.all([
+        this.prisma.payment.findMany({
+          where,
+          orderBy: {
+            [order_by]: order_direction,
           },
-          client: true,
+          skip: (page - 1) * limit,
+          take: limit,
+          include: {
+            booking: {
+              include: {
+                service: true,
+              },
+            },
+            client: true,
+          },
+        }),
+        this.prisma.payment.count({ where }),
+      ]);
+
+      const total_pages = Math.ceil(total / limit);
+      const has_next = page < total_pages;
+      const has_prev = page > 1;
+
+      return {
+        data,
+        pagination: {
+          page,
+          limit,
+          total,
+          total_pages,
+          has_next,
+          has_prev,
         },
-      }),
-      this.prisma.payment.count({ where }),
-    ]);
+      };
+    } catch (error) {
+      throw new BadRequestException('Failed to fetch payments');
+    }
+  }
 
-    const total_pages = Math.ceil(total / limit);
-    const has_next = page < total_pages;
-    const has_prev = page > 1;
+  async refundPayment(uuid: string, account_uuid: string) {
 
-    return {
-      data,
-      pagination: {
-        page,
-        limit,
-        total,
-        total_pages,
-        has_next,
-        has_prev,
-      },
-    };
+    try {
+
+      const payment = await this.prisma.payment.findUnique({
+        where: {
+          uuid,
+          provider_uuid: account_uuid,
+        },
+      });
+
+      return this.stripePaymentsService.refundPayment(payment.stripe_charge_id);
+
+    } catch (error) {
+      throw new BadRequestException('Failed to refund payment');
+    }
   }
 
   findOne(uuid: string, account_uuid: string) {

@@ -22,6 +22,11 @@ export class PaymentsController {
     return this.paymentsService.findAll(account_uuid, query);
   }
 
+  @Post('refund/:uuid')
+  refund(@Param('uuid') uuid: string, @CurrentUser('account_uuid') account_uuid: string) {
+    return this.paymentsService.refundPayment(uuid, account_uuid);
+  }
+
   @Get(':uuid')
   findOne(@Param('uuid') uuid: string, @CurrentUser('account_uuid') account_uuid: string) {
     return this.paymentsService.findOne(uuid, account_uuid);

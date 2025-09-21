@@ -83,6 +83,13 @@ export class StripePaymentsService {
         }
     }
 
+    async refundPayment(charge_id: string): Promise<Stripe.Response<Stripe.Refund>> {
+        return await this.stripe.refunds.create({
+            charge: charge_id,
+            reason: "requested_by_customer",
+        });
+    }
+
     async getStripeFee(balance_transaction_id: string, stripe_account_id?: string): Promise<StripeFee> {
 
         try {
