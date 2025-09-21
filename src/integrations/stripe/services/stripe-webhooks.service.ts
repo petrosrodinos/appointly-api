@@ -64,7 +64,7 @@ export class StripeWebhooksService {
                                 paymentIntent.status === "succeeded"
                                     ? PaymentStatus.SUCCEEDED
                                     : PaymentStatus.FAILED,
-                            payout_amount: paymentIntent.amount_received,
+                            payout_amount: paymentIntent.amount_received / 100,
                         },
                     });
 
@@ -102,7 +102,7 @@ export class StripeWebhooksService {
                             stripe_charge_id: charge.id,
                             status: PaymentStatus.SUCCEEDED,
                             stripe_fee_amount: fee,
-                            payout_amount: pi.amount_received,
+                            payout_amount: pi.amount_received / 100,
                         },
                     });
 
@@ -131,7 +131,7 @@ export class StripeWebhooksService {
                             stripe_charge_id: charge.id,
                             status: PaymentStatus.SUCCEEDED,
                             stripe_fee_amount: fee,
-                            payout_amount: charge.amount_captured,
+                            payout_amount: charge.amount_captured / 100,
                         },
                     });
 
