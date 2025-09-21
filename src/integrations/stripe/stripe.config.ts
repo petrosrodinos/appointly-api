@@ -31,8 +31,25 @@ export class StripeConfig {
 
     }
 
+    private relativeEvents() {
+        return new Set([
+            'checkout.session.completed',
+            'customer.subscription.created',
+            'customer.subscription.updated',
+            'customer.subscription.deleted',
+            'payment_intent.succeeded',
+            'charge.succeeded',
+            'charge.refunded',
+            'payment_intent.payment_failed',
+        ]);
+    }
+
     getStripeClient(): Stripe {
         return this.stripeClient;
+    }
+
+    getRelativeEvents(): Set<string> {
+        return this.relativeEvents();
     }
 
 }

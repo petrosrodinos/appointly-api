@@ -10,3 +10,9 @@ export const BookingStatuses = {
 } as const;
 
 export type BookingStatus = (typeof BookingStatuses)[keyof typeof BookingStatuses];
+
+export interface BookingFees {
+    platform_fee_amount: number;
+    stripe_fee_amount: number;
+    payout_amount: number;
+}

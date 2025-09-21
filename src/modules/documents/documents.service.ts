@@ -94,18 +94,6 @@ export class DocumentsService {
     }
   }
 
-  async update(uuid: string, account_uuid: string, updateDocumentDto: UpdateDocumentDto) {
-    try {
-      const document = await this.prisma.document.update({
-        where: { uuid, account_uuid },
-        data: updateDocumentDto,
-      });
-      return document;
-    } catch (error) {
-      throw new BadRequestException('Failed to update document');
-    }
-  }
-
   async remove(uuid: string, account_uuid: string) {
     try {
 
@@ -121,6 +109,29 @@ export class DocumentsService {
       return document;
     } catch (error) {
       throw new BadRequestException('Failed to delete document');
+    }
+  }
+
+  async removeAll(service_uuid: string, account_uuid: string) {
+    try {
+
+      const documents = await this.prisma.document.findMany({
+        where: { service_uuid, account_uuid },
+      });
+
+      await this.prisma.document.deleteMany({
+        where: { service_uuid, account_uuid },
+      });
+
+      await Promise.all(documents.map((document) => this.gcsService.deleteImage({
+        filename: document.filename,
+        folder: document.path,
+      })));
+
+      return documents;
+    }
+    catch (error) {
+      throw new BadRequestException('Failed to delete documents');
     }
   }
 }

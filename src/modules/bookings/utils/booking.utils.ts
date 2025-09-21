@@ -1,6 +1,8 @@
 import { DateTime } from 'luxon';
 import { CreateBookingFromClientDto, CreateBookingFromProviderDto } from '../dto/create-booking.dto';
 import { Service } from 'generated/prisma';
+import { BookingFees as BookingFeesConfig } from '@/shared/config/booking-fees';
+import { BookingFees } from '../interfaces/booking.interface';
 
 export const bookingUtils = (
     createBookingDto: CreateBookingFromProviderDto | CreateBookingFromClientDto,
@@ -70,5 +72,13 @@ export const bookingUtils = (
         timeOverlapQuery,
         slotCountQuery,
         end_time
+    };
+}
+
+export const bookingFeesUtils = (price: number, plan: string): BookingFees => {
+    return {
+        platform_fee_amount: price * BookingFeesConfig.platform_fees[plan],
+        stripe_fee_amount: price * BookingFeesConfig.stripe_fee,
+        payout_amount: price - (price * BookingFeesConfig.stripe_fee) - (price * BookingFeesConfig.platform_fees[plan]),
     };
 }

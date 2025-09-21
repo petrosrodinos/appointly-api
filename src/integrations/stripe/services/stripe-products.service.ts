@@ -118,6 +118,17 @@ export class StripeProductsService {
         }
     }
 
+    async toggleProductAndPrice(product_id: string, price_id: string, active: boolean, stripe_account_id: string | undefined): Promise<void> {
+        try {
+            await this.stripe.prices.update(price_id, { active: active }, { stripeAccount: stripe_account_id ?? undefined });
+            await this.stripe.products.update(product_id, { active: active }, { stripeAccount: stripe_account_id ?? undefined });
+        } catch (error) {
+            throw new BadRequestException(
+                `Failed to disable Stripe product and price: ${error.message}`,
+            );
+        }
+    }
+
     async changePrice(
         product_id: string,
         old_price_id: string,

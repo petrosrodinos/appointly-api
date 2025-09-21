@@ -18,7 +18,6 @@ export class BookingsController {
   }
 
   @Post('client')
-  @UseGuards(JwtGuard)
   createFromClient(@Body() createBookingDto: CreateBookingFromClientDto) {
     return this.bookingsService.createFromClient(createBookingDto);
   }

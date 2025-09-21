@@ -70,7 +70,8 @@ model Account {
   provider_bookings Booking[] @relation("provider_bookings")
   provider_customers Customer[] @relation("provider_customers")
   client_customers Customer[] @relation("client_customers")
-  
+  provider_payments Payment[] @relation("provider_payments")
+  client_payments Payment[] @relation("client_payments")
 
   @@index([uuid])
   @@index([user_uuid])
@@ -137,7 +138,7 @@ model Booking {
   provider_notes    String?
   price               Int
   duration            Int
-  location_type            LocationType
+  location_type       LocationType
   payment_type        PaymentType
   city                String?
   address             String?
@@ -151,13 +152,44 @@ model Booking {
   client Account @relation("client_bookings", fields: [client_uuid], references: [uuid], onDelete: Cascade)
   provider Account @relation("provider_bookings", fields: [provider_uuid], references: [uuid], onDelete: Cascade)
   service Service @relation(fields: [service_uuid], references: [uuid], onDelete: Cascade)
-  
+  payment Payment?
+
   @@index([uuid])
   @@index([provider_uuid])
   @@index([service_uuid])
   @@index([client_uuid])
   @@map("bookings")
 }
+
+model Payment {
+  id              Int            @id @default(autoincrement())
+  uuid            String         @unique @default(uuid())
+  booking_uuid    String         @unique
+  provider_uuid   String
+  client_uuid     String
+  amount          Int           
+  currency        String       
+  platform_fee_amount      Int?     
+  stripe_fee_amount       Int?      
+  payout_amount   Int?          
+  status          PaymentStatus  @default(REQUIRES_PAYMENT)
+  stripe_session_id     String?   @unique
+  stripe_payment_intent String?   @unique
+  stripe_charge_id      String?   @unique
+  stripe_payment_url    String?   @unique
+  metadata        Json?
+  created_at      DateTime       @default(now())
+  updated_at      DateTime       @updatedAt
+
+  booking         Booking        @relation(fields: [booking_uuid], references: [uuid], onDelete: Cascade)
+  provider        Account        @relation("provider_payments", fields: [provider_uuid], references: [uuid], onDelete: Cascade)
+  client          Account        @relation("client_payments", fields: [client_uuid], references: [uuid], onDelete: Cascade)
+
+  @@index([booking_uuid])
+  @@index([provider_uuid])
+  @@index([client_uuid])
+  @@map("payments")
+} 
 
 model Customer {
   id                  Int                 @id @default(autoincrement())
@@ -223,8 +255,9 @@ enum PaymentType {
   CARD
   STRIPE
   BANK_TRANSFER
+  ONLINE_PAYMENT
+  
 }
-
 
 enum BookingStatus {
   PENDING
@@ -235,4 +268,12 @@ enum BookingStatus {
   PENDING_APPROVAL
   CANCELLED
   NO_SHOW
+}
+
+enum PaymentStatus {
+  REQUIRES_PAYMENT
+  PENDING
+  SUCCEEDED
+  FAILED
+  REFUNDED
 }

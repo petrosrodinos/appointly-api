@@ -6,12 +6,14 @@ import {
     StripeProduct,
     StripePrice,
 } from '@/integrations/stripe/interfaces/stripe-products.interface';
+import { StripeWebhooksService } from '@/integrations/stripe/services/stripe-webhooks.service';
 
 @Injectable()
 export class StripeService {
     constructor(
         private readonly stripeAccountsService: StripeAccountsService,
         private readonly stripeProductsService: StripeProductsService,
+        private readonly stripeWebhooksService: StripeWebhooksService,
         private readonly prisma: PrismaService,
     ) { }
 
@@ -172,6 +174,14 @@ export class StripeService {
             }
 
             return await this.stripeProductsService.listPrices(service.stripe_product_id, service.account.stripe_account_id);
+        } catch (error) {
+            throw new BadRequestException(error.message);
+        }
+    }
+
+    async webhook(body: any, signature: string) {
+        try {
+            return await this.stripeWebhooksService.handleStripeWebhook(body, signature);
         } catch (error) {
             throw new BadRequestException(error.message);
         }

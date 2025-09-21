@@ -26,3 +26,8 @@ export interface GetSessionResponse {
   session: CheckoutSessionDTO;
   paymentIntent: PaymentIntentDTO;
 }
+
+export interface StripeFee {
+  fee: number;
+  net: number;
+}

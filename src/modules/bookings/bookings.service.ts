@@ -4,15 +4,16 @@ import { CreateBookingFromClientDto, CreateBookingFromProviderDto, UpdateBooking
 import { UpdateBookingDto } from './dto/update-booking.dto';
 import { BookingQueryType } from './dto/booking-query.dto';
 import { BookingStatuses } from './interfaces/booking.interface';
-import { ErrorCodes } from '../../shared/constants/error-codes';
-import { Prisma, PaymentType } from 'generated/prisma';
+import { ErrorCodes } from '../../shared/config/error-codes';
+import { Prisma, PaymentType, PaymentStatus } from 'generated/prisma';
 import { DateTime } from 'luxon';
 import { AuthRoles } from '../auth/interfaces/auth.interface';
 import { AccountTypes } from '../account/interfaces/account.interface';
 import { BookingEmailService } from '@/integrations/notfications/mail/services/booking-email.service';
 import { BookingEmailUtils } from '@/integrations/notfications/mail/utils/booking-email.utils';
-import { bookingUtils } from './utils/booking.utils';
+import { bookingFeesUtils, bookingUtils } from './utils/booking.utils';
 import { StripePaymentsService } from '@/integrations/stripe/services/stripe-payments.service';
+import { BookingFees } from '@/shared/config/booking-fees';
 @Injectable()
 export class BookingsService {
   constructor(
@@ -24,12 +25,6 @@ export class BookingsService {
   async createFromProvider(createBookingDto: CreateBookingFromProviderDto, account_uuid: string) {
     try {
       const { service_uuid, client_uuid, date, start_time, ...bookingData } = createBookingDto;
-
-      const isPastDate = DateTime.fromFormat(date, 'yyyy-MM-dd').diff(DateTime.now(), 'days').days < 0;
-
-      if (isPastDate) {
-        throw new BadRequestException('Cannot create booking for past date');
-      }
 
       const service = await this.prisma.service.findUnique({
         where: { uuid: service_uuid, account_uuid: account_uuid },
@@ -104,7 +99,7 @@ export class BookingsService {
           client_uuid,
           price: service.price,
           duration: service.duration,
-          status: bookingData.status || BookingStatuses.PENDING,
+          status: bookingData.status || BookingStatuses.CONFIRMED,
           creator_type: AccountTypes.PROVIDER,
         }
       });
@@ -158,7 +153,8 @@ export class BookingsService {
         },
       });
 
-      if (!service) {
+
+      if (!service || service?.visible === false) {
         throw new NotFoundException('Service not found');
       }
 
@@ -237,7 +233,7 @@ export class BookingsService {
           client_uuid: clientAccount.uuid,
           price: service.price,
           duration: service.duration,
-          status: BookingStatuses.PENDING,
+          status: createBookingDto.payment_type === PaymentType.ONLINE_PAYMENT ? BookingStatuses.PENDING_PAYMENT : BookingStatuses.CONFIRMED,
           address: createBookingDto.address,
           city: createBookingDto.city,
           area: createBookingDto.area,
@@ -250,9 +246,29 @@ export class BookingsService {
 
       let session = null;
 
-      if (createBookingDto.payment_type === PaymentType.STRIPE) {
+      if (createBookingDto.payment_type === PaymentType.ONLINE_PAYMENT) {
         session = await this.stripePaymentsService.createCheckoutSession(service.account.stripe_account_id, service.stripe_price_id, booking.uuid, null);
+
+        const { platform_fee_amount, stripe_fee_amount, payout_amount } = bookingFeesUtils(service.price, 'free');
+
+        await this.prisma.payment.create({
+          data: {
+            booking_uuid: booking.uuid,
+            provider_uuid: service.account_uuid,
+            client_uuid: clientAccount.uuid,
+            amount: service.price,
+            currency: 'eur',
+            platform_fee_amount: platform_fee_amount,
+            stripe_fee_amount: stripe_fee_amount,
+            payout_amount: payout_amount,
+            status: PaymentStatus.PENDING,
+            stripe_session_id: session.id,
+            stripe_payment_intent: session.payment_intent,
+            stripe_payment_url: session.url,
+          },
+        });
       }
+
 
       try {
 
@@ -289,133 +305,138 @@ export class BookingsService {
   }
 
   async findAll(query: BookingQueryType, account_uuid: string) {
-    const {
-      page = 1,
-      limit = 10,
-      status,
-      service_uuid,
-      client_uuid,
-      date,
-      start_time,
-      date_from,
-      date_to,
-      time_from,
-      time_to,
-      search,
-    } = query;
 
-    const where: any = {};
+    try {
+      const {
+        page = 1,
+        limit = 10,
+        status,
+        service_uuid,
+        client_uuid,
+        date,
+        start_time,
+        date_from,
+        date_to,
+        time_from,
+        time_to,
+        search,
+      } = query;
 
-    if (status) {
-      where.status = status;
-    }
+      const where: any = {};
 
-    if (client_uuid) {
-      where.client_uuid = client_uuid;
-    }
+      if (status) {
+        where.status = status;
+      }
 
-    if (service_uuid) {
-      where.service_uuid = service_uuid;
-    }
+      if (client_uuid) {
+        where.client_uuid = client_uuid;
+      }
 
-    if (date) {
-      where.date = date;
-    }
+      if (service_uuid) {
+        where.service_uuid = service_uuid;
+      }
 
-    if (start_time) {
-      where.start_time = start_time;
-    }
+      if (date) {
+        where.date = date;
+      }
 
-    if (date_from && date_to) {
-      where.date = {
-        gte: date_from,
-        lte: date_to,
-      };
-    } else if (date_from) {
-      where.date = { gte: date_from };
-    } else if (date_to) {
-      where.date = { lte: date_to };
-    }
+      if (start_time) {
+        where.start_time = start_time;
+      }
 
-    if (time_from && time_to) {
-      where.time = { gte: time_from, lte: time_to };
-    } else if (time_from) {
-      where.time = { gte: time_from };
-    } else if (time_to) {
-      where.time = { lte: time_to };
-    }
+      if (date_from && date_to) {
+        where.date = {
+          gte: date_from,
+          lte: date_to,
+        };
+      } else if (date_from) {
+        where.date = { gte: date_from };
+      } else if (date_to) {
+        where.date = { lte: date_to };
+      }
 
-    const userAccessCondition = {
-      OR: [
-        { provider_uuid: account_uuid },
-        { client_uuid: account_uuid }
-      ]
-    };
+      if (time_from && time_to) {
+        where.time = { gte: time_from, lte: time_to };
+      } else if (time_from) {
+        where.time = { gte: time_from };
+      } else if (time_to) {
+        where.time = { lte: time_to };
+      }
 
-    if (search) {
-      const searchCondition = {
+      const userAccessCondition = {
         OR: [
-          { client_notes: { contains: search, mode: 'insensitive' } },
-          { provider_notes: { contains: search, mode: 'insensitive' } },
-          { client: { first_name: { contains: search, mode: 'insensitive' } } },
-          { client: { last_name: { contains: search, mode: 'insensitive' } } },
-          { client: { email: { contains: search, mode: 'insensitive' } } },
-          { client: { phone: { contains: search, mode: 'insensitive' } } },
-          { uuid: { contains: search, mode: 'insensitive' } },
+          { provider_uuid: account_uuid },
+          { client_uuid: account_uuid }
         ]
       };
 
-      where.AND = [
-        userAccessCondition,
-        searchCondition
-      ];
-    } else {
-      where.AND = [userAccessCondition];
-    }
+      if (search) {
+        const searchCondition = {
+          OR: [
+            { client_notes: { contains: search, mode: 'insensitive' } },
+            { provider_notes: { contains: search, mode: 'insensitive' } },
+            { client: { first_name: { contains: search, mode: 'insensitive' } } },
+            { client: { last_name: { contains: search, mode: 'insensitive' } } },
+            { client: { email: { contains: search, mode: 'insensitive' } } },
+            { client: { phone: { contains: search, mode: 'insensitive' } } },
+            { uuid: { contains: search, mode: 'insensitive' } },
+          ]
+        };
 
-    const orderBy = query.order_direction === 'asc' ? 'asc' : 'desc';
-    let orderByField = query.order_by ? query.order_by : 'created_at';
-    let orderByClause: any;
+        where.AND = [
+          userAccessCondition,
+          searchCondition
+        ];
+      } else {
+        where.AND = [userAccessCondition];
+      }
 
-    if (orderByField === 'date_time') {
-      orderByClause = [
-        { date: orderBy },
-        { start_time: orderBy }
-      ];
-    } else {
-      orderByClause = { [orderByField]: orderBy };
-    }
+      const orderBy = query.order_direction === 'asc' ? 'asc' : 'desc';
+      let orderByField = query.order_by ? query.order_by : 'created_at';
+      let orderByClause: any;
 
-    const [bookings, total] = await Promise.all([
-      this.prisma.booking.findMany({
-        where,
-        include: {
-          service: true,
-          client: true,
-          provider: true,
+      if (orderByField === 'date_time') {
+        orderByClause = [
+          { date: orderBy },
+          { start_time: orderBy }
+        ];
+      } else {
+        orderByClause = { [orderByField]: orderBy };
+      }
+
+      const [bookings, total] = await Promise.all([
+        this.prisma.booking.findMany({
+          where,
+          include: {
+            service: true,
+            client: true,
+            provider: true,
+          },
+          orderBy: orderByClause,
+          skip: (page - 1) * limit,
+          take: limit,
+        }),
+        this.prisma.booking.count({ where }),
+      ]);
+
+      const total_pages = Math.ceil(total / limit);
+      const has_next = page < total_pages;
+      const has_prev = page > 1;
+
+      return {
+        data: bookings,
+        pagination: {
+          total,
+          page,
+          limit,
+          total_pages,
+          has_next,
+          has_prev,
         },
-        orderBy: orderByClause,
-        skip: (page - 1) * limit,
-        take: limit,
-      }),
-      this.prisma.booking.count({ where }),
-    ]);
-
-    const total_pages = Math.ceil(total / limit);
-    const has_next = page < total_pages;
-    const has_prev = page > 1;
-
-    return {
-      data: bookings,
-      pagination: {
-        total,
-        page,
-        limit,
-        total_pages,
-        has_next,
-        has_prev,
-      },
-    };
+      };
+    } catch (error) {
+      throw new BadRequestException(error.message);
+    }
   }
 
   async findOne(uuid: string, account_uuid: string) {

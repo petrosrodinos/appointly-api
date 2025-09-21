@@ -19,10 +19,6 @@ export class ServicesService {
   async create(account_uuid: string, createServiceDto: CreateServiceDto): Promise<Service> {
     try {
 
-      const account = await this.prisma.account.findUnique({
-        where: { uuid: account_uuid },
-      });
-
       const stripeProduct = await this.stripeProductsService.createProduct(undefined, account_uuid, createServiceDto);
 
       const stripePrice = await this.stripeProductsService.createPrice(undefined, stripeProduct.id, account_uuid, createServiceDto);
@@ -50,6 +46,7 @@ export class ServicesService {
 
       return service;
     } catch (error) {
+      console.log(error);
       throw new BadRequestException('Failed to create service');
     }
   }
@@ -197,6 +194,7 @@ export class ServicesService {
           }),
       ]);
 
+
       if (updateServiceDto.price != existingService.price) {
 
         const newPriceId = await this.stripeProductsService.changePrice(
@@ -238,19 +236,16 @@ export class ServicesService {
 
 
       try {
-        await this.stripeProductsService.updatePrice(
-          existingService.stripe_price_id,
-          undefined,
-          { active: false }
-        );
-
-        await this.stripeProductsService.updateProduct(
+        await this.stripeProductsService.toggleProductAndPrice(
           existingService.stripe_product_id,
-          undefined,
-          { active: false }
+          existingService.stripe_price_id,
+          false,
+          undefined
         );
       } catch (error) {
       }
+
+      await this.documentsService.removeAll(uuid, account_uuid);
 
       await this.prisma.service.delete({
         where: { uuid },
@@ -284,12 +279,12 @@ export class ServicesService {
           where: { uuid, account_uuid },
           data: { visible: !service.visible },
         }),
-        this.stripeProductsService.updateProduct(service.stripe_product_id,
-          undefined,
-          {
-            active: !service.visible,
-          }),
-        this.stripeProductsService.updatePrice(service.stripe_price_id, undefined, { active: !service.visible })
+        this.stripeProductsService.toggleProductAndPrice(
+          service.stripe_product_id,
+          service.stripe_price_id,
+          !service.visible,
+          undefined
+        )
       ]);
 
       return updatedService;

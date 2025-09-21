@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { BookingConfirmationData, BookingConfirmationEmail } from '../interfaces/booking-confirmation.interface';
-import { EmailConfig } from '@/shared/constants/email/email';
+import { EmailConfig } from '@/shared/config/email';
 import { TemplateService } from '../utils/templates.utils';
 import { CreateEmail } from '../interfaces/mail.interfaces';
 import { SendGridAdapter } from '../sendgrid/sendgrid.adapter';

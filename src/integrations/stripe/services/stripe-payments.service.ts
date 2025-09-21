@@ -2,7 +2,7 @@ import { BadRequestException, Injectable } from '@nestjs/common';
 import Stripe from 'stripe';
 import { StripeConfig } from '../stripe.config';
 import { ConfigService } from '@nestjs/config';
-import { GetSessionResponse } from '../interfaces/stripe-payments.interface';
+import { GetSessionResponse, StripeFee } from '../interfaces/stripe-payments.interface';
 
 @Injectable()
 export class StripePaymentsService {
@@ -31,6 +31,10 @@ export class StripePaymentsService {
                     transfer_data: {
                         destination: stripe_account_id,
                     },
+                },
+                metadata: {
+                    booking_uuid: booking_uuid,
+                    stripe_account_id: stripe_account_id,
                 },
                 success_url: `${this.appUrl}/booking/${booking_uuid}?session_id={CHECKOUT_SESSION_ID}`,
                 cancel_url: `${this.appUrl}/booking/${booking_uuid}`,
@@ -76,6 +80,35 @@ export class StripePaymentsService {
             };
         } catch (error) {
             throw new BadRequestException("Failed to get session");
+        }
+    }
+
+    async getStripeFee(balance_transaction_id: string, stripe_account_id?: string): Promise<StripeFee> {
+
+        try {
+
+
+            if (!balance_transaction_id) {
+                return {
+                    fee: 0,
+                    net: 0,
+                };
+            }
+
+            const bt = await this.stripe.balanceTransactions.retrieve(
+                balance_transaction_id,
+                stripe_account_id ? { stripeAccount: stripe_account_id } : undefined
+            );
+
+            return {
+                fee: bt.fee,
+                net: bt.net,
+            };
+        } catch (error) {
+            return {
+                fee: 0,
+                net: 0,
+            };
         }
     }
 
