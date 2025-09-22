@@ -446,19 +446,12 @@ export class BookingsService {
         service: true,
         client: true,
         provider: true,
+        payment: true,
       },
     });
 
     if (!booking) {
       throw new NotFoundException('Booking not found');
-    }
-
-    const hasAccess =
-      booking.provider_uuid === account_uuid ||
-      booking.client_uuid === account_uuid;
-
-    if (!hasAccess) {
-      throw new ForbiddenException('You do not have access to this booking');
     }
 
     return booking;

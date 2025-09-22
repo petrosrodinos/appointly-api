@@ -29,7 +29,6 @@ export class BookingsController {
   }
 
   @Get(':uuid')
-  @UseGuards(JwtGuard)
   findOne(@Param('uuid') uuid: string, @CurrentUser('account_uuid') account_uuid: string) {
     return this.bookingsService.findOne(uuid, account_uuid);
   }
