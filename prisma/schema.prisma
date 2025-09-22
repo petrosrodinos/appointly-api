@@ -42,6 +42,9 @@ model Account {
   email        String?
   phone        String?
   account_type        AccountType
+  date_of_birth        String?
+  gender        String?
+  slug        String?
   category        String?
   title        String?
   description        String?

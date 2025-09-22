@@ -57,9 +57,15 @@ export class AccountController {
     return this.accountService.findOne(uuid);
   }
 
-  @Get('providers/:uuid')
-  findProvider(@Param('uuid') uuid: string) {
-    return this.accountService.findProvider(uuid);
+  @Patch(':uuid')
+  @UseGuards(JwtGuard)
+  update(@Param('uuid') uuid: string, @CurrentUser('uuid') user_uuid: string, @Body() updateAccountDto: UpdateAccountDto) {
+    return this.accountService.update(uuid, user_uuid, updateAccountDto);
+  }
+
+  @Get('providers/:uuid_or_slag')
+  findProvider(@Param('uuid_or_slag') uuid_or_slag: string) {
+    return this.accountService.findProvider(uuid_or_slag);
   }
 
 
@@ -79,12 +85,6 @@ export class AccountController {
   }))
   addBanner(@CurrentUser('account_uuid') account_uuid: string, @UploadedFile() file: Express.Multer.File) {
     return this.accountService.addBanner(account_uuid, file);
-  }
-
-  @Patch(':uuid')
-  @UseGuards(JwtGuard)
-  update(@Param('uuid') uuid: string, @CurrentUser('uuid') user_uuid: string, @Body() updateAccountDto: UpdateAccountDto) {
-    return this.accountService.update(uuid, user_uuid, updateAccountDto);
   }
 
 

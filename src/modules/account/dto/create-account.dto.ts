@@ -20,6 +20,18 @@ export class CreateAccountDto {
     @MinLength(10)
     phone?: string;
 
+    @IsOptional()
+    @IsString()
+    date_of_birth?: string;
+
+    @IsOptional()
+    @IsString()
+    gender?: string;
+
+    @IsOptional()
+    @IsString()
+    slug: string;
+
     @IsEnum(AccountType)
     account_type: AccountType;
 
