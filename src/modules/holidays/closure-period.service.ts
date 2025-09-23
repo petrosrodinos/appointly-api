@@ -19,6 +19,7 @@ export class ClosurePeriodService {
           time_from: createClosurePeriodDto.time_from,
           time_to: createClosurePeriodDto.time_to,
           description: createClosurePeriodDto.description,
+          enabled: createClosurePeriodDto.enabled,
         }
       });
     } catch (error) {
@@ -36,14 +37,6 @@ export class ClosurePeriodService {
         where.service_uuid = query.service_uuid;
       }
 
-      if (query.date_from) {
-        where.date_from = query.date_from;
-      }
-
-      if (query.date_to) {
-        where.date_to = query.date_to;
-      }
-
       if (query.description) {
         where.description = {
           contains: query.description,
@@ -51,11 +44,38 @@ export class ClosurePeriodService {
         };
       }
 
+      if (query.enabled) {
+        where.enabled = query.enabled;
+      }
+
+      const orderBy: any = {};
+
+      orderBy.date_from = query.order_direction || 'desc';
+
+      if (query.periods === 'active') {
+        where.date_from = {
+          lte: new Date().toISOString(),
+        };
+        where.date_to = {
+          gte: new Date().toISOString(),
+        };
+      }
+
+      if (query.periods === 'upcoming') {
+        where.date_from = {
+          gt: new Date().toISOString(),
+        };
+      }
+
+      if (query.periods === 'ended') {
+        where.date_to = {
+          lt: new Date().toISOString(),
+        };
+      }
+
       return await this.prisma.closurePeriod.findMany({
         where,
-        orderBy: {
-          date_from: 'asc',
-        },
+        orderBy,
       });
     } catch (error) {
       throw new BadRequestException(error.message);
@@ -88,7 +108,7 @@ export class ClosurePeriodService {
       });
 
       if (!existingClosurePeriod) {
-        throw new NotFoundException('Holiday not found');
+        throw new NotFoundException('Closure Period not found');
       }
 
       return await this.prisma.closurePeriod.update({
@@ -100,6 +120,7 @@ export class ClosurePeriodService {
           time_from: updateClosurePeriodDto.time_from,
           time_to: updateClosurePeriodDto.time_to,
           description: updateClosurePeriodDto.description,
+          enabled: updateClosurePeriodDto.enabled,
         }
       });
     } catch (error) {

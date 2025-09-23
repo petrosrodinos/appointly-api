@@ -111,7 +111,8 @@ model ClosurePeriod {
   date_to                String?
   time_from                String?
   time_to                String?
-  description         String
+  description         String?
+  enabled             Boolean @default(true)
   created_at DateTime @default(now())
   updated_at DateTime @updatedAt
   account Account @relation(fields: [account_uuid], references: [uuid], onDelete: Cascade)

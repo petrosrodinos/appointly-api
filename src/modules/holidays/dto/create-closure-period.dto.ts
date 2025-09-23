@@ -1,4 +1,4 @@
-import { IsString, IsOptional, IsUUID } from 'class-validator';
+import { IsString, IsOptional, IsUUID, IsBoolean } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class CreateClosurePeriodDto {
@@ -47,8 +47,19 @@ export class CreateClosurePeriodDto {
 
     @ApiProperty({
         description: 'Description of the closure period',
-        example: 'Christmas Day - Office Closed'
+        example: 'Christmas Day - Office Closed',
+        required: false
     })
     @IsString()
-    description: string;
+    @IsOptional()
+    description?: string;
+
+    @ApiProperty({
+        description: 'Enabled status of the closure period',
+        example: true,
+        required: false
+    })
+    @IsBoolean()
+    @IsOptional()
+    enabled?: boolean;
 }
