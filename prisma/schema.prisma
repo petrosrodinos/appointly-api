@@ -75,6 +75,7 @@ model Account {
   client_customers Customer[] @relation("client_customers")
   provider_payments Payment[] @relation("provider_payments")
   client_payments Payment[] @relation("client_payments")
+  closure_periods ClosurePeriod[]
 
   @@index([uuid])
   @@index([user_uuid])
@@ -101,6 +102,26 @@ model OpeningHour {
   @@map("openning_hours")
 }
 
+model ClosurePeriod {
+  id                  Int                 @id @default(autoincrement())
+  uuid                String              @unique @default(uuid())
+  account_uuid        String
+  service_uuid        String?
+  date_from                String
+  date_to                String?
+  time_from                String?
+  time_to                String?
+  description         String
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+  account Account @relation(fields: [account_uuid], references: [uuid], onDelete: Cascade)
+  service Service? @relation(fields: [service_uuid], references: [uuid], onDelete: Cascade)
+
+  @@index([uuid])
+  @@index([account_uuid])
+  @@map("closure_periods")
+}
+
 model Service {
   id                  Int                 @id @default(autoincrement())
   uuid                String              @unique @default(uuid())
@@ -119,6 +140,7 @@ model Service {
   updated_at DateTime @updatedAt
   account Account @relation(fields: [account_uuid], references: [uuid], onDelete: Cascade)
   openning_hours OpeningHour[]
+  closure_periods ClosurePeriod[]
   bookings Booking[]
   images Document[]
   
@@ -176,6 +198,7 @@ model Payment {
   stripe_fee_amount       Int?      
   payout_amount   Int?          
   status          PaymentStatus  @default(REQUIRES_PAYMENT)
+  payment_method  PaymentType    @default(ONLINE_PAYMENT)
   stripe_session_id     String?   @unique
   stripe_payment_intent String?   @unique
   stripe_charge_id      String?   @unique

@@ -19,6 +19,7 @@ import { StorageModule } from './modules/internal/storage/storage.module';
 import { DocumentsModule } from './modules/documents/documents.module';
 import { StripeModule } from './modules/stripe/stripe.module';
 import { PaymentsModule } from './modules/payments/payments.module';
+import { ClosurePeriodModule } from './modules/holidays/closure-period.module';
 
 @Module({
   imports: [
@@ -40,7 +41,8 @@ import { PaymentsModule } from './modules/payments/payments.module';
     StorageModule,
     DocumentsModule,
     StripeModule,
-    PaymentsModule
+    PaymentsModule,
+    ClosurePeriodModule
   ],
   controllers: [AppController],
   providers: [AppService],
