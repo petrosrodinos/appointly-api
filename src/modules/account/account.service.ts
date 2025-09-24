@@ -7,6 +7,8 @@ import { AuthResponse } from '../auth/entities/auth-response.entity';
 import { CreateJwtService } from '@/shared/utils/jwt/jwt.service';
 import { DocumentsService } from '../documents/documents.service';
 import { groupBy } from 'lodash';
+import { UploadImageResponse } from '@/integrations/storage/gcs/gcs.interfaces';
+import { DocumentType } from 'generated/prisma';
 
 @Injectable()
 export class AccountService {
@@ -98,6 +100,11 @@ export class AccountService {
         include: {
           logo: true,
           banner: true,
+          gallery: {
+            where: {
+              type: DocumentType.ACCOUNT_GALLERY
+            }
+          }
         },
       });
 
@@ -130,6 +137,11 @@ export class AccountService {
           closure_periods: true,
           logo: true,
           banner: true,
+          gallery: {
+            where: {
+              type: DocumentType.ACCOUNT_GALLERY
+            }
+          }
         },
       });
 
@@ -177,10 +189,10 @@ export class AccountService {
     }
   }
 
-  async update(uuid: string, user_uuid: string, updateAccountDto: UpdateAccountDto) {
+  async update(account_uuid: string, updateAccountDto: UpdateAccountDto) {
     try {
       const existingAccount = await this.prisma.account.findUnique({
-        where: { uuid, user_uuid }
+        where: { uuid: account_uuid }
       });
 
       if (!existingAccount) {
@@ -190,7 +202,7 @@ export class AccountService {
       const { logo, banner, ...accountData } = updateAccountDto;
 
       const account = await this.prisma.account.update({
-        where: { uuid, user_uuid },
+        where: { uuid: account_uuid },
         data: {
           ...accountData,
         },
@@ -220,6 +232,7 @@ export class AccountService {
       const document = await this.documentsService.create({
         file,
         account_uuid,
+        type: DocumentType.LOGO
       });
 
       const updatedAccount = await this.prisma.account.update({
@@ -249,6 +262,7 @@ export class AccountService {
       const document = await this.documentsService.create({
         file,
         account_uuid,
+        type: DocumentType.BANNER
       });
 
       const updatedAccount = await this.prisma.account.update({
@@ -310,6 +324,36 @@ export class AccountService {
     }
 
   }
+
+
+  async uploadImages(account_uuid: string, files: Express.Multer.File[]): Promise<UploadImageResponse[]> {
+    try {
+
+      if (!files || files.length === 0) {
+        throw new BadRequestException('No files provided');
+      }
+
+      const validFiles = files.filter(file => file && file.buffer && file.originalname);
+      if (validFiles.length === 0) {
+        throw new BadRequestException('No valid files provided');
+      }
+
+      const imageData = await this.documentsService.createMultiple({
+        files: validFiles,
+        account_uuid,
+        type: DocumentType.ACCOUNT_GALLERY
+      });
+
+      return imageData;
+    } catch (error) {
+      throw new BadRequestException(`Failed to upload images: ${error.message}`);
+    }
+  }
+
+  async deleteImage(account_uuid: string, uuid: string): Promise<void> {
+    await this.documentsService.remove(uuid, account_uuid);
+  }
+
 
   async remove(uuid: string) {
     try {

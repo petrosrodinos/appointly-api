@@ -7,6 +7,7 @@ import { ServicesQueryType } from './dto/services-query.schema';
 import { DocumentsService } from '../documents/documents.service';
 import { UploadImageResponse } from '@/integrations/storage/gcs/gcs.interfaces';
 import { StripeProductsService } from '@/integrations/stripe/services/stripe-products.service';
+import { DocumentType } from 'generated/prisma';
 
 @Injectable()
 export class ServicesService {
@@ -317,6 +318,7 @@ export class ServicesService {
         files: validFiles,
         account_uuid,
         service_uuid,
+        type: DocumentType.SERVICE_IMAGE
       });
 
       return imageData;

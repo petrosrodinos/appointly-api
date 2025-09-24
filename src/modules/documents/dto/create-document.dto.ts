@@ -1,4 +1,5 @@
 import { IsArray, IsNotEmpty, IsOptional, IsString } from "class-validator";
+import { DocumentType } from "generated/prisma";
 
 export class CreateDocumentsDto {
     @IsArray()
@@ -13,6 +14,9 @@ export class CreateDocumentsDto {
     @IsString()
     @IsOptional()
     service_uuid?: string;
+
+    @IsString()
+    type: DocumentType;
 }
 
 export class CreateDocumentDto {
@@ -27,4 +31,7 @@ export class CreateDocumentDto {
     @IsString()
     @IsOptional()
     service_uuid?: string;
+
+    @IsString()
+    type: DocumentType;
 }

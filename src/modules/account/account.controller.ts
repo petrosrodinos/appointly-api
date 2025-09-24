@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Query, UseInterceptors, UploadedFile } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Query, UseInterceptors, UploadedFile, UploadedFiles } from '@nestjs/common';
 import { AccountService } from './account.service';
 import { CreateAccountDto } from './dto/create-account.dto';
 import { UpdateAccountDto } from './dto/update-account.dto';
@@ -9,7 +9,7 @@ import { AuthRoles } from '../auth/interfaces/auth.interface';
 import { ZodValidationPipe } from '@/shared/pipes/zod.validation.pipe';
 import { AccountQuerySchema, AccountQueryType } from './dto/account-query.schema';
 import { memoryStorage } from 'multer';
-import { FileInterceptor } from '@nestjs/platform-express';
+import { FileInterceptor, FilesInterceptor } from '@nestjs/platform-express';
 import { AccountTypes } from './interfaces/account.interface';
 
 @Controller('accounts')
@@ -57,10 +57,10 @@ export class AccountController {
     return this.accountService.findOne(uuid);
   }
 
-  @Patch(':uuid')
+  @Patch()
   @UseGuards(JwtGuard)
-  update(@Param('uuid') uuid: string, @CurrentUser('uuid') user_uuid: string, @Body() updateAccountDto: UpdateAccountDto) {
-    return this.accountService.update(uuid, user_uuid, updateAccountDto);
+  update(@CurrentUser('account_uuid') account_uuid: string, @Body() updateAccountDto: UpdateAccountDto) {
+    return this.accountService.update(account_uuid, updateAccountDto);
   }
 
   @Get('providers/:uuid_or_slag')
@@ -99,6 +99,32 @@ export class AccountController {
   removeBanner(@CurrentUser('account_uuid') account_uuid: string) {
     return this.accountService.removeBanner(account_uuid);
   }
+
+  @Post('images')
+  @UseGuards(JwtGuard)
+  @UseInterceptors(FilesInterceptor('images', 10, {
+    storage: memoryStorage(),
+    fileFilter: (req, file, callback) => {
+      if (!file.mimetype.match(/\/(jpg|jpeg|png|gif|webp)$/)) {
+        return callback(new Error('Only image files are allowed!'), false);
+      }
+      callback(null, true);
+    },
+  }))
+  uploadImages(
+    @CurrentUser('account_uuid') account_uuid: string,
+    @UploadedFiles() files: Express.Multer.File[]
+  ) {
+    return this.accountService.uploadImages(account_uuid, files);
+  }
+
+
+  @Delete('images/:image_uuid')
+  @UseGuards(JwtGuard)
+  deleteImage(@CurrentUser('account_uuid') account_uuid: string, @Param('image_uuid') image_uuid: string) {
+    return this.accountService.deleteImage(account_uuid, image_uuid);
+  }
+
 
   @Patch(':uuid/archive')
   @UseGuards(JwtGuard)

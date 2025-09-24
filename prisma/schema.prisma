@@ -76,6 +76,7 @@ model Account {
   provider_payments Payment[] @relation("provider_payments")
   client_payments Payment[] @relation("client_payments")
   closure_periods ClosurePeriod[]
+  gallery Document[] @relation("gallery")
 
   @@index([uuid])
   @@index([user_uuid])
@@ -239,19 +240,21 @@ model Customer {
 model Document {
   id        Int   @id @default(autoincrement())
   uuid                String              @unique @default(uuid())
-  account_uuid String?
+  account_uuid String
   service_uuid String?
   filename  String
   mimetype  String
   size      Int
   url       String   
   path      String 
+  type  DocumentType @default(ACCOUNT_GALLERY)
   created_at DateTime @default(now())
 
   service   Service? @relation(fields: [service_uuid], references: [uuid], onDelete: Cascade)
   account_logo   Account? @relation("logo")
   account_banner   Account? @relation("banner")
-
+  account_gallery   Account? @relation("gallery", fields: [account_uuid], references: [uuid], onDelete: Cascade)
+  
   @@index([account_uuid])
   @@index([service_uuid])
   @@map("documents")
@@ -280,7 +283,6 @@ enum LocationType {
 enum PaymentType {
   CASH
   CARD
-  STRIPE
   BANK_TRANSFER
   ONLINE_PAYMENT
   
@@ -303,4 +305,12 @@ enum PaymentStatus {
   SUCCEEDED
   FAILED
   REFUNDED
+}
+
+enum DocumentType {
+  LOGO
+  BANNER
+  SERVICE_IMAGE
+  ACCOUNT_GALLERY
+  CERTIFICATE
 }

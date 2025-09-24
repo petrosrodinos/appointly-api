@@ -1,6 +1,5 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { CreateDocumentDto, CreateDocumentsDto } from './dto/create-document.dto';
-import { UpdateDocumentDto } from './dto/update-document.dto';
 import { GcsIntegrationService } from '@/integrations/storage/gcs/gcs.service';
 import { PrismaService } from '@/core/databases/prisma/prisma.service';
 import { UploadImageRequest, UploadImageResponse } from '@/integrations/storage/gcs/gcs.interfaces';
@@ -35,6 +34,7 @@ export class DocumentsService {
           path: imageData.path,
           account_uuid: createDocumentDto.account_uuid,
           service_uuid: createDocumentDto.service_uuid,
+          type: createDocumentDto.type,
         },
       });
 
@@ -63,8 +63,9 @@ export class DocumentsService {
           mimetype: image.contentType,
           size: image.size,
           path: image.path,
+          type: createDocumentsDto?.type,
           account_uuid: createDocumentsDto.account_uuid,
-          service_uuid: createDocumentsDto.service_uuid,
+          service_uuid: createDocumentsDto?.service_uuid,
         })),
       });
 
