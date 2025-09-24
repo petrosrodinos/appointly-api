@@ -127,6 +127,7 @@ export class AccountService {
             }
           },
           oppening_hours: true,
+          closure_periods: true,
           logo: true,
           banner: true,
         },

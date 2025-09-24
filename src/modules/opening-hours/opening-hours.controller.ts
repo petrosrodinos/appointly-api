@@ -16,10 +16,11 @@ export class OpeningHoursController {
     return this.openingHoursService.create(account_uuid, createOpeningHourDto);
   }
 
-  @Get('account/:account_uuid')
-  findByAccount(@Param('account_uuid') account_uuid: string) {
-    return this.openingHoursService.findByAccount(account_uuid);
+  @Get('grouped')
+  findGrouped(@CurrentUser('account_uuid') account_uuid: string) {
+    return this.openingHoursService.findGrouped(account_uuid);
   }
+
 
   @Get(':uuid')
   findOne(@Param('uuid') uuid: string) {

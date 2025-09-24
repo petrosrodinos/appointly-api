@@ -48,7 +48,7 @@ export class OpeningHoursService {
   }
 
 
-  async findByAccount(account_uuid: string): Promise<Record<string, OpeningHour[]>> {
+  async findGrouped(account_uuid: string): Promise<Record<string, OpeningHour[]>> {
     try {
       const openingHours = await this.prisma.openingHour.findMany({
         where: { account_uuid },

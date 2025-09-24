@@ -718,10 +718,14 @@ export class BookingsService {
 
   async serviceAvailability(service_uuid: string, date: string) {
     try {
+      const selectedDate = DateTime.fromISO(date); // e.g. '2025-09-22'
+      const dayOfWeek = selectedDate.toFormat('EEEE').toLowerCase();
+
       const service = await this.prisma.service.findUnique({
         where: { uuid: service_uuid },
         include: {
-          openning_hours: true,
+          openning_hours: { where: { enabled: true, day: dayOfWeek } },
+          closure_periods: { where: { enabled: true } },
         },
       });
 
@@ -730,88 +734,117 @@ export class BookingsService {
       }
 
       let openingHours = service.openning_hours;
+      let closurePeriods = service.closure_periods;
 
       if (!openingHours?.length) {
         openingHours = await this.prisma.openingHour.findMany({
-          where: { account_uuid: service.account_uuid },
+          where: { account_uuid: service.account_uuid, enabled: true, day: dayOfWeek },
         });
       }
 
-      const dayOfWeek = DateTime.fromISO(date).toFormat('EEEE').toLowerCase();
-
-      const openingHoursList = openingHours.filter(
-        oh => oh.day.toLowerCase() === dayOfWeek && oh.enabled
-      );
-
-
-      if (openingHoursList.length === 0) {
-        return [];
+      if (!closurePeriods?.length) {
+        closurePeriods = await this.prisma.closurePeriod.findMany({
+          where: { account_uuid: service.account_uuid, enabled: true },
+        });
       }
 
-      const serviceDuration = service.duration;
-      const allTimeSlots: string[] = [];
+      // If the provider is closed for the full day due to a closure period -> no slots
+      for (const closurePeriod of closurePeriods) {
+        const closureStartDate = DateTime.fromISO(closurePeriod.date_from).startOf('day');
+        const closureEndDate = closurePeriod.date_to
+          ? DateTime.fromISO(closurePeriod.date_to).endOf('day')
+          : closureStartDate.endOf('day');
 
-      openingHoursList.forEach(openingHours => {
-        const startTime = DateTime.fromFormat(openingHours.open_time, 'HH:mm');
-        const endTime = DateTime.fromFormat(openingHours.close_time, 'HH:mm');
-        let currentTime = startTime;
-
-        while (currentTime < endTime) {
-          const nextTime = currentTime.plus({ minutes: serviceDuration });
-          if (nextTime <= endTime) {
-            allTimeSlots.push(currentTime.toFormat('HH:mm'));
-          }
-          currentTime = currentTime.plus({ minutes: 30 });
+        if (selectedDate.startOf('day') >= closureStartDate && selectedDate.startOf('day') <= closureEndDate) {
+          return [];
         }
-      });
+      }
 
+      if (!openingHours.length) return [];
+
+      // helpers
+      const parseTimeOnDate = (timeStr: string, baseDate: DateTime) => {
+        const [h, m] = timeStr.split(':').map(Number);
+        return baseDate.set({ hour: h, minute: m, second: 0, millisecond: 0 });
+      };
+
+      const serviceDuration = service.duration; // minutes
+      const slotStep = 30; // minutes between slots; change if needed
+
+      // Build all possible slots (strings 'HH:mm') from all opening ranges
+      const allTimeSlotsSet = new Set<string>();
+
+      for (const range of openingHours) {
+        const rangeStart = parseTimeOnDate(range.open_time, selectedDate);
+        const rangeEnd = parseTimeOnDate(range.close_time, selectedDate);
+
+        // defensive: if close_time <= open_time, skip (or handle overnight if you wish)
+        if (rangeEnd <= rangeStart) continue;
+
+        let current = rangeStart;
+        while (current.plus({ minutes: serviceDuration }) <= rangeEnd) {
+          allTimeSlotsSet.add(current.toFormat('HH:mm'));
+          current = current.plus({ minutes: slotStep });
+        }
+      }
+
+      const allTimeSlots = Array.from(allTimeSlotsSet);
+
+      // Fetch existing bookings for the provider on that date (important: provider_uuid)
+      // We intentionally fetch bookings for the provider so any provider-level booking blocks those times.
       const existingBookings = await this.prisma.booking.findMany({
         where: {
           provider_uuid: service.account_uuid,
-          // service_uuid,
           date,
           status: {
-            in: [BookingStatuses.PENDING, BookingStatuses.CONFIRMED, BookingStatuses.PENDING_PAYMENT, BookingStatuses.PENDING_APPROVAL]
-          }
+            in: [
+              BookingStatuses.PENDING,
+              BookingStatuses.CONFIRMED,
+              BookingStatuses.PENDING_PAYMENT,
+              BookingStatuses.PENDING_APPROVAL,
+            ],
+          },
         },
         select: {
           start_time: true,
           end_time: true,
-        }
+          service_uuid: true,
+        },
       });
 
+      // Initialize counts per slot
       const slotBookingCounts = new Map<string, number>();
+      for (const slot of allTimeSlots) slotBookingCounts.set(slot, 0);
 
-      allTimeSlots.forEach(slot => {
-        slotBookingCounts.set(slot, 0);
-      });
+      // For each booking, increment count for overlapping slots
+      for (const booking of existingBookings) {
+        // Parse booking times anchored to selected date
+        const bookingStart = parseTimeOnDate(booking.start_time, selectedDate);
+        const bookingEnd = parseTimeOnDate(booking.end_time, selectedDate);
 
-      existingBookings.forEach(booking => {
-        const bookingStart = DateTime.fromFormat(booking.start_time, 'HH:mm');
-        const bookingEnd = DateTime.fromFormat(booking.end_time, 'HH:mm');
+        // Defensive: if bookingEnd <= bookingStart, try to compute with service.duration or skip
+        const bEnd = bookingEnd > bookingStart ? bookingEnd : bookingStart.plus({ minutes: serviceDuration });
 
-        allTimeSlots.forEach(slot => {
-          const slotTime = DateTime.fromFormat(slot, 'HH:mm');
-          const slotEnd = slotTime.plus({ minutes: serviceDuration });
+        for (const slot of allTimeSlots) {
+          const slotStart = parseTimeOnDate(slot, selectedDate);
+          const slotEnd = slotStart.plus({ minutes: serviceDuration });
 
-          if (
-            (slotTime >= bookingStart && slotTime < bookingEnd) ||
-            (slotEnd > bookingStart && slotEnd <= bookingEnd) ||
-            (slotTime <= bookingStart && slotEnd >= bookingEnd)
-          ) {
-            const currentCount = slotBookingCounts.get(slot) || 0;
-            slotBookingCounts.set(slot, currentCount + 1);
+          // overlap if slotStart < bookingEnd && slotEnd > bookingStart (half-open intervals)
+          if (slotStart.toMillis() < bEnd.toMillis() && slotEnd.toMillis() > bookingStart.toMillis()) {
+            slotBookingCounts.set(slot, (slotBookingCounts.get(slot) || 0) + 1);
           }
-        });
-      });
+        }
+      }
 
-      const maxSlots = service.slots || 1;
+      const maxSlots = (service.slots && service.slots > 0) ? service.slots : 1;
+
+      // Filter slots where the number of overlapping bookings is less than allowed maxSlots
       const availableSlots = allTimeSlots
         .filter(slot => (slotBookingCounts.get(slot) || 0) < maxSlots)
         .sort((a, b) => {
-          const timeA = DateTime.fromFormat(a, 'HH:mm');
-          const timeB = DateTime.fromFormat(b, 'HH:mm');
-          return timeA.diff(timeB).milliseconds;
+          const ta = parseTimeOnDate(a, selectedDate).toMillis();
+          const tb = parseTimeOnDate(b, selectedDate).toMillis();
+          return ta - tb;
         });
 
       return availableSlots;
