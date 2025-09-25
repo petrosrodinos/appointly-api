@@ -64,8 +64,8 @@ model Account {
   created_at DateTime @default(now())
   updated_at DateTime @updatedAt
 
-  logo   Document? @relation("logo", fields: [logo_uuid], references: [uuid], onDelete: Cascade)
-  banner   Document? @relation("banner", fields: [banner_uuid], references: [uuid], onDelete: Cascade)
+  logo   Document? @relation("logo", fields: [logo_uuid], references: [uuid], onDelete: SetNull)
+  banner Document? @relation("banner", fields: [banner_uuid], references: [uuid], onDelete: SetNull)
   user User @relation(fields: [user_uuid], references: [uuid], onDelete: Cascade)
   oppening_hours OpeningHour[]
   services Service[]
@@ -76,7 +76,7 @@ model Account {
   provider_payments Payment[] @relation("provider_payments")
   client_payments Payment[] @relation("client_payments")
   closure_periods ClosurePeriod[]
-  gallery Document[] @relation("gallery")
+  images Document[] @relation("images")
 
   @@index([uuid])
   @@index([user_uuid])
@@ -247,13 +247,13 @@ model Document {
   size      Int
   url       String   
   path      String 
-  type  DocumentType @default(ACCOUNT_GALLERY)
+  type  DocumentType @default(ACCOUNT_IMAGE)
   created_at DateTime @default(now())
 
   service   Service? @relation(fields: [service_uuid], references: [uuid], onDelete: Cascade)
   account_logo   Account? @relation("logo")
   account_banner   Account? @relation("banner")
-  account_gallery   Account? @relation("gallery", fields: [account_uuid], references: [uuid], onDelete: Cascade)
+  account_images   Account? @relation("images", fields: [account_uuid], references: [uuid], onDelete: Cascade)
   
   @@index([account_uuid])
   @@index([service_uuid])
@@ -311,6 +311,6 @@ enum DocumentType {
   LOGO
   BANNER
   SERVICE_IMAGE
-  ACCOUNT_GALLERY
+  ACCOUNT_IMAGE
   CERTIFICATE
 }

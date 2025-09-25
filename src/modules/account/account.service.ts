@@ -100,9 +100,9 @@ export class AccountService {
         include: {
           logo: true,
           banner: true,
-          gallery: {
+          images: {
             where: {
-              type: DocumentType.ACCOUNT_GALLERY
+              type: DocumentType.ACCOUNT_IMAGE
             }
           }
         },
@@ -137,9 +137,9 @@ export class AccountService {
           closure_periods: true,
           logo: true,
           banner: true,
-          gallery: {
+          images: {
             where: {
-              type: DocumentType.ACCOUNT_GALLERY
+              type: DocumentType.ACCOUNT_IMAGE
             }
           }
         },
@@ -194,6 +194,8 @@ export class AccountService {
       const existingAccount = await this.prisma.account.findUnique({
         where: { uuid: account_uuid }
       });
+
+      console.log("existingAccount", existingAccount);
 
       if (!existingAccount) {
         throw new NotFoundException('Account not found');
@@ -286,6 +288,10 @@ export class AccountService {
         select: { logo_uuid: true },
       });
 
+      if (!accountWithLogo) {
+        throw new NotFoundException('Account not found');
+      }
+
       await this.documentsService.remove(accountWithLogo.logo_uuid, account_uuid);
 
       const updatedAccount = await this.prisma.account.update({
@@ -295,7 +301,7 @@ export class AccountService {
 
       return updatedAccount;
     } catch (error) {
-
+      console.log("error", error);
       throw new BadRequestException('Failed to remove logo');
     }
   }
@@ -341,7 +347,7 @@ export class AccountService {
       const imageData = await this.documentsService.createMultiple({
         files: validFiles,
         account_uuid,
-        type: DocumentType.ACCOUNT_GALLERY
+        type: DocumentType.ACCOUNT_IMAGE
       });
 
       return imageData;

@@ -140,10 +140,10 @@ export class AccountController {
     return this.accountService.verify(uuid);
   }
 
-  @Delete(':uuid')
-  @UseGuards(JwtGuard)
-  @Roles(AuthRoles.ADMIN)
-  remove(@Param('uuid') uuid: string) {
-    return this.accountService.remove(uuid);
-  }
+  // @Delete(':uuid')
+  // @UseGuards(JwtGuard)
+  // @Roles(AuthRoles.ADMIN)
+  // remove(@Param('uuid') uuid: string) {
+  //   return this.accountService.remove(uuid);
+  // }
 }
