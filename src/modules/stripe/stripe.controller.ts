@@ -40,7 +40,6 @@ export class StripeController {
 
     @Get('accounts')
     @UseGuards(JwtGuard)
-
     async getConnectAccount(@CurrentUser('account_uuid') account_uuid: string) {
         try {
             return await this.stripeService.getConnectAccount(account_uuid);

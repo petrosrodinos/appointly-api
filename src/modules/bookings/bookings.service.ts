@@ -437,7 +437,7 @@ export class BookingsService {
     }
   }
 
-  async findOne(uuid: string, account_uuid: string) {
+  async findOne(uuid: string) {
     const booking = await this.prisma.booking.findUnique({
       where: { uuid },
       include: {

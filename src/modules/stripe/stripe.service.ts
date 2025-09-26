@@ -81,8 +81,12 @@ export class StripeService {
                 where: { uuid: account_uuid },
             });
 
-            if (!account || !account.stripe_account_id) {
+            if (!account) {
                 throw new NotFoundException('Account not found');
+            }
+
+            if (!account.stripe_account_id) {
+                return null;
             }
 
             return await this.stripeAccountsService.getConnectAccount(account.stripe_account_id);
