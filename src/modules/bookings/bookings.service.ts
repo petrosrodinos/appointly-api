@@ -468,6 +468,8 @@ export class BookingsService {
         },
         include: {
           service: true,
+          provider: true,
+          client: true,
         },
       });
 
@@ -475,13 +477,14 @@ export class BookingsService {
         throw new NotFoundException('Booking not found');
       }
 
+      const startTime = DateTime.fromFormat(updateBookingDto.start_time, 'HH:mm');
+      const endTime = startTime.plus({ minutes: booking.service.duration });
+      const end_time = endTime.toFormat('HH:mm');
+
       if (updateBookingDto.date && updateBookingDto.start_time && (updateBookingDto.date !== booking.date || updateBookingDto.start_time !== booking.start_time)) {
 
         const service = booking.service;
 
-        const startTime = DateTime.fromFormat(updateBookingDto.start_time, 'HH:mm');
-        const endTime = startTime.plus({ minutes: service.duration });
-        const end_time = endTime.toFormat('HH:mm');
 
         const timeOverlapQuery = {
           where: {
@@ -562,34 +565,32 @@ export class BookingsService {
           throw new ConflictException(ErrorCodes.Bookings.NO_AVAILABLE_SLOTS);
         }
 
+        const isPast = isPastBooking(booking.date, booking.start_time);
+
+        if (!isPast) {
+          const bookingData = BookingEmailUtils.buildBookingConfirmationData(
+            booking,
+            booking.service,
+            booking.provider,
+            booking.client,
+          );
+
+          await this.bookingEmailService.sendBookingUpdate(
+            bookingData,
+            booking.client.email,
+            `Booking Updated - ${booking.service.name}`
+          );
+        }
+
       }
 
       const updatedBooking = await this.prisma.booking.update({
         where: { uuid },
-        data: updateBookingDto,
-        include: {
-          service: true,
-          provider: true,
-          client: true,
+        data: {
+          ...updateBookingDto,
+          end_time: end_time,
         },
       });
-
-      const isPast = isPastBooking(updatedBooking.date, updatedBooking.start_time);
-
-      if (!isPast) {
-        const bookingData = BookingEmailUtils.buildBookingConfirmationData(
-          updatedBooking,
-          updatedBooking.service,
-          updatedBooking.provider,
-          updatedBooking.client,
-        );
-
-        await this.bookingEmailService.sendBookingUpdate(
-          bookingData,
-          updatedBooking.client.email,
-          `Booking Updated - ${updatedBooking.service.name}`
-        );
-      }
 
       return updatedBooking;
     } catch (error) {
@@ -614,12 +615,14 @@ export class BookingsService {
     return { message: 'Booking deleted successfully' };
   }
 
+
   async updateStatus(uuid: string, updateBookingStatusDto: UpdateBookingStatusDto, account_uuid: string) {
     try {
+
       const booking = await this.prisma.booking.findUnique({
         where: {
           uuid,
-          client_uuid: account_uuid,
+          provider_uuid: account_uuid,
         }
       });
 

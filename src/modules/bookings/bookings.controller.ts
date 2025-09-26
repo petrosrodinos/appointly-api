@@ -39,7 +39,7 @@ export class BookingsController {
     return this.bookingsService.update(uuid, updateBookingDto, account_uuid);
   }
 
-  @Put(':uuid')
+  @Patch(':uuid/status')
   @UseGuards(JwtGuard)
   updateStatus(@Param('uuid') uuid: string, @Body() updateBookingStatusDto: UpdateBookingStatusDto, @CurrentUser('account_uuid') account_uuid: string) {
     return this.bookingsService.updateStatus(uuid, updateBookingStatusDto, account_uuid);
