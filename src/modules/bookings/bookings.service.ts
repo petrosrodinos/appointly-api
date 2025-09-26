@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException, ForbiddenException, BadRequestException, ConflictException } from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException, ConflictException } from '@nestjs/common';
 import { PrismaService } from '../../core/databases/prisma/prisma.service';
 import { CreateBookingFromClientDto, CreateBookingFromProviderDto, UpdateBookingClientDto, UpdateBookingStatusDto } from './dto/create-booking.dto';
 import { UpdateBookingDto } from './dto/update-booking.dto';
@@ -11,9 +11,8 @@ import { AuthRoles } from '../auth/interfaces/auth.interface';
 import { AccountTypes } from '../account/interfaces/account.interface';
 import { BookingEmailService } from '@/integrations/notfications/mail/services/booking-email.service';
 import { BookingEmailUtils } from '@/integrations/notfications/mail/utils/booking-email.utils';
-import { bookingFeesUtils, bookingUtils } from './utils/booking.utils';
+import { bookingFeesUtils, bookingOverlapQuery, isPastBooking } from './utils/booking.utils';
 import { StripePaymentsService } from '@/integrations/stripe/services/stripe-payments.service';
-import { BookingFees } from '@/shared/config/booking-fees';
 @Injectable()
 export class BookingsService {
   constructor(
@@ -37,7 +36,7 @@ export class BookingsService {
         throw new NotFoundException('Service not found');
       }
 
-      const { timeOverlapQuery, slotCountQuery, end_time } = bookingUtils(createBookingDto, service, date);
+      const { timeOverlapQuery, slotCountQuery, end_time } = bookingOverlapQuery(createBookingDto, service, date);
 
       const [overlappingBooking, existingBookingsCount] = await Promise.all([
         this.prisma.booking.findFirst(timeOverlapQuery),
@@ -156,7 +155,7 @@ export class BookingsService {
         throw new NotFoundException('Service not found');
       }
 
-      const { timeOverlapQuery, slotCountQuery, end_time } = bookingUtils(createBookingDto, service, date);
+      const { timeOverlapQuery, slotCountQuery, end_time } = bookingOverlapQuery(createBookingDto, service, date);
 
 
       const [overlappingBooking, existingBookingsCount] = await Promise.all([
@@ -246,7 +245,7 @@ export class BookingsService {
 
       if (createBookingDto.payment_type === PaymentType.ONLINE_PAYMENT) {
 
-        const { platform_fee_amount, platform_stripe_fee_amount, stripe_fee_amount, payout_amount } = bookingFeesUtils(service.price, 'free');
+        const { platform_fee_amount, platform_stripe_fee_amount, payout_amount } = bookingFeesUtils(service.price, 'free');
 
         session = await this.stripePaymentsService.createCheckoutSession(service.account.stripe_account_id, service.stripe_price_id, booking.uuid, platform_stripe_fee_amount);
 
@@ -258,7 +257,6 @@ export class BookingsService {
             amount: service.price,
             currency: 'eur',
             platform_fee_amount: platform_fee_amount,
-            stripe_fee_amount: stripe_fee_amount,
             payout_amount: payout_amount,
             status: PaymentStatus.PENDING,
             stripe_session_id: session.id,
@@ -569,7 +567,29 @@ export class BookingsService {
       const updatedBooking = await this.prisma.booking.update({
         where: { uuid },
         data: updateBookingDto,
+        include: {
+          service: true,
+          provider: true,
+          client: true,
+        },
       });
+
+      const isPast = isPastBooking(updatedBooking.date, updatedBooking.start_time);
+
+      if (!isPast) {
+        const bookingData = BookingEmailUtils.buildBookingConfirmationData(
+          updatedBooking,
+          updatedBooking.service,
+          updatedBooking.provider,
+          updatedBooking.client,
+        );
+
+        await this.bookingEmailService.sendBookingUpdate(
+          bookingData,
+          updatedBooking.client.email,
+          `Booking Updated - ${updatedBooking.service.name}`
+        );
+      }
 
       return updatedBooking;
     } catch (error) {
@@ -599,15 +619,7 @@ export class BookingsService {
       const booking = await this.prisma.booking.findUnique({
         where: {
           uuid,
-          OR: [
-            { provider_uuid: account_uuid },
-            { client_uuid: account_uuid },
-          ],
-        },
-        include: {
-          service: true,
-          provider: true,
-          client: true,
+          client_uuid: account_uuid,
         }
       });
 
@@ -629,7 +641,9 @@ export class BookingsService {
 
       try {
 
-        if (booking.client.email) {
+        const isPast = isPastBooking(updatedBooking.date, updatedBooking.start_time);
+
+        if (!isPast && updatedBooking.client.email) {
 
           const bookingData = BookingEmailUtils.buildBookingConfirmationData(
             updatedBooking,
@@ -642,33 +656,42 @@ export class BookingsService {
             case BookingStatuses.CONFIRMED:
               await this.bookingEmailService.sendBookingConfirmation(
                 bookingData,
-                booking.client.email,
-                `Booking Confirmed - ${booking.service.name}`
+                updatedBooking.client.email,
+                `Booking Confirmed - ${updatedBooking.service.name}`
               );
               break;
             case BookingStatuses.CANCELLED:
               await this.bookingEmailService.sendBookingCancellation(
                 bookingData,
-                booking.client.email,
-                `Booking Cancelled - ${booking.service.name}`
+                updatedBooking.client.email,
+                `Booking Cancelled - ${updatedBooking.service.name}`
               );
               break;
             case BookingStatuses.REJECTED:
               await this.bookingEmailService.sendBookingCancellation(
                 bookingData,
-                booking.client.email,
-                `Booking Rejected - ${booking.service.name}`
+                updatedBooking.client.email,
+                `Booking Rejected - ${updatedBooking.service.name}`
+              );
+              break;
+            case BookingStatuses.COMPLETED:
+              await this.bookingEmailService.sendBookingCompletion(
+                bookingData,
+                updatedBooking.client.email,
+                `Booking Completed - ${updatedBooking.service.name}`
               );
               break;
             default:
               await this.bookingEmailService.sendBookingUpdate(
                 bookingData,
-                booking.client.email,
-                `Booking Updated - ${booking.service.name}`
+                updatedBooking.client.email,
+                `Booking Updated - ${updatedBooking.service.name}`
               );
               break;
           }
         }
+
+
       } catch (emailError) {
         console.error('Failed to send booking status update email:', emailError);
       }

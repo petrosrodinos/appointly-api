@@ -78,6 +78,27 @@ export class BookingEmailService {
     }
 
 
+    async sendBookingCompletion(
+        bookingData: BookingConfirmationData,
+        clientEmail: string,
+        subject?: string
+    ): Promise<void> {
+        try {
+            const emailData: BookingConfirmationEmail = {
+                to: clientEmail,
+                subject: subject || `Booking Completed - ${bookingData.service.name}`,
+                from: EmailConfig.email_addresses.confirmation,
+                template_data: bookingData
+            };
+
+            await this.sendBookingConfirmationEmail(emailData);
+        } catch (error) {
+            this.logger.error(`Failed to send booking completion email to ${clientEmail}:`, error);
+            throw error;
+        }
+    }
+
+
     public async sendBookingConfirmationEmail(emailData: BookingConfirmationEmail) {
 
         try {
@@ -96,5 +117,4 @@ export class BookingEmailService {
             throw new Error('Failed to send booking confirmation email');
         }
     }
-
 }

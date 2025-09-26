@@ -4,7 +4,7 @@ import { Service } from 'generated/prisma';
 import { BookingFees as BookingFeesConfig } from '@/shared/config/booking-fees';
 import { BookingFees } from '../interfaces/booking.interface';
 
-export const bookingUtils = (
+export const bookingOverlapQuery = (
     createBookingDto: CreateBookingFromProviderDto | CreateBookingFromClientDto,
     service: Service,
     date: string,
@@ -82,4 +82,9 @@ export const bookingFeesUtils = (price: number, plan: string): BookingFees => {
         stripe_fee_amount: price * BookingFeesConfig.stripe_fee,
         payout_amount: price - (price * BookingFeesConfig.stripe_fee) - (price * BookingFeesConfig.platform_fees[plan]),
     };
+}
+
+
+export const isPastBooking = (date: string, startTime: string) => {
+    return DateTime.fromISO(date).startOf('day') < DateTime.now().startOf('day') && DateTime.fromISO(startTime) < DateTime.now();
 }
