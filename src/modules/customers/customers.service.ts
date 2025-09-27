@@ -1,15 +1,14 @@
 import { Injectable, BadRequestException, NotFoundException, ConflictException } from '@nestjs/common';
 import { CreateCustomerDto } from './dto/create-customer.dto';
-import { UpdateCustomerDto } from './dto/update-customer.dto';
 import { PrismaService } from '@/core/databases/prisma/prisma.service';
 import { CustomerQueryType } from './dto/customer-query.schema';
-import { CustomerResponse, CustomerListResponse } from './interfaces/customer.interface';
+import { Customer, CustomerListResponse } from './interfaces/customer.interface';
 
 @Injectable()
 export class CustomersService {
   constructor(private readonly prisma: PrismaService) { }
 
-  async create(account_uuid: string, createCustomerDto: CreateCustomerDto): Promise<CustomerResponse> {
+  async create(account_uuid: string, createCustomerDto: CreateCustomerDto): Promise<Customer> {
     try {
 
       if (account_uuid === createCustomerDto.client_uuid) {
@@ -45,17 +44,15 @@ export class CustomersService {
 
   async findAll(account_uuid: string, query: CustomerQueryType): Promise<CustomerListResponse> {
     try {
-      const { page, limit, client_uuid, search } = query;
+      const { page, limit, search, order_by, order_direction } = query;
       const skip = (page - 1) * limit;
 
-      const where: any = {};
+      const where: any = {
+        provider_uuid: account_uuid,
+      };
 
-      if (account_uuid) {
-        where.provider_uuid = account_uuid;
-      }
-
-      if (client_uuid) {
-        where.client_uuid = client_uuid;
+      if (order_by) {
+        where[order_by] = order_direction;
       }
 
       if (search) {
@@ -106,7 +103,7 @@ export class CustomersService {
     }
   }
 
-  async findOne(uuid: string, account_uuid: string): Promise<CustomerResponse> {
+  async findOne(uuid: string, account_uuid: string): Promise<Customer> {
     try {
       const customer = await this.prisma.customer.findUnique({
         where: { uuid, provider_uuid: account_uuid },
@@ -127,7 +124,6 @@ export class CustomersService {
       throw new BadRequestException(error.message);
     }
   }
-
 
 
   async remove(uuid: string, account_uuid: string): Promise<{ message: string }> {
@@ -154,7 +150,7 @@ export class CustomersService {
   }
 
 
-  async getAllCustomers(): Promise<CustomerResponse[]> {
+  async getAllCustomers(): Promise<Customer[]> {
     try {
 
       const customers = await this.prisma.customer.findMany();

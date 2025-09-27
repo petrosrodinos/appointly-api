@@ -1,6 +1,6 @@
 import { Account } from "generated/prisma";
 
-export interface CustomerResponse {
+export interface Customer {
     id: number;
     uuid: string;
     provider_uuid: string;
@@ -12,7 +12,7 @@ export interface CustomerResponse {
 }
 
 export interface CustomerListResponse {
-    data: CustomerResponse[];
+    data: Customer[];
     pagination: {
         total: number;
         page: number;
