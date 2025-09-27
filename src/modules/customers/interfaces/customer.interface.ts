@@ -8,7 +8,9 @@ export interface Customer {
     created_at: Date;
     updated_at: Date;
     provider?: Account;
-    client?: Account
+    client?: Account;
+    total_amount?: number;
+    bookings_count?: number;
 }
 
 export interface CustomerListResponse {

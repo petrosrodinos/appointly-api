@@ -51,10 +51,6 @@ export class CustomersService {
         provider_uuid: account_uuid,
       };
 
-      if (order_by) {
-        where[order_by] = order_direction;
-      }
-
       if (search) {
         where.OR = [
           {
@@ -70,25 +66,72 @@ export class CustomersService {
         ];
       }
 
+      let orderBy: any;
+
+      if (!order_by || !order_direction) {
+        orderBy = { created_at: 'desc' };
+      } else if (order_by === 'created_at') {
+        orderBy = { created_at: order_direction };
+      } else if (['total_amount', 'bookings_count'].includes(order_by)) {
+        orderBy = { created_at: 'desc' };
+      } else {
+        orderBy = { client: { [order_by]: order_direction } };
+      }
+
       const [customers, total] = await Promise.all([
         this.prisma.customer.findMany({
           where,
           include: {
-            client: true,
+            client: {
+              include: {
+                _count: {
+                  select: {
+                    client_bookings: true,
+                  },
+                },
+                client_bookings: {
+                  select: {
+                    price: true,
+                  },
+                },
+              },
+            },
           },
           skip,
           take: limit,
-          orderBy: { created_at: 'desc' },
+          orderBy,
         }),
         this.prisma.customer.count({ where }),
       ]);
+
+      const customersWithTotalAmount = customers.map(customer => ({
+        ...customer,
+        bookings_count: customer.client?._count?.client_bookings || 0,
+        total_amount: customer.client?.client_bookings?.reduce((sum, booking) => sum + booking.price, 0) || 0,
+      }));
+
+      if (order_by === 'total_amount' && order_direction) {
+        customersWithTotalAmount.sort((a, b) => {
+          const aAmount = a.total_amount || 0;
+          const bAmount = b.total_amount || 0;
+          return order_direction === 'asc' ? aAmount - bAmount : bAmount - aAmount;
+        });
+      }
+
+      if (order_by === 'bookings_count' && order_direction) {
+        customersWithTotalAmount.sort((a, b) => {
+          const aCount = a.bookings_count || 0;
+          const bCount = b.bookings_count || 0;
+          return order_direction === 'asc' ? aCount - bCount : bCount - aCount;
+        });
+      }
 
       const total_pages = Math.ceil(total / limit);
       const has_next = page < total_pages;
       const has_prev = page > 1;
 
       return {
-        data: customers,
+        data: customersWithTotalAmount,
         pagination: {
           total,
           page,
