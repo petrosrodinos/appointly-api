@@ -4,6 +4,7 @@ import { PrismaService } from '@/core/databases/prisma/prisma.service';
 import { CustomerQueryType } from './dto/customer-query.schema';
 import { Customer, CustomerAnalytics, CustomerListResponse } from './interfaces/customer.interface';
 import { DateTime } from 'luxon';
+import { BookingStatuses } from '../bookings/interfaces/booking.interface';
 
 @Injectable()
 export class CustomersService {
@@ -73,7 +74,7 @@ export class CustomersService {
         orderBy = { created_at: 'desc' };
       } else if (order_by === 'created_at') {
         orderBy = { created_at: order_direction };
-      } else if (['total_amount', 'bookings_count'].includes(order_by)) {
+      } else if (['total_amount', 'total_bookings'].includes(order_by)) {
         orderBy = { created_at: 'desc' };
       } else {
         orderBy = { client: { [order_by]: order_direction } };
@@ -107,7 +108,7 @@ export class CustomersService {
 
       const customersWithTotalAmount = customers.map(customer => ({
         ...customer,
-        bookings_count: customer.client?._count?.client_bookings || 0,
+        total_bookings: customer.client?._count?.client_bookings || 0,
         total_amount: customer.client?.client_bookings?.reduce((sum, booking) => sum + booking.price, 0) || 0,
       }));
 
@@ -119,10 +120,10 @@ export class CustomersService {
         });
       }
 
-      if (order_by === 'bookings_count' && order_direction) {
+      if (order_by === 'total_bookings' && order_direction) {
         customersWithTotalAmount.sort((a, b) => {
-          const aCount = a.bookings_count || 0;
-          const bCount = b.bookings_count || 0;
+          const aCount = a.total_bookings || 0;
+          const bCount = b.total_bookings || 0;
           return order_direction === 'asc' ? aCount - bCount : bCount - aCount;
         });
       }
@@ -241,24 +242,71 @@ export class CustomersService {
     };
   }
 
-  async findOne(uuid: string, account_uuid: string): Promise<Customer> {
+  async findOne(uuid: string, account_uuid: string) {
     try {
       const customer = await this.prisma.customer.findUnique({
         where: { uuid, provider_uuid: account_uuid },
         include: {
-          client: true,
-        }
+          client: {
+            include: {
+              client_bookings: {
+                include: { service: true },
+                orderBy: { created_at: 'desc' },
+              },
+            },
+          },
+        },
       });
 
       if (!customer) {
         throw new NotFoundException('Customer not found');
       }
 
-      return customer;
+      const bookings = customer.client.client_bookings;
+
+      const total_bookings = bookings.length;
+      const total_amount = bookings.reduce((sum, b) => sum + (b.price ?? 0), 0);
+      const completed_bookings = bookings.filter(b => b.status === BookingStatuses.COMPLETED);
+      const cancelled_bookings = bookings.filter(b => b.status === BookingStatuses.CANCELLED);
+      const no_show_bookings = bookings.filter(b => b.status === BookingStatuses.NO_SHOW);
+
+      const last_visit = completed_bookings[0]?.created_at ?? null;
+      const first_visit = completed_bookings[completed_bookings.length - 1]?.created_at ?? null;
+
+      const cancellation_rate =
+        total_bookings > 0 ? (cancelled_bookings.length / total_bookings) * 100 : 0;
+
+      const no_show_rate =
+        total_bookings > 0 ? (no_show_bookings.length / total_bookings) * 100 : 0;
+
+      const average_spend =
+        total_bookings > 0 ? total_amount / total_bookings : 0;
+
+      // Count favorite services
+      const service_counts: Record<string, number> = {};
+      bookings.forEach(b => {
+        if (b.service) {
+          service_counts[b.service.name] = (service_counts[b.service.name] ?? 0) + 1;
+        }
+      });
+      const favorite_services = Object.entries(service_counts)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 3)
+        .map(([name]) => name);
+
+      return {
+        ...customer,
+        total_bookings,
+        total_amount,
+        average_spend,
+        first_visit,
+        last_visit,
+        cancellation_rate,
+        no_show_rate,
+        favorite_services,
+      };
     } catch (error) {
-      if (error instanceof NotFoundException) {
-        throw error;
-      }
+      if (error instanceof NotFoundException) throw error;
       throw new BadRequestException(error.message);
     }
   }

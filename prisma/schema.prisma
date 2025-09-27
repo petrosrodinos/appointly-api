@@ -224,6 +224,7 @@ model Customer {
   uuid                String              @unique @default(uuid())
   provider_uuid       String
   client_uuid         String
+  tag CustomerTag? @default(NEW)
   created_at DateTime @default(now())
   updated_at DateTime @updatedAt
   provider Account @relation("provider_customers", fields: [provider_uuid], references: [uuid], onDelete: Cascade)
@@ -305,6 +306,19 @@ enum PaymentStatus {
   SUCCEEDED
   FAILED
   REFUNDED
+}
+
+enum CustomerTag {
+  NEW
+  RETURNING
+  RECOMMENDED
+  FAVORITE
+  FREQUENT_CANCELLER
+  FREQUENT_NO_SHOW
+  VIP
+  LOYAL
+  CHURNED
+  BLOCKED
 }
 
 enum DocumentType {

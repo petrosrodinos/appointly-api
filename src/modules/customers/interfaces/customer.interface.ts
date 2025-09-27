@@ -1,4 +1,4 @@
-import { Account } from "generated/prisma";
+import { Account, Booking } from "generated/prisma";
 
 export interface Customer {
     id: number;
@@ -8,9 +8,16 @@ export interface Customer {
     created_at: Date;
     updated_at: Date;
     provider?: Account;
+    client_bookings?: Booking[];
     client?: Account;
     total_amount?: number;
-    bookings_count?: number;
+    total_bookings?: number;
+    average_spend?: number;
+    first_visit?: Date;
+    last_visit?: Date;
+    cancellation_rate?: number;
+    no_show_rate?: number;
+    favorite_services?: string[];
 }
 
 export interface CustomerListResponse {
