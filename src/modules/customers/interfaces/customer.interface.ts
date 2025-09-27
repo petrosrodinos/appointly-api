@@ -24,3 +24,24 @@ export interface CustomerListResponse {
         has_prev: boolean;
     }
 }
+
+export interface CustomerAnalytics {
+    total_customers: number;
+    new_customers: {
+        this_month: number;
+        this_week: number;
+    };
+    repeat_customers: {
+        count: number;
+        percentage: number;
+    };
+    one_time_customers: {
+        count: number;
+        percentage: number;
+    };
+    churned_customers: {
+        count: number;
+        percentage: number;
+    };
+    retention_rate: number;
+}

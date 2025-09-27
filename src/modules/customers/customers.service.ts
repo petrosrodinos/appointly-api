@@ -2,7 +2,8 @@ import { Injectable, BadRequestException, NotFoundException, ConflictException }
 import { CreateCustomerDto } from './dto/create-customer.dto';
 import { PrismaService } from '@/core/databases/prisma/prisma.service';
 import { CustomerQueryType } from './dto/customer-query.schema';
-import { Customer, CustomerListResponse } from './interfaces/customer.interface';
+import { Customer, CustomerAnalytics, CustomerListResponse } from './interfaces/customer.interface';
+import { DateTime } from 'luxon';
 
 @Injectable()
 export class CustomersService {
@@ -144,6 +145,100 @@ export class CustomersService {
     } catch (error) {
       throw new BadRequestException(error.message);
     }
+  }
+
+  async getAnalytics(provider_uuid: string): Promise<CustomerAnalytics> {
+    const now = DateTime.now();
+    const month_start = now.startOf('month').toJSDate();
+    const week_start = now.startOf('week').toJSDate();
+    const churn_threshold = now.minus({ months: 3 }).toJSDate();
+
+    const [
+      total_customers,
+      new_customers_this_month,
+      new_customers_this_week,
+      booking_counts,
+      churned_customers,
+    ] = await Promise.all([
+      // 1. Total customers
+      this.prisma.customer.count({
+        where: { provider_uuid },
+      }),
+
+      // 2. New customers this month
+      this.prisma.customer.count({
+        where: {
+          provider_uuid,
+          created_at: { gte: month_start },
+        },
+      }),
+
+      // 3. New customers this week
+      this.prisma.customer.count({
+        where: {
+          provider_uuid,
+          created_at: { gte: week_start },
+        },
+      }),
+
+      // 4. Booking counts per client
+      this.prisma.booking.groupBy({
+        by: ['client_uuid'],
+        where: {
+          provider_uuid,
+          status: { in: ['CONFIRMED', 'COMPLETED'] },
+        },
+        _count: { _all: true },
+      }),
+
+      // 5. Churned customers (no bookings in last 3 months)
+      this.prisma.customer.count({
+        where: {
+          provider_uuid,
+          client: {
+            client_bookings: {
+              none: { created_at: { gte: churn_threshold }, provider_uuid },
+            },
+          },
+        },
+      }),
+    ]);
+
+    // Process repeat vs one-time customers
+    const repeat_customers = booking_counts.filter(b => b._count._all > 1).length;
+    const one_time_customers = booking_counts.filter(b => b._count._all === 1).length;
+
+    // Percentages
+    const repeat_percentage =
+      total_customers > 0 ? (repeat_customers / total_customers) * 100 : 0;
+    const one_time_percentage =
+      total_customers > 0 ? (one_time_customers / total_customers) * 100 : 0;
+    const churned_percentage =
+      total_customers > 0 ? (churned_customers / total_customers) * 100 : 0;
+
+    // Retention rate = repeat / total (percentage)
+    const retention_rate = total_customers > 0 ? (repeat_customers / total_customers) * 100 : 0;
+
+    return {
+      total_customers,
+      new_customers: {
+        this_month: new_customers_this_month,
+        this_week: new_customers_this_week,
+      },
+      repeat_customers: {
+        count: repeat_customers,
+        percentage: repeat_percentage,
+      },
+      one_time_customers: {
+        count: one_time_customers,
+        percentage: one_time_percentage,
+      },
+      churned_customers: {
+        count: churned_customers,
+        percentage: churned_percentage,
+      },
+      retention_rate,
+    };
   }
 
   async findOne(uuid: string, account_uuid: string): Promise<Customer> {

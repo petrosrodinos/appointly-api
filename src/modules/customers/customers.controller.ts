@@ -30,6 +30,12 @@ export class CustomersController {
     }
   }
 
+  @Get('analytics')
+  @UseGuards(JwtGuard)
+  getAnalytics(@CurrentUser('account_uuid') account_uuid: string) {
+    return this.customersService.getAnalytics(account_uuid);
+  }
+
   @Get('all')
   @UseGuards(JwtGuard)
   getAllCustomers() {
