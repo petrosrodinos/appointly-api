@@ -20,6 +20,7 @@ import { DocumentsModule } from './modules/documents/documents.module';
 import { StripeModule } from './modules/stripe/stripe.module';
 import { PaymentsModule } from './modules/payments/payments.module';
 import { ClosurePeriodModule } from './modules/holidays/closure-period.module';
+import { CustomerNotesModule } from './modules/customer-notes/customer-notes.module';
 
 @Module({
   imports: [
@@ -42,7 +43,8 @@ import { ClosurePeriodModule } from './modules/holidays/closure-period.module';
     DocumentsModule,
     StripeModule,
     PaymentsModule,
-    ClosurePeriodModule
+    ClosurePeriodModule,
+    CustomerNotesModule
   ],
   controllers: [AppController],
   providers: [AppService],
