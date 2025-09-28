@@ -1,5 +1,6 @@
 import { Injectable, BadRequestException, NotFoundException, ConflictException } from '@nestjs/common';
 import { CreateCustomerDto } from './dto/create-customer.dto';
+import { UpdateCustomerDto } from './dto/update-customer.dto';
 import { PrismaService } from '@/core/databases/prisma/prisma.service';
 import { CustomerQueryType } from './dto/customer-query.schema';
 import { Customer, CustomerAnalytics, CustomerListResponse } from './interfaces/customer.interface';
@@ -311,6 +312,30 @@ export class CustomersService {
     }
   }
 
+
+  async update(uuid: string, account_uuid: string, updateCustomerDto: UpdateCustomerDto): Promise<Customer> {
+    try {
+      const existingCustomer = await this.prisma.customer.findUnique({
+        where: { uuid, provider_uuid: account_uuid },
+      });
+
+      if (!existingCustomer) {
+        throw new NotFoundException('Customer not found');
+      }
+
+      const updatedCustomer = await this.prisma.customer.update({
+        where: { uuid },
+        data: updateCustomerDto,
+      });
+
+      return updatedCustomer;
+    } catch (error) {
+      if (error instanceof NotFoundException) {
+        throw error;
+      }
+      throw new BadRequestException(error.message);
+    }
+  }
 
   async remove(uuid: string, account_uuid: string): Promise<{ message: string }> {
     try {

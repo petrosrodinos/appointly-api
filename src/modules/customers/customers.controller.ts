@@ -1,6 +1,7 @@
 import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Query } from '@nestjs/common';
 import { CustomersService } from './customers.service';
 import { CreateCustomerDto } from './dto/create-customer.dto';
+import { UpdateCustomerDto } from './dto/update-customer.dto';
 import { JwtGuard } from '@/shared/guards/jwt.guard';
 import { CurrentUser } from '@/shared/decorators/current-user.decorator';
 import { ZodValidationPipe } from '@/shared/pipes/zod.validation.pipe';
@@ -53,6 +54,16 @@ export class CustomersController {
   }
 
 
+  @Patch(':uuid')
+  @UseGuards(JwtGuard)
+  update(@Param('uuid') uuid: string, @CurrentUser('account_uuid') account_uuid: string, @Body() updateCustomerDto: UpdateCustomerDto) {
+    try {
+      return this.customersService.update(uuid, account_uuid, updateCustomerDto);
+    } catch (error) {
+      throw error;
+    }
+  }
+
   @Delete(':uuid')
   @UseGuards(JwtGuard)
   remove(@Param('uuid') uuid: string, @CurrentUser('account_uuid') account_uuid: string) {
@@ -65,3 +76,4 @@ export class CustomersController {
 
 
 }
+
