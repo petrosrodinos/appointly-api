@@ -64,15 +64,29 @@ export class CustomerNotesController {
 
   @Post(':customer_note_uuid/documents')
   @UseGuards(JwtGuard)
-  @UseInterceptors(FilesInterceptor('documents', 10, {
-    storage: memoryStorage(),
-    fileFilter: (req, file, callback) => {
-      if (!file.mimetype.match(/\/(pdf|doc|docx|txt|jpg|jpeg|png|gif|webp)$/)) {
-        return callback(new Error('Only document and image files are allowed!'), false);
-      }
-      callback(null, true);
-    },
-  }))
+  @UseInterceptors(
+    FilesInterceptor('documents', 10, {
+      storage: memoryStorage(),
+      fileFilter: (req, file, callback) => {
+        const allowedMimes = [
+          'application/pdf',
+          'application/msword',
+          'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+          'text/plain',
+          'image/jpeg',
+          'image/png',
+        ];
+
+        if (!allowedMimes.includes(file.mimetype)) {
+          return callback(
+            new Error('Only PDF, Word, TXT, and image files are allowed!'),
+            false,
+          );
+        }
+        callback(null, true);
+      },
+    }),
+  )
   uploadDocuments(
     @CurrentUser('account_uuid') account_uuid: string,
     @Param('customer_note_uuid') customer_note_uuid: string,

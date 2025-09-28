@@ -105,7 +105,7 @@ export class AccountController {
   @UseInterceptors(FilesInterceptor('images', 10, {
     storage: memoryStorage(),
     fileFilter: (req, file, callback) => {
-      if (!file.mimetype.match(/\/(jpg|jpeg|png|gif|webp)$/)) {
+      if (!file.mimetype.match(/\/(jpg|jpeg|png)$/)) {
         return callback(new Error('Only image files are allowed!'), false);
       }
       callback(null, true);
