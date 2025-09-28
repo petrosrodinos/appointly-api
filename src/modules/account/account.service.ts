@@ -332,7 +332,7 @@ export class AccountService {
   }
 
 
-  async uploadImages(account_uuid: string, files: Express.Multer.File[]): Promise<UploadImageResponse[]> {
+  async uploadImages(account_uuid: string, files: Express.Multer.File[]) {
     try {
 
       if (!files || files.length === 0) {

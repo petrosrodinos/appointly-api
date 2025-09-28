@@ -45,7 +45,7 @@ export class DocumentsService {
     }
   }
 
-  async createMultiple(createDocumentsDto: CreateDocumentsDto): Promise<UploadImageResponse[]> {
+  async createMultiple(createDocumentsDto: CreateDocumentsDto) {
 
     try {
 
@@ -57,7 +57,7 @@ export class DocumentsService {
 
       const imageData = await this.gcsService.uploadMultipleImages(requests);
 
-      await this.prisma.document.createMany({
+      const documents = await this.prisma.document.createMany({
         data: imageData.map((image) => ({
           filename: image.filename,
           url: image.url,
@@ -71,7 +71,7 @@ export class DocumentsService {
         })),
       });
 
-      return imageData;
+      return documents;
     } catch (error) {
       console.log("error", error);
       throw new BadRequestException('Failed to create documents');

@@ -294,7 +294,7 @@ export class ServicesService {
     }
   }
 
-  async uploadImages(service_uuid: string, account_uuid: string, files: Express.Multer.File[]): Promise<UploadImageResponse[]> {
+  async uploadImages(service_uuid: string, account_uuid: string, files: Express.Multer.File[]) {
     try {
       const service = await this.prisma.service.findUnique({
         where: { uuid: service_uuid, account_uuid },

@@ -232,7 +232,7 @@ export class CustomerNotesService {
     }
   }
 
-  async uploadDocuments(customer_note_uuid: string, account_uuid: string, files: Express.Multer.File[]): Promise<UploadImageResponse[]> {
+  async uploadDocuments(customer_note_uuid: string, account_uuid: string, files: Express.Multer.File[]) {
     try {
       const customerNote = await this.prisma.customerNote.findFirst({
         where: {
