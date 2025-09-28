@@ -79,21 +79,37 @@ export class CustomerNotesService {
         ];
       }
 
-      console.log(where);
-
-      let orderBy: any;
+      let orderBy: any[];
       if (order_by === 'created_at') {
-        orderBy = { created_at: order_direction };
+        orderBy = [
+          { pinned: 'desc' },
+          { created_at: order_direction }
+        ];
       } else if (order_by === 'updated_at') {
-        orderBy = { updated_at: order_direction };
+        orderBy = [
+          { pinned: 'desc' },
+          { updated_at: order_direction }
+        ];
       } else if (order_by === 'title') {
-        orderBy = { title: order_direction };
+        orderBy = [
+          { pinned: 'desc' },
+          { title: order_direction }
+        ];
       } else if (order_by === 'type') {
-        orderBy = { type: order_direction };
+        orderBy = [
+          { pinned: 'desc' },
+          { type: order_direction }
+        ];
       } else if (order_by === 'importance') {
-        orderBy = { importance: order_direction };
+        orderBy = [
+          { pinned: 'desc' },
+          { importance: order_direction }
+        ];
       } else {
-        orderBy = { created_at: 'desc' };
+        orderBy = [
+          { pinned: 'desc' },
+          { created_at: 'desc' }
+        ];
       }
 
       const [customerNotes, total] = await Promise.all([

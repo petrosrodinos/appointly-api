@@ -245,7 +245,7 @@ model CustomerNote {
   title           String?
   content         String
   pinned          Boolean   @default(false)
-  private         Boolean   @default(false) 
+  private         Boolean   @default(true) 
   type            NoteType @default(NOTE)
   importance      NoteImportance @default(NORMAL)
   metadata        Json? 
@@ -300,6 +300,7 @@ enum AccountType {
   CLIENT
   PROVIDER
   EMPLOYEE
+  SUB_PROVIDER
 }
 
 enum LocationType {
@@ -355,8 +356,6 @@ enum NoteImportance {
 
 enum NoteType {
   NOTE
-  CALL
-  EMAIL
   SMS
   REMINDER
   COMPLAINT
@@ -380,4 +379,5 @@ enum DocumentType {
   SERVICE_IMAGE
   ACCOUNT_IMAGE
   CERTIFICATE
+  NOTE_DOCUMENT
 }
