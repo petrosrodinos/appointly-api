@@ -19,4 +19,11 @@ export const BookingQuerySchema = z.object({
     order_direction: z.enum(['asc', 'desc']).optional(),
 });
 
+export const BookingsChartQuerySchema = z.object({
+    interval: z.enum(['day', 'week', 'month', 'year']).optional().default('day'),
+    service_uuid: z.string().optional()
+});
+
+export type BookingsChartQueryType = z.infer<typeof BookingsChartQuerySchema>;
+
 export type BookingQueryType = z.infer<typeof BookingQuerySchema>;

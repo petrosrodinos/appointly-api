@@ -17,3 +17,10 @@ export interface BookingFees {
     stripe_fee_amount: number;
     payout_amount: number;
 }
+
+
+export interface BookingsChart {
+    date: string;
+    count: number;
+    total_income: number;
+}

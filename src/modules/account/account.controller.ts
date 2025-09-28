@@ -7,10 +7,10 @@ import { CurrentUser } from '@/shared/decorators/current-user.decorator';
 import { Roles } from '@/shared/decorators/roles.decorator';
 import { AuthRoles } from '../auth/interfaces/auth.interface';
 import { ZodValidationPipe } from '@/shared/pipes/zod.validation.pipe';
-import { AccountQuerySchema, AccountQueryType } from './dto/account-query.schema';
+import { AccountQuerySchema, AccountQueryType, } from './dto/account-query.schema';
 import { memoryStorage } from 'multer';
 import { FileInterceptor, FilesInterceptor } from '@nestjs/platform-express';
-import { AccountTypes } from './interfaces/account.interface';
+import { AccountType } from 'generated/prisma';
 
 @Controller('accounts')
 export class AccountController {
@@ -32,10 +32,10 @@ export class AccountController {
   @Get('providers')
   findProviders(@Query(new ZodValidationPipe(AccountQuerySchema)) query: AccountQueryType) {
 
-    query.account_type = AccountTypes.PROVIDER;
+    query.account_type = AccountType.PROVIDER;
     query.active = true;
     query.archived = false;
-
+    console.log('providers');
     return this.accountService.findAll(query);
   }
 
@@ -51,6 +51,15 @@ export class AccountController {
   getUserAccounts(@CurrentUser('uuid') user_uuid: string, @Query(new ZodValidationPipe(AccountQuerySchema)) query: AccountQueryType) {
     return this.accountService.getUserAccounts(user_uuid, query);
   }
+
+  @Get('analytics')
+  @UseGuards(JwtGuard)
+  getStatistics(@CurrentUser('account_uuid') account_uuid: string) {
+    console.log("analytics", account_uuid);
+    return this.accountService.getAnalytics(account_uuid);
+  }
+
+
 
   @Get(':uuid')
   findOne(@Param('uuid') uuid: string) {
@@ -124,7 +133,6 @@ export class AccountController {
   deleteImage(@CurrentUser('account_uuid') account_uuid: string, @Param('image_uuid') image_uuid: string) {
     return this.accountService.deleteImage(account_uuid, image_uuid);
   }
-
 
   @Patch(':uuid/archive')
   @UseGuards(JwtGuard)

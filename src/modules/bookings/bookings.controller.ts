@@ -2,7 +2,7 @@ import { Controller, Get, Post, Body, Patch, Param, Delete, Query, UseGuards, Pu
 import { BookingsService } from './bookings.service';
 import { CreateBookingFromClientDto, CreateBookingFromProviderDto, UpdateBookingClientDto, UpdateBookingStatusDto } from './dto/create-booking.dto';
 import { UpdateBookingDto } from './dto/update-booking.dto';
-import { BookingQuerySchema, BookingQueryType } from './dto/booking-query.dto';
+import { BookingQuerySchema, BookingQueryType, BookingsChartQuerySchema, BookingsChartQueryType } from './dto/booking-query.dto';
 import { CurrentUser } from '../../shared/decorators/current-user.decorator';
 import { ZodValidationPipe } from '../../shared/pipes/zod.validation.pipe';
 import { JwtGuard } from '@/shared/guards/jwt.guard';
@@ -26,6 +26,12 @@ export class BookingsController {
   @UseGuards(JwtGuard)
   findAll(@Query(new ZodValidationPipe(BookingQuerySchema)) query: BookingQueryType, @CurrentUser('account_uuid') account_uuid: string) {
     return this.bookingsService.findAll(query, account_uuid);
+  }
+
+  @Get('chart')
+  @UseGuards(JwtGuard)
+  getBookingsChart(@CurrentUser('account_uuid') account_uuid: string, @Query(new ZodValidationPipe(BookingsChartQuerySchema)) query: BookingsChartQueryType) {
+    return this.bookingsService.bookingsChart(account_uuid, query);
   }
 
   @Get(':uuid')

@@ -3,7 +3,7 @@ import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { PrismaService } from '@/core/databases/prisma/prisma.service';
 import { AuthRoles } from '../auth/interfaces/auth.interface';
-import { AccountTypes } from '../account/interfaces/account.interface';
+import { AccountType } from 'generated/prisma';
 
 @Injectable()
 export class UsersService {
@@ -22,7 +22,7 @@ export class UsersService {
           role: AuthRoles.USER,
           accounts: {
             create: {
-              account_type: AccountTypes.CLIENT,
+              account_type: AccountType.CLIENT,
               first_name: createUserDto.first_name,
               last_name: createUserDto.last_name,
               email: createUserDto.email,

@@ -7,8 +7,8 @@ import { AuthResponse } from '../auth/entities/auth-response.entity';
 import { CreateJwtService } from '@/shared/utils/jwt/jwt.service';
 import { DocumentsService } from '../documents/documents.service';
 import { groupBy } from 'lodash';
-import { UploadImageResponse } from '@/integrations/storage/gcs/gcs.interfaces';
-import { DocumentType } from 'generated/prisma';
+import { BookingStatus, DocumentType } from 'generated/prisma';
+import { ProviderdAnalytics } from './interfaces/account.interface';
 
 @Injectable()
 export class AccountService {
@@ -359,6 +359,92 @@ export class AccountService {
   async deleteImage(account_uuid: string, uuid: string): Promise<void> {
     await this.documentsService.remove(uuid, account_uuid);
   }
+
+
+  async getAnalytics(account_uuid: string): Promise<ProviderdAnalytics> {
+    try {
+
+      const account = await this.prisma.account.findUnique({
+        where: { uuid: account_uuid },
+      });
+
+      if (!account) {
+        throw new NotFoundException('Account not found');
+      }
+
+      const statistics = await this.prisma.booking.aggregate({
+        where: { provider_uuid: account_uuid, status: BookingStatus.COMPLETED },
+        _count: {
+          price: true,
+        },
+        _sum: {
+          price: true,
+        },
+        _avg: {
+          price: true,
+          duration: true,
+        },
+
+      });
+
+      const total_revenue = statistics._sum.price ?? 0;
+      const total_bookings = statistics._count.price ?? 0;
+      const average_booking_price = statistics._avg.price ?? 0;
+      const average_booking_duration = statistics._avg.duration ?? 0;
+
+      const total_customers = await this.prisma.customer.count({
+        where: { provider_uuid: account_uuid },
+      });
+
+
+      const mostBookedServices = await this.prisma.booking.groupBy({
+        by: ['service_uuid'],
+        where: {
+          status: BookingStatus.COMPLETED,
+          provider_uuid: account_uuid,
+        },
+        _count: {
+          service_uuid: true,
+        },
+        _sum: {
+          price: true,
+        },
+        orderBy: {
+          _count: {
+            service_uuid: 'desc',
+          },
+        },
+        take: 5,
+      });
+
+      const serviceIds = mostBookedServices.map(s => s.service_uuid);
+
+      const services = await this.prisma.service.findMany({
+        where: { uuid: { in: serviceIds } },
+      });
+
+      const most_booked_services = mostBookedServices.map(s => ({
+        name: services.find(svc => svc.uuid === s.service_uuid)?.name,
+        count: s._count.service_uuid,
+        profit: s._sum.price ?? 0,
+      }));
+
+
+      return {
+        total_bookings,
+        total_customers,
+        total_revenue,
+        average_booking_price,
+        average_booking_duration,
+        most_booked_services,
+      };
+
+    } catch (error) {
+      throw new BadRequestException('Failed to get statistics');
+    }
+  }
+
+
 
 
   async remove(uuid: string) {

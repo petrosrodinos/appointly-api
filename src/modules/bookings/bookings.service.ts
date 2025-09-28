@@ -2,13 +2,13 @@ import { Injectable, NotFoundException, BadRequestException, ConflictException }
 import { PrismaService } from '../../core/databases/prisma/prisma.service';
 import { CreateBookingFromClientDto, CreateBookingFromProviderDto, UpdateBookingClientDto, UpdateBookingStatusDto } from './dto/create-booking.dto';
 import { UpdateBookingDto } from './dto/update-booking.dto';
-import { BookingQueryType } from './dto/booking-query.dto';
-import { BookingStatuses } from './interfaces/booking.interface';
+import { BookingQueryType, BookingsChartQueryType } from './dto/booking-query.dto';
+import { BookingsChart, BookingStatuses } from './interfaces/booking.interface';
 import { ErrorCodes } from '../../shared/config/error-codes';
-import { Prisma, PaymentType, PaymentStatus } from 'generated/prisma';
+import { Prisma, PaymentType, PaymentStatus, BookingStatus } from 'generated/prisma';
 import { DateTime } from 'luxon';
 import { AuthRoles } from '../auth/interfaces/auth.interface';
-import { AccountTypes } from '../account/interfaces/account.interface';
+import { AccountType } from 'generated/prisma';
 import { BookingEmailService } from '@/integrations/notfications/mail/services/booking-email.service';
 import { BookingEmailUtils } from '@/integrations/notfications/mail/utils/booking-email.utils';
 import { bookingFeesUtils, bookingOverlapQuery, isPastBooking } from './utils/booking.utils';
@@ -99,7 +99,7 @@ export class BookingsService {
           price: service.price,
           duration: service.duration,
           status: bookingData.status || BookingStatuses.CONFIRMED,
-          creator_type: AccountTypes.PROVIDER,
+          creator_type: AccountType.PROVIDER,
         }
       });
 
@@ -188,7 +188,7 @@ export class BookingsService {
             role: AuthRoles.USER,
             accounts: {
               create: {
-                account_type: AccountTypes.CLIENT,
+                account_type: AccountType.CLIENT,
                 first_name: createBookingDto.first_name,
                 last_name: createBookingDto.last_name,
                 email: createBookingDto.email,
@@ -237,7 +237,7 @@ export class BookingsService {
           location_type: createBookingDto.location_type,
           payment_type: createBookingDto.payment_type,
           client_notes: createBookingDto.client_notes,
-          creator_type: AccountTypes.CLIENT,
+          creator_type: AccountType.CLIENT,
         }
       });
 
@@ -876,6 +876,53 @@ export class BookingsService {
       return availableSlots;
     } catch (error) {
       throw new BadRequestException(error.message);
+    }
+  }
+
+
+  async bookingsChart(account_uuid: string, query: BookingsChartQueryType): Promise<BookingsChart[]> {
+    try {
+
+      const { interval, service_uuid } = query;
+
+      let where: any = { provider_uuid: account_uuid, status: BookingStatus.COMPLETED };
+
+      if (service_uuid) {
+        where.service_uuid = service_uuid;
+      }
+
+      const bookings = await this.prisma.booking.findMany({
+        where,
+        select: { created_at: true, price: true },
+      });
+
+      const truncateDate = (date: Date) => {
+        const dt = DateTime.fromJSDate(date);
+        switch (interval) {
+          case 'day': return dt.startOf('day');
+          case 'week': return dt.startOf('week');
+          case 'month': return dt.startOf('month');
+          case 'year': return dt.startOf('year');
+          default: return dt.startOf('day');
+        }
+      };
+
+      const map = new Map<string, { count: number; total_income: number }>();
+      bookings.forEach(b => {
+        const key = truncateDate(new Date(b.created_at)).toISODate();
+        const prev = map.get(key) || { count: 0, total_income: 0 };
+        map.set(key, { count: prev.count + 1, total_income: prev.total_income + b.price });
+      });
+
+      const chart = Array.from(map.entries())
+        .map(([date, { count, total_income }]) => ({ date, count, total_income }))
+        .sort((a, b) => DateTime.fromISO(a.date).toMillis() - DateTime.fromISO(b.date).toMillis());
+
+      return chart;
+
+    } catch (error) {
+      console.error(error);
+      throw new BadRequestException('Failed to get bookings chart');
     }
   }
 

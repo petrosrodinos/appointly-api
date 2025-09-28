@@ -17,4 +17,5 @@ export const AccountQuerySchema = z.object({
     zip_code: z.string().optional(),
 });
 
+
 export type AccountQueryType = z.infer<typeof AccountQuerySchema>;
