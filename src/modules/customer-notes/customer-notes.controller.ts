@@ -1,4 +1,6 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Query } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Query, UseInterceptors, UploadedFiles } from '@nestjs/common';
+import { FilesInterceptor } from '@nestjs/platform-express';
+import { memoryStorage } from 'multer';
 import { CustomerNotesService } from './customer-notes.service';
 import { CreateCustomerNoteDto } from './dto/create-customer-note.dto';
 import { UpdateCustomerNoteDto } from './dto/update-customer-note.dto';
@@ -55,6 +57,39 @@ export class CustomerNotesController {
   remove(@Param('uuid') uuid: string, @CurrentUser('account_uuid') account_uuid: string) {
     try {
       return this.customerNotesService.remove(uuid, account_uuid);
+    } catch (error) {
+      throw error;
+    }
+  }
+
+  @Post(':customer_note_uuid/documents')
+  @UseGuards(JwtGuard)
+  @UseInterceptors(FilesInterceptor('documents', 10, {
+    storage: memoryStorage(),
+    fileFilter: (req, file, callback) => {
+      if (!file.mimetype.match(/\/(pdf|doc|docx|txt|jpg|jpeg|png|gif|webp)$/)) {
+        return callback(new Error('Only document and image files are allowed!'), false);
+      }
+      callback(null, true);
+    },
+  }))
+  uploadDocuments(
+    @CurrentUser('account_uuid') account_uuid: string,
+    @Param('customer_note_uuid') customer_note_uuid: string,
+    @UploadedFiles() files: Express.Multer.File[]
+  ) {
+    try {
+      return this.customerNotesService.uploadDocuments(customer_note_uuid, account_uuid, files);
+    } catch (error) {
+      throw error;
+    }
+  }
+
+  @Delete(':customer_note_uuid/documents/:document_uuid')
+  @UseGuards(JwtGuard)
+  deleteDocument(@CurrentUser('account_uuid') account_uuid: string, @Param('document_uuid') document_uuid: string) {
+    try {
+      return this.customerNotesService.deleteDocument(account_uuid, document_uuid);
     } catch (error) {
       throw error;
     }

@@ -16,6 +16,10 @@ export class CreateDocumentsDto {
     service_uuid?: string;
 
     @IsString()
+    @IsOptional()
+    customer_note_uuid?: string;
+
+    @IsString()
     type: DocumentType;
 }
 
@@ -31,6 +35,10 @@ export class CreateDocumentDto {
     @IsString()
     @IsOptional()
     service_uuid?: string;
+
+    @IsString()
+    @IsOptional()
+    customer_note_uuid?: string;
 
     @IsString()
     type: DocumentType;

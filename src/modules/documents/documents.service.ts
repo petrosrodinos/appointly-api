@@ -34,6 +34,7 @@ export class DocumentsService {
           path: imageData.path,
           account_uuid: createDocumentDto.account_uuid,
           service_uuid: createDocumentDto.service_uuid,
+          customer_note_uuid: createDocumentDto.customer_note_uuid,
           type: createDocumentDto.type,
         },
       });
@@ -66,11 +67,13 @@ export class DocumentsService {
           type: createDocumentsDto?.type,
           account_uuid: createDocumentsDto.account_uuid,
           service_uuid: createDocumentsDto?.service_uuid,
+          customer_note_uuid: createDocumentsDto?.customer_note_uuid,
         })),
       });
 
       return imageData;
     } catch (error) {
+      console.log("error", error);
       throw new BadRequestException('Failed to create documents');
     }
   }
@@ -122,6 +125,29 @@ export class DocumentsService {
 
       await this.prisma.document.deleteMany({
         where: { service_uuid, account_uuid },
+      });
+
+      await Promise.all(documents.map((document) => this.gcsService.deleteImage({
+        filename: document.filename,
+        folder: document.path,
+      })));
+
+      return documents;
+    }
+    catch (error) {
+      throw new BadRequestException('Failed to delete documents');
+    }
+  }
+
+  async removeAllByCustomerNote(customer_note_uuid: string, account_uuid: string) {
+    try {
+
+      const documents = await this.prisma.document.findMany({
+        where: { customer_note_uuid, account_uuid },
+      });
+
+      await this.prisma.document.deleteMany({
+        where: { customer_note_uuid, account_uuid },
       });
 
       await Promise.all(documents.map((document) => this.gcsService.deleteImage({

@@ -4,11 +4,16 @@ import { UpdateCustomerNoteDto } from './dto/update-customer-note.dto';
 import { PrismaService } from '@/core/databases/prisma/prisma.service';
 import { CustomerNoteQueryType } from './dto/customer-note-query.schema';
 import { CustomerNote, CustomerNoteListResponse } from './interfaces/customer-note.interface';
-import { NoteImportance, NoteType } from 'generated/prisma';
+import { NoteImportance, NoteType, DocumentType } from 'generated/prisma';
+import { DocumentsService } from '../documents/documents.service';
+import { UploadImageResponse } from '@/integrations/storage/gcs/gcs.interfaces';
 
 @Injectable()
 export class CustomerNotesService {
-  constructor(private readonly prisma: PrismaService) { }
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly documentsService: DocumentsService
+  ) { }
 
   async create(account_uuid: string, createCustomerNoteDto: CreateCustomerNoteDto): Promise<CustomerNote> {
     try {
@@ -212,6 +217,8 @@ export class CustomerNotesService {
         throw new NotFoundException('Customer note not found');
       }
 
+      await this.documentsService.removeAllByCustomerNote(uuid, account_uuid);
+
       await this.prisma.customerNote.delete({
         where: { uuid },
       });
@@ -222,6 +229,50 @@ export class CustomerNotesService {
         throw error;
       }
       throw new BadRequestException(error.message);
+    }
+  }
+
+  async uploadDocuments(customer_note_uuid: string, account_uuid: string, files: Express.Multer.File[]): Promise<UploadImageResponse[]> {
+    try {
+      const customerNote = await this.prisma.customerNote.findFirst({
+        where: {
+          uuid: customer_note_uuid,
+          provider_uuid: account_uuid
+        },
+        include: { documents: true },
+      });
+
+      if (!customerNote) {
+        throw new NotFoundException(`Customer note not found`);
+      }
+
+      if (!files || files.length === 0) {
+        throw new BadRequestException('No files provided');
+      }
+
+      const validFiles = files.filter(file => file && file.buffer && file.originalname);
+      if (validFiles.length === 0) {
+        throw new BadRequestException('No valid files provided');
+      }
+
+      const documentData = await this.documentsService.createMultiple({
+        files: validFiles,
+        account_uuid,
+        customer_note_uuid,
+        type: DocumentType.NOTE_DOCUMENT
+      });
+
+      return documentData;
+    } catch (error) {
+      throw new BadRequestException(`Failed to upload documents: ${error.message}`);
+    }
+  }
+
+  async deleteDocument(account_uuid: string, document_uuid: string): Promise<void> {
+    try {
+      await this.documentsService.remove(document_uuid, account_uuid);
+    } catch (error) {
+      throw new BadRequestException(`Failed to delete document: ${error.message}`);
     }
   }
 }
