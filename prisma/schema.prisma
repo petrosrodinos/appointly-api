@@ -78,6 +78,8 @@ model Account {
   closure_periods ClosurePeriod[]
   images Document[] @relation("images")
   provider_notes CustomerNote[] @relation("provider_notes")
+  analytics_events AnalyticsEvent[]
+
   @@index([uuid])
   @@index([user_uuid])
   @@map("accounts")
@@ -145,7 +147,8 @@ model Service {
   closure_periods ClosurePeriod[]
   bookings Booking[]
   images Document[]
-  
+  analytics_events AnalyticsEvent[]
+
   @@index([uuid])
   @@index([account_uuid])
   @@map("services")
@@ -180,6 +183,7 @@ model Booking {
   provider Account @relation("provider_bookings", fields: [provider_uuid], references: [uuid], onDelete: Cascade)
   service Service @relation(fields: [service_uuid], references: [uuid], onDelete: Cascade)
   payment Payment?
+  analytics_events AnalyticsEvent[]
 
   @@index([uuid])
   @@index([provider_uuid])
@@ -230,6 +234,7 @@ model Customer {
   provider Account @relation("provider_customers", fields: [provider_uuid], references: [uuid], onDelete: Cascade)
   client Account @relation("client_customers", fields: [client_uuid], references: [uuid], onDelete: Cascade)
   notes CustomerNote[] @relation("customer_notes")
+  
   @@index([provider_uuid])
   @@index([client_uuid])
   @@index([uuid])
@@ -260,6 +265,27 @@ model CustomerNote {
   @@index([customer_uuid])
   @@index([uuid])
   @@map("customer_notes")
+}
+
+model AnalyticsEvent {
+  id                  Int                 @id @default(autoincrement())
+  uuid                String              @unique @default(uuid())
+  provider_uuid        String
+  service_uuid        String?
+  booking_uuid        String?
+  type        AnalyticsEventType
+  metadata        Json?
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+  provider Account @relation(fields: [provider_uuid], references: [uuid], onDelete: Cascade)
+  service Service? @relation(fields: [service_uuid], references: [uuid], onDelete: Cascade)
+  booking Booking? @relation(fields: [booking_uuid], references: [uuid], onDelete: Cascade)
+
+  @@index([uuid])
+  @@index([provider_uuid])
+  @@index([service_uuid])
+  @@index([type])
+  @@map("analytics_events")
 }
 
 
@@ -371,6 +397,12 @@ enum NoteType {
   MEDICAL_DIAGNOSIS
   MEDICAL_SURGERY
   MEDICAL_RECOVERY
+}
+
+enum AnalyticsEventType {
+  PROVIDER_PAGE_VIEW
+  BOOKING_PAGE_VIEW
+  BOOKING_STARTED
 }
 
 enum DocumentType {

@@ -21,6 +21,7 @@ import { StripeModule } from './modules/stripe/stripe.module';
 import { PaymentsModule } from './modules/payments/payments.module';
 import { ClosurePeriodModule } from './modules/holidays/closure-period.module';
 import { CustomerNotesModule } from './modules/customer-notes/customer-notes.module';
+import { AnalyticsEventsModule } from './modules/analytics-events/analytics-events.module';
 
 @Module({
   imports: [
@@ -44,7 +45,8 @@ import { CustomerNotesModule } from './modules/customer-notes/customer-notes.mod
     StripeModule,
     PaymentsModule,
     ClosurePeriodModule,
-    CustomerNotesModule
+    CustomerNotesModule,
+    AnalyticsEventsModule
   ],
   controllers: [AppController],
   providers: [AppService],
