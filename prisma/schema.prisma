@@ -176,7 +176,7 @@ model Booking {
   provider_status_change_description        String? @default("")
   client_status_change_description        String? @default("")
   creator_type        AccountType @default(PROVIDER)
-  meta                Json?
+  metadata                Json?
   created_at DateTime @default(now())
   updated_at DateTime @updatedAt
   client Account @relation("client_bookings", fields: [client_uuid], references: [uuid], onDelete: Cascade)

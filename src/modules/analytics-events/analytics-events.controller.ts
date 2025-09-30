@@ -15,6 +15,7 @@ export class AnalyticsEventsController {
 
   @Post()
   create(@Body() createAnalyticsEventDto: CreateAnalyticsEventDto) {
+    console.log("createAnalyticsEventDto", createAnalyticsEventDto);
     return this.analyticsEventsService.create(createAnalyticsEventDto);
   }
 
@@ -33,11 +34,11 @@ export class AnalyticsEventsController {
     return this.analyticsEventsService.findOne(uuid);
   }
 
-  @Patch(':uuid')
-  @UseGuards(JwtGuard)
-  update(@Param('uuid') uuid: string, @Body() updateAnalyticsEventDto: UpdateAnalyticsEventDto) {
-    return this.analyticsEventsService.update(uuid, updateAnalyticsEventDto);
-  }
+  // @Patch(':uuid')
+  // @UseGuards(JwtGuard)
+  // update(@Param('uuid') uuid: string, @Body() updateAnalyticsEventDto: UpdateAnalyticsEventDto) {
+  //   return this.analyticsEventsService.update(uuid, updateAnalyticsEventDto);
+  // }
 
   @Delete(':uuid')
   @UseGuards(JwtGuard)

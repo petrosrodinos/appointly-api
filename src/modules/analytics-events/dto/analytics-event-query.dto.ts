@@ -10,7 +10,7 @@ const AnalyticsEventQuerySchema = z.object({
     type: z.nativeEnum(AnalyticsEventType).optional(),
     start_date: z.string().datetime().optional(),
     end_date: z.string().datetime().optional(),
-    sort_by: z.enum(['created_at', 'updated_at', 'type']).default('created_at'),
+    sort_by: z.enum(['created_at', 'type']).default('created_at'),
     sort_order: z.enum(['asc', 'desc']).default('desc'),
 });
 
