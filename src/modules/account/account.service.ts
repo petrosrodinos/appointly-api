@@ -7,8 +7,10 @@ import { AuthResponse } from '../auth/entities/auth-response.entity';
 import { CreateJwtService } from '@/shared/utils/jwt/jwt.service';
 import { DocumentsService } from '../documents/documents.service';
 import { groupBy } from 'lodash';
-import { BookingStatus, DocumentType } from 'generated/prisma';
+import { AnalyticsEventType, BookingStatus, DocumentType } from 'generated/prisma';
 import { ProviderdAnalytics } from './interfaces/account.interface';
+import { DateTime } from 'luxon';
+import { AnalyticsEvent } from '../analytics-events/entities/analytics-event.entity';
 
 @Injectable()
 export class AccountService {
@@ -363,7 +365,6 @@ export class AccountService {
 
   async getAnalytics(account_uuid: string): Promise<ProviderdAnalytics> {
     try {
-
       const account = await this.prisma.account.findUnique({
         where: { uuid: account_uuid },
       });
@@ -372,48 +373,49 @@ export class AccountService {
         throw new NotFoundException('Account not found');
       }
 
-      const statistics = await this.prisma.booking.aggregate({
-        where: { provider_uuid: account_uuid, status: BookingStatus.COMPLETED },
-        _count: {
-          price: true,
-        },
-        _sum: {
-          price: true,
-        },
-        _avg: {
-          price: true,
-          duration: true,
-        },
+      const now = DateTime.now();
+      const startOfMonth = now.startOf('month').toJSDate();
 
+      const totalBookingsAll = await this.prisma.booking.count({
+        where: { provider_uuid: account_uuid, status: BookingStatus.COMPLETED },
       });
 
-      const total_revenue = statistics._sum.price ?? 0;
-      const total_bookings = statistics._count.price ?? 0;
-      const average_booking_price = statistics._avg.price ?? 0;
-      const average_booking_duration = statistics._avg.duration ?? 0;
+      const totalBookingsMonth = await this.prisma.booking.count({
+        where: { provider_uuid: account_uuid, status: BookingStatus.COMPLETED, created_at: { gte: startOfMonth } },
+      });
 
-      const total_customers = await this.prisma.customer.count({
+      const totalCustomersAll = await this.prisma.customer.count({
         where: { provider_uuid: account_uuid },
       });
 
+      const totalCustomersMonth = await this.prisma.customer.count({
+        where: { provider_uuid: account_uuid, created_at: { gte: startOfMonth } },
+      });
+
+      const revenueAll = await this.prisma.booking.aggregate({
+        where: { provider_uuid: account_uuid, status: BookingStatus.COMPLETED },
+        _sum: { price: true },
+      });
+
+      const revenueMonth = await this.prisma.booking.aggregate({
+        where: { provider_uuid: account_uuid, status: BookingStatus.COMPLETED, created_at: { gte: startOfMonth } },
+        _sum: { price: true },
+      });
+
+      const statistics = await this.prisma.booking.aggregate({
+        where: { provider_uuid: account_uuid, status: BookingStatus.COMPLETED },
+        _avg: { price: true, duration: true },
+      });
+
+      const average_booking_price = statistics._avg.price ?? 0;
+      const average_booking_duration = statistics._avg.duration ?? 0;
 
       const mostBookedServices = await this.prisma.booking.groupBy({
         by: ['service_uuid'],
-        where: {
-          status: BookingStatus.COMPLETED,
-          provider_uuid: account_uuid,
-        },
-        _count: {
-          service_uuid: true,
-        },
-        _sum: {
-          price: true,
-        },
-        orderBy: {
-          _count: {
-            service_uuid: 'desc',
-          },
-        },
+        where: { status: BookingStatus.COMPLETED, provider_uuid: account_uuid },
+        _count: { service_uuid: true },
+        _sum: { price: true },
+        orderBy: { _count: { service_uuid: 'desc' } },
         take: 5,
       });
 
@@ -429,17 +431,37 @@ export class AccountService {
         profit: s._sum.price ?? 0,
       }));
 
+      const profileViews = await this.prisma.analyticsEvent.count({
+        where: { provider_uuid: account_uuid, type: AnalyticsEventType.BOOKING_PAGE_VIEW },
+      });
+
+      const bookingPageViews = await this.prisma.analyticsEvent.count({
+        where: { provider_uuid: account_uuid, type: AnalyticsEventType.BOOKING_PAGE_VIEW },
+      });
+
+      const conversionRate = ((totalBookingsAll / bookingPageViews) * 100).toFixed(2);
 
       return {
-        total_bookings,
-        total_customers,
-        total_revenue,
+        total_bookings: {
+          all: totalBookingsAll,
+          month: totalBookingsMonth,
+        },
+        total_customers: {
+          all: totalCustomersAll,
+          month: totalCustomersMonth,
+        },
+        total_revenue: {
+          all: revenueAll._sum.price ?? 0,
+          month: revenueMonth._sum.price ?? 0,
+        },
+        profile_views: profileViews,
+        conversion_rate: parseFloat(conversionRate),
         average_booking_price,
         average_booking_duration,
         most_booked_services,
       };
-
     } catch (error) {
+      console.error(error);
       throw new BadRequestException('Failed to get statistics');
     }
   }
