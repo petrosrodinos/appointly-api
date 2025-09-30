@@ -15,7 +15,6 @@ export class AnalyticsEventsController {
 
   @Post()
   create(@Body() createAnalyticsEventDto: CreateAnalyticsEventDto) {
-    console.log("createAnalyticsEventDto", createAnalyticsEventDto);
     return this.analyticsEventsService.create(createAnalyticsEventDto);
   }
 

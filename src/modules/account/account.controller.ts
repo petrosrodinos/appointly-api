@@ -35,7 +35,6 @@ export class AccountController {
     query.account_type = AccountType.PROVIDER;
     query.active = true;
     query.archived = false;
-    console.log('providers');
     return this.accountService.findAll(query);
   }
 
@@ -55,7 +54,6 @@ export class AccountController {
   @Get('analytics')
   @UseGuards(JwtGuard)
   getStatistics(@CurrentUser('account_uuid') account_uuid: string) {
-    console.log("analytics", account_uuid);
     return this.accountService.getAnalytics(account_uuid);
   }
 
