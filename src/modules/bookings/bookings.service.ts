@@ -3,7 +3,7 @@ import { PrismaService } from '../../core/databases/prisma/prisma.service';
 import { CreateBookingFromClientDto, CreateBookingFromProviderDto, UpdateBookingClientDto, UpdateBookingStatusDto } from './dto/create-booking.dto';
 import { UpdateBookingDto } from './dto/update-booking.dto';
 import { BookingQueryType, BookingsChartQueryType } from './dto/booking-query.dto';
-import { BookingsChart, BookingStatuses } from './interfaces/booking.interface';
+import { BookingsChart, BookingStatuses, PeakData } from './interfaces/booking.interface';
 import { ErrorCodes } from '../../shared/config/error-codes';
 import { Prisma, PaymentType, PaymentStatus, BookingStatus } from 'generated/prisma';
 import { DateTime } from 'luxon';
@@ -926,6 +926,37 @@ export class BookingsService {
     }
   }
 
+
+  async getPeakBookings(account_uuid: string, interval: 'hours' | 'days' = 'hours'): Promise<PeakData[]> {
+    const bookings = await this.prisma.booking.findMany({
+      where: { provider_uuid: account_uuid, status: BookingStatus.COMPLETED },
+      select: { start_time: true, date: true },
+    });
+
+    const counts: Record<string, number> = {};
+
+    bookings.forEach(b => {
+      if (interval === 'hours') {
+        const hour = Number(b.start_time.split(':')[0]);
+        const label = `${hour.toString().padStart(2, '0')}:00`;
+        counts[label] = (counts[label] || 0) + 1;
+      } else if (interval === 'days') {
+        const weekday = DateTime.fromISO(b.date).toFormat('cccc');
+        counts[weekday] = (counts[weekday] || 0) + 1;
+      }
+    });
+
+    return Object.entries(counts)
+      .map(([label, count]) => ({ label, count }))
+      .sort((a, b) => {
+        if (interval === 'hours') {
+          return Number(a.label.split(':')[0]) - Number(b.label.split(':')[0]);
+        } else {
+          const order = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+          return order.indexOf(a.label) - order.indexOf(b.label);
+        }
+      });
+  }
 
   async deleteAllBookings() {
     await this.prisma.booking.deleteMany();

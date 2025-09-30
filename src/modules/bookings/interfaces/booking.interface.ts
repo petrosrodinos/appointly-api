@@ -24,3 +24,8 @@ export interface BookingsChart {
     count: number;
     total_income: number;
 }
+
+export interface PeakData {
+    label: string;
+    count: number;
+}

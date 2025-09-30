@@ -34,6 +34,12 @@ export class BookingsController {
     return this.bookingsService.bookingsChart(account_uuid, query);
   }
 
+  @Get('peak')
+  @UseGuards(JwtGuard)
+  getPeakBookings(@CurrentUser('account_uuid') account_uuid: string, @Query('interval') interval: 'hours' | 'days') {
+    return this.bookingsService.getPeakBookings(account_uuid, interval);
+  }
+
   @Get(':uuid')
   findOne(@Param('uuid') uuid: string) {
     return this.bookingsService.findOne(uuid);

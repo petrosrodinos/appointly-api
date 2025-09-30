@@ -376,51 +376,62 @@ export class AccountService {
       const now = DateTime.now();
       const startOfMonth = now.startOf('month').toJSDate();
 
-      const totalBookingsAll = await this.prisma.booking.count({
-        where: { provider_uuid: account_uuid, status: BookingStatus.COMPLETED },
-      });
-
-      const totalBookingsMonth = await this.prisma.booking.count({
-        where: { provider_uuid: account_uuid, status: BookingStatus.COMPLETED, created_at: { gte: startOfMonth } },
-      });
-
-      const totalCustomersAll = await this.prisma.customer.count({
-        where: { provider_uuid: account_uuid },
-      });
-
-      const totalCustomersMonth = await this.prisma.customer.count({
-        where: { provider_uuid: account_uuid, created_at: { gte: startOfMonth } },
-      });
-
-      const revenueAll = await this.prisma.booking.aggregate({
-        where: { provider_uuid: account_uuid, status: BookingStatus.COMPLETED },
-        _sum: { price: true },
-      });
-
-      const revenueMonth = await this.prisma.booking.aggregate({
-        where: { provider_uuid: account_uuid, status: BookingStatus.COMPLETED, created_at: { gte: startOfMonth } },
-        _sum: { price: true },
-      });
-
-      const statistics = await this.prisma.booking.aggregate({
-        where: { provider_uuid: account_uuid, status: BookingStatus.COMPLETED },
-        _avg: { price: true, duration: true },
-      });
+      const [
+        totalBookingsAll,
+        totalBookingsMonth,
+        totalCustomersAll,
+        totalCustomersMonth,
+        revenueAll,
+        revenueMonth,
+        statistics,
+        mostBookedServices,
+        profileViews,
+        bookingPageViews,
+      ] = await Promise.all([
+        this.prisma.booking.count({
+          where: { provider_uuid: account_uuid, status: BookingStatus.COMPLETED },
+        }),
+        this.prisma.booking.count({
+          where: { provider_uuid: account_uuid, status: BookingStatus.COMPLETED, created_at: { gte: startOfMonth } },
+        }),
+        this.prisma.customer.count({
+          where: { provider_uuid: account_uuid },
+        }),
+        this.prisma.customer.count({
+          where: { provider_uuid: account_uuid, created_at: { gte: startOfMonth } },
+        }),
+        this.prisma.booking.aggregate({
+          where: { provider_uuid: account_uuid, status: BookingStatus.COMPLETED },
+          _sum: { price: true },
+        }),
+        this.prisma.booking.aggregate({
+          where: { provider_uuid: account_uuid, status: BookingStatus.COMPLETED, created_at: { gte: startOfMonth } },
+          _sum: { price: true },
+        }),
+        this.prisma.booking.aggregate({
+          where: { provider_uuid: account_uuid, status: BookingStatus.COMPLETED },
+          _avg: { price: true, duration: true },
+        }),
+        this.prisma.booking.groupBy({
+          by: ['service_uuid'],
+          where: { status: BookingStatus.COMPLETED, provider_uuid: account_uuid },
+          _count: { service_uuid: true },
+          _sum: { price: true },
+          orderBy: { _count: { service_uuid: 'desc' } },
+          take: 5,
+        }),
+        this.prisma.analyticsEvent.count({
+          where: { provider_uuid: account_uuid, type: AnalyticsEventType.PROVIDER_PAGE_VIEW },
+        }),
+        this.prisma.analyticsEvent.count({
+          where: { provider_uuid: account_uuid, type: AnalyticsEventType.BOOKING_PAGE_VIEW },
+        }),
+      ]);
 
       const average_booking_price = statistics._avg.price ?? 0;
       const average_booking_duration = statistics._avg.duration ?? 0;
 
-      const mostBookedServices = await this.prisma.booking.groupBy({
-        by: ['service_uuid'],
-        where: { status: BookingStatus.COMPLETED, provider_uuid: account_uuid },
-        _count: { service_uuid: true },
-        _sum: { price: true },
-        orderBy: { _count: { service_uuid: 'desc' } },
-        take: 5,
-      });
-
       const serviceIds = mostBookedServices.map(s => s.service_uuid);
-
       const services = await this.prisma.service.findMany({
         where: { uuid: { in: serviceIds } },
       });
@@ -431,15 +442,9 @@ export class AccountService {
         profit: s._sum.price ?? 0,
       }));
 
-      const profileViews = await this.prisma.analyticsEvent.count({
-        where: { provider_uuid: account_uuid, type: AnalyticsEventType.BOOKING_PAGE_VIEW },
-      });
-
-      const bookingPageViews = await this.prisma.analyticsEvent.count({
-        where: { provider_uuid: account_uuid, type: AnalyticsEventType.BOOKING_PAGE_VIEW },
-      });
-
-      const conversionRate = ((totalBookingsAll / bookingPageViews) * 100).toFixed(2);
+      const conversionRate = bookingPageViews > 0
+        ? parseFloat(((totalBookingsAll / bookingPageViews) * 100).toFixed(2))
+        : 0;
 
       return {
         total_bookings: {
@@ -455,7 +460,7 @@ export class AccountService {
           month: revenueMonth._sum.price ?? 0,
         },
         profile_views: profileViews,
-        conversion_rate: parseFloat(conversionRate),
+        conversion_rate: conversionRate,
         average_booking_price,
         average_booking_duration,
         most_booked_services,
