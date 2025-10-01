@@ -6,6 +6,7 @@ import { CustomerQueryType } from './dto/customer-query.schema';
 import { Customer, CustomerAnalytics, CustomerListResponse } from './interfaces/customer.interface';
 import { DateTime } from 'luxon';
 import { BookingStatuses } from '../bookings/interfaces/booking.interface';
+import { AccountType } from 'generated/prisma';
 
 @Injectable()
 export class CustomersService {
@@ -14,25 +15,50 @@ export class CustomersService {
   async create(account_uuid: string, createCustomerDto: CreateCustomerDto): Promise<Customer> {
     try {
 
-      if (account_uuid === createCustomerDto.client_uuid) {
-        throw new BadRequestException('You cannot add yourself as a customer');
-      }
-
-      const existingCustomer = await this.prisma.customer.findFirst({
+      let clientAccount = await this.prisma.account.findFirst({
         where: {
-          provider_uuid: account_uuid,
-          client_uuid: createCustomerDto.client_uuid,
+          OR: [
+            { email: createCustomerDto.email },
+            { phone: createCustomerDto.phone },
+          ],
         },
       });
 
-      if (existingCustomer) {
-        throw new ConflictException('Customer relationship already exists');
+      if (clientAccount) {
+        const existingCustomer = await this.prisma.customer.findFirst({
+          where: {
+            provider_uuid: account_uuid,
+            client_uuid: clientAccount.uuid,
+          },
+        });
+
+        if (existingCustomer) {
+          throw new ConflictException('Customer already exists');
+        }
+      } else {
+        const newUser = await this.prisma.user.create({
+          data: {
+            email: createCustomerDto.email,
+            phone: createCustomerDto.phone,
+            password: '',
+            accounts: {
+              create: {
+                ...createCustomerDto,
+                account_type: AccountType.CLIENT,
+              }
+            }
+          },
+          include: { accounts: true }
+        });
+        clientAccount = newUser.accounts[0];
       }
+
 
       const customer = await this.prisma.customer.create({
         data: {
           provider_uuid: account_uuid,
-          client_uuid: createCustomerDto.client_uuid,
+          client_uuid: clientAccount.uuid,
+          tag: createCustomerDto.tag,
         }
       });
 

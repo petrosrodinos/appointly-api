@@ -49,14 +49,6 @@ export class CreateAccountDto {
 
     @IsOptional()
     @IsString()
-    logo?: string;
-
-    @IsOptional()
-    @IsString()
-    banner?: string;
-
-    @IsOptional()
-    @IsString()
     country?: string;
 
     @IsOptional()
@@ -79,15 +71,5 @@ export class CreateAccountDto {
     @IsString()
     timezone?: string;
 
-    @IsOptional()
-    @IsBoolean()
-    active?: boolean;
 
-    @IsOptional()
-    @IsBoolean()
-    verified?: boolean;
-
-    @IsOptional()
-    @IsBoolean()
-    archived?: boolean;
 }

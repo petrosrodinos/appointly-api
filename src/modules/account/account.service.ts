@@ -10,7 +10,6 @@ import { groupBy } from 'lodash';
 import { AnalyticsEventType, BookingStatus, DocumentType } from 'generated/prisma';
 import { ProviderdAnalytics } from './interfaces/account.interface';
 import { DateTime } from 'luxon';
-import { AnalyticsEvent } from '../analytics-events/entities/analytics-event.entity';
 
 @Injectable()
 export class AccountService {
@@ -33,10 +32,9 @@ export class AccountService {
         throw new ConflictException('Account of this type already exists for this user');
       }
 
-      const { logo, banner, ...accountData } = createAccountDto;
       await this.prisma.account.create({
         data: {
-          ...accountData,
+          ...createAccountDto,
           user_uuid,
         },
       });
@@ -203,12 +201,10 @@ export class AccountService {
         throw new NotFoundException('Account not found');
       }
 
-      const { logo, banner, ...accountData } = updateAccountDto;
-
       const account = await this.prisma.account.update({
         where: { uuid: account_uuid },
         data: {
-          ...accountData,
+          ...updateAccountDto,
         },
       });
 
