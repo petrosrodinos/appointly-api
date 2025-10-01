@@ -20,8 +20,9 @@ export class ServicesController {
   }
 
   @Get()
-  findAll(@Query(new ZodValidationPipe(ServicesQuerySchema)) query: ServicesQueryType) {
-    return this.servicesService.findAll(query);
+  @UseGuards(JwtGuard)
+  findAll(@CurrentUser('account_uuid') account_uuid: string, @Query(new ZodValidationPipe(ServicesQuerySchema)) query: ServicesQueryType) {
+    return this.servicesService.findAll(account_uuid, query);
   }
 
 

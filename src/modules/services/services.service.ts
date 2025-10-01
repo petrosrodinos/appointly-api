@@ -53,13 +53,11 @@ export class ServicesService {
   }
 
 
-  async findAll(query: ServicesQueryType): Promise<PaginatedServicesResponse> {
+  async findAll(account_uuid: string, query: ServicesQueryType): Promise<PaginatedServicesResponse> {
     try {
       const where: any = {};
 
-      if (query.account_uuid) {
-        where.account_uuid = query.account_uuid;
-      }
+      where.account_uuid = account_uuid;
 
       if (query.name) {
         where.name = { contains: query.name, mode: 'insensitive' };
