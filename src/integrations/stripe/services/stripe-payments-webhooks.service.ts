@@ -62,11 +62,15 @@ export class StripePaymentsWebhooksService {
                         { expand: ["charges"] },
                     )) as unknown as PaymentIntentWithCharges;
 
+                    const charge = paymentIntent.charges?.data?.[0];
+
                     await this.prisma.payment.updateMany({
                         where: { stripe_session_id: session.id, status: { not: PaymentStatus.SUCCEEDED } },
                         data: {
                             stripe_payment_intent: paymentIntent.id,
                             stripe_charge_id: paymentIntent?.latest_charge as string | null,
+                            stripe_transfer_id: charge?.transfer as string | null,
+                            platform_fee_amount: (charge.application_fee_amount / 100) || null,
                             status:
                                 paymentIntent.status === "succeeded"
                                     ? PaymentStatus.SUCCEEDED
@@ -107,9 +111,11 @@ export class StripePaymentsWebhooksService {
                         where: { stripe_payment_intent: pi.id, status: { not: PaymentStatus.SUCCEEDED } },
                         data: {
                             stripe_charge_id: charge.id,
+                            stripe_transfer_id: charge?.transfer as string | null,
                             status: PaymentStatus.SUCCEEDED,
                             stripe_fee_amount: fee,
                             payout_amount: pi.amount_received / 100,
+                            platform_fee_amount: (charge.application_fee_amount / 100) || null,
                         },
                     });
 
@@ -136,8 +142,10 @@ export class StripePaymentsWebhooksService {
                         where: { stripe_payment_intent: charge.payment_intent as string, status: { not: PaymentStatus.SUCCEEDED } },
                         data: {
                             stripe_charge_id: charge.id,
+                            stripe_transfer_id: charge?.transfer as string | null,
                             status: PaymentStatus.SUCCEEDED,
                             stripe_fee_amount: fee,
+                            platform_fee_amount: charge.application_fee_amount / 100,
                             payout_amount: charge.amount_captured / 100,
                         },
                     });

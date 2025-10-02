@@ -7,6 +7,7 @@ import {
     StripePrice,
 } from '@/integrations/stripe/interfaces/stripe-products.interface';
 import { StripePaymentsWebhooksService } from '@/integrations/stripe/services/stripe-payments-webhooks.service';
+import { StripePaymentsService } from '@/integrations/stripe/services/stripe-payments.service';
 
 @Injectable()
 export class StripeService {
@@ -14,6 +15,7 @@ export class StripeService {
         private readonly stripeAccountsService: StripeAccountsService,
         private readonly stripeProductsService: StripeProductsService,
         private readonly stripePaymentsWebhooksService: StripePaymentsWebhooksService,
+        private readonly stripePaymentsService: StripePaymentsService,
         private readonly prisma: PrismaService,
     ) { }
 
@@ -143,6 +145,8 @@ export class StripeService {
             throw new BadRequestException(error.message);
         }
     }
+
+
 
 
     async listProducts(account_uuid: string): Promise<StripeProduct[]> {

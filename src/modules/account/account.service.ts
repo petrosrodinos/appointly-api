@@ -195,8 +195,6 @@ export class AccountService {
         where: { uuid: account_uuid }
       });
 
-      console.log("existingAccount", existingAccount);
-
       if (!existingAccount) {
         throw new NotFoundException('Account not found');
       }
@@ -205,6 +203,9 @@ export class AccountService {
         where: { uuid: account_uuid },
         data: {
           ...updateAccountDto,
+        },
+        include: {
+          logo: true,
         },
       });
 
@@ -238,6 +239,9 @@ export class AccountService {
       const updatedAccount = await this.prisma.account.update({
         where: { uuid: account_uuid },
         data: { logo_uuid: document.uuid },
+        include: {
+          logo: true,
+        },
       });
 
       return updatedAccount;

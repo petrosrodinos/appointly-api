@@ -247,7 +247,7 @@ export class BookingsService {
 
         const { platform_fee_amount, platform_stripe_fee_amount, payout_amount } = bookingFeesUtils(service.price, 'free');
 
-        session = await this.stripePaymentsService.createCheckoutSession(service.account.stripe_account_id, service.stripe_price_id, booking.uuid, platform_stripe_fee_amount);
+        session = await this.stripePaymentsService.createCheckoutSession(service.account.stripe_account_id, service.stripe_price_id, booking.uuid, clientAccount.email, platform_stripe_fee_amount);
 
         await this.prisma.payment.create({
           data: {

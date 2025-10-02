@@ -22,7 +22,43 @@ export interface PaymentIntentDTO {
   }[];
 }
 
-export interface GetSessionResponse {
+export interface StripePaymentIntentResponse {
+  id: string;
+  status: Stripe.PaymentIntent.Status;
+  amount: number;
+  currency: string;
+  charges: {
+    id: string;
+    amount: number;
+    receipt_url: string | null;
+    payment_method: string | null;
+  }[];
+}
+
+export interface StripeChargeResponse {
+  id: string;
+  amount: number;
+  amount_captured: number;
+  amount_refunded: number;
+  receipt_url: string | null;
+  application_fee_amount: number | null;
+  balance_transaction: string | null;
+  currency: string;
+  created: number;
+  status: Stripe.Charge.Status;
+  payment_intent: string | null;
+  payment_method: string | null;
+}
+
+export interface StripeTransferResponse {
+  id: string;
+  amount: number;
+  currency: string;
+  created: number;
+}
+
+
+export interface StripeSessionResponse {
   session: CheckoutSessionDTO;
   paymentIntent: PaymentIntentDTO;
 }

@@ -128,6 +128,45 @@ export class PaymentsService {
     }
   }
 
+
+
+  async getPaymentIntent(payment_intent_id: string, account_uuid: string) {
+    try {
+
+      return await this.stripePaymentsService.getPaymentIntent(payment_intent_id);
+    } catch (error) {
+      throw new BadRequestException(error.message);
+    }
+  }
+
+
+  async getSession(session_id: string) {
+    try {
+      return await this.stripePaymentsService.getSession(session_id);
+    } catch (error) {
+      throw new BadRequestException(error.message);
+    }
+  }
+
+  async getCharge(charge_id: string, account_uuid: string) {
+    try {
+
+      const account = await this.prisma.account.findUnique({
+        where: {
+          uuid: account_uuid,
+        },
+      });
+
+      if (!account || !account.stripe_account_id) {
+        throw new BadRequestException('Account or Stripe account not found');
+      }
+
+      return await this.stripePaymentsService.getCharge(charge_id);
+    } catch (error) {
+      throw new BadRequestException(error.message);
+    }
+  }
+
   findOne(uuid: string, account_uuid: string) {
     return this.prisma.payment.findUnique({
       where: {
