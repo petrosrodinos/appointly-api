@@ -239,7 +239,6 @@ export class CustomerNotesService {
           uuid: customer_note_uuid,
           provider_uuid: account_uuid
         },
-        include: { documents: true },
       });
 
       if (!customerNote) {

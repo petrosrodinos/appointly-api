@@ -54,7 +54,7 @@ export class PaymentsService {
         where.OR = [
           { booking_uuid: { contains: search, mode: 'insensitive' } },
           { client_uuid: { contains: search, mode: 'insensitive' } },
-          { booking: { service: { uuid: { contains: search, mode: 'insensitive' } } } },
+          { service_uuid: { contains: search, mode: 'insensitive' } },
           { client: { last_name: { contains: search, mode: 'insensitive' } } },
           { client: { email: { contains: search, mode: 'insensitive' } } },
           { client: { phone: { contains: search, mode: 'insensitive' } } },
@@ -84,7 +84,11 @@ export class PaymentsService {
                 service: true,
               },
             },
-            client: true,
+            client: {
+              include: {
+                client_customers: true
+              },
+            }
           },
         }),
         this.prisma.payment.count({ where }),
