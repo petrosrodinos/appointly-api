@@ -188,7 +188,7 @@ export class BookingsService {
             role: AuthRoles.USER,
             accounts: {
               create: {
-                account_type: AccountType.CLIENT,
+                account_type: AccountType.CUSTOMER,
                 first_name: createBookingDto.first_name,
                 last_name: createBookingDto.last_name,
                 email: createBookingDto.email,

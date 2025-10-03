@@ -44,7 +44,7 @@ export class CustomersService {
             accounts: {
               create: {
                 ...createCustomerDto,
-                account_type: AccountType.CLIENT,
+                account_type: AccountType.CUSTOMER,
               }
             }
           },

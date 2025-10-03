@@ -326,6 +326,7 @@ enum AuthRole {
 enum AccountType {
   CLIENT
   PROVIDER
+  CUSTOMER
   EMPLOYEE
   SUB_PROVIDER
 }
