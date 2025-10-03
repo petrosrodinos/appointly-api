@@ -28,7 +28,11 @@ export class BookingsService {
       const service = await this.prisma.service.findUnique({
         where: { uuid: service_uuid, account_uuid: account_uuid },
         include: {
-          account: true,
+          account: {
+            include: {
+              logo: true,
+            }
+          },
         },
       });
 
@@ -105,7 +109,9 @@ export class BookingsService {
 
       try {
 
-        if (service.account && account.email) {
+        const isPast = isPastBooking(booking.date, booking.start_time);
+
+        if (service.account && account.email && !isPast) {
 
           const bookingData = BookingEmailUtils.buildBookingConfirmationData(
             booking,
@@ -480,8 +486,6 @@ export class BookingsService {
         },
         include: {
           service: true,
-          provider: true,
-          client: true,
         },
       });
 
@@ -493,108 +497,91 @@ export class BookingsService {
       const endTime = startTime.plus({ minutes: booking.service.duration });
       const end_time = endTime.toFormat('HH:mm');
 
-      if (updateBookingDto.date && updateBookingDto.start_time && (updateBookingDto.date !== booking.date || updateBookingDto.start_time !== booking.start_time)) {
 
-        const service = booking.service;
+      // if (updateBookingDto.date && updateBookingDto.start_time && (updateBookingDto.date !== booking.date || updateBookingDto.start_time !== booking.start_time)) {
 
+      // const service = booking.service;
 
-        const timeOverlapQuery = {
-          where: {
-            uuid: { not: uuid },
-            AND: [
-              {
-                OR: [
-                  { provider_uuid: account_uuid },
-                  { client_uuid: account_uuid },
-                ]
-              },
-              { date: updateBookingDto.date },
-              {
-                OR: [
-                  {
-                    AND: [
-                      { start_time: { lte: updateBookingDto.start_time } },
-                      { end_time: { gt: updateBookingDto.start_time } }
-                    ]
-                  },
-                  {
-                    AND: [
-                      { start_time: { lt: end_time } },
-                      { end_time: { gte: end_time } }
-                    ]
-                  },
-                  {
-                    AND: [
-                      { start_time: { gte: updateBookingDto.start_time } },
-                      { end_time: { lte: end_time } }
-                    ]
-                  }
-                ]
-              }
-            ]
-          },
-        };
+      // const timeOverlapQuery = {
+      //   where: {
+      //     uuid: { not: uuid },
+      //     AND: [
+      //       {
+      //         OR: [
+      //           { provider_uuid: account_uuid },
+      //           { client_uuid: account_uuid },
+      //         ]
+      //       },
+      //       { date: updateBookingDto.date },
+      //       {
+      //         OR: [
+      //           {
+      //             AND: [
+      //               { start_time: { lte: updateBookingDto.start_time } },
+      //               { end_time: { gt: updateBookingDto.start_time } }
+      //             ]
+      //           },
+      //           {
+      //             AND: [
+      //               { start_time: { lt: end_time } },
+      //               { end_time: { gte: end_time } }
+      //             ]
+      //           },
+      //           {
+      //             AND: [
+      //               { start_time: { gte: updateBookingDto.start_time } },
+      //               { end_time: { lte: end_time } }
+      //             ]
+      //           }
+      //         ]
+      //       }
+      //     ]
+      //   },
+      // };
 
-        const slotCountQuery = {
-          where: {
-            uuid: { not: uuid },
-            provider_uuid: account_uuid,
-            date: updateBookingDto.date,
-            service_uuid: booking.service_uuid,
-            OR: [
-              {
-                AND: [
-                  { start_time: { lte: updateBookingDto.start_time } },
-                  { end_time: { gt: updateBookingDto.start_time } }
-                ]
-              },
-              {
-                AND: [
-                  { start_time: { lt: end_time } },
-                  { end_time: { gte: end_time } }
-                ]
-              },
-              {
-                AND: [
-                  { start_time: { gte: updateBookingDto.start_time } },
-                  { end_time: { lte: end_time } }
-                ]
-              }
-            ]
-          },
-        };
+      // const slotCountQuery = {
+      //   where: {
+      //     uuid: { not: uuid },
+      //     provider_uuid: account_uuid,
+      //     date: updateBookingDto.date,
+      //     service_uuid: booking.service_uuid,
+      //     OR: [
+      //       {
+      //         AND: [
+      //           { start_time: { lte: updateBookingDto.start_time } },
+      //           { end_time: { gt: updateBookingDto.start_time } }
+      //         ]
+      //       },
+      //       {
+      //         AND: [
+      //           { start_time: { lt: end_time } },
+      //           { end_time: { gte: end_time } }
+      //         ]
+      //       },
+      //       {
+      //         AND: [
+      //           { start_time: { gte: updateBookingDto.start_time } },
+      //           { end_time: { lte: end_time } }
+      //         ]
+      //       }
+      //     ]
+      //   },
+      // };
 
-        const [overlappingBooking, existingBookingsCount] = await Promise.all([
-          this.prisma.booking.findFirst(timeOverlapQuery),
-          this.prisma.booking.count(slotCountQuery)
-        ]);
+      // const [overlappingBooking, existingBookingsCount] = await Promise.all([
+      //   this.prisma.booking.findFirst(timeOverlapQuery),
+      //   this.prisma.booking.count(slotCountQuery)
+      // ]);
 
-        if (overlappingBooking) {
-          throw new ConflictException(ErrorCodes.Bookings.BOOKING_ALREADY_EXISTS);
-        }
+      // if (overlappingBooking) {
+      //   throw new ConflictException(ErrorCodes.Bookings.BOOKING_ALREADY_EXISTS);
+      // }
 
-        if (existingBookingsCount >= service.slots) {
-          throw new ConflictException(ErrorCodes.Bookings.NO_AVAILABLE_SLOTS);
-        }
+      // if (existingBookingsCount >= service.slots) {
+      //   throw new ConflictException(ErrorCodes.Bookings.NO_AVAILABLE_SLOTS);
+      // }
 
-        const isPast = isPastBooking(booking.date, booking.start_time);
-
-        if (!isPast) {
-          const bookingData = BookingEmailUtils.buildBookingConfirmationData(
-            booking,
-            booking.service,
-            booking.provider,
-            booking.client,
-          );
-
-          await this.bookingEmailService.sendBookingUpdate(
-            bookingData,
-            booking.client.email,
-            `Booking Updated - ${booking.service.name}`
-          );
-        }
-
-      }
+      // }
 
       const updatedBooking = await this.prisma.booking.update({
         where: { uuid },
@@ -602,7 +589,31 @@ export class BookingsService {
           ...updateBookingDto,
           end_time: end_time,
         },
+        include: {
+          service: true,
+          provider: true,
+          client: true,
+        },
       });
+
+
+      const isPast = isPastBooking(updatedBooking.date, updatedBooking.start_time);
+
+      if (!isPast) {
+        const bookingData = BookingEmailUtils.buildBookingConfirmationData(
+          updatedBooking,
+          updatedBooking.service,
+          updatedBooking.provider,
+          updatedBooking.client,
+        );
+
+        await this.bookingEmailService.sendBookingUpdate(
+          bookingData,
+          updatedBooking.client.email,
+          `Booking Updated - ${updatedBooking.service.name}`
+        );
+      }
+
 
       return updatedBooking;
     } catch (error) {
@@ -654,6 +665,7 @@ export class BookingsService {
         }
       });
 
+
       try {
 
         const isPast = isPastBooking(updatedBooking.date, updatedBooking.start_time);
@@ -696,13 +708,6 @@ export class BookingsService {
                 `Booking Completed - ${updatedBooking.service.name}`
               );
               break;
-            default:
-              await this.bookingEmailService.sendBookingUpdate(
-                bookingData,
-                updatedBooking.client.email,
-                `Booking Updated - ${updatedBooking.service.name}`
-              );
-              break;
           }
         }
 
@@ -731,8 +736,8 @@ export class BookingsService {
         throw new NotFoundException('Booking not found');
       }
 
-      if (updateBookingClientDto.status != booking.status && updateBookingClientDto.status != BookingStatuses.CANCELLED) {
-        throw new BadRequestException('Booking is not cancelled');
+      if (updateBookingClientDto.status != BookingStatuses.CANCELLED) {
+        throw new BadRequestException('Booking is not updated');
       }
 
       let updateData: any = {
@@ -745,7 +750,31 @@ export class BookingsService {
       const updatedBooking = await this.prisma.booking.update({
         where: { uuid },
         data: updateData,
+        include: {
+          service: true,
+          provider: true,
+          client: true,
+        },
       });
+
+      const isPast = isPastBooking(updatedBooking.date, updatedBooking.start_time);
+
+      if (!isPast && updatedBooking.client.email) {
+
+        const bookingData = BookingEmailUtils.buildBookingConfirmationData(
+          updatedBooking,
+          updatedBooking.service,
+          updatedBooking.provider,
+          updatedBooking.client,
+        );
+
+        await this.bookingEmailService.sendBookingCancellation(
+          bookingData,
+          updatedBooking.client.email,
+          `Booking Cancelled - ${updatedBooking.service.name}`
+        );
+
+      }
 
       return updatedBooking;
     } catch (error) {

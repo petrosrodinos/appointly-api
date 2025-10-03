@@ -37,4 +37,13 @@ export interface GetListRecipients {
     page_size?: number;
 }
 
+export const EmailTemplates = {
+    BOOKING_CONFIRMATION: 'booking-confirmation',
+    BOOKING_COMPLETION: 'booking-completion',
+    BOOKING_UPDATE: 'booking-update',
+    BOOKING_CANCELLATION: 'booking-cancellation',
+} as const;
+
+export type EmailTemplate = (typeof EmailTemplates)[keyof typeof EmailTemplates];
+
 

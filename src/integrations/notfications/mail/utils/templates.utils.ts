@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import * as Handlebars from 'handlebars';
 import * as fs from 'fs';
 import * as path from 'path';
-import helpers from 'handlebars-helpers';
+import { EmailTemplate } from '../interfaces/mail.interfaces';
 
 @Injectable()
 export class TemplateService {
@@ -58,7 +58,7 @@ export class TemplateService {
         }
     }
 
-    async renderTemplate(templateName: string, data: any): Promise<string> {
+    async renderTemplate(templateName: EmailTemplate, data: any): Promise<string> {
         try {
             const template = await this.loadTemplate(templateName);
             return template(data);
@@ -66,10 +66,6 @@ export class TemplateService {
             this.logger.error(`Failed to render template ${templateName}:`, error);
             throw new Error(`Failed to render template ${templateName}`);
         }
-    }
-
-    async renderBookingConfirmation(data: any): Promise<string> {
-        return this.renderTemplate('booking-confirmation', data);
     }
 
 

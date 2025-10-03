@@ -7,6 +7,7 @@ export interface BookingConfirmationData {
         start_time: string;
         end_time: string;
         status: string;
+        status_description: string;
         duration: number;
         price: number;
         payment_type: string;
@@ -16,17 +17,22 @@ export interface BookingConfirmationData {
         area?: string;
         client_notes?: string;
         provider_status_change_description?: string;
+        client_status_change_description?: string;
+        updated_at?: string;
     };
     service: {
         name: string;
         description: string;
     };
     provider: {
+        title?: string;
+        slug?: string;
         first_name?: string;
         last_name?: string;
         email?: string;
         phone?: string;
         address?: string;
+        logo?: string;
     };
     client: {
         first_name?: string;
@@ -34,6 +40,7 @@ export interface BookingConfirmationData {
         email: string;
     };
     booking_url: string;
+    provider_url: string;
 }
 
 export interface BookingConfirmationEmail extends CreateEmail {

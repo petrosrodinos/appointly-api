@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { BookingConfirmationData, BookingConfirmationEmail } from '../interfaces/booking-confirmation.interface';
 import { EmailConfig } from '@/shared/config/email';
 import { TemplateService } from '../utils/templates.utils';
-import { CreateEmail } from '../interfaces/mail.interfaces';
+import { CreateEmail, EmailTemplates } from '../interfaces/mail.interfaces';
 import { SendGridAdapter } from '../sendgrid/sendgrid.adapter';
 
 @Injectable()
@@ -23,14 +23,17 @@ export class BookingEmailService {
 
         try {
 
-            const emailData: BookingConfirmationEmail = {
+            const html = await this.templateService.renderTemplate(EmailTemplates.BOOKING_CONFIRMATION, bookingData);
+
+            const emailPayload: CreateEmail = {
                 to: clientEmail,
                 subject: subject || `Booking Confirmation - ${bookingData.service.name}`,
                 from: EmailConfig.email_addresses.confirmation,
-                template_data: bookingData
+                html: html,
             };
 
-            await this.sendBookingConfirmationEmail(emailData);
+            return await this.sendgridAdapter.sendEmail(emailPayload);
+
         } catch (error) {
             this.logger.error(`Failed to send booking confirmation email to ${clientEmail}:`, error);
             throw error;
@@ -43,14 +46,16 @@ export class BookingEmailService {
         subject?: string
     ): Promise<void> {
         try {
-            const emailData: BookingConfirmationEmail = {
+            const html = await this.templateService.renderTemplate(EmailTemplates.BOOKING_UPDATE, bookingData);
+
+            const emailPayload: CreateEmail = {
                 to: clientEmail,
                 subject: subject || `Booking Update - ${bookingData.service.name}`,
                 from: EmailConfig.email_addresses.confirmation,
-                template_data: bookingData
+                html: html,
             };
 
-            await this.sendBookingConfirmationEmail(emailData);
+            return await this.sendgridAdapter.sendEmail(emailPayload);
         } catch (error) {
             this.logger.error(`Failed to send booking update email to ${clientEmail}:`, error);
             throw error;
@@ -63,14 +68,16 @@ export class BookingEmailService {
         subject?: string
     ): Promise<void> {
         try {
-            const emailData: BookingConfirmationEmail = {
+            const html = await this.templateService.renderTemplate(EmailTemplates.BOOKING_CANCELLATION, bookingData);
+
+            const emailPayload: CreateEmail = {
                 to: clientEmail,
-                subject: subject || `Booking Cancelled - ${bookingData.service.name}`,
+                subject: subject || `Booking Cancellation - ${bookingData.service.name}`,
                 from: EmailConfig.email_addresses.confirmation,
-                template_data: bookingData
+                html: html,
             };
 
-            await this.sendBookingConfirmationEmail(emailData);
+            return await this.sendgridAdapter.sendEmail(emailPayload);
         } catch (error) {
             this.logger.error(`Failed to send booking cancellation email to ${clientEmail}:`, error);
             throw error;
@@ -84,14 +91,16 @@ export class BookingEmailService {
         subject?: string
     ): Promise<void> {
         try {
-            const emailData: BookingConfirmationEmail = {
+            const html = await this.templateService.renderTemplate(EmailTemplates.BOOKING_COMPLETION, bookingData);
+
+            const emailPayload: CreateEmail = {
                 to: clientEmail,
-                subject: subject || `Booking Completed - ${bookingData.service.name}`,
+                subject: subject || `Booking Completion - ${bookingData.service.name}`,
                 from: EmailConfig.email_addresses.confirmation,
-                template_data: bookingData
+                html: html,
             };
 
-            await this.sendBookingConfirmationEmail(emailData);
+            return await this.sendgridAdapter.sendEmail(emailPayload);
         } catch (error) {
             this.logger.error(`Failed to send booking completion email to ${clientEmail}:`, error);
             throw error;
@@ -99,22 +108,4 @@ export class BookingEmailService {
     }
 
 
-    public async sendBookingConfirmationEmail(emailData: BookingConfirmationEmail) {
-
-        try {
-            const html = await this.templateService.renderBookingConfirmation(emailData.template_data);
-
-            const emailPayload: CreateEmail = {
-                to: emailData.to,
-                subject: emailData.subject,
-                from: emailData.from,
-                html: html,
-            };
-
-            return await this.sendgridAdapter.sendEmail(emailPayload);
-        } catch (error) {
-            this.logger.error('Failed to send booking confirmation email:', error);
-            throw new Error('Failed to send booking confirmation email');
-        }
-    }
 }
