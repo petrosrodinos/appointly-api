@@ -31,6 +31,16 @@ export class CustomersController {
     }
   }
 
+  @Get('search')
+  @UseGuards(JwtGuard)
+  searchCustomers(@CurrentUser('account_uuid') account_uuid: string, @Query(new ZodValidationPipe(CustomerQuerySchema)) query: CustomerQueryType) {
+    try {
+      return this.customersService.searchCustomers(account_uuid, query);
+    } catch (error) {
+      throw error;
+    }
+  }
+
   @Get('analytics')
   @UseGuards(JwtGuard)
   getAnalytics(@CurrentUser('account_uuid') account_uuid: string) {

@@ -175,6 +175,57 @@ export class CustomersService {
     }
   }
 
+
+  async searchCustomers(account_uuid: string, query: CustomerQueryType): Promise<Customer[]> {
+    try {
+      const { page, limit, search, order_by, order_direction } = query;
+      const skip = (page - 1) * limit;
+
+      const where: any = {
+        provider_uuid: account_uuid,
+      };
+
+      if (search) {
+        where.OR = [
+          {
+            client: {
+              OR: [
+                { first_name: { contains: search, mode: 'insensitive' } },
+                { last_name: { contains: search, mode: 'insensitive' } },
+                { email: { contains: search, mode: 'insensitive' } },
+                { phone: { contains: search, mode: 'insensitive' } },
+              ],
+            },
+          },
+        ];
+      }
+
+      let orderBy: any;
+
+      if (!order_by || !order_direction) {
+        orderBy = { created_at: 'desc' };
+      } else if (order_by === 'created_at') {
+        orderBy = { created_at: order_direction };
+      } else {
+        orderBy = { client: { [order_by]: order_direction } };
+      }
+
+      const customers = await this.prisma.customer.findMany({
+        where,
+        include: {
+          client: true
+        },
+        skip,
+        take: limit,
+        orderBy,
+      })
+
+      return customers
+    } catch (error) {
+      throw new BadRequestException(error.message);
+    }
+  }
+
   async getAnalytics(provider_uuid: string): Promise<CustomerAnalytics> {
     const now = DateTime.now();
     const month_start = now.startOf('month').toJSDate();
