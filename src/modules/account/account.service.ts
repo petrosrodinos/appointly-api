@@ -387,6 +387,8 @@ export class AccountService {
         mostBookedServices,
         profileViews,
         bookingPageViews,
+        noShowRate,
+        cancellationRate,
       ] = await Promise.all([
         this.prisma.booking.count({
           where: { provider_uuid: account_uuid, status: BookingStatus.COMPLETED },
@@ -426,10 +428,20 @@ export class AccountService {
         this.prisma.analyticsEvent.count({
           where: { provider_uuid: account_uuid, type: AnalyticsEventType.BOOKING_PAGE_VIEW },
         }),
+        this.prisma.booking.aggregate({
+          where: { provider_uuid: account_uuid, status: BookingStatus.NO_SHOW },
+          _count: { id: true },
+        }),
+        this.prisma.booking.aggregate({
+          where: { provider_uuid: account_uuid, status: BookingStatus.CANCELLED },
+          _count: { id: true },
+        }),
       ]);
 
       const average_booking_price = statistics._avg.price ?? 0;
       const average_booking_duration = statistics._avg.duration ?? 0;
+      const no_show_rate = noShowRate._count.id ?? 0;
+      const cancellation_rate = cancellationRate._count.id ?? 0;
 
       const serviceIds = mostBookedServices.map(s => s.service_uuid);
       const services = await this.prisma.service.findMany({
@@ -464,6 +476,8 @@ export class AccountService {
         average_booking_price,
         average_booking_duration,
         most_booked_services,
+        no_show_rate,
+        cancellation_rate,
       };
     } catch (error) {
       console.error(error);

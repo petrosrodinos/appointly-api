@@ -71,9 +71,13 @@ export class BookingsService {
         account.area = createBookingDto.area;
       }
 
+      if (!account.zip_code && createBookingDto.zip_code) {
+        account.zip_code = createBookingDto.zip_code;
+      }
+
       await this.prisma.account.update({
         where: { uuid: client_uuid },
-        data: { city: account?.city, address: account?.address, area: account?.area },
+        data: { city: account?.city, address: account?.address, area: account?.area, zip_code: account?.zip_code },
       });
 
       await this.prisma.customer.upsert({
@@ -199,6 +203,10 @@ export class BookingsService {
                 last_name: createBookingDto.last_name,
                 email: createBookingDto.email,
                 phone: createBookingDto.phone,
+                address: createBookingDto.address,
+                city: createBookingDto.city,
+                area: createBookingDto.area,
+                zip_code: createBookingDto.zip_code
               }
             }
           },

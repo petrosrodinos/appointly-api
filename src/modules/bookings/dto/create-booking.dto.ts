@@ -25,13 +25,19 @@ export class CreateBookingFromProviderDto {
     payment_type: PaymentType;
 
     @IsString()
+    @IsOptional()
     city?: string;
 
     @IsString()
+    @IsOptional()
     address?: string;
 
     @IsString()
+    @IsOptional()
     area?: string;
+
+    @IsString()
+    zip_code?: string;
 
     @IsNumber()
     duration: number;
@@ -82,6 +88,9 @@ export class CreateBookingFromClientDto {
 
     @IsString()
     area?: string;
+
+    @IsString()
+    zip_code?: string;
 
     @IsString()
     first_name: string;
