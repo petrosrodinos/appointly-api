@@ -79,6 +79,7 @@ model Account {
   images Document[] @relation("images")
   provider_notes CustomerNote[] @relation("provider_notes")
   analytics_events AnalyticsEvent[]
+  account_theme AccountTheme?
 
   @@index([uuid])
   @@index([user_uuid])
@@ -267,6 +268,27 @@ model CustomerNote {
   @@index([customer_uuid])
   @@index([uuid])
   @@map("customer_notes")
+}
+
+
+model AccountTheme {
+  id           String   @id @default(cuid())
+  uuid        String   @unique @default(uuid())
+  account     Account @relation(fields: [account_uuid], references: [uuid], onDelete: Cascade)
+  account_uuid        String @unique
+  primary      String?
+  secondary    String?
+  background   String?
+  foreground   String?
+  muted        String?
+  accent       String?
+
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+
+  @@index([account_uuid])
+  @@map("account_themes")
 }
 
 model AnalyticsEvent {

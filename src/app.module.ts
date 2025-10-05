@@ -22,6 +22,7 @@ import { PaymentsModule } from './modules/payments/payments.module';
 import { ClosurePeriodModule } from './modules/holidays/closure-period.module';
 import { CustomerNotesModule } from './modules/customer-notes/customer-notes.module';
 import { AnalyticsEventsModule } from './modules/analytics-events/analytics-events.module';
+import { AccountThemesModule } from './modules/account-themes/account-themes.module';
 
 @Module({
   imports: [
@@ -46,7 +47,8 @@ import { AnalyticsEventsModule } from './modules/analytics-events/analytics-even
     PaymentsModule,
     ClosurePeriodModule,
     CustomerNotesModule,
-    AnalyticsEventsModule
+    AnalyticsEventsModule,
+    AccountThemesModule
   ],
   controllers: [AppController],
   providers: [AppService],
