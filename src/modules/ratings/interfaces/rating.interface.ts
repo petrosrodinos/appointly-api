@@ -1,0 +1,14 @@
+export interface RatingsBreakdown {
+    punctuality: number;
+    friendliness: number;
+    professionalism: number;
+    experience: number;
+    trustworthiness: number;
+}
+
+export interface ProviderAverageRating {
+    average_rating: number;
+    total_ratings: number;
+    ratings_breakdown: RatingsBreakdown;
+}
+

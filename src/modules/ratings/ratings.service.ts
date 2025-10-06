@@ -1,0 +1,260 @@
+import { Injectable, NotFoundException, BadRequestException, ForbiddenException } from '@nestjs/common';
+import { PrismaService } from '../../core/databases/prisma/prisma.service';
+import { CreateRatingDto } from './dto/create-rating.dto';
+import { UpdateRatingDto } from './dto/update-rating.dto';
+import { RatingQueryType } from './dto/rating-query.dto';
+import { ProviderAverageRating } from './interfaces/rating.interface';
+import { BookingStatus, Prisma } from 'generated/prisma';
+
+@Injectable()
+export class RatingsService {
+  constructor(private readonly prisma: PrismaService) { }
+
+  async create(createRatingDto: CreateRatingDto) {
+    try {
+      const booking = await this.prisma.booking.findUnique({
+        where: { uuid: createRatingDto.booking_uuid },
+      });
+
+      if (!booking || booking.status !== BookingStatus.COMPLETED) {
+        throw new NotFoundException('Booking not found');
+      }
+
+      const total = Math.round(
+        (createRatingDto.punctuality +
+          createRatingDto.friendliness +
+          createRatingDto.professionalism +
+          createRatingDto.experience +
+          createRatingDto.trustworthiness) /
+        5
+      );
+
+      const rating = await this.prisma.rating.create({
+        data: {
+          ...createRatingDto,
+          provider_uuid: booking.provider_uuid,
+          client_uuid: booking.client_uuid,
+          service_uuid: booking.service_uuid,
+          total,
+        }
+      });
+
+      return rating;
+
+    } catch (error) {
+      throw new BadRequestException(error.message);
+    }
+  }
+
+  async findAll(query: RatingQueryType, account_uuid: string) {
+    try {
+      const {
+        page = 1,
+        limit = 10,
+        provider_uuid,
+        client_uuid,
+        booking_uuid,
+        service_uuid,
+      } = query;
+
+      const where: any = {};
+
+      if (provider_uuid) {
+        where.provider_uuid = provider_uuid;
+      }
+
+      if (client_uuid) {
+        where.client_uuid = client_uuid;
+      }
+
+      if (booking_uuid) {
+        where.booking_uuid = booking_uuid;
+      }
+
+      if (service_uuid) {
+        where.service_uuid = service_uuid;
+      }
+
+      const userAccessCondition = {
+        OR: [
+          { provider_uuid: account_uuid },
+          { client_uuid: account_uuid }
+        ]
+      };
+
+      where.AND = [userAccessCondition];
+
+      const orderBy = query.order_direction === 'asc' ? 'asc' : 'desc';
+      const orderByField = query.order_by ? query.order_by : 'created_at';
+      const orderByClause: any = { [orderByField]: orderBy };
+
+      const [ratings, total] = await Promise.all([
+        this.prisma.rating.findMany({
+          where,
+          include: {
+            client: true,
+            booking: true,
+            service: true,
+          },
+          orderBy: orderByClause,
+          skip: (page - 1) * limit,
+          take: limit,
+        }),
+        this.prisma.rating.count({ where }),
+      ]);
+
+      const total_pages = Math.ceil(total / limit);
+      const has_next = page < total_pages;
+      const has_prev = page > 1;
+
+      return {
+        data: ratings,
+        pagination: {
+          total,
+          page,
+          limit,
+          total_pages,
+          has_next,
+          has_prev,
+        },
+      };
+    } catch (error) {
+      throw new BadRequestException(error.message);
+    }
+  }
+
+  async findOne(uuid: string, account_uuid: string) {
+    try {
+      const rating = await this.prisma.rating.findUnique({
+        where: {
+          uuid,
+          provider_uuid: account_uuid,
+        },
+        include: {
+          client: true,
+          booking: true,
+          service: true,
+        },
+      });
+
+      if (!rating) {
+        throw new NotFoundException('Rating not found');
+      }
+
+
+      return rating;
+    } catch (error) {
+      throw new BadRequestException(error.message);
+    }
+  }
+
+  async update(uuid: string, updateRatingDto: UpdateRatingDto, account_uuid: string) {
+    try {
+      const rating = await this.prisma.rating.findUnique({
+        where: { uuid, provider_uuid: account_uuid },
+      });
+
+      if (!rating) {
+        throw new NotFoundException('Rating not found');
+      }
+
+      const total = Math.round(
+        ((updateRatingDto.punctuality ?? rating.punctuality) +
+          (updateRatingDto.friendliness ?? rating.friendliness) +
+          (updateRatingDto.professionalism ?? rating.professionalism) +
+          (updateRatingDto.experience ?? rating.experience) +
+          (updateRatingDto.trustworthiness ?? rating.trustworthiness)) /
+        5
+      );
+
+      const updatedRating = await this.prisma.rating.update({
+        where: { uuid },
+        data: {
+          ...updateRatingDto,
+          total,
+        }
+      });
+
+      return updatedRating;
+    } catch (error) {
+      throw new BadRequestException(error.message);
+    }
+  }
+
+  async remove(uuid: string, account_uuid: string) {
+    try {
+      const rating = await this.prisma.rating.findUnique({
+        where: { uuid, provider_uuid: account_uuid },
+      });
+
+      if (!rating) {
+        throw new NotFoundException('Rating not found');
+      }
+
+      await this.prisma.rating.delete({
+        where: { uuid, provider_uuid: account_uuid },
+      });
+
+      return { message: 'Rating deleted successfully' };
+    } catch (error) {
+      throw new BadRequestException(error.message);
+    }
+  }
+
+  async getProviderAverageRating(account_uuid: string): Promise<ProviderAverageRating> {
+    try {
+      const ratings = await this.prisma.rating.findMany({
+        where: { provider_uuid: account_uuid },
+      });
+
+      if (ratings.length === 0) {
+        return {
+          average_rating: 0,
+          total_ratings: 0,
+          ratings_breakdown: {
+            punctuality: 0,
+            friendliness: 0,
+            professionalism: 0,
+            experience: 0,
+            trustworthiness: 0,
+          },
+        };
+      }
+
+      const sum = ratings.reduce(
+        (acc, rating) => ({
+          punctuality: acc.punctuality + rating.punctuality,
+          friendliness: acc.friendliness + rating.friendliness,
+          professionalism: acc.professionalism + rating.professionalism,
+          experience: acc.experience + rating.experience,
+          trustworthiness: acc.trustworthiness + rating.trustworthiness,
+          total: acc.total + rating.total,
+        }),
+        {
+          punctuality: 0,
+          friendliness: 0,
+          professionalism: 0,
+          experience: 0,
+          trustworthiness: 0,
+          total: 0,
+        }
+      );
+
+      const count = ratings.length;
+
+      return {
+        average_rating: Math.round((sum.total / count) * 10) / 10,
+        total_ratings: count,
+        ratings_breakdown: {
+          punctuality: Math.round((sum.punctuality / count) * 10) / 10,
+          friendliness: Math.round((sum.friendliness / count) * 10) / 10,
+          professionalism: Math.round((sum.professionalism / count) * 10) / 10,
+          experience: Math.round((sum.experience / count) * 10) / 10,
+          trustworthiness: Math.round((sum.trustworthiness / count) * 10) / 10,
+        },
+      };
+    } catch (error) {
+      throw new BadRequestException(error.message);
+    }
+  }
+}

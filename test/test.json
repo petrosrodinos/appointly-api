@@ -1,0 +1,26 @@
+{
+  "lessons": [
+    {
+      "title": "Lesson 1",
+      "topics": ["Topic 1", "Topic 2", "Topic 3"],
+      "lessons": [
+        {
+          "topic": "Topic 1",
+          "content": "Topic 1 content (detailed lesson to be studied)"
+        }
+      ],
+      "assessments": [
+        {
+          "type": "quiz",
+          "questions": [
+            {
+              "question": "What is the capital of France?",
+              "options": ["Paris", "London", "Berlin", "Madrid"],
+              "answer": "Paris"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

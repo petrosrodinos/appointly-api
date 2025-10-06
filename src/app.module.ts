@@ -23,6 +23,7 @@ import { ClosurePeriodModule } from './modules/holidays/closure-period.module';
 import { CustomerNotesModule } from './modules/customer-notes/customer-notes.module';
 import { AnalyticsEventsModule } from './modules/analytics-events/analytics-events.module';
 import { AccountThemesModule } from './modules/account-themes/account-themes.module';
+import { RatingsModule } from './modules/ratings/ratings.module';
 
 @Module({
   imports: [
@@ -48,7 +49,8 @@ import { AccountThemesModule } from './modules/account-themes/account-themes.mod
     ClosurePeriodModule,
     CustomerNotesModule,
     AnalyticsEventsModule,
-    AccountThemesModule
+    AccountThemesModule,
+    RatingsModule
   ],
   controllers: [AppController],
   providers: [AppService],
