@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException, BadRequestException, ForbiddenException } from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { PrismaService } from '../../core/databases/prisma/prisma.service';
 import { CreateRatingDto } from './dto/create-rating.dto';
 import { UpdateRatingDto } from './dto/update-rating.dto';
@@ -92,7 +92,11 @@ export class RatingsService {
         this.prisma.rating.findMany({
           where,
           include: {
-            client: true,
+            client: {
+              include: {
+                client_customers: true,
+              },
+            },
             booking: true,
             service: true,
           },
