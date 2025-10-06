@@ -6,6 +6,9 @@ import { RatingQuerySchema, RatingQueryType } from './dto/rating-query.dto';
 import { CurrentUser } from '../../shared/decorators/current-user.decorator';
 import { ZodValidationPipe } from '../../shared/pipes/zod.validation.pipe';
 import { JwtGuard } from '@/shared/guards/jwt.guard';
+import { RolesGuard } from '@/shared/guards/roles.guard';
+import { AuthRoles } from '../auth/interfaces/auth.interface';
+import { Roles } from '@/shared/decorators/roles.decorator';
 
 @Controller('ratings')
 export class RatingsController {
@@ -34,13 +37,15 @@ export class RatingsController {
   }
 
   @Patch(':uuid')
-  @UseGuards(JwtGuard)
+  @UseGuards(JwtGuard, RolesGuard)
+  @Roles(AuthRoles.ADMIN)
   update(@Param('uuid') uuid: string, @Body() updateRatingDto: UpdateRatingDto, @CurrentUser('account_uuid') account_uuid: string) {
     return this.ratingsService.update(uuid, updateRatingDto, account_uuid);
   }
 
   @Delete(':uuid')
-  @UseGuards(JwtGuard)
+  @UseGuards(JwtGuard, RolesGuard)
+  @Roles(AuthRoles.ADMIN)
   remove(@Param('uuid') uuid: string, @CurrentUser('account_uuid') account_uuid: string) {
     return this.ratingsService.remove(uuid, account_uuid);
   }
