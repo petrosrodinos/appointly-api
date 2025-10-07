@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException, ConflictException } from '@nestjs/common';
 import { PrismaService } from '../../core/databases/prisma/prisma.service';
 import { CreateRatingDto } from './dto/create-rating.dto';
 import { UpdateRatingDto } from './dto/update-rating.dto';
@@ -18,6 +18,18 @@ export class RatingsService {
 
       if (!booking || booking.status !== BookingStatus.COMPLETED) {
         throw new NotFoundException('Booking not found');
+      }
+
+      const existingRating = await this.prisma.rating.findFirst({
+        where: {
+          booking_uuid: createRatingDto.booking_uuid,
+          provider_uuid: booking.provider_uuid,
+          client_uuid: booking.client_uuid,
+        },
+      });
+
+      if (existingRating) {
+        throw new ConflictException('You have already created a review for this booking');
       }
 
       const total = Math.round(
@@ -94,7 +106,11 @@ export class RatingsService {
           include: {
             client: {
               include: {
-                client_customers: true,
+                client_customers: {
+                  where: {
+                    provider_uuid: account_uuid,
+                  },
+                },
               },
             },
             booking: true,
@@ -122,6 +138,23 @@ export class RatingsService {
           has_prev,
         },
       };
+    } catch (error) {
+      throw new BadRequestException(error.message);
+    }
+  }
+
+  async findOneByBookingUuid(booking_uuid: string) {
+    try {
+      const rating = await this.prisma.rating.findFirst({
+        where: { booking_uuid },
+      });
+
+      if (!rating) {
+        throw new NotFoundException('Rating not found');
+      }
+
+      return rating;
+
     } catch (error) {
       throw new BadRequestException(error.message);
     }

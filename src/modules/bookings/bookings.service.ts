@@ -455,7 +455,6 @@ export class BookingsService {
     const booking = await this.prisma.booking.findUnique({
       where: {
         uuid,
-        provider_uuid: account_uuid
       },
       include: {
         service: true,
@@ -480,6 +479,8 @@ export class BookingsService {
 
     return booking;
   }
+
+
 
   async update(uuid: string, updateBookingDto: UpdateBookingDto, account_uuid: string) {
 

@@ -36,6 +36,11 @@ export class RatingsController {
     return this.ratingsService.findOne(uuid, account_uuid);
   }
 
+  @Get('booking/:booking_uuid')
+  findOneByBookingUuid(@Param('booking_uuid') booking_uuid: string) {
+    return this.ratingsService.findOneByBookingUuid(booking_uuid);
+  }
+
   @Patch(':uuid')
   @UseGuards(JwtGuard, RolesGuard)
   @Roles(AuthRoles.ADMIN)
