@@ -58,7 +58,7 @@ export class RatingsService {
     }
   }
 
-  async findAll(query: RatingQueryType, account_uuid: string) {
+  async findAll(query: RatingQueryType) {
     try {
       const {
         page = 1,
@@ -87,15 +87,6 @@ export class RatingsService {
         where.service_uuid = service_uuid;
       }
 
-      const userAccessCondition = {
-        OR: [
-          { provider_uuid: account_uuid },
-          { client_uuid: account_uuid }
-        ]
-      };
-
-      where.AND = [userAccessCondition];
-
       const orderBy = query.order_direction === 'asc' ? 'asc' : 'desc';
       const orderByField = query.order_by ? query.order_by : 'created_at';
       const orderByClause: any = { [orderByField]: orderBy };
@@ -108,7 +99,7 @@ export class RatingsService {
               include: {
                 client_customers: {
                   where: {
-                    provider_uuid: account_uuid,
+                    provider_uuid: provider_uuid,
                   },
                 },
               },

@@ -3,7 +3,7 @@ import { z } from 'zod';
 export const RatingQuerySchema = z.object({
     page: z.string().optional().transform((val) => val ? parseInt(val, 10) : 1),
     limit: z.string().optional().transform((val) => val ? parseInt(val, 10) : 10),
-    provider_uuid: z.string().optional(),
+    provider_uuid: z.string(),
     client_uuid: z.string().optional(),
     booking_uuid: z.string().optional(),
     service_uuid: z.string().optional(),

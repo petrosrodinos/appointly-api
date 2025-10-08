@@ -20,9 +20,8 @@ export class RatingsController {
   }
 
   @Get()
-  @UseGuards(JwtGuard)
-  findAll(@Query(new ZodValidationPipe(RatingQuerySchema)) query: RatingQueryType, @CurrentUser('account_uuid') account_uuid: string) {
-    return this.ratingsService.findAll(query, account_uuid);
+  findAll(@Query(new ZodValidationPipe(RatingQuerySchema)) query: RatingQueryType) {
+    return this.ratingsService.findAll(query);
   }
 
   @Get('average/:provider_uuid')
