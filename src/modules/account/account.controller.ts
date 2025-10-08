@@ -58,6 +58,12 @@ export class AccountController {
   }
 
 
+  @Get('seo/:uuid_or_slag')
+  getSeo(@Param('uuid_or_slag') uuid_or_slag: string) {
+    return this.accountService.getAccountSeo(uuid_or_slag);
+  }
+
+
 
   @Get(':uuid')
   findOne(@Param('uuid') uuid: string) {

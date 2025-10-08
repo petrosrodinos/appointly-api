@@ -82,6 +82,7 @@ model Account {
   account_theme AccountTheme?
   provider_ratings Rating[] @relation("provider_ratings")
   client_ratings Rating[] @relation("client_ratings")
+  
   @@index([uuid])
   @@index([user_uuid])
   @@unique([user_uuid, account_type], name: "unique_account")

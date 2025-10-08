@@ -4,6 +4,7 @@ import { UpdateOpeningHourDto } from './dto/update-opening-hour.dto';
 import { PrismaService } from '@/core/databases/prisma/prisma.service';
 import { OpeningHour } from './entities/opening-hour.entity';
 import * as _ from 'lodash';
+import { groupBy } from 'lodash';
 
 @Injectable()
 export class OpeningHoursService {
@@ -58,7 +59,7 @@ export class OpeningHoursService {
         ],
       });
 
-      const groupedOpeningHours = _.groupBy(openingHours, 'day');
+      const groupedOpeningHours = groupBy(openingHours, 'day');
 
       if (Object.keys(groupedOpeningHours).length === 0) {
         return null;
