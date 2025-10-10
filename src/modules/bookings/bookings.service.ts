@@ -160,12 +160,6 @@ export class BookingsService {
     try {
       const { service_uuid, date, start_time } = createBookingDto;
 
-      const isPastDate = DateTime.fromFormat(date, 'yyyy-MM-dd').diff(DateTime.now(), 'days').days < 0;
-
-      if (isPastDate) {
-        throw new BadRequestException('Cannot create booking for past date');
-      }
-
       const service = await this.prisma.service.findUnique({
         where: { uuid: service_uuid },
         include: {
@@ -173,6 +167,17 @@ export class BookingsService {
         },
       });
 
+      const accountTimezone = service?.account?.timezone || 'UTC';
+      const bookingDateTime = DateTime.fromFormat(
+        `${date} ${start_time}`,
+        'yyyy-MM-dd HH:mm',
+        { zone: accountTimezone }
+      );
+      const currentDateTime = DateTime.now().setZone(accountTimezone);
+
+      if (bookingDateTime < currentDateTime) {
+        throw new BadRequestException('Cannot create booking for past date and time');
+      }
 
       if (!service || service?.visible === false) {
         throw new NotFoundException('Service not found');
