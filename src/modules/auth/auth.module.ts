@@ -4,7 +4,7 @@ import { EmailAuthController } from './controllers/email.controller';
 import { PrismaModule } from '@/core/databases/prisma/prisma.module';
 import { CreateJwtServiceModule } from '@/shared/utils/jwt/jwt.module';
 import { JwtStrategy } from './strategies/jwt.strategy';
-import { MailIntegrationModule } from '@/integrations/notfications/mail/mail.module';
+import { MailIntegrationModule } from '@/integrations/notifications/mail/mail.module';
 
 @Module({
   imports: [

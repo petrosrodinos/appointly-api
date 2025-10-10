@@ -6,7 +6,7 @@
     "deleteOutDir": true,
     "assets": [
       {
-        "include": "integrations/notfications/mail/templates/**/*",
+        "include": "integrations/notifications/mail/templates/**/*",
         "outDir": "dist"
       }
     ]

@@ -1,7 +1,7 @@
-import { MailIntegrationService } from '@/integrations/notfications/mail/services/mail.service';
+import { MailIntegrationService } from '@/integrations/notifications/mail/services/mail.service';
 import { Injectable } from '@nestjs/common';
 import { CreateMailDto } from './dto/create-mail.dto';
-import { CreateContact } from '@/integrations/notfications/mail/interfaces/mail.interfaces';
+import { CreateContact } from '@/integrations/notifications/mail/interfaces/mail.interfaces';
 
 @Injectable()
 export class MailService {

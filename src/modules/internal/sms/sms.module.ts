@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { SmsService } from './sms.service';
 import { SmsController } from './sms.controller';
-import { SmsIntegrationModule } from 'src/integrations/notfications/sms/sms.module';
+import { SmsIntegrationModule } from 'src/integrations/notifications/sms/sms.module';
 
 @Module({
   imports: [SmsIntegrationModule],
