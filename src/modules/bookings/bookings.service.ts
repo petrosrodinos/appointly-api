@@ -124,7 +124,7 @@ export class BookingsService {
             account,
           );
 
-          await this.bookingEmailService.sendBookingConfirmation(
+          await this.bookingEmailService.sendClientBookingConfirmation(
             bookingData,
             account.email,
             `Booking Created - ${service.name}`
@@ -292,7 +292,7 @@ export class BookingsService {
             clientAccount,
           );
 
-          await this.bookingEmailService.sendBookingConfirmation(
+          await this.bookingEmailService.sendClientBookingConfirmation(
             bookingData,
             clientAccount.email,
             `Booking Created - ${service.name}`
@@ -301,6 +301,29 @@ export class BookingsService {
 
       } catch (emailError) {
         console.error('Failed to send booking confirmation email:', emailError);
+      }
+
+
+      try {
+
+        if (createBookingDto.payment_type !== PaymentType.ONLINE_PAYMENT) {
+
+          const bookingData = BookingEmailUtils.buildBookingConfirmationData(
+            booking,
+            service,
+            service.account,
+            clientAccount,
+          );
+
+          await this.bookingEmailService.sendProviderBookingCreation(
+            bookingData,
+            service.account.email,
+            `Booking Created - ${service.name}`
+          );
+        }
+
+      } catch (emailError) {
+        console.error('Failed to send booking creation email:', emailError);
       }
 
       return {
@@ -616,7 +639,7 @@ export class BookingsService {
           updatedBooking.client,
         );
 
-        await this.bookingEmailService.sendBookingUpdate(
+        await this.bookingEmailService.sendClientBookingUpdate(
           bookingData,
           updatedBooking.client.email,
           `Booking Updated - ${updatedBooking.service.name}`
@@ -628,23 +651,6 @@ export class BookingsService {
     } catch (error) {
       throw new BadRequestException(error.message);
     }
-  }
-
-  async remove(uuid: string, account_uuid: string) {
-    const booking = await this.prisma.booking.findUnique({
-      where: { uuid, provider_uuid: account_uuid },
-    });
-
-    if (!booking) {
-      throw new NotFoundException('Booking not found');
-    }
-
-
-    await this.prisma.booking.delete({
-      where: { uuid },
-    });
-
-    return { message: 'Booking deleted successfully' };
   }
 
 
@@ -690,28 +696,28 @@ export class BookingsService {
 
           switch (updateBookingStatusDto.status) {
             case BookingStatuses.CONFIRMED:
-              await this.bookingEmailService.sendBookingConfirmation(
+              await this.bookingEmailService.sendClientBookingConfirmation(
                 bookingData,
                 updatedBooking.client.email,
                 `Booking Confirmed - ${updatedBooking.service.name}`
               );
               break;
             case BookingStatuses.CANCELLED:
-              await this.bookingEmailService.sendBookingCancellation(
+              await this.bookingEmailService.sendClientBookingCancellation(
                 bookingData,
                 updatedBooking.client.email,
                 `Booking Cancelled - ${updatedBooking.service.name}`
               );
               break;
             case BookingStatuses.REJECTED:
-              await this.bookingEmailService.sendBookingCancellation(
+              await this.bookingEmailService.sendClientBookingCancellation(
                 bookingData,
                 updatedBooking.client.email,
                 `Booking Rejected - ${updatedBooking.service.name}`
               );
               break;
             case BookingStatuses.COMPLETED:
-              await this.bookingEmailService.sendBookingCompletion(
+              await this.bookingEmailService.sendClientBookingCompletion(
                 bookingData,
                 updatedBooking.client.email,
                 `Booking Completed - ${updatedBooking.service.name}`
@@ -745,7 +751,10 @@ export class BookingsService {
         throw new NotFoundException('Booking not found');
       }
 
-      if (updateBookingClientDto.status != BookingStatuses.CANCELLED) {
+      const isPast = isPastBooking(booking.date, booking.start_time);
+
+
+      if (updateBookingClientDto.status != BookingStatuses.CANCELLED || isPast) {
         throw new BadRequestException('Booking is not updated');
       }
 
@@ -766,9 +775,30 @@ export class BookingsService {
         },
       });
 
-      const isPast = isPastBooking(updatedBooking.date, updatedBooking.start_time);
 
-      if (!isPast && updatedBooking.client.email) {
+      try {
+        if (updatedBooking.client.email) {
+
+          const bookingData = BookingEmailUtils.buildBookingConfirmationData(
+            updatedBooking,
+            updatedBooking.service,
+            updatedBooking.provider,
+            updatedBooking.client,
+          );
+
+          await this.bookingEmailService.sendClientBookingCancellation(
+            bookingData,
+            updatedBooking.client.email,
+            `Booking Cancelled - ${updatedBooking.service.name}`
+          );
+
+        }
+      } catch (emailError) {
+        console.error('Failed to send booking cancellation email:', emailError);
+
+      }
+
+      try {
 
         const bookingData = BookingEmailUtils.buildBookingConfirmationData(
           updatedBooking,
@@ -777,11 +807,14 @@ export class BookingsService {
           updatedBooking.client,
         );
 
-        await this.bookingEmailService.sendBookingCancellation(
+        await this.bookingEmailService.sendProviderBookingCancellation(
           bookingData,
-          updatedBooking.client.email,
+          updatedBooking.provider.email,
           `Booking Cancelled - ${updatedBooking.service.name}`
         );
+
+      } catch (emailError) {
+        console.error('Failed to send booking cancellation email to provider:', emailError);
 
       }
 
@@ -1006,6 +1039,23 @@ export class BookingsService {
           return order.indexOf(a.label) - order.indexOf(b.label);
         }
       });
+  }
+
+  async remove(uuid: string, account_uuid: string) {
+    const booking = await this.prisma.booking.findUnique({
+      where: { uuid, provider_uuid: account_uuid },
+    });
+
+    if (!booking) {
+      throw new NotFoundException('Booking not found');
+    }
+
+
+    await this.prisma.booking.delete({
+      where: { uuid },
+    });
+
+    return { message: 'Booking deleted successfully' };
   }
 
   async deleteAllBookings() {

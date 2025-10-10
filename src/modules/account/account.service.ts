@@ -486,7 +486,7 @@ export class AccountService {
     }
   }
 
-
+  //
   async getAccountSeo(uuid_or_slag: string): Promise<SeoResponse> {
 
     try {

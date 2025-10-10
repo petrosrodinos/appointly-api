@@ -152,6 +152,7 @@ export class StripePaymentsWebhooksService {
 
                     const bookingUuid = charge.metadata?.booking_uuid;
                     if (bookingUuid) {
+
                         const booking = await this.prisma.booking.update({
                             where: { uuid: bookingUuid, status: { not: BookingStatus.CONFIRMED } },
                             data: { status: BookingStatus.CONFIRMED },
@@ -162,18 +163,30 @@ export class StripePaymentsWebhooksService {
                             },
                         });
 
-                        const bookingData = BookingEmailUtils.buildBookingConfirmationData(
-                            booking,
-                            booking.service,
-                            booking.provider,
-                            booking.client,
-                        );
+                        try {
 
-                        await this.bookingEmailService.sendBookingConfirmation(
-                            bookingData,
-                            booking.client.email,
-                            `Booking Created - ${booking.service.name}`
-                        );
+                            const bookingData = BookingEmailUtils.buildBookingConfirmationData(
+                                booking,
+                                booking.service,
+                                booking.provider,
+                                booking.client,
+                            );
+
+                            await this.bookingEmailService.sendClientBookingConfirmation(
+                                bookingData,
+                                booking.client.email,
+                                `Booking Created - ${booking.service.name}`
+                            );
+
+                            await this.bookingEmailService.sendProviderBookingCreation(
+                                bookingData,
+                                booking.provider.email,
+                                `Booking Created - ${booking.service.name}`
+                            );
+
+                        } catch (emailError) {
+                            console.error('Failed to send booking creation email:', emailError);
+                        }
                     }
 
                     break;

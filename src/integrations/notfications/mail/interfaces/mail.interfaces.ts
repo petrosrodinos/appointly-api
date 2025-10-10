@@ -38,10 +38,12 @@ export interface GetListRecipients {
 }
 
 export const EmailTemplates = {
-    BOOKING_CONFIRMATION: 'booking-confirmation',
-    BOOKING_COMPLETION: 'booking-completion',
-    BOOKING_UPDATE: 'booking-update',
-    BOOKING_CANCELLATION: 'booking-cancellation',
+    CLIENT_BOOKING_CONFIRMATION: 'client-booking-confirmation',
+    CLIENT_BOOKING_COMPLETION: 'client-booking-completion',
+    CLIENT_BOOKING_UPDATE: 'client-booking-update',
+    CLIENT_BOOKING_CANCELLATION: 'client-booking-cancellation',
+    PROVIDER_BOOKING_CREATION: 'provider-booking-creation',
+    PROVIDER_BOOKING_CANCELLATION: 'provider-booking-cancellation',
 } as const;
 
 export type EmailTemplate = (typeof EmailTemplates)[keyof typeof EmailTemplates];

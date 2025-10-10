@@ -43,6 +43,3 @@ export interface BookingConfirmationData {
     provider_url: string;
 }
 
-export interface BookingConfirmationEmail extends CreateEmail {
-    template_data: BookingConfirmationData;
-}

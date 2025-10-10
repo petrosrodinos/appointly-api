@@ -300,7 +300,7 @@ model Rating {
   @@index([uuid])
   @@index([provider_uuid])
   @@index([booking_uuid])
-  @@unique([provider_uuid, client_uuid, booking_uuid], name: "unique_rating")
+  // @@unique([provider_uuid, client_uuid, booking_uuid], name: "unique_rating")
   @@map("ratings")
 }
 

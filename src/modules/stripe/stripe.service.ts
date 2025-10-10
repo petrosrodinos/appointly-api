@@ -147,8 +147,6 @@ export class StripeService {
     }
 
 
-
-
     async listProducts(account_uuid: string): Promise<StripeProduct[]> {
         try {
             const account = await this.prisma.account.findUnique({
