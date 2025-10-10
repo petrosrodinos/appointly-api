@@ -51,6 +51,7 @@ export class BookingEmailUtils {
                 first_name: client.first_name,
                 last_name: client.last_name,
                 email: client.email || '',
+                phone: client.phone || '',
             },
             booking_url: urls.booking_url,
             provider_url: urls.provider_url,

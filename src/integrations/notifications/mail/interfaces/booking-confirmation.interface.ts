@@ -1,5 +1,3 @@
-import { CreateEmail } from './mail.interfaces';
-
 export interface BookingConfirmationData {
     booking: {
         uuid: string;
@@ -38,6 +36,7 @@ export interface BookingConfirmationData {
         first_name?: string;
         last_name?: string;
         email: string;
+        phone?: string;
     };
     booking_url: string;
     provider_url: string;
