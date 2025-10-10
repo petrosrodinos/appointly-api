@@ -1,5 +1,5 @@
 import { Injectable, Logger } from "@nestjs/common";
-import { CreateSms, ShortCode } from "../sms.interfaces";
+import { CreateSms, ShortCode } from "../interfaces/sms.interfaces";
 import { TwillioConfig } from "./twilio.config";
 
 @Injectable()
@@ -20,7 +20,7 @@ export class TwillioAdapter {
         try {
             const msg = {
                 to: create_sms.to,
-                from: this.shortCodes.sentify,
+                from: create_sms.from || this.shortCodes.sentify,
                 body: create_sms.body,
             }
             return await this.twillioClient.messages.create(msg);

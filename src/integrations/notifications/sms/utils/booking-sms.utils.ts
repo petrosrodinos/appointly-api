@@ -1,0 +1,68 @@
+import { BookingConfirmationData } from "../../mail/interfaces/booking-confirmation.interface";
+
+export class BookingSmsUtils {
+
+    static buildBookingConfirmationSms(bookingData: BookingConfirmationData) {
+
+        const { booking, service, provider, client } = bookingData;
+
+        const body = `
+            Hello ${client.first_name},
+            Your booking at ${provider.title} for ${service.name} has been confirmed.
+            Booking details:
+            - Date: ${booking.date}
+            - Time: ${booking.start_time} - ${booking.end_time}
+            - Price: ${booking.price}
+            - Location: ${booking.address},
+        `;
+
+        return body;
+    }
+
+    static buildBookingCancellationSms(bookingData: BookingConfirmationData) {
+
+        const { booking, service, provider, client } = bookingData;
+
+        const body = `
+            Hello ${client.first_name},
+            Your booking at ${provider.title} for ${service.name} has been cancelled.
+            Booking details:
+            - Date: ${booking.date}
+            - Time: ${booking.start_time} - ${booking.end_time}
+            - Price: ${booking.price}
+            - Location: ${booking.address},
+        `;
+
+        return body;
+    }
+
+    static buildBookingCompletionSms(bookingData: BookingConfirmationData) {
+
+        const { service, provider, client } = bookingData;
+
+        const body = `
+            Hello ${client.first_name},
+            Your booking at ${provider.title} for ${service.name} has been completed.
+        `;
+
+        return body;
+    }
+
+    static buildBookingUpdateSms(bookingData: BookingConfirmationData) {
+
+        const { booking, service, provider, client } = bookingData;
+
+        const body = `
+            Hello ${client.first_name},
+            Your booking at ${provider.title} for ${service.name} has been updated.
+            Booking details:
+            - Date: ${booking.date}
+            - Time: ${booking.start_time} - ${booking.end_time}
+            - Price: ${booking.price}
+            - Location: ${booking.address},
+        `;
+
+        return body;
+    }
+
+}

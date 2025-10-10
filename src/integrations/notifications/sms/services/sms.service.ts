@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
-import { TwillioAdapter } from "./twillio/twilio.adapter";
-import { CreateSms } from "./sms.interfaces";
+import { TwillioAdapter } from "../twillio/twilio.adapter";
+import { CreateSms } from "../interfaces/sms.interfaces";
 
 @Injectable()
 export class SmsIntegrationService {

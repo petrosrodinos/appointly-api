@@ -5,9 +5,10 @@ import { PrismaService } from '../../core/databases/prisma/prisma.service';
 import { MailIntegrationModule } from '@/integrations/notifications/mail/mail.module';
 import { ConfigModule } from '@nestjs/config';
 import { StripeIntegrationModule } from '@/integrations/stripe/stripe.module';
+import { SmsIntegrationModule } from '@/integrations/notifications/sms/sms.module';
 
 @Module({
-  imports: [MailIntegrationModule, ConfigModule, StripeIntegrationModule],
+  imports: [MailIntegrationModule, ConfigModule, StripeIntegrationModule, SmsIntegrationModule],
   controllers: [BookingsController],
   providers: [BookingsService, PrismaService],
   exports: [BookingsService],

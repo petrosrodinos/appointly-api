@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { ShortCode, ShortCodeTypes } from '../sms.interfaces';
+import { ShortCode, ShortCodeTypes } from '../interfaces/sms.interfaces';
 
 
 @Injectable()
