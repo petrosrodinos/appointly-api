@@ -40,22 +40,22 @@ export class AccountService {
         },
       });
 
-      const userWithAccount = await this.prisma.user.findUnique({
+      const userWithAccounts = await this.prisma.user.findUnique({
         where: { uuid: user_uuid },
         include: { accounts: true },
       });
 
       const token = await this.jwtService.signToken({
-        uuid: userWithAccount.uuid,
-        role: userWithAccount.role,
-        account_uuid: userWithAccount.accounts[0].uuid,
+        uuid: userWithAccounts.uuid,
+        role: userWithAccounts.role,
+        account_uuid: userWithAccounts.accounts[0].uuid,
       });
 
       const expires_in = this.jwtService.getExpirationTime(token);
 
-      delete userWithAccount.password;
+      delete userWithAccounts.password;
 
-      return { user: userWithAccount, access_token: token, expires_in: expires_in };
+      return { user: userWithAccounts, access_token: token, expires_in: expires_in };
 
     } catch (error) {
       throw new BadRequestException('Failed to create account');

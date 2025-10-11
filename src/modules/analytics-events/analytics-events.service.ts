@@ -3,7 +3,7 @@ import { PrismaService } from '../../core/databases/prisma/prisma.service';
 import { CreateAnalyticsEventDto } from './dto/create-analytics-event.dto';
 import { UpdateAnalyticsEventDto } from './dto/update-analytics-event.dto';
 import { AnalyticsEventQueryType } from './dto/analytics-event-query.dto';
-import { Prisma } from 'generated/prisma';
+import { AnalyticsEventType, Prisma } from 'generated/prisma';
 
 @Injectable()
 export class AnalyticsEventsService {
@@ -19,6 +19,36 @@ export class AnalyticsEventsService {
     } catch (error) {
       throw new BadRequestException(`Failed to create analytics event: ${error.message}`);
     }
+  }
+
+  async trackEmailOpen(booking_uuid: string) {
+
+    try {
+
+      const booking = await this.prisma.booking.findFirst({
+        where: {
+          uuid: booking_uuid
+        }
+      })
+
+      if (!booking) {
+        throw new NotFoundException('Booking not found');
+      }
+
+      const event = await this.prisma.analyticsEvent.create({
+        data: {
+          provider_uuid: booking.provider_uuid,
+          booking_uuid: booking_uuid,
+          type: AnalyticsEventType.EMAIL_OPENED,
+        },
+      });
+
+      return event;
+
+    } catch (error) {
+      console.error('Error tracking email open', error);
+    }
+
   }
 
   async findAll(query: AnalyticsEventQueryType, account_uuid?: string) {

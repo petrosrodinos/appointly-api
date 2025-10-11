@@ -10,8 +10,12 @@ export class BookingEmailUtils {
         provider: Account,
         client: Account,
     ): BookingConfirmationData {
-        const baseUrl = process.env.APP_URL;
-        const urls = this.generateUrls(baseUrl, booking.uuid, provider.slug);
+        const urls = {
+            app: process.env.APP_URL,
+            landing: process.env.LANDING_URL,
+            api: process.env.API_URL
+        }
+        const { booking_url, provider_url, analytics_url } = this.generateUrls(urls, booking.uuid, provider.slug);
         const { label, description } = this.getStatusLabelAndDescription(booking.status);
         return {
             booking: {
@@ -53,15 +57,17 @@ export class BookingEmailUtils {
                 email: client.email || '',
                 phone: client.phone || '',
             },
-            booking_url: urls.booking_url,
-            provider_url: urls.provider_url,
+            booking_url: booking_url,
+            provider_url: provider_url,
+            analytics_url: analytics_url
         };
     }
 
-    static generateUrls(baseUrl: string, bookingUuid: string, slug: string) {
+    static generateUrls(urls: any, bookingUuid: string, slug: string) {
         return {
-            booking_url: `${baseUrl}/booking/${bookingUuid}`,
-            provider_url: `${baseUrl}/${slug}`,
+            booking_url: `${urls.app}/booking/${bookingUuid}`,
+            provider_url: `${urls.landing}/${slug}`,
+            analytics_url: `${urls.api}/analytics-events/email/open/${bookingUuid}`
         };
     }
 

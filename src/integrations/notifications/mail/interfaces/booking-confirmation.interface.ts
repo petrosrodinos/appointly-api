@@ -40,5 +40,6 @@ export interface BookingConfirmationData {
     };
     booking_url: string;
     provider_url: string;
+    analytics_url: string;
 }
 

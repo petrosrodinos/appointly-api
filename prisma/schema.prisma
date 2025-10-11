@@ -1,9 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
-
 generator client {
   provider = "prisma-client-js"
   output   = "../generated/prisma"
@@ -15,17 +9,17 @@ datasource db {
 }
 
 model User {
-  id                  Int                 @id @default(autoincrement())
-  uuid                String              @unique @default(uuid())
-  email     String   @unique
-  phone     String?   @unique
-  password  String
-  role      AuthRole @default(USER)
-  email_verified        Boolean @default(false)
-  phone_verified        Boolean @default(false)
-  created_at DateTime @default(now())
-  updated_at DateTime @updatedAt
-  accounts Account[]
+  id             Int      @id @default(autoincrement())
+  uuid           String   @unique @default(uuid())
+  email          String   @unique
+  phone          String?  @unique
+  password       String
+  role           AuthRole @default(USER)
+  email_verified Boolean  @default(false)
+  phone_verified Boolean  @default(false)
+  created_at     DateTime @default(now())
+  updated_at     DateTime @updatedAt
+  accounts       Account[]
 
   @@index([email])
   @@index([phone])
@@ -34,96 +28,94 @@ model User {
 }
 
 model Account {
-  id                  Int                 @id @default(autoincrement())
-  uuid                String              @unique @default(uuid())
-  user_uuid             String            @unique
-  first_name        String?
-  last_name        String?
-  email        String?
-  phone        String?
-  account_type        AccountType
-  date_of_birth        String?
-  gender        String?
-  slug        String?
-  category        String?
-  title        String?
+  id                 Int              @id @default(autoincrement())
+  uuid               String           @unique @default(uuid())
+  user_uuid          String           @unique
+  first_name         String?
+  last_name          String?
+  email              String?
+  phone              String?
+  account_type       AccountType
+  date_of_birth      String?
+  gender             String?
+  slug               String?    @unique
+  category           String?
+  title              String?
   description        String?
-  logo_uuid String? @unique
-  banner_uuid String? @unique
-  country        String?
-  city        String?
-  address        String?
-  area        String?
-  zip_code        String?
+  logo_uuid          String?          @unique
+  banner_uuid        String?          @unique
+  country            String?
+  city               String?
+  address            String?
+  area               String?
+  zip_code           String?
   coordinates        Json?
-  timezone        String?
-  active        Boolean @default(true)
-  verified        Boolean @default(false)
-  archived        Boolean @default(false)
-  stripe_account_id String? @unique
-  created_at DateTime @default(now())
-  updated_at DateTime @updatedAt
+  timezone           String?
+  active             Boolean          @default(true)
+  verified           Boolean          @default(false)
+  archived           Boolean          @default(false)
+  stripe_account_id  String?          @unique
+  created_at         DateTime         @default(now())
+  updated_at         DateTime         @updatedAt
+  account_theme      AccountTheme?
+  banner             Document?        @relation("banner", fields: [banner_uuid], references: [uuid])
+  logo               Document?        @relation("logo", fields: [logo_uuid], references: [uuid])
+  user               User             @relation(fields: [user_uuid], references: [uuid], onDelete: Cascade)
+  analytics_events   AnalyticsEvent[]
+  client_bookings    Booking[]        @relation("client_bookings")
+  provider_bookings  Booking[]        @relation("provider_bookings")
+  closure_periods    ClosurePeriod[]
+  provider_notes     CustomerNote[]   @relation("provider_notes")
+  client_customers   Customer[]       @relation("client_customers")
+  provider_customers Customer[]       @relation("provider_customers")
+  images             Document[]       @relation("images")
+  oppening_hours     OpeningHour[]
+  client_payments    Payment[]        @relation("client_payments")
+  provider_payments  Payment[]        @relation("provider_payments")
+  client_ratings     Rating[]         @relation("client_ratings")
+  provider_ratings   Rating[]         @relation("provider_ratings")
+  services           Service[]
 
-  logo   Document? @relation("logo", fields: [logo_uuid], references: [uuid], onDelete: SetNull)
-  banner Document? @relation("banner", fields: [banner_uuid], references: [uuid], onDelete: SetNull)
-  user User @relation(fields: [user_uuid], references: [uuid], onDelete: Cascade)
-  oppening_hours OpeningHour[]
-  services Service[]
-  client_bookings Booking[] @relation("client_bookings")
-  provider_bookings Booking[] @relation("provider_bookings")
-  provider_customers Customer[] @relation("provider_customers")
-  client_customers Customer[] @relation("client_customers")
-  provider_payments Payment[] @relation("provider_payments")
-  client_payments Payment[] @relation("client_payments")
-  closure_periods ClosurePeriod[]
-  images Document[] @relation("images")
-  provider_notes CustomerNote[] @relation("provider_notes")
-  analytics_events AnalyticsEvent[]
-  account_theme AccountTheme?
-  provider_ratings Rating[] @relation("provider_ratings")
-  client_ratings Rating[] @relation("client_ratings")
-  
+  @@unique([user_uuid, account_type], name: "unique_account")
   @@index([uuid])
   @@index([user_uuid])
-  @@unique([user_uuid, account_type], name: "unique_account")
   @@map("accounts")
 }
 
-
 model OpeningHour {
-  id                  Int                 @id @default(autoincrement())
-  uuid                String              @unique @default(uuid())
-  account_uuid        String
-  day                 String
-  open_time           String
-  close_time          String
-  enabled             Boolean @default(true)
-  service_uuid        String?
-  created_at DateTime @default(now())
-  updated_at DateTime @updatedAt
-  account Account @relation(fields: [account_uuid], references: [uuid], onDelete: Cascade)
-  service Service? @relation(fields: [service_uuid], references: [uuid], onDelete: Cascade)
-  
+  id           Int      @id @default(autoincrement())
+  uuid         String   @unique @default(uuid())
+  account_uuid String
+  day          String
+  open_time    String
+  close_time   String
+  enabled      Boolean  @default(true)
+  service_uuid String?
+  created_at   DateTime @default(now())
+  updated_at   DateTime @updatedAt
+  account      Account  @relation(fields: [account_uuid], references: [uuid], onDelete: Cascade)
+  service      Service? @relation(fields: [service_uuid], references: [uuid], onDelete: Cascade)
+
   @@index([uuid])
   @@index([account_uuid])
   @@map("openning_hours")
 }
 
 model ClosurePeriod {
-  id                  Int                 @id @default(autoincrement())
-  uuid                String              @unique @default(uuid())
-  account_uuid        String
-  service_uuid        String?
-  date_from                String
-  date_to                String?
-  time_from                String?
-  time_to                String?
-  description         String?
-  enabled             Boolean @default(true)
-  created_at DateTime @default(now())
-  updated_at DateTime @updatedAt
-  account Account @relation(fields: [account_uuid], references: [uuid], onDelete: Cascade)
-  service Service? @relation(fields: [service_uuid], references: [uuid], onDelete: Cascade)
+  id           Int      @id @default(autoincrement())
+  uuid         String   @unique @default(uuid())
+  account_uuid String
+  service_uuid String?
+  date_from    String
+  date_to      String?
+  time_from    String?
+  time_to      String?
+  description  String?
+  enabled      Boolean  @default(true)
+  created_at   DateTime @default(now())
+  updated_at   DateTime @updatedAt
+  account      Account  @relation(fields: [account_uuid], references: [uuid], onDelete: Cascade)
+  service      Service? @relation(fields: [service_uuid], references: [uuid], onDelete: Cascade)
 
   @@index([uuid])
   @@index([account_uuid])
@@ -131,28 +123,28 @@ model ClosurePeriod {
 }
 
 model Service {
-  id                  Int                 @id @default(autoincrement())
-  uuid                String              @unique @default(uuid())
-  account_uuid        String
-  name                String
-  description         String
-  price               Int @default(0)
-  slots               Int @default(1)
-  duration            Int @default(60)
-  location_types       LocationType[]
-  payment_types        PaymentType[]
-  visible             Boolean @default(true)
-  stripe_product_id   String? @unique
-  stripe_price_id   String? @unique
-  created_at DateTime @default(now())
-  updated_at DateTime @updatedAt
-  account Account @relation(fields: [account_uuid], references: [uuid], onDelete: Cascade)
-  openning_hours OpeningHour[]
-  closure_periods ClosurePeriod[]
-  bookings Booking[]
-  images Document[]
-  analytics_events AnalyticsEvent[]
-  ratings Rating[]
+  id                Int              @id @default(autoincrement())
+  uuid              String           @unique @default(uuid())
+  account_uuid      String
+  name              String
+  description       String
+  price             Int              @default(0)
+  slots             Int              @default(1)
+  duration          Int              @default(60)
+  location_types    LocationType[]
+  payment_types     PaymentType[]
+  visible           Boolean          @default(true)
+  stripe_product_id String?          @unique
+  stripe_price_id   String?          @unique
+  created_at        DateTime         @default(now())
+  updated_at        DateTime         @updatedAt
+  analytics_events  AnalyticsEvent[]
+  bookings          Booking[]
+  closure_periods   ClosurePeriod[]
+  images            Document[]
+  openning_hours    OpeningHour[]
+  ratings           Rating[]
+  account           Account          @relation(fields: [account_uuid], references: [uuid], onDelete: Cascade)
 
   @@index([uuid])
   @@index([account_uuid])
@@ -160,36 +152,36 @@ model Service {
 }
 
 model Booking {
-  id                  Int                 @id @default(autoincrement())
-  uuid                String              @unique @default(uuid())
-  service_uuid        String
-  provider_uuid        String
-  client_uuid        String
-  date                String
-  start_time          String
-  end_time                String
-  status              BookingStatus @default(PENDING)
-  client_notes        String?
-  provider_notes    String?
-  price               Int
-  duration            Int
-  location_type       LocationType
-  payment_type        PaymentType
-  city                String?
-  address             String?
-  area                String?
-  provider_status_change_description        String? @default("")
-  client_status_change_description        String? @default("")
-  creator_type        AccountType @default(PROVIDER)
-  metadata                Json?
-  created_at DateTime @default(now())
-  updated_at DateTime @updatedAt
-  client Account @relation("client_bookings", fields: [client_uuid], references: [uuid], onDelete: Cascade)
-  provider Account @relation("provider_bookings", fields: [provider_uuid], references: [uuid], onDelete: Cascade)
-  service Service @relation(fields: [service_uuid], references: [uuid], onDelete: Cascade)
-  payment Payment?
-  analytics_events AnalyticsEvent[]
-  ratings Rating[]
+  id                                 Int              @id @default(autoincrement())
+  uuid                               String           @unique @default(uuid())
+  service_uuid                       String
+  provider_uuid                      String
+  client_uuid                        String
+  date                               String
+  start_time                         String
+  end_time                           String
+  status                             BookingStatus    @default(PENDING)
+  client_notes                       String?
+  provider_notes                     String?
+  price                              Int
+  duration                           Int
+  location_type                      LocationType
+  payment_type                       PaymentType
+  city                               String?
+  address                            String?
+  area                               String?
+  provider_status_change_description String?          @default("")
+  client_status_change_description   String?          @default("")
+  creator_type                       AccountType      @default(PROVIDER)
+  created_at                         DateTime         @default(now())
+  updated_at                         DateTime         @updatedAt
+  metadata                           Json?
+  analytics_events                   AnalyticsEvent[]
+  client                             Account          @relation("client_bookings", fields: [client_uuid], references: [uuid], onDelete: Cascade)
+  provider                           Account          @relation("provider_bookings", fields: [provider_uuid], references: [uuid], onDelete: Cascade)
+  service                            Service          @relation(fields: [service_uuid], references: [uuid], onDelete: Cascade)
+  payment                            Payment?
+  ratings                            Rating[]
 
   @@index([uuid])
   @@index([provider_uuid])
@@ -198,74 +190,72 @@ model Booking {
 }
 
 model Payment {
-  id              Int            @id @default(autoincrement())
-  uuid            String         @unique @default(uuid())
-  booking_uuid    String         @unique
-  provider_uuid   String
-  client_uuid     String
-  amount          Int           
-  currency        String       
-  platform_fee_amount      Int?     
-  stripe_fee_amount       Int?      
-  payout_amount   Int?          
-  status          PaymentStatus  @default(REQUIRES_PAYMENT)
-  payment_method  PaymentType    @default(ONLINE_PAYMENT)
-  stripe_session_id     String?   @unique
-  stripe_payment_intent String?   @unique
-  stripe_charge_id      String?   @unique
-  stripe_transfer_id    String?   @unique
-  stripe_payment_url    String?   @unique
-  metadata        Json?
-  created_at      DateTime       @default(now())
-  updated_at      DateTime       @updatedAt
-
-  booking         Booking        @relation(fields: [booking_uuid], references: [uuid], onDelete: Cascade)
-  provider        Account        @relation("provider_payments", fields: [provider_uuid], references: [uuid], onDelete: Cascade)
-  client          Account        @relation("client_payments", fields: [client_uuid], references: [uuid], onDelete: Cascade)
+  id                    Int           @id @default(autoincrement())
+  uuid                  String        @unique @default(uuid())
+  booking_uuid          String        @unique
+  provider_uuid         String
+  client_uuid           String
+  amount                Int
+  currency              String
+  platform_fee_amount   Int?
+  stripe_fee_amount     Int?
+  payout_amount         Int?
+  status                PaymentStatus @default(REQUIRES_PAYMENT)
+  payment_method        PaymentType   @default(ONLINE_PAYMENT)
+  stripe_session_id     String?       @unique
+  stripe_payment_intent String?       @unique
+  stripe_charge_id      String?       @unique
+  stripe_payment_url    String?       @unique
+  metadata              Json?
+  created_at            DateTime      @default(now())
+  updated_at            DateTime      @updatedAt
+  stripe_transfer_id    String?       @unique
+  booking               Booking       @relation(fields: [booking_uuid], references: [uuid], onDelete: Cascade)
+  client                Account       @relation("client_payments", fields: [client_uuid], references: [uuid], onDelete: Cascade)
+  provider              Account       @relation("provider_payments", fields: [provider_uuid], references: [uuid], onDelete: Cascade)
 
   @@index([booking_uuid])
   @@index([provider_uuid])
   @@index([client_uuid])
   @@map("payments")
-} 
+}
 
 model Customer {
-  id                  Int                 @id @default(autoincrement())
-  uuid                String              @unique @default(uuid())
-  provider_uuid       String
-  client_uuid         String
-  tag CustomerTag? @default(NEW)
-  created_at DateTime @default(now())
-  updated_at DateTime @updatedAt
-  provider Account @relation("provider_customers", fields: [provider_uuid], references: [uuid], onDelete: Cascade)
-  client Account @relation("client_customers", fields: [client_uuid], references: [uuid], onDelete: Cascade)
-  notes CustomerNote[] @relation("customer_notes")
-  
+  id            Int            @id @default(autoincrement())
+  uuid          String         @unique @default(uuid())
+  provider_uuid String
+  client_uuid   String
+  created_at    DateTime       @default(now())
+  updated_at    DateTime       @updatedAt
+  tag           CustomerTag?   @default(NEW)
+  notes         CustomerNote[] @relation("customer_notes")
+  client        Account        @relation("client_customers", fields: [client_uuid], references: [uuid], onDelete: Cascade)
+  provider      Account        @relation("provider_customers", fields: [provider_uuid], references: [uuid], onDelete: Cascade)
+
+  @@unique([provider_uuid, client_uuid], name: "unique_customer")
   @@index([provider_uuid])
   @@index([client_uuid])
   @@index([uuid])
-  @@unique([provider_uuid, client_uuid], name: "unique_customer")
   @@map("customers")
 }
 
 model CustomerNote {
-  id              Int       @id @default(autoincrement())
-  uuid            String    @unique @default(uuid())
-  provider_uuid   String
-  customer_uuid   String
-  title           String?
-  content         String
-  pinned          Boolean   @default(false)
-  private         Boolean   @default(true) 
-  type            NoteType @default(NOTE)
-  importance      NoteImportance @default(NORMAL)
-  metadata        Json? 
-  created_at      DateTime  @default(now())
-  updated_at      DateTime  @updatedAt
-
-  provider        Account   @relation("provider_notes", fields: [provider_uuid], references: [uuid], onDelete: Cascade)
-  customer        Customer  @relation("customer_notes", fields: [customer_uuid], references: [uuid], onDelete: Cascade)
-  documents       Document[] @relation("note_documents")
+  id            Int            @id @default(autoincrement())
+  uuid          String         @unique @default(uuid())
+  provider_uuid String
+  customer_uuid String
+  title         String?
+  content       String
+  pinned        Boolean        @default(false)
+  private       Boolean        @default(true)
+  type          NoteType       @default(NOTE)
+  importance    NoteImportance @default(NORMAL)
+  metadata      Json?
+  created_at    DateTime       @default(now())
+  updated_at    DateTime       @updatedAt
+  customer      Customer       @relation("customer_notes", fields: [customer_uuid], references: [uuid], onDelete: Cascade)
+  provider      Account        @relation("provider_notes", fields: [provider_uuid], references: [uuid], onDelete: Cascade)
+  documents     Document[]     @relation("note_documents")
 
   @@index([provider_uuid])
   @@index([customer_uuid])
@@ -273,71 +263,65 @@ model CustomerNote {
   @@map("customer_notes")
 }
 
-
 model Rating {
-  id                  Int                 @id @default(autoincrement())
-  uuid                String              @unique @default(uuid())
-  provider_uuid       String
-  client_uuid         String
-  booking_uuid        String
-  service_uuid        String?
+  id              Int      @id @default(autoincrement())
+  uuid            String   @unique @default(uuid())
+  provider_uuid   String
+  client_uuid     String
+  booking_uuid    String
+  service_uuid    String?
   punctuality     Int      @default(0)
   friendliness    Int      @default(0)
   professionalism Int      @default(0)
   experience      Int      @default(0)
   trustworthiness Int      @default(0)
-  total         Int      @default(0)
-  comment             String?
-  response            String?
-  created_at DateTime @default(now())
-  updated_at DateTime @updatedAt
-
-  provider Account @relation("provider_ratings", fields: [provider_uuid], references: [uuid], onDelete: Cascade)
-  client Account @relation("client_ratings", fields: [client_uuid], references: [uuid], onDelete: Cascade)
-  booking Booking @relation(fields: [booking_uuid], references: [uuid], onDelete: Cascade)
-  service Service? @relation(fields: [service_uuid], references: [uuid], onDelete: Cascade)
+  total           Int      @default(0)
+  comment         String?
+  created_at      DateTime @default(now())
+  updated_at      DateTime @updatedAt
+  response        String?
+  booking         Booking  @relation(fields: [booking_uuid], references: [uuid], onDelete: Cascade)
+  client          Account  @relation("client_ratings", fields: [client_uuid], references: [uuid], onDelete: Cascade)
+  provider        Account  @relation("provider_ratings", fields: [provider_uuid], references: [uuid], onDelete: Cascade)
+  service         Service? @relation(fields: [service_uuid], references: [uuid], onDelete: Cascade)
 
   @@index([uuid])
   @@index([provider_uuid])
   @@index([booking_uuid])
-  // @@unique([provider_uuid, client_uuid, booking_uuid], name: "unique_rating")
   @@map("ratings")
 }
 
-
 model AccountTheme {
   id           String   @id @default(cuid())
-  uuid        String   @unique @default(uuid())
-  account     Account @relation(fields: [account_uuid], references: [uuid], onDelete: Cascade)
-  account_uuid        String @unique
+  uuid         String   @unique @default(uuid())
+  account_uuid String   @unique
   primary      String?
   secondary    String?
   background   String?
   foreground   String?
   muted        String?
   accent       String?
-
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
-
+  account      Account  @relation(fields: [account_uuid], references: [uuid], onDelete: Cascade)
 
   @@index([account_uuid])
   @@map("account_themes")
 }
 
 model AnalyticsEvent {
-  id                  Int                 @id @default(autoincrement())
-  uuid                String              @unique @default(uuid())
-  provider_uuid        String
-  service_uuid        String?
-  booking_uuid        String?
-  type        AnalyticsEventType
-  metadata        Json?
-  created_at DateTime @default(now())
-  updated_at DateTime @updatedAt
-  provider Account @relation(fields: [provider_uuid], references: [uuid], onDelete: Cascade)
-  service Service? @relation(fields: [service_uuid], references: [uuid], onDelete: Cascade)
-  booking Booking? @relation(fields: [booking_uuid], references: [uuid], onDelete: Cascade)
+  id            Int                @id @default(autoincrement())
+  uuid          String             @unique @default(uuid())
+  provider_uuid String
+  service_uuid  String?
+  booking_uuid  String?
+  type          AnalyticsEventType
+  metadata      Json?
+  created_at    DateTime           @default(now())
+  updated_at    DateTime           @updatedAt
+  booking       Booking?           @relation(fields: [booking_uuid], references: [uuid], onDelete: Cascade)
+  provider      Account            @relation(fields: [provider_uuid], references: [uuid], onDelete: Cascade)
+  service       Service?           @relation(fields: [service_uuid], references: [uuid], onDelete: Cascade)
 
   @@index([uuid])
   @@index([provider_uuid])
@@ -346,32 +330,29 @@ model AnalyticsEvent {
   @@map("analytics_events")
 }
 
-
 model Document {
-  id        Int   @id @default(autoincrement())
-  uuid                String              @unique @default(uuid())
-  account_uuid String
-  service_uuid String?
+  id                 Int           @id @default(autoincrement())
+  uuid               String        @unique @default(uuid())
+  account_uuid       String
+  service_uuid       String?
+  filename           String
+  mimetype           String
+  size               Int
+  url                String
+  path               String
+  type               DocumentType  @default(ACCOUNT_IMAGE)
+  created_at         DateTime      @default(now())
   customer_note_uuid String?
-  filename  String
-  mimetype  String
-  size      Int
-  url       String   
-  path      String 
-  type  DocumentType @default(ACCOUNT_IMAGE)
-  created_at DateTime @default(now())
+  account_banner     Account?      @relation("banner")
+  account_logo       Account?      @relation("logo")
+  account_images     Account       @relation("images", fields: [account_uuid], references: [uuid], onDelete: Cascade)
+  note_document      CustomerNote? @relation("note_documents", fields: [customer_note_uuid], references: [uuid], onDelete: Cascade)
+  service            Service?      @relation(fields: [service_uuid], references: [uuid], onDelete: Cascade)
 
-  service   Service? @relation(fields: [service_uuid], references: [uuid], onDelete: Cascade)
-  account_logo   Account? @relation("logo")
-  account_banner   Account? @relation("banner")
-  account_images   Account? @relation("images", fields: [account_uuid], references: [uuid], onDelete: Cascade)
-  note_document CustomerNote? @relation("note_documents", fields: [customer_note_uuid], references: [uuid], onDelete: Cascade)
-  
   @@index([account_uuid])
   @@index([service_uuid])
   @@map("documents")
 }
-
 
 enum AuthRole {
   USER
@@ -383,9 +364,9 @@ enum AuthRole {
 enum AccountType {
   CLIENT
   PROVIDER
-  CUSTOMER
   EMPLOYEE
   SUB_PROVIDER
+  CUSTOMER
 }
 
 enum LocationType {
@@ -399,7 +380,6 @@ enum PaymentType {
   CARD
   BANK_TRANSFER
   ONLINE_PAYMENT
-  
 }
 
 enum BookingStatus {
@@ -462,6 +442,7 @@ enum AnalyticsEventType {
   PROVIDER_PAGE_VIEW
   BOOKING_PAGE_VIEW
   BOOKING_STARTED
+  EMAIL_OPENED
 }
 
 enum DocumentType {
