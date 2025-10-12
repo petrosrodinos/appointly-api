@@ -25,8 +25,14 @@ export class AccountThemesService {
   async get(account_uuid: string) {
 
     try {
+
+      const OR = [
+        { account_uuid },
+        { account: { slug: account_uuid } }
+      ]
+
       const accountTheme = await this.prisma.accountTheme.findFirst({
-        where: { account_uuid }
+        where: { OR }
       });
 
       if (!accountTheme) {
@@ -42,5 +48,12 @@ export class AccountThemesService {
 
   }
 
+  async delete(account_uuid: string) {
+    try {
+      await this.prisma.accountTheme.delete({ where: { account_uuid } });
+    } catch (error) {
+      throw new BadRequestException('Failed to delete account theme');
+    }
+  }
 
 }

@@ -1,4 +1,4 @@
-import { Controller, Post, Body, UseGuards, Get } from '@nestjs/common';
+import { Controller, Post, Body, UseGuards, Get, Param, Delete } from '@nestjs/common';
 import { AccountThemesService } from './account-themes.service';
 import { CreateAccountThemeDto } from './dto/create-account-theme.dto';
 import { CurrentUser } from '@/shared/decorators/current-user.decorator';
@@ -20,5 +20,15 @@ export class AccountThemesController {
     return this.accountThemesService.get(account_uuid);
   }
 
+  @Get('providers/:uuid')
+  getProviderTheme(@Param('uuid') uuid: string) {
+    return this.accountThemesService.get(uuid);
+  }
+
+  @Delete()
+  @UseGuards(JwtGuard)
+  delete(@CurrentUser('account_uuid') account_uuid: string) {
+    return this.accountThemesService.delete(account_uuid);
+  }
 
 }

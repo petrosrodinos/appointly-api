@@ -292,7 +292,7 @@ model Rating {
 }
 
 model AccountTheme {
-  id           String   @id @default(cuid())
+  id           Int   @id @default(autoincrement())
   uuid         String   @unique @default(uuid())
   account_uuid String   @unique
   primary      String?
