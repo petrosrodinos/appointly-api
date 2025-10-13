@@ -13,7 +13,6 @@ export type ChatQueryType = z.infer<typeof ChatQuerySchema>;
 export const ChatMessageQuerySchema = z.object({
     page: z.coerce.number().optional().default(1),
     limit: z.coerce.number().optional().default(50),
-    chat_uuid: z.string(),
 });
 
 export type ChatMessageQueryType = z.infer<typeof ChatMessageQuerySchema>;

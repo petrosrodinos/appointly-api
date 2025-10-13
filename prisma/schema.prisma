@@ -315,9 +315,10 @@ model ChatParticipant {
   account_uuid   String
   customer_uuid  String?
   role           ChatParticipantRole @default(MEMBER)
-  joined_at      DateTime    @default(now())
   last_read_at   DateTime?
   notifications  Boolean     @default(true)
+  created_at     DateTime    @default(now())
+  updated_at     DateTime    @updatedAt
   chat           Chat        @relation(fields: [chat_uuid], references: [uuid], onDelete: Cascade)
   account        Account     @relation(fields: [account_uuid], references: [uuid], onDelete: Cascade)
   customer       Customer?   @relation(fields: [customer_uuid], references: [uuid], onDelete: Cascade)

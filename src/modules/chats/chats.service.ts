@@ -263,9 +263,9 @@ export class ChatsService {
     }
   }
 
-  async findMessages(query: ChatMessageQueryType, account_uuid: string) {
+  async findMessages(chat_uuid: string, query: ChatMessageQueryType, account_uuid: string) {
     try {
-      const { page = 1, limit = 50, chat_uuid } = query;
+      const { page = 1, limit = 50 } = query;
 
       const chat = await this.prisma.chat.findUnique({
         where: { uuid: chat_uuid },

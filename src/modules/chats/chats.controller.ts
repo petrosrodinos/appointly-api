@@ -53,10 +53,10 @@ export class ChatsController {
     return this.chatsService.createMessage(createChatMessageDto, account_uuid);
   }
 
-  @Get('messages/list')
+  @Get(':chat_uuid/messages')
   @UseGuards(JwtGuard)
-  findMessages(@Query(new ZodValidationPipe(ChatMessageQuerySchema)) query: ChatMessageQueryType, @CurrentUser('account_uuid') account_uuid: string) {
-    return this.chatsService.findMessages(query, account_uuid);
+  findMessages(@Param('chat_uuid') chat_uuid: string, @Query(new ZodValidationPipe(ChatMessageQuerySchema)) query: ChatMessageQueryType, @CurrentUser('account_uuid') account_uuid: string) {
+    return this.chatsService.findMessages(chat_uuid, query, account_uuid);
   }
 
   @Patch(':chat_uuid/participant')
