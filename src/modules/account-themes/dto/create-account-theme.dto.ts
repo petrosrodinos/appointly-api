@@ -25,4 +25,20 @@ export class CreateAccountThemeDto {
     @IsString()
     @IsOptional()
     accent: string;
+
+    @IsString()
+    @IsOptional()
+    font_family: string;
+
+    @IsString()
+    @IsOptional()
+    font_size: string;
+
+    @IsString()
+    @IsOptional()
+    line_height: string;
+
+    @IsString()
+    @IsOptional()
+    letter_spacing: string;
 }

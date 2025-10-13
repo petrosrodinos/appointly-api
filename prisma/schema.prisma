@@ -301,6 +301,10 @@ model AccountTheme {
   foreground   String?
   muted        String?
   accent       String?
+  font_family  String?
+  font_size    String?
+  line_height  String?
+  letter_spacing String?
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
   account      Account  @relation(fields: [account_uuid], references: [uuid], onDelete: Cascade)
