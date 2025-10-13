@@ -24,6 +24,7 @@ import { CustomerNotesModule } from './modules/customer-notes/customer-notes.mod
 import { AnalyticsEventsModule } from './modules/analytics-events/analytics-events.module';
 import { AccountThemesModule } from './modules/account-themes/account-themes.module';
 import { RatingsModule } from './modules/ratings/ratings.module';
+import { ChatsModule } from './modules/chats/chats.module';
 
 @Module({
   imports: [
@@ -50,7 +51,8 @@ import { RatingsModule } from './modules/ratings/ratings.module';
     CustomerNotesModule,
     AnalyticsEventsModule,
     AccountThemesModule,
-    RatingsModule
+    RatingsModule,
+    ChatsModule
   ],
   controllers: [AppController],
   providers: [AppService],

@@ -75,6 +75,8 @@ model Account {
   client_ratings     Rating[]         @relation("client_ratings")
   provider_ratings   Rating[]         @relation("provider_ratings")
   services           Service[]
+  chats              ChatParticipant[]
+  chat_messages      ChatMessage[]
 
   @@unique([user_uuid, account_type], name: "unique_account")
   @@index([uuid])
@@ -231,7 +233,7 @@ model Customer {
   notes         CustomerNote[] @relation("customer_notes")
   client        Account        @relation("client_customers", fields: [client_uuid], references: [uuid], onDelete: Cascade)
   provider      Account        @relation("provider_customers", fields: [provider_uuid], references: [uuid], onDelete: Cascade)
-
+  chats         ChatParticipant[]
   @@unique([provider_uuid, client_uuid], name: "unique_customer")
   @@index([provider_uuid])
   @@index([client_uuid])
@@ -289,6 +291,60 @@ model Rating {
   @@index([provider_uuid])
   @@index([booking_uuid])
   @@map("ratings")
+}
+
+
+model Chat {
+  id             Int               @id @default(autoincrement())
+  uuid           String            @unique @default(uuid())
+  title          String?           
+  type           ChatType          @default(DIRECT)
+  created_at     DateTime          @default(now())
+  updated_at     DateTime          @updatedAt
+  participants   ChatParticipant[]
+  messages       ChatMessage[]
+
+  @@index([uuid])
+  @@map("chats")
+}
+
+model ChatParticipant {
+  id             Int         @id @default(autoincrement())
+  uuid           String      @unique @default(uuid())
+  chat_uuid      String
+  account_uuid   String
+  customer_uuid  String?
+  role           ChatParticipantRole @default(MEMBER)
+  joined_at      DateTime    @default(now())
+  last_read_at   DateTime?
+  notifications  Boolean     @default(true)
+  chat           Chat        @relation(fields: [chat_uuid], references: [uuid], onDelete: Cascade)
+  account        Account     @relation(fields: [account_uuid], references: [uuid], onDelete: Cascade)
+  customer       Customer?   @relation(fields: [customer_uuid], references: [uuid], onDelete: Cascade)
+  @@unique([chat_uuid, account_uuid], name: "unique_chat_participant")
+  @@index([chat_uuid])
+  @@index([account_uuid])
+  @@map("chat_participants")
+}
+
+model ChatMessage {
+  id             Int                  @id @default(autoincrement())
+  uuid           String               @unique @default(uuid())
+  chat_uuid      String
+  sender_uuid    String
+  content        String?
+  message_type   ChatMessageType      @default(MESSAGE)
+  status         ChatMessageStatus    @default(SENT)
+  metadata       Json?
+  created_at     DateTime             @default(now())
+  updated_at     DateTime             @updatedAt
+  chat           Chat                 @relation(fields: [chat_uuid], references: [uuid], onDelete: Cascade)
+  sender         Account              @relation(fields: [sender_uuid], references: [uuid], onDelete: Cascade)
+
+  @@index([chat_uuid])
+  @@index([sender_uuid])
+  @@index([message_type])
+  @@map("chat_messages")
 }
 
 model AccountTheme {
@@ -352,7 +408,7 @@ model Document {
   account_images     Account       @relation("images", fields: [account_uuid], references: [uuid], onDelete: Cascade)
   note_document      CustomerNote? @relation("note_documents", fields: [customer_note_uuid], references: [uuid], onDelete: Cascade)
   service            Service?      @relation(fields: [service_uuid], references: [uuid], onDelete: Cascade)
-
+  
   @@index([account_uuid])
   @@index([service_uuid])
   @@map("documents")
@@ -456,4 +512,30 @@ enum DocumentType {
   ACCOUNT_IMAGE
   CERTIFICATE
   NOTE_DOCUMENT
+}
+
+enum ChatType {
+  DIRECT    
+  GROUP    
+  SYSTEM   
+}
+
+enum ChatParticipantRole {
+  OWNER
+  MEMBER
+  ASSISTANT
+  SUPPORT
+}
+
+enum ChatMessageType {
+  MESSAGE   
+  EMAIL    
+  SMS     
+}
+
+enum ChatMessageStatus {
+  SENT
+  DELIVERED
+  READ
+  FAILED
 }

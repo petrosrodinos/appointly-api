@@ -1,0 +1,98 @@
+import { Controller, Get, Post, Body, Patch, Param, Delete, Query, UseGuards } from '@nestjs/common';
+import { ChatsService } from './chats.service';
+import { CreateChatDto, CreateChatMessageDto, UpdateChatParticipantDto } from './dto/create-chat.dto';
+import { UpdateChatDto } from './dto/update-chat.dto';
+import { ChatQuerySchema, ChatQueryType, ChatMessageQuerySchema, ChatMessageQueryType } from './dto/chat-query.dto';
+import { CurrentUser } from '../../shared/decorators/current-user.decorator';
+import { JwtGuard } from '../../shared/guards/jwt.guard';
+import { ZodValidationPipe } from '../../shared/pipes/zod.validation.pipe';
+
+@Controller('chats')
+export class ChatsController {
+  constructor(private readonly chatsService: ChatsService) { }
+
+  @Post()
+  @UseGuards(JwtGuard)
+  create(@Body() createChatDto: CreateChatDto, @CurrentUser('account_uuid') account_uuid: string) {
+    return this.chatsService.create(createChatDto, account_uuid);
+  }
+
+  @Get()
+  @UseGuards(JwtGuard)
+  findAll(@Query(new ZodValidationPipe(ChatQuerySchema)) query: ChatQueryType, @CurrentUser('account_uuid') account_uuid: string) {
+    return this.chatsService.findAll(query, account_uuid);
+  }
+
+  @Get('unread-count')
+  @UseGuards(JwtGuard)
+  getUnreadCount(@CurrentUser('account_uuid') account_uuid: string) {
+    return this.chatsService.getUnreadCount(account_uuid);
+  }
+
+  @Get(':uuid')
+  @UseGuards(JwtGuard)
+  findOne(@Param('uuid') uuid: string, @CurrentUser('account_uuid') account_uuid: string) {
+    return this.chatsService.findOne(uuid, account_uuid);
+  }
+
+  @Patch(':uuid')
+  @UseGuards(JwtGuard)
+  update(@Param('uuid') uuid: string, @Body() updateChatDto: UpdateChatDto, @CurrentUser('account_uuid') account_uuid: string) {
+    return this.chatsService.update(uuid, updateChatDto, account_uuid);
+  }
+
+  @Delete(':uuid')
+  @UseGuards(JwtGuard)
+  remove(@Param('uuid') uuid: string, @CurrentUser('account_uuid') account_uuid: string) {
+    return this.chatsService.remove(uuid, account_uuid);
+  }
+
+  @Post('messages')
+  @UseGuards(JwtGuard)
+  createMessage(@Body() createChatMessageDto: CreateChatMessageDto, @CurrentUser('account_uuid') account_uuid: string) {
+    return this.chatsService.createMessage(createChatMessageDto, account_uuid);
+  }
+
+  @Get('messages/list')
+  @UseGuards(JwtGuard)
+  findMessages(@Query(new ZodValidationPipe(ChatMessageQuerySchema)) query: ChatMessageQueryType, @CurrentUser('account_uuid') account_uuid: string) {
+    return this.chatsService.findMessages(query, account_uuid);
+  }
+
+  @Patch(':chat_uuid/participant')
+  @UseGuards(JwtGuard)
+  updateParticipant(
+    @Param('chat_uuid') chat_uuid: string,
+    @Body() updateParticipantDto: UpdateChatParticipantDto,
+    @CurrentUser('account_uuid') account_uuid: string
+  ) {
+    return this.chatsService.updateParticipant(chat_uuid, updateParticipantDto, account_uuid);
+  }
+
+  @Post(':chat_uuid/participant/:participant_uuid')
+  @UseGuards(JwtGuard)
+  addParticipant(
+    @Param('chat_uuid') chat_uuid: string,
+    @Param('participant_uuid') participant_uuid: string,
+    @CurrentUser('account_uuid') account_uuid: string
+  ) {
+    return this.chatsService.addParticipant(chat_uuid, participant_uuid, account_uuid);
+  }
+
+  @Delete(':chat_uuid/participant/:participant_uuid')
+  @UseGuards(JwtGuard)
+  removeParticipant(
+    @Param('chat_uuid') chat_uuid: string,
+    @Param('participant_uuid') participant_uuid: string,
+    @CurrentUser('account_uuid') account_uuid: string
+  ) {
+    return this.chatsService.removeParticipant(chat_uuid, participant_uuid, account_uuid);
+  }
+
+
+  @Patch('messages/:message_uuid/read')
+  @UseGuards(JwtGuard)
+  markMessageAsRead(@Param('message_uuid') message_uuid: string, @CurrentUser('account_uuid') account_uuid: string) {
+    return this.chatsService.markMessageAsRead(message_uuid, account_uuid);
+  }
+}

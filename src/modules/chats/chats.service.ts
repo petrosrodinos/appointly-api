@@ -1,0 +1,552 @@
+import { Injectable, NotFoundException, BadRequestException, ForbiddenException } from '@nestjs/common';
+import { PrismaService } from '../../core/databases/prisma/prisma.service';
+import { CreateChatDto, CreateChatMessageDto, UpdateChatParticipantDto } from './dto/create-chat.dto';
+import { UpdateChatDto } from './dto/update-chat.dto';
+import { ChatQueryType, ChatMessageQueryType } from './dto/chat-query.dto';
+import { ChatType, ChatParticipantRole, ChatMessageType, ChatMessageStatus } from 'generated/prisma';
+
+@Injectable()
+export class ChatsService {
+  constructor(private readonly prisma: PrismaService) { }
+
+  async create(createChatDto: CreateChatDto, account_uuid: string) {
+    try {
+      const { participant_uuids, ...chatData } = createChatDto;
+
+      if (!participant_uuids.includes(account_uuid)) {
+        participant_uuids.push(account_uuid);
+      }
+
+      const participantsData = participant_uuids.map((uuid) => ({
+        account_uuid: uuid,
+        role: uuid === account_uuid ? ChatParticipantRole.OWNER : ChatParticipantRole.MEMBER,
+      }));
+
+      const chat = await this.prisma.chat.create({
+        data: {
+          ...chatData,
+          type: chatData.type || ChatType.DIRECT,
+          participants: {
+            create: participantsData,
+          },
+        }
+      });
+
+      return chat;
+    } catch (error) {
+      throw new BadRequestException(error.message);
+    }
+  }
+
+  async findAll(query: ChatQueryType, account_uuid: string) {
+    try {
+      const { page = 1, limit = 10, search, type } = query;
+
+      const where: any = {
+        participants: {
+          some: {
+            account_uuid,
+          },
+        },
+      };
+
+      if (type) {
+        where.type = type;
+      }
+
+      if (search) {
+        where.OR = [
+          { title: { contains: search, mode: 'insensitive' } },
+          {
+            participants: {
+              some: {
+                account: {
+                  OR: [
+                    { first_name: { contains: search, mode: 'insensitive' } },
+                    { last_name: { contains: search, mode: 'insensitive' } },
+                    { email: { contains: search, mode: 'insensitive' } },
+                    { phone: { contains: search, mode: 'insensitive' } },
+                  ],
+                },
+              },
+            },
+          },
+        ];
+      }
+
+      const [chats, total] = await Promise.all([
+        this.prisma.chat.findMany({
+          where,
+          include: {
+            participants: {
+              include: {
+                account: true,
+              },
+            },
+            messages: {
+              orderBy: { created_at: 'desc' },
+              take: 1,
+              include: {
+                sender: true,
+              },
+            },
+          },
+          orderBy: { updated_at: 'desc' },
+          skip: (page - 1) * limit,
+          take: limit,
+        }),
+        this.prisma.chat.count({ where }),
+      ]);
+
+      const total_pages = Math.ceil(total / limit);
+      const has_next = page < total_pages;
+      const has_prev = page > 1;
+
+      return {
+        data: chats,
+        pagination: {
+          total,
+          page,
+          limit,
+          total_pages,
+          has_next,
+          has_prev,
+        },
+      };
+    } catch (error) {
+      throw new BadRequestException(error.message);
+    }
+  }
+
+  async findOne(uuid: string, account_uuid: string) {
+    try {
+      const chat = await this.prisma.chat.findUnique({
+        where: { uuid },
+        include: {
+          participants: {
+            include: {
+              account: true,
+            },
+          },
+          messages: {
+            orderBy: { created_at: 'desc' },
+            take: 50,
+            include: {
+              sender: true,
+            },
+          },
+        },
+      });
+
+      if (!chat) {
+        throw new NotFoundException('Chat not found');
+      }
+
+      const isParticipant = chat.participants.some(
+        (p) => p.account_uuid === account_uuid
+      );
+
+      if (!isParticipant) {
+        throw new ForbiddenException('You are not a participant in this chat');
+      }
+
+      return chat;
+    } catch (error) {
+      throw new BadRequestException(error.message);
+    }
+  }
+
+  async update(uuid: string, updateChatDto: UpdateChatDto, account_uuid: string) {
+    try {
+      const chat = await this.prisma.chat.findUnique({
+        where: { uuid },
+        include: {
+          participants: true,
+        },
+      });
+
+      if (!chat) {
+        throw new NotFoundException('Chat not found');
+      }
+
+      const participant = chat.participants.find(
+        (p) => p.account_uuid === account_uuid
+      );
+
+      if (!participant || participant.role !== ChatParticipantRole.OWNER) {
+        throw new ForbiddenException('Only chat owner can update the chat');
+      }
+
+      const updatedChat = await this.prisma.chat.update({
+        where: { uuid },
+        data: updateChatDto
+      });
+
+      return updatedChat;
+    } catch (error) {
+      throw new BadRequestException(error.message);
+    }
+  }
+
+  async remove(uuid: string, account_uuid: string) {
+    try {
+      const chat = await this.prisma.chat.findUnique({
+        where: { uuid },
+        include: {
+          participants: true,
+        },
+      });
+
+      if (!chat) {
+        throw new NotFoundException('Chat not found');
+      }
+
+      const participant = chat.participants.find(
+        (p) => p.account_uuid === account_uuid
+      );
+
+      if (!participant || participant.role !== ChatParticipantRole.OWNER) {
+        throw new ForbiddenException('Only chat owner can delete the chat');
+      }
+
+      await this.prisma.chat.delete({
+        where: { uuid },
+      });
+
+      return { message: 'Chat deleted successfully' };
+    } catch (error) {
+      throw new BadRequestException(error.message);
+    }
+  }
+
+  async createMessage(createChatMessageDto: CreateChatMessageDto, account_uuid: string) {
+    try {
+      const { chat_uuid, ...messageData } = createChatMessageDto;
+
+      const chat = await this.prisma.chat.findUnique({
+        where: { uuid: chat_uuid },
+        include: {
+          participants: true,
+        },
+      });
+
+      if (!chat) {
+        throw new NotFoundException('Chat not found');
+      }
+
+      const isParticipant = chat.participants.some(
+        (p) => p.account_uuid === account_uuid
+      );
+
+      if (!isParticipant) {
+        throw new ForbiddenException('You are not a participant in this chat');
+      }
+
+      const message = await this.prisma.chatMessage.create({
+        data: {
+          ...messageData,
+          chat_uuid,
+          sender_uuid: account_uuid,
+          message_type: messageData.message_type || ChatMessageType.MESSAGE,
+          status: ChatMessageStatus.SENT,
+        }
+      });
+
+      await this.prisma.chat.update({
+        where: { uuid: chat_uuid },
+        data: { updated_at: new Date() },
+      });
+
+      return message;
+    } catch (error) {
+      throw new BadRequestException(error.message);
+    }
+  }
+
+  async findMessages(query: ChatMessageQueryType, account_uuid: string) {
+    try {
+      const { page = 1, limit = 50, chat_uuid } = query;
+
+      const chat = await this.prisma.chat.findUnique({
+        where: { uuid: chat_uuid },
+        include: {
+          participants: true,
+        },
+      });
+
+      if (!chat) {
+        throw new NotFoundException('Chat not found');
+      }
+
+      const isParticipant = chat.participants.some(
+        (p) => p.account_uuid === account_uuid
+      );
+
+      if (!isParticipant) {
+        throw new ForbiddenException('You are not a participant in this chat');
+      }
+
+      const [messages, total] = await Promise.all([
+        this.prisma.chatMessage.findMany({
+          where: { chat_uuid },
+          include: {
+            sender: true,
+          },
+          orderBy: { created_at: 'desc' },
+          skip: (page - 1) * limit,
+          take: limit,
+        }),
+        this.prisma.chatMessage.count({ where: { chat_uuid } }),
+      ]);
+
+      const total_pages = Math.ceil(total / limit);
+      const has_next = page < total_pages;
+      const has_prev = page > 1;
+
+      return {
+        data: messages.reverse(),
+        pagination: {
+          total,
+          page,
+          limit,
+          total_pages,
+          has_next,
+          has_prev,
+        },
+      };
+    } catch (error) {
+      throw new BadRequestException(error.message);
+    }
+  }
+
+  async updateParticipant(chat_uuid: string, updateParticipantDto: UpdateChatParticipantDto, account_uuid: string) {
+    try {
+      const participant = await this.prisma.chatParticipant.findFirst({
+        where: {
+          chat_uuid,
+          account_uuid,
+        },
+      });
+
+      if (!participant) {
+        throw new NotFoundException('Participant not found');
+      }
+
+      const updatedParticipant = await this.prisma.chatParticipant.update({
+        where: { uuid: participant.uuid },
+        data: {
+          ...updateParticipantDto,
+          last_read_at: updateParticipantDto.last_read_at ? new Date(updateParticipantDto.last_read_at) : undefined,
+        }
+      });
+
+      return updatedParticipant;
+    } catch (error) {
+      throw new BadRequestException(error.message);
+    }
+  }
+
+  async addParticipant(chat_uuid: string, participant_uuid: string, account_uuid: string) {
+    try {
+      const chat = await this.prisma.chat.findUnique({
+        where: { uuid: chat_uuid },
+        include: {
+          participants: true,
+        },
+      });
+
+      if (!chat) {
+        throw new NotFoundException('Chat not found');
+      }
+
+      const currentParticipant = chat.participants.find(
+        (p) => p.account_uuid === account_uuid
+      );
+
+      if (!currentParticipant || currentParticipant.role !== ChatParticipantRole.OWNER) {
+        throw new ForbiddenException('Only chat owner can add participants');
+      }
+
+      const existingParticipant = chat.participants.find(
+        (p) => p.account_uuid === participant_uuid
+      );
+
+      if (existingParticipant) {
+        throw new BadRequestException('User is already a participant');
+      }
+
+      const newParticipant = await this.prisma.chatParticipant.create({
+        data: {
+          chat_uuid,
+          account_uuid: participant_uuid,
+          role: ChatParticipantRole.MEMBER,
+        },
+        include: {
+          account: true,
+          customer: true,
+        },
+      });
+
+      return newParticipant;
+    } catch (error) {
+      throw new BadRequestException(error.message);
+    }
+  }
+
+  async removeParticipant(chat_uuid: string, participant_uuid: string, account_uuid: string) {
+    try {
+      const chat = await this.prisma.chat.findUnique({
+        where: { uuid: chat_uuid },
+        include: {
+          participants: true,
+        },
+      });
+
+      if (!chat) {
+        throw new NotFoundException('Chat not found');
+      }
+
+      const currentParticipant = chat.participants.find(
+        (p) => p.account_uuid === account_uuid
+      );
+
+      if (!currentParticipant || currentParticipant.role !== ChatParticipantRole.OWNER) {
+        throw new ForbiddenException('Only chat owner can remove participants');
+      }
+
+      const participantToRemove = chat.participants.find(
+        (p) => p.account_uuid === participant_uuid
+      );
+
+      if (!participantToRemove) {
+        throw new NotFoundException('Participant not found');
+      }
+
+      if (participantToRemove.role === ChatParticipantRole.OWNER) {
+        throw new BadRequestException('Cannot remove chat owner');
+      }
+
+      await this.prisma.chatParticipant.delete({
+        where: { uuid: participantToRemove.uuid },
+      });
+
+      return { message: 'Participant removed successfully' };
+    } catch (error) {
+      throw new BadRequestException(error.message);
+    }
+  }
+
+  async findOrCreateDirectChat(participant_uuid: string, account_uuid: string) {
+    try {
+      const existingChat = await this.prisma.chat.findFirst({
+        where: {
+          type: ChatType.DIRECT,
+          AND: [
+            {
+              participants: {
+                some: { account_uuid },
+              },
+            },
+            {
+              participants: {
+                some: { account_uuid: participant_uuid },
+              },
+            },
+          ],
+        }
+      });
+
+      if (existingChat) {
+        return existingChat;
+      }
+
+      const chat = await this.create(
+        {
+          type: ChatType.DIRECT,
+          participant_uuids: [account_uuid, participant_uuid],
+        },
+        account_uuid
+      );
+
+      return chat;
+    } catch (error) {
+      throw new BadRequestException(error.message);
+    }
+  }
+
+  async markMessageAsRead(message_uuid: string, account_uuid: string) {
+    try {
+      const message = await this.prisma.chatMessage.findUnique({
+        where: { uuid: message_uuid },
+        include: {
+          chat: {
+            include: {
+              participants: true,
+            },
+          },
+        },
+      });
+
+      if (!message) {
+        throw new NotFoundException('Message not found');
+      }
+
+      const isParticipant = message.chat.participants.some(
+        (p) => p.account_uuid === account_uuid
+      );
+
+      if (!isParticipant) {
+        throw new ForbiddenException('You are not a participant in this chat');
+      }
+
+      const updatedMessage = await this.prisma.chatMessage.update({
+        where: { uuid: message_uuid },
+        data: { status: ChatMessageStatus.READ },
+      });
+
+      return updatedMessage;
+    } catch (error) {
+      throw new BadRequestException(error.message);
+    }
+  }
+
+  async getUnreadCount(account_uuid: string) {
+    try {
+      const chats = await this.prisma.chat.findMany({
+        where: {
+          participants: {
+            some: {
+              account_uuid,
+            },
+          },
+        },
+        include: {
+          participants: {
+            where: {
+              account_uuid,
+            },
+          },
+          messages: {
+            where: {
+              sender_uuid: { not: account_uuid },
+              status: { not: ChatMessageStatus.READ },
+            },
+          },
+        },
+      });
+
+      const unreadCount = chats.reduce((total, chat) => {
+        const participant = chat.participants[0];
+        const unreadMessages = chat.messages.filter((msg) => {
+          if (!participant.last_read_at) return true;
+          return new Date(msg.created_at) > new Date(participant.last_read_at);
+        });
+        return total + unreadMessages.length;
+      }, 0);
+
+      return { unread_count: unreadCount };
+    } catch (error) {
+      throw new BadRequestException(error.message);
+    }
+  }
+}
