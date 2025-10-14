@@ -334,7 +334,7 @@ model ChatMessage {
   chat_uuid      String
   sender_uuid    String
   content        String?
-  message_type   ChatMessageType      @default(MESSAGE)
+  type   ChatMessageType      @default(MESSAGE)
   status         ChatMessageStatus    @default(SENT)
   metadata       Json?
   created_at     DateTime             @default(now())
@@ -344,7 +344,6 @@ model ChatMessage {
 
   @@index([chat_uuid])
   @@index([sender_uuid])
-  @@index([message_type])
   @@map("chat_messages")
 }
 

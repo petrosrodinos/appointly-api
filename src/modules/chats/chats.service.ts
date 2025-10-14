@@ -132,7 +132,11 @@ export class ChatsService {
             orderBy: { created_at: 'desc' },
             take: 50,
             include: {
-              sender: true,
+              sender: {
+                include: {
+                  logo: true,
+                },
+              },
             },
           },
         },
@@ -219,9 +223,15 @@ export class ChatsService {
     }
   }
 
-  async createMessage(createChatMessageDto: CreateChatMessageDto, account_uuid: string) {
+  async createMessage(chat_uuid: string, createChatMessageDto: CreateChatMessageDto, account_uuid?: string) {
     try {
-      const { chat_uuid, ...messageData } = createChatMessageDto;
+      const { ...messageData } = createChatMessageDto;
+
+      const sender_uuid = account_uuid || createChatMessageDto.sender_uuid;
+
+      if (!sender_uuid) {
+        throw new BadRequestException('Sender UUID is required');
+      }
 
       const chat = await this.prisma.chat.findUnique({
         where: { uuid: chat_uuid },
@@ -235,7 +245,7 @@ export class ChatsService {
       }
 
       const isParticipant = chat.participants.some(
-        (p) => p.account_uuid === account_uuid
+        (p) => p.account_uuid === sender_uuid
       );
 
       if (!isParticipant) {
@@ -246,8 +256,8 @@ export class ChatsService {
         data: {
           ...messageData,
           chat_uuid,
-          sender_uuid: account_uuid,
-          message_type: messageData.message_type || ChatMessageType.MESSAGE,
+          sender_uuid: sender_uuid,
+          type: messageData.type || ChatMessageType.MESSAGE,
           status: ChatMessageStatus.SENT,
         }
       });

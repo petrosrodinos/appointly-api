@@ -13,7 +13,7 @@ export interface ChatMessage {
     chat_uuid: string;
     sender_uuid: string;
     content?: string;
-    message_type: string;
+    type: string;
     status: string;
     metadata?: any;
     created_at: Date;

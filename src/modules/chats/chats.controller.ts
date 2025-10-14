@@ -47,10 +47,16 @@ export class ChatsController {
     return this.chatsService.remove(uuid, account_uuid);
   }
 
-  @Post('messages')
+  @Post(':chat_uuid/messages')
   @UseGuards(JwtGuard)
-  createMessage(@Body() createChatMessageDto: CreateChatMessageDto, @CurrentUser('account_uuid') account_uuid: string) {
-    return this.chatsService.createMessage(createChatMessageDto, account_uuid);
+  createMessage(@Param('chat_uuid') chat_uuid: string, @Body() createChatMessageDto: CreateChatMessageDto, @CurrentUser('account_uuid') account_uuid: string) {
+    return this.chatsService.createMessage(chat_uuid, createChatMessageDto, account_uuid);
+  }
+
+  @Post(':chat_uuid/messages/client')
+  @UseGuards(JwtGuard)
+  createClientMessage(@Param('chat_uuid') chat_uuid: string, @Body() createChatMessageDto: CreateChatMessageDto) {
+    return this.chatsService.createMessage(chat_uuid, createChatMessageDto);
   }
 
   @Get(':chat_uuid/messages')

@@ -17,15 +17,16 @@ export class CreateChatDto {
 
 export class CreateChatMessageDto {
     @IsString()
-    chat_uuid: string;
-
-    @IsString()
     @IsOptional()
     content?: string;
 
     @IsEnum(ChatMessageType)
     @IsOptional()
-    message_type?: ChatMessageType;
+    type?: ChatMessageType;
+
+    @IsOptional()
+    @IsString()
+    sender_uuid?: string;
 }
 
 export class UpdateChatParticipantDto {
