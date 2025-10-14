@@ -13,6 +13,10 @@ export class CreateChatDto {
     @IsArray()
     @IsString({ each: true })
     participant_uuids: string[];
+
+    @IsString()
+    @IsOptional()
+    customer_uuid?: string;
 }
 
 export class CreateChatMessageDto {

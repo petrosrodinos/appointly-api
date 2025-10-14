@@ -322,6 +322,7 @@ model ChatParticipant {
   chat           Chat        @relation(fields: [chat_uuid], references: [uuid], onDelete: Cascade)
   account        Account     @relation(fields: [account_uuid], references: [uuid], onDelete: Cascade)
   customer       Customer?   @relation(fields: [customer_uuid], references: [uuid], onDelete: Cascade)
+  
   @@unique([chat_uuid, account_uuid], name: "unique_chat_participant")
   @@index([chat_uuid])
   @@index([account_uuid])

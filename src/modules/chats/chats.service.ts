@@ -129,7 +129,7 @@ export class ChatsService {
             },
           },
           messages: {
-            orderBy: { created_at: 'desc' },
+            orderBy: { created_at: 'asc' },
             take: 50,
             include: {
               sender: {
@@ -302,7 +302,7 @@ export class ChatsService {
           include: {
             sender: true,
           },
-          orderBy: { created_at: 'desc' },
+          orderBy: { created_at: 'asc' },
           skip: (page - 1) * limit,
           take: limit,
         }),
