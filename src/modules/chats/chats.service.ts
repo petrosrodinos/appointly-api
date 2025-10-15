@@ -122,8 +122,11 @@ export class ChatsService {
     }
   }
 
-  async findOne(uuid: string, account_uuid: string) {
+  async findOne(uuid: string, account_uuid: string, query: ChatMessageQueryType) {
     try {
+
+      const { page = 1, limit = 50 } = query;
+
       const chat = await this.prisma.chat.findUnique({
         where: { uuid },
         include: {
@@ -133,7 +136,9 @@ export class ChatsService {
             },
           },
           messages: {
-            orderBy: { created_at: 'asc' },
+            orderBy: { created_at: 'desc' },
+            take: limit,
+            // skip: (page - 1) * limit,
             include: {
               sender: {
                 include: {

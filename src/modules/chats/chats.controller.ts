@@ -33,8 +33,8 @@ export class ChatsController {
 
   @Get(':uuid')
   @UseGuards(JwtGuard)
-  findOne(@Param('uuid') uuid: string, @CurrentUser('account_uuid') account_uuid: string) {
-    return this.chatsService.findOne(uuid, account_uuid);
+  findOne(@Param('uuid') uuid: string, @CurrentUser('account_uuid') account_uuid: string, @Query(new ZodValidationPipe(ChatMessageQuerySchema)) query: ChatMessageQueryType) {
+    return this.chatsService.findOne(uuid, account_uuid, query);
   }
 
   @Patch(':uuid')
