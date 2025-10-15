@@ -561,7 +561,7 @@ export class ChatsService {
 
     try {
 
-      const chatMessage = await this.createMessage(chat_uuid, { content: '' }, account_uuid);
+      const chatMessage = await this.createMessage(chat_uuid, { content: '', type: ChatMessageType.DOCUMENT }, account_uuid);
 
       if (!files || files.length === 0) {
         throw new BadRequestException('No files provided');
@@ -572,14 +572,14 @@ export class ChatsService {
         throw new BadRequestException('No valid files provided');
       }
 
-      const documentData = await this.documentsService.createMultiple({
+      await this.documentsService.createMultiple({
         files: validFiles,
         account_uuid,
         chat_message_uuid: chatMessage.uuid,
         type: DocumentType.CHAT_MESSAGE_DOCUMENT
       });
 
-      return documentData;
+      return chatMessage;
 
     } catch (error) {
       throw new BadRequestException(`Failed to upload documents: ${error.message}`);
