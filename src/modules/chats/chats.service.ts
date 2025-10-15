@@ -586,5 +586,41 @@ export class ChatsService {
     }
   }
 
+  async deleteDocument(document_uuid: string, account_uuid: string) {
+    try {
+
+      const document = await this.prisma.document.findUnique({
+        where: { uuid: document_uuid, account_uuid },
+      });
+
+      if (!document) {
+        throw new NotFoundException('Document not found');
+      }
+
+      const chatMessage = await this.prisma.chatMessage.findUnique({
+        where: { uuid: document.chat_message_uuid, sender_uuid: account_uuid },
+        include: {
+          documents: true,
+        },
+      });
+
+      if (!chatMessage) {
+        throw new NotFoundException('Chat message not found');
+      }
+
+      if (chatMessage.documents.length === 1) {
+        await this.deleteMessage(chatMessage.uuid, account_uuid);
+      } else if (chatMessage.documents.length > 1) {
+        await this.documentsService.remove(document.uuid, account_uuid);
+      } else {
+        throw new BadRequestException('Chat message has no documents');
+      }
+
+      return { message: 'Document deleted successfully' };
+    } catch (error) {
+      throw new BadRequestException(error.message);
+    }
+  }
+
 
 }

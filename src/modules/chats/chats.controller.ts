@@ -148,4 +148,10 @@ export class ChatsController {
     }
   }
 
+  @Delete('messages/documents/:document_uuid')
+  @UseGuards(JwtGuard)
+  deleteDocument(@Param('document_uuid') document_uuid: string, @CurrentUser('account_uuid') account_uuid: string) {
+    return this.chatsService.deleteDocument(document_uuid, account_uuid);
+  }
+
 }
