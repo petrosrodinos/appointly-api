@@ -1,4 +1,6 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, Query, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, Query, UseGuards, UseInterceptors, UploadedFiles } from '@nestjs/common';
+import { FilesInterceptor } from '@nestjs/platform-express';
+import { memoryStorage } from 'multer';
 import { ChatsService } from './chats.service';
 import { CreateChatDto, CreateChatMessageDto, UpdateChatParticipantDto } from './dto/create-chat.dto';
 import { UpdateChatDto } from './dto/update-chat.dto';
@@ -45,6 +47,12 @@ export class ChatsController {
   @UseGuards(JwtGuard)
   remove(@Param('uuid') uuid: string, @CurrentUser('account_uuid') account_uuid: string) {
     return this.chatsService.remove(uuid, account_uuid);
+  }
+
+  @Delete('messages/:message_uuid')
+  @UseGuards(JwtGuard)
+  deleteMessage(@Param('message_uuid') message_uuid: string, @CurrentUser('account_uuid') account_uuid: string) {
+    return this.chatsService.deleteMessage(message_uuid, account_uuid);
   }
 
   @Post(':chat_uuid/messages')
@@ -101,4 +109,43 @@ export class ChatsController {
   markMessageAsRead(@Param('message_uuid') message_uuid: string, @CurrentUser('account_uuid') account_uuid: string) {
     return this.chatsService.markMessageAsRead(message_uuid, account_uuid);
   }
+
+
+  @Post(':chat_uuid/messages/documents')
+  @UseGuards(JwtGuard)
+  @UseInterceptors(
+    FilesInterceptor('documents', 10, {
+      storage: memoryStorage(),
+      fileFilter: (req, file, callback) => {
+        const allowedMimes = [
+          'application/pdf',
+          'application/msword',
+          'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+          'text/plain',
+          'image/jpeg',
+          'image/png',
+        ];
+
+        if (!allowedMimes.includes(file.mimetype)) {
+          return callback(
+            new Error('Only PDF, Word, TXT, and image files are allowed!'),
+            false,
+          );
+        }
+        callback(null, true);
+      },
+    }),
+  )
+  uploadDocuments(
+    @CurrentUser('account_uuid') account_uuid: string,
+    @Param('chat_uuid') chat_uuid: string,
+    @UploadedFiles() files: Express.Multer.File[]
+  ) {
+    try {
+      return this.chatsService.uploadDocuments(chat_uuid, account_uuid, files);
+    } catch (error) {
+      throw error;
+    }
+  }
+
 }

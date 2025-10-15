@@ -3,7 +3,7 @@ import { CreateDocumentDto, CreateDocumentsDto } from './dto/create-document.dto
 import { GcsIntegrationService } from '@/integrations/storage/gcs/gcs.service';
 import { PrismaService } from '@/core/databases/prisma/prisma.service';
 import { UploadImageRequest, UploadImageResponse } from '@/integrations/storage/gcs/gcs.interfaces';
-import { Document } from 'generated/prisma';
+import { Chat, ChatMessage, Document } from 'generated/prisma';
 
 @Injectable()
 export class DocumentsService {
@@ -68,6 +68,7 @@ export class DocumentsService {
           account_uuid: createDocumentsDto.account_uuid,
           service_uuid: createDocumentsDto?.service_uuid,
           customer_note_uuid: createDocumentsDto?.customer_note_uuid,
+          chat_message_uuid: createDocumentsDto?.chat_message_uuid,
         })),
       });
 
@@ -148,6 +149,26 @@ export class DocumentsService {
 
       await this.prisma.document.deleteMany({
         where: { customer_note_uuid, account_uuid },
+      });
+
+      await Promise.all(documents.map((document) => this.gcsService.deleteImage({
+        filename: document.filename,
+        folder: document.path,
+      })));
+
+      return documents;
+    }
+    catch (error) {
+      throw new BadRequestException('Failed to delete documents');
+    }
+  }
+
+
+  async removeAllByChatMessage(chat_message_uuid: string, account_uuid: string) {
+    try {
+
+      const documents = await this.prisma.document.findMany({
+        where: { chat_message_uuid, account_uuid },
       });
 
       await Promise.all(documents.map((document) => this.gcsService.deleteImage({

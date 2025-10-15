@@ -20,6 +20,10 @@ export class CreateDocumentsDto {
     customer_note_uuid?: string;
 
     @IsString()
+    @IsOptional()
+    chat_message_uuid?: string;
+
+    @IsString()
     type: DocumentType;
 }
 
@@ -39,6 +43,10 @@ export class CreateDocumentDto {
     @IsString()
     @IsOptional()
     customer_note_uuid?: string;
+
+    @IsString()
+    @IsOptional()
+    chat_message_uuid?: string;
 
     @IsString()
     type: DocumentType;

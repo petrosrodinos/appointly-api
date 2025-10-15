@@ -3,11 +3,15 @@ import { PrismaService } from '../../core/databases/prisma/prisma.service';
 import { CreateChatDto, CreateChatMessageDto, UpdateChatParticipantDto } from './dto/create-chat.dto';
 import { UpdateChatDto } from './dto/update-chat.dto';
 import { ChatQueryType, ChatMessageQueryType } from './dto/chat-query.dto';
-import { ChatType, ChatParticipantRole, ChatMessageType, ChatMessageStatus } from 'generated/prisma';
+import { ChatType, ChatParticipantRole, ChatMessageType, ChatMessageStatus, DocumentType } from 'generated/prisma';
+import { DocumentsService } from '../documents/documents.service';
 
 @Injectable()
 export class ChatsService {
-  constructor(private readonly prisma: PrismaService) { }
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly documentsService: DocumentsService
+  ) { }
 
   async create(createChatDto: CreateChatDto, account_uuid: string) {
     try {
@@ -130,13 +134,13 @@ export class ChatsService {
           },
           messages: {
             orderBy: { created_at: 'asc' },
-            take: 50,
             include: {
               sender: {
                 include: {
                   logo: true,
                 },
               },
+              documents: true,
             },
           },
         },
@@ -198,6 +202,7 @@ export class ChatsService {
         where: { uuid },
         include: {
           participants: true,
+          messages: true,
         },
       });
 
@@ -213,12 +218,40 @@ export class ChatsService {
         throw new ForbiddenException('Only chat owner can delete the chat');
       }
 
+      await Promise.all(chat.messages.map((message) => this.documentsService.removeAllByChatMessage(message.uuid, account_uuid)));
+
       await this.prisma.chat.delete({
         where: { uuid },
       });
 
       return { message: 'Chat deleted successfully' };
     } catch (error) {
+      throw new BadRequestException(error.message);
+    }
+  }
+
+  async deleteMessage(message_uuid: string, account_uuid: string) {
+
+    try {
+
+      const message = await this.prisma.chatMessage.findUnique({
+        where: { uuid: message_uuid, sender_uuid: account_uuid },
+      });
+
+      if (!message) {
+        throw new NotFoundException('Message not found');
+      }
+
+      await this.documentsService.removeAllByChatMessage(message.uuid, account_uuid);
+
+      await this.prisma.chatMessage.delete({
+        where: { uuid: message.uuid },
+      });
+
+      return message;
+    }
+
+    catch (error) {
       throw new BadRequestException(error.message);
     }
   }
@@ -301,8 +334,9 @@ export class ChatsService {
           where: { chat_uuid },
           include: {
             sender: true,
+            documents: true,
           },
-          orderBy: { created_at: 'asc' },
+          orderBy: { created_at: 'desc' },
           skip: (page - 1) * limit,
           take: limit,
         }),
@@ -314,7 +348,7 @@ export class ChatsService {
       const has_prev = page > 1;
 
       return {
-        data: messages.reverse(),
+        data: messages,
         pagination: {
           total,
           page,
@@ -446,43 +480,6 @@ export class ChatsService {
     }
   }
 
-  async findOrCreateDirectChat(participant_uuid: string, account_uuid: string) {
-    try {
-      const existingChat = await this.prisma.chat.findFirst({
-        where: {
-          type: ChatType.DIRECT,
-          AND: [
-            {
-              participants: {
-                some: { account_uuid },
-              },
-            },
-            {
-              participants: {
-                some: { account_uuid: participant_uuid },
-              },
-            },
-          ],
-        }
-      });
-
-      if (existingChat) {
-        return existingChat;
-      }
-
-      const chat = await this.create(
-        {
-          type: ChatType.DIRECT,
-          participant_uuids: [account_uuid, participant_uuid],
-        },
-        account_uuid
-      );
-
-      return chat;
-    } catch (error) {
-      throw new BadRequestException(error.message);
-    }
-  }
 
   async markMessageAsRead(message_uuid: string, account_uuid: string) {
     try {
@@ -559,4 +556,35 @@ export class ChatsService {
       throw new BadRequestException(error.message);
     }
   }
+
+  async uploadDocuments(chat_uuid: string, account_uuid: string, files: Express.Multer.File[]) {
+
+    try {
+
+      const chatMessage = await this.createMessage(chat_uuid, { content: '' }, account_uuid);
+
+      if (!files || files.length === 0) {
+        throw new BadRequestException('No files provided');
+      }
+
+      const validFiles = files.filter(file => file && file.buffer && file.originalname);
+      if (validFiles.length === 0) {
+        throw new BadRequestException('No valid files provided');
+      }
+
+      const documentData = await this.documentsService.createMultiple({
+        files: validFiles,
+        account_uuid,
+        chat_message_uuid: chatMessage.uuid,
+        type: DocumentType.CHAT_MESSAGE_DOCUMENT
+      });
+
+      return documentData;
+
+    } catch (error) {
+      throw new BadRequestException(`Failed to upload documents: ${error.message}`);
+    }
+  }
+
+
 }

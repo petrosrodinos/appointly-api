@@ -342,6 +342,7 @@ model ChatMessage {
   updated_at     DateTime             @updatedAt
   chat           Chat                 @relation(fields: [chat_uuid], references: [uuid], onDelete: Cascade)
   sender         Account              @relation(fields: [sender_uuid], references: [uuid], onDelete: Cascade)
+  documents      Document[]           @relation("chat_message_documents")
 
   @@index([chat_uuid])
   @@index([sender_uuid])
@@ -404,14 +405,17 @@ model Document {
   type               DocumentType  @default(ACCOUNT_IMAGE)
   created_at         DateTime      @default(now())
   customer_note_uuid String?
+  chat_message_uuid  String?
   account_banner     Account?      @relation("banner")
   account_logo       Account?      @relation("logo")
   account_images     Account       @relation("images", fields: [account_uuid], references: [uuid], onDelete: Cascade)
   note_document      CustomerNote? @relation("note_documents", fields: [customer_note_uuid], references: [uuid], onDelete: Cascade)
   service            Service?      @relation(fields: [service_uuid], references: [uuid], onDelete: Cascade)
+  chat_message       ChatMessage?  @relation("chat_message_documents", fields: [chat_message_uuid], references: [uuid], onDelete: Cascade)
   
   @@index([account_uuid])
   @@index([service_uuid])
+  @@index([chat_message_uuid])
   @@map("documents")
 }
 
@@ -513,6 +517,7 @@ enum DocumentType {
   ACCOUNT_IMAGE
   CERTIFICATE
   NOTE_DOCUMENT
+  CHAT_MESSAGE_DOCUMENT
 }
 
 enum ChatType {

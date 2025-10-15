@@ -87,7 +87,7 @@ export class GcsIntegrationService {
             const uploadPromises = requests.map((request, index) =>
                 this.uploadImage(request).catch(error => {
                     this.logger.error(`Failed to upload image ${index + 1} (${request.filename}):`, error);
-                    throw new Error(`Failed to upload image ${request.filename}: ${error.message}`);
+                    return null;
                 })
             );
 
