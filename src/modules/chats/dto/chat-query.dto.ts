@@ -8,12 +8,18 @@ export const ChatQuerySchema = z.object({
     type: z.nativeEnum(ChatType).optional(),
 });
 
-export type ChatQueryType = z.infer<typeof ChatQuerySchema>;
 
 export const ChatMessageQuerySchema = z.object({
     page: z.coerce.number().optional().default(1),
     limit: z.coerce.number().optional().default(50),
 });
 
+export const ClientChatMessageQuerySchema = z.object({
+    client_uuid: z.string(),
+    provider_uuid: z.string(),
+});
+
 export type ChatMessageQueryType = z.infer<typeof ChatMessageQuerySchema>;
+export type ChatQueryType = z.infer<typeof ChatQuerySchema>;
+export type ClientChatMessageQueryType = z.infer<typeof ClientChatMessageQuerySchema>;
 

@@ -13,13 +13,29 @@ export class CreateChatDto {
     @IsArray()
     @IsString({ each: true })
     participant_uuids: string[];
+}
+
+export class CreateClientChatDto {
 
     @IsString()
-    @IsOptional()
-    customer_uuid?: string;
+    client_uuid: string;
+
+    @IsString()
+    provider_uuid: string;
+
 }
 
 export class CreateChatMessageDto {
+    @IsString()
+    @IsOptional()
+    content?: string;
+
+    @IsEnum(ChatMessageType)
+    @IsOptional()
+    type?: ChatMessageType;
+}
+
+export class CreateClientChatMessageDto {
     @IsString()
     @IsOptional()
     content?: string;

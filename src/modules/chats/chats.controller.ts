@@ -2,9 +2,9 @@ import { Controller, Get, Post, Body, Patch, Param, Delete, Query, UseGuards, Us
 import { FilesInterceptor } from '@nestjs/platform-express';
 import { memoryStorage } from 'multer';
 import { ChatsService } from './chats.service';
-import { CreateChatDto, CreateChatMessageDto, UpdateChatParticipantDto } from './dto/create-chat.dto';
+import { CreateChatDto, CreateChatMessageDto, CreateClientChatDto, CreateClientChatMessageDto, UpdateChatParticipantDto } from './dto/create-chat.dto';
 import { UpdateChatDto } from './dto/update-chat.dto';
-import { ChatQuerySchema, ChatQueryType, ChatMessageQuerySchema, ChatMessageQueryType } from './dto/chat-query.dto';
+import { ChatQuerySchema, ChatQueryType, ChatMessageQuerySchema, ChatMessageQueryType, ClientChatMessageQuerySchema, ClientChatMessageQueryType } from './dto/chat-query.dto';
 import { CurrentUser } from '../../shared/decorators/current-user.decorator';
 import { JwtGuard } from '../../shared/guards/jwt.guard';
 import { ZodValidationPipe } from '../../shared/pipes/zod.validation.pipe';
@@ -19,16 +19,21 @@ export class ChatsController {
     return this.chatsService.create(createChatDto, account_uuid);
   }
 
+  // @Post('client')
+  // createClientChat(@Body() createClientChatDto: CreateClientChatDto) {
+  //   return this.chatsService.createClientChat(createClientChatDto);
+  // }
+
   @Get()
   @UseGuards(JwtGuard)
   findAll(@Query(new ZodValidationPipe(ChatQuerySchema)) query: ChatQueryType, @CurrentUser('account_uuid') account_uuid: string) {
     return this.chatsService.findAll(query, account_uuid);
   }
 
-  @Get('unread-count')
-  @UseGuards(JwtGuard)
-  getUnreadCount(@CurrentUser('account_uuid') account_uuid: string) {
-    return this.chatsService.getUnreadCount(account_uuid);
+
+  @Get('client')
+  getClientChat(@Query(new ZodValidationPipe(ClientChatMessageQuerySchema)) query: ClientChatMessageQueryType) {
+    return this.chatsService.getOrCreateClientChat(query);
   }
 
   @Get(':uuid')
@@ -36,6 +41,7 @@ export class ChatsController {
   findOne(@Param('uuid') uuid: string, @CurrentUser('account_uuid') account_uuid: string, @Query(new ZodValidationPipe(ChatMessageQuerySchema)) query: ChatMessageQueryType) {
     return this.chatsService.findOne(uuid, account_uuid, query);
   }
+
 
   @Patch(':uuid')
   @UseGuards(JwtGuard)
@@ -63,14 +69,21 @@ export class ChatsController {
 
   @Post(':chat_uuid/messages/client')
   @UseGuards(JwtGuard)
-  createClientMessage(@Param('chat_uuid') chat_uuid: string, @Body() createChatMessageDto: CreateChatMessageDto) {
-    return this.chatsService.createMessage(chat_uuid, createChatMessageDto);
+  createClientMessage(@Param('chat_uuid') chat_uuid: string, @Body() createClientChatMessageDto: CreateClientChatMessageDto) {
+    return this.chatsService.createClientMessage(chat_uuid, createClientChatMessageDto);
   }
 
   @Get(':chat_uuid/messages')
   @UseGuards(JwtGuard)
   findMessages(@Param('chat_uuid') chat_uuid: string, @Query(new ZodValidationPipe(ChatMessageQuerySchema)) query: ChatMessageQueryType, @CurrentUser('account_uuid') account_uuid: string) {
     return this.chatsService.findMessages(chat_uuid, query, account_uuid);
+  }
+
+
+  @Get('unread-count')
+  @UseGuards(JwtGuard)
+  getUnreadCount(@CurrentUser('account_uuid') account_uuid: string) {
+    return this.chatsService.getUnreadCount(account_uuid);
   }
 
   @Patch(':chat_uuid/participant')

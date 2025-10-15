@@ -1,8 +1,8 @@
 import { Injectable, NotFoundException, BadRequestException, ForbiddenException } from '@nestjs/common';
 import { PrismaService } from '../../core/databases/prisma/prisma.service';
-import { CreateChatDto, CreateChatMessageDto, UpdateChatParticipantDto } from './dto/create-chat.dto';
+import { CreateChatDto, CreateChatMessageDto, CreateClientChatDto, CreateClientChatMessageDto, UpdateChatParticipantDto } from './dto/create-chat.dto';
 import { UpdateChatDto } from './dto/update-chat.dto';
-import { ChatQueryType, ChatMessageQueryType } from './dto/chat-query.dto';
+import { ChatQueryType, ChatMessageQueryType, ClientChatMessageQueryType } from './dto/chat-query.dto';
 import { ChatType, ChatParticipantRole, ChatMessageType, ChatMessageStatus, DocumentType } from 'generated/prisma';
 import { DocumentsService } from '../documents/documents.service';
 
@@ -35,6 +35,51 @@ export class ChatsService {
           },
         }
       });
+
+      return chat;
+    } catch (error) {
+      throw new BadRequestException(error.message);
+    }
+  }
+
+  async createClientChat(createClientChatDto: CreateClientChatDto) {
+    try {
+      const { client_uuid, provider_uuid } = createClientChatDto;
+
+      const accounts = await this.prisma.account.findMany({
+        where: {
+          OR: [
+            { uuid: client_uuid },
+            { uuid: provider_uuid },
+          ],
+        },
+      });
+
+      if (accounts.length !== 2) {
+        throw new BadRequestException('Accounts not found');
+      }
+
+      const participant = await this.prisma.chatParticipant.findFirst({
+        where: {
+          account_uuid: client_uuid,
+          chat: {
+            participants: {
+              some: {
+                account_uuid: provider_uuid,
+              }
+            }
+          }
+        },
+      });
+
+      if (participant) {
+        throw new BadRequestException('Chat already exists');
+      }
+
+      const chat = await this.create({
+        participant_uuids: [client_uuid],
+        type: ChatType.DIRECT,
+      }, provider_uuid);
 
       return chat;
     } catch (error) {
@@ -169,6 +214,60 @@ export class ChatsService {
     }
   }
 
+  async getOrCreateClientChat(query: ClientChatMessageQueryType) {
+
+    try {
+
+      const { client_uuid, provider_uuid } = query;
+
+      const participant = await this.prisma.chatParticipant.findFirst({
+        where: {
+          account_uuid: client_uuid,
+          chat: {
+            participants: {
+              some: {
+                account_uuid: provider_uuid,
+              }
+            }
+          }
+        },
+      });
+
+      let chat = null;
+
+      if (!participant) {
+
+        const accounts = await this.prisma.account.findMany({
+          where: {
+            OR: [
+              { uuid: client_uuid },
+              { uuid: provider_uuid },
+            ],
+          },
+        });
+
+        if (accounts.length !== 2) {
+          throw new BadRequestException('Accounts not found');
+        }
+
+        const newChat = await this.create({
+          participant_uuids: [client_uuid],
+          type: ChatType.DIRECT,
+        }, provider_uuid);
+
+        chat = await this.findOne(newChat.uuid, client_uuid, {});
+
+      } else {
+        chat = await this.findOne(participant.chat_uuid, client_uuid, {});
+      }
+
+      return chat;
+
+    } catch (error) {
+      throw new BadRequestException(error.message);
+    }
+  }
+
   async update(uuid: string, updateChatDto: UpdateChatDto, account_uuid: string) {
     try {
       const chat = await this.prisma.chat.findUnique({
@@ -265,9 +364,7 @@ export class ChatsService {
     try {
       const { ...messageData } = createChatMessageDto;
 
-      const sender_uuid = account_uuid || createChatMessageDto.sender_uuid;
-
-      if (!sender_uuid) {
+      if (!account_uuid) {
         throw new BadRequestException('Sender UUID is required');
       }
 
@@ -283,7 +380,7 @@ export class ChatsService {
       }
 
       const isParticipant = chat.participants.some(
-        (p) => p.account_uuid === sender_uuid
+        (p) => p.account_uuid === account_uuid
       );
 
       if (!isParticipant) {
@@ -294,7 +391,7 @@ export class ChatsService {
         data: {
           ...messageData,
           chat_uuid,
-          sender_uuid: sender_uuid,
+          sender_uuid: account_uuid,
           type: messageData.type || ChatMessageType.MESSAGE,
           status: ChatMessageStatus.SENT,
         }
@@ -306,6 +403,27 @@ export class ChatsService {
       });
 
       return message;
+    } catch (error) {
+      throw new BadRequestException(error.message);
+    }
+  }
+
+  async createClientMessage(chat_uuid: string, createClientChatMessageDto: CreateClientChatMessageDto) {
+    try {
+
+      const { content, type, sender_uuid } = createClientChatMessageDto;
+
+      if (type !== ChatMessageType.MESSAGE && type !== ChatMessageType.DOCUMENT) {
+        throw new BadRequestException('Invalid message type');
+      }
+
+      const message = await this.createMessage(chat_uuid, {
+        content,
+        type,
+      }, sender_uuid);
+
+      return message;
+
     } catch (error) {
       throw new BadRequestException(error.message);
     }
