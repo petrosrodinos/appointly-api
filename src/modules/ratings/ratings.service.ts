@@ -138,6 +138,13 @@ export class RatingsService {
     try {
       const rating = await this.prisma.rating.findFirst({
         where: { booking_uuid },
+        include: {
+          provider: {
+            include: {
+              logo: true,
+            },
+          }
+        },
       });
 
       if (!rating) {

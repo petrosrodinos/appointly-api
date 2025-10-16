@@ -41,8 +41,7 @@ export class RatingsController {
   }
 
   @Patch(':uuid')
-  @UseGuards(JwtGuard, RolesGuard)
-  @Roles(AuthRoles.ADMIN)
+  @UseGuards(JwtGuard)
   update(@Param('uuid') uuid: string, @Body() updateRatingDto: UpdateRatingDto, @CurrentUser('account_uuid') account_uuid: string) {
     return this.ratingsService.update(uuid, updateRatingDto, account_uuid);
   }
