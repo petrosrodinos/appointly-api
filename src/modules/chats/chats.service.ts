@@ -29,6 +29,7 @@ export class ChatsService {
       const chat = await this.prisma.chat.create({
         data: {
           ...chatData,
+          provider_uuid: account_uuid,
           type: chatData.type || ChatType.DIRECT,
           participants: {
             create: participantsData,

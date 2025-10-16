@@ -75,7 +75,8 @@ model Account {
   client_ratings     Rating[]         @relation("client_ratings")
   provider_ratings   Rating[]         @relation("provider_ratings")
   services           Service[]
-  chats              ChatParticipant[]
+  chats              Chat[]
+  participants       ChatParticipant[]
   chat_messages      ChatMessage[]
 
   @@unique([user_uuid, account_type], name: "unique_account")
@@ -299,11 +300,12 @@ model Chat {
   uuid           String            @unique @default(uuid())
   title          String?           
   type           ChatType          @default(DIRECT)
+  provider_uuid  String?           @unique
   created_at     DateTime          @default(now())
   updated_at     DateTime          @updatedAt
   participants   ChatParticipant[]
   messages       ChatMessage[]
-
+  provider       Account?        @relation(fields: [provider_uuid], references: [uuid], onDelete: Cascade)
   @@index([uuid])
   @@map("chats")
 }
