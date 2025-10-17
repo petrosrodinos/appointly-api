@@ -7,6 +7,7 @@ import { ChatType, ChatParticipantRole, ChatMessageType, ChatMessageStatus, Docu
 import { DocumentsService } from '../documents/documents.service';
 import { SmsIntegrationService } from '@/integrations/notifications/sms/services/sms.service';
 import { ChatMessageService } from '@/integrations/notifications/mail/services/chat-message.service';
+import { ChatMessageUtils } from '@/integrations/notifications/mail/utils/chat-message.utils';
 
 @Injectable()
 export class ChatsService {
@@ -447,7 +448,7 @@ export class ChatsService {
 
         if (message.type === ChatMessageType.SMS) {
 
-          const recipientsPhones = recipients.filter((phone) => phone !== null);
+          const recipientsPhones = recipients.filter((account) => account.phone !== null).map((account) => account.phone);
 
           const sms = recipientsPhones.map((phone) => ({
             from: providerAccount.account.slug.toUpperCase(),
@@ -536,10 +537,22 @@ export class ChatsService {
         type: ChatMessageType.MESSAGE,
       }, clientAccount.uuid);
 
+      const providerAccount = existingChat.participants.find((p) => p.account_uuid === provider_uuid).account;
+
+      const chatMessageData = ChatMessageUtils.buildChatMessageData(
+        {
+          content,
+          provider: providerAccount,
+          recipient: clientAccount,
+        }
+      );
+
+      await this.chatMessageService.sendClientMessageConfirmation(chatMessageData, 'Message received');
+
       return newMessage;
 
     } catch (error) {
-
+      throw new BadRequestException(error.message);
     }
   }
 

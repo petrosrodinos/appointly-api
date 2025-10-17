@@ -39,6 +39,28 @@ export class ChatMessageService {
         }
     }
 
+    async sendClientMessageConfirmation(
+        chatMessageData: ChatMessageData,
+        subject: string
+    ): Promise<void> {
+        try {
+            const html = await this.templateService.renderTemplate(EmailTemplates.CHAT_CLIENT_MESSAGE_CONFIRMATION, chatMessageData);
+
+            const emailPayload: CreateEmail = {
+                to: chatMessageData.recipient.email,
+                subject: subject,
+                from: EmailConfig.email_addresses.confirmation,
+                html: html,
+            }
+
+            return await this.sendgridAdapter.sendEmail(emailPayload);
+        }
+        catch (error) {
+            this.logger.error(`Failed to send chat message landing page:`, error);
+            throw error;
+        }
+    }
+
     async sendBulkChatMessages(
         message: string,
         provider: Account,
@@ -46,7 +68,11 @@ export class ChatMessageService {
         subject: string
     ): Promise<void> {
         try {
-            const chatMessageData = recipients.map((r) => ChatMessageUtils.buildChatMessageData(message, provider, r));
+            const chatMessageData = recipients.map((r) => ChatMessageUtils.buildChatMessageData({
+                content: message,
+                provider: provider,
+                recipient: r,
+            }));
 
             const promises = chatMessageData.map((data) => this.sendChatMessage(data, subject));
             await Promise.all(promises);
