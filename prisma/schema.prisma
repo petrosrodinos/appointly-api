@@ -300,13 +300,15 @@ model Chat {
   uuid           String            @unique @default(uuid())
   title          String?           
   type           ChatType          @default(DIRECT)
-  provider_uuid  String?           @unique
+  provider_uuid  String
   created_at     DateTime          @default(now())
   updated_at     DateTime          @updatedAt
   participants   ChatParticipant[]
   messages       ChatMessage[]
   provider       Account?        @relation(fields: [provider_uuid], references: [uuid], onDelete: Cascade)
+  
   @@index([uuid])
+  @@index([provider_uuid])
   @@map("chats")
 }
 

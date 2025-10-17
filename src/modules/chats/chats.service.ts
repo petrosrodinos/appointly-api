@@ -21,6 +21,22 @@ export class ChatsService {
         participant_uuids.push(account_uuid);
       }
 
+      const participant = await this.prisma.chatParticipant.findFirst({
+        where: {
+          chat: {
+            participants: {
+              every: {
+                account_uuid: { in: participant_uuids },
+              }
+            }
+          }
+        },
+      });
+
+      if (participant) {
+        throw new BadRequestException('Chat already exists');
+      }
+
       const participantsData = participant_uuids.map((uuid) => ({
         account_uuid: uuid,
         role: uuid === account_uuid ? ChatParticipantRole.OWNER : ChatParticipantRole.MEMBER,
