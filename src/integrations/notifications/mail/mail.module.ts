@@ -5,6 +5,7 @@ import { MailIntegrationService } from './services/mail.service';
 import { SendgridConfig } from './sendgrid/sendgrid.config';
 import { TemplateService } from './utils/templates.utils';
 import { BookingEmailService } from './services/booking-email.service';
+import { ChatMessageService } from './services/chat-message.service';
 
 @Module({
     imports: [ConfigModule],
@@ -14,8 +15,9 @@ import { BookingEmailService } from './services/booking-email.service';
         SendgridConfig,
         TemplateService,
         BookingEmailService,
+        ChatMessageService,
         Logger
     ],
-    exports: [MailIntegrationService, SendGridAdapter, BookingEmailService],
+    exports: [MailIntegrationService, SendGridAdapter, BookingEmailService, ChatMessageService],
 })
 export class MailIntegrationModule { }

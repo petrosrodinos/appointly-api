@@ -6,7 +6,8 @@ import { ChatQueryType, ChatMessageQueryType, ClientChatMessageQueryType } from 
 import { ChatType, ChatParticipantRole, ChatMessageType, ChatMessageStatus, DocumentType } from 'generated/prisma';
 import { DocumentsService } from '../documents/documents.service';
 import { SmsIntegrationService } from '@/integrations/notifications/sms/services/sms.service';
-import { MailIntegrationService } from '@/integrations/notifications/mail/services/mail.service';
+import { ChatMessageService } from '@/integrations/notifications/mail/services/chat-message.service';
+import { ChatMessageUtils } from '@/integrations/notifications/mail/utils/chat-message.utils';
 
 @Injectable()
 export class ChatsService {
@@ -14,7 +15,7 @@ export class ChatsService {
     private readonly prisma: PrismaService,
     private readonly documentsService: DocumentsService,
     private readonly smsService: SmsIntegrationService,
-    private readonly mailService: MailIntegrationService,
+    private readonly chatMessageService: ChatMessageService,
   ) { }
 
   async create(createChatDto: CreateChatDto, account_uuid: string) {
@@ -439,27 +440,19 @@ export class ChatsService {
         });
 
         const providerAccount = participants.find((p) => p.account_uuid === chat.provider_uuid);
-        const receivers = participants.filter((p) => p.account_uuid !== account_uuid);
+        const recipients = participants.filter((p) => p.account_uuid !== account_uuid).map((p) => p.account);
 
         if (message.type === ChatMessageType.EMAIL) {
 
-          const receiversEmails = receivers.map((r) => r.account.email).filter((email) => email !== null);
-
-          const emails = receiversEmails.map((email) => ({
-            to: email,
-            subject: messageData?.email_subject || `New message from ${providerAccount.account.title}`,
-            text: message.content,
-          }));
-
-          await this.mailService.sendBulkEmails(emails);
+          await this.chatMessageService.sendBulkChatMessages(message.content, providerAccount.account, recipients, messageData?.email_subject || `New message from ${providerAccount.account.title}`);
 
         }
 
         if (message.type === ChatMessageType.SMS) {
 
-          const receiversPhones = receivers.map((r) => r.account.phone).filter((phone) => phone !== null);
+          const recipientsPhones = recipients.filter((phone) => phone !== null);
 
-          const sms = receiversPhones.map((phone) => ({
+          const sms = recipientsPhones.map((phone) => ({
             from: providerAccount.account.slug.toUpperCase(),
             to: `+30${phone}`,
             body: message.content,

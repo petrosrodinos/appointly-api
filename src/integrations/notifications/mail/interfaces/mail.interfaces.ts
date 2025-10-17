@@ -44,6 +44,7 @@ export const EmailTemplates = {
     CLIENT_BOOKING_CANCELLATION: 'client-booking-cancellation',
     PROVIDER_BOOKING_CREATION: 'provider-booking-creation',
     PROVIDER_BOOKING_CANCELLATION: 'provider-booking-cancellation',
+    CHAT_MESSAGE: 'chat-message',
 } as const;
 
 export type EmailTemplate = (typeof EmailTemplates)[keyof typeof EmailTemplates];
