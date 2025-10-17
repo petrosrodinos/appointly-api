@@ -42,7 +42,6 @@ export class ChatsController {
     return this.chatsService.findOne(uuid, account_uuid, query);
   }
 
-
   @Patch(':uuid')
   @UseGuards(JwtGuard)
   update(@Param('uuid') uuid: string, @Body() updateChatDto: UpdateChatDto, @CurrentUser('account_uuid') account_uuid: string) {

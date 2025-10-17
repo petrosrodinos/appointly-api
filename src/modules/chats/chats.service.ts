@@ -7,8 +7,6 @@ import { ChatType, ChatParticipantRole, ChatMessageType, ChatMessageStatus, Docu
 import { DocumentsService } from '../documents/documents.service';
 import { SmsIntegrationService } from '@/integrations/notifications/sms/services/sms.service';
 import { ChatMessageService } from '@/integrations/notifications/mail/services/chat-message.service';
-import { ChatMessageUtils } from '@/integrations/notifications/mail/utils/chat-message.utils';
-import { AuthRoles } from '../auth/interfaces/auth.interface';
 
 @Injectable()
 export class ChatsService {
