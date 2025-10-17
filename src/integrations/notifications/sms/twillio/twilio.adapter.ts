@@ -18,9 +18,10 @@ export class TwillioAdapter {
 
     public async sendSms(create_sms: CreateSms) {
         try {
+            const shortcode = (create_sms.from || this.shortCodes.sentify).substring(0, 10);
             const msg = {
                 to: create_sms.to,
-                from: create_sms.from || this.shortCodes.sentify,
+                from: shortcode,
                 body: create_sms.body,
             }
             return await this.twillioClient.messages.create(msg);

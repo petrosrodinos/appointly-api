@@ -22,6 +22,18 @@ export class MailIntegrationService {
         }
     }
 
+    public async sendBulkEmails(create_emails: CreateEmail[]) {
+        try {
+            const promises = create_emails.map(async (create_email) => {
+                return await this.sendEmail(create_email);
+            });
+            return await Promise.all(promises);
+        } catch (error) {
+            this.logger.error(error);
+            throw new Error(error);
+        }
+    }
+
     public async createList(name: string) {
         try {
             return await this.sendgridAdapter.createList(name);

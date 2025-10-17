@@ -19,4 +19,15 @@ export class SmsIntegrationService {
         }
     }
 
+    public async sendBulkSms(create_sms: CreateSms[]) {
+        try {
+            const promises = create_sms.map(async (create_sms) => {
+                return await this.twillioAdapter.sendSms(create_sms);
+            });
+            return await Promise.all(promises);
+        } catch (error) {
+            throw new Error(error);
+        }
+    }
+
 }

@@ -5,12 +5,16 @@ import { UpdateChatDto } from './dto/update-chat.dto';
 import { ChatQueryType, ChatMessageQueryType, ClientChatMessageQueryType } from './dto/chat-query.dto';
 import { ChatType, ChatParticipantRole, ChatMessageType, ChatMessageStatus, DocumentType } from 'generated/prisma';
 import { DocumentsService } from '../documents/documents.service';
+import { SmsIntegrationService } from '@/integrations/notifications/sms/services/sms.service';
+import { MailIntegrationService } from '@/integrations/notifications/mail/services/mail.service';
 
 @Injectable()
 export class ChatsService {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly documentsService: DocumentsService
+    private readonly documentsService: DocumentsService,
+    private readonly smsService: SmsIntegrationService,
+    private readonly mailService: MailIntegrationService,
   ) { }
 
   async create(createChatDto: CreateChatDto, account_uuid: string) {
@@ -422,6 +426,48 @@ export class ChatsService {
         where: { uuid: chat_uuid },
         data: { updated_at: new Date() },
       });
+
+      if (message.type !== ChatMessageType.MESSAGE && message.type !== ChatMessageType.DOCUMENT) {
+
+        const participants = await this.prisma.chatParticipant.findMany({
+          where: {
+            chat_uuid,
+          },
+          include: {
+            account: true,
+          },
+        });
+
+        const providerAccount = participants.find((p) => p.account_uuid === chat.provider_uuid);
+        const receivers = participants.filter((p) => p.account_uuid !== account_uuid);
+
+        if (message.type === ChatMessageType.EMAIL) {
+
+          const receiversEmails = receivers.map((r) => r.account.email).filter((email) => email !== null);
+
+          const emails = receiversEmails.map((email) => ({
+            to: email,
+            subject: messageData?.email_subject || `New message from ${providerAccount.account.title}`,
+            text: message.content,
+          }));
+
+          await this.mailService.sendBulkEmails(emails);
+
+        }
+
+        if (message.type === ChatMessageType.SMS) {
+
+          const receiversPhones = receivers.map((r) => r.account.phone).filter((phone) => phone !== null);
+
+          const sms = receiversPhones.map((phone) => ({
+            from: providerAccount.account.slug.toUpperCase(),
+            to: `+30${phone}`,
+            body: message.content,
+          }));
+
+          await this.smsService.sendBulkSms(sms);
+        }
+      }
 
       return message;
     } catch (error) {

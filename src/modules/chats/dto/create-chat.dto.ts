@@ -33,6 +33,10 @@ export class CreateChatMessageDto {
     @IsEnum(ChatMessageType)
     @IsOptional()
     type?: ChatMessageType;
+
+    @IsOptional()
+    @IsString()
+    email_subject?: string;
 }
 
 export class CreateClientChatMessageDto {
