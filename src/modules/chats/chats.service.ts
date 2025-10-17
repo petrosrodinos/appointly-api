@@ -178,7 +178,11 @@ export class ChatsService {
         include: {
           participants: {
             include: {
-              account: true,
+              account: {
+                include: {
+                  logo: true,
+                },
+              }
             },
           },
           messages: {
@@ -457,7 +461,11 @@ export class ChatsService {
         this.prisma.chatMessage.findMany({
           where: { chat_uuid },
           include: {
-            sender: true,
+            sender: {
+              include: {
+                logo: true,
+              },
+            },
             documents: true,
           },
           orderBy: { created_at: 'desc' },

@@ -68,7 +68,6 @@ export class ChatsController {
   }
 
   @Post(':chat_uuid/messages/client')
-  @UseGuards(JwtGuard)
   createClientMessage(@Param('chat_uuid') chat_uuid: string, @Body() createClientChatMessageDto: CreateClientChatMessageDto) {
     return this.chatsService.createClientMessage(chat_uuid, createClientChatMessageDto);
   }
