@@ -2,7 +2,7 @@ import { Controller, Get, Post, Body, Patch, Param, Delete, Query, UseGuards, Us
 import { FilesInterceptor } from '@nestjs/platform-express';
 import { memoryStorage } from 'multer';
 import { ChatsService } from './chats.service';
-import { CreateChatDto, CreateChatMessageDto, CreateClientChatDto, CreateClientChatMessageDto, UpdateChatParticipantDto } from './dto/create-chat.dto';
+import { CreateChatDto, CreateChatMessageDto, CreateClientChatDto, CreateClientChatMessageDto, CreateLandingPageMessageDto, UpdateChatParticipantDto } from './dto/create-chat.dto';
 import { UpdateChatDto } from './dto/update-chat.dto';
 import { ChatQuerySchema, ChatQueryType, ChatMessageQuerySchema, ChatMessageQueryType, ClientChatMessageQuerySchema, ClientChatMessageQueryType } from './dto/chat-query.dto';
 import { CurrentUser } from '../../shared/decorators/current-user.decorator';
@@ -70,6 +70,11 @@ export class ChatsController {
   @Post(':chat_uuid/messages/client')
   createClientMessage(@Param('chat_uuid') chat_uuid: string, @Body() createClientChatMessageDto: CreateClientChatMessageDto) {
     return this.chatsService.createClientMessage(chat_uuid, createClientChatMessageDto);
+  }
+
+  @Post('messages/landing-page')
+  createLandingPageMessage(@Body() createLandingPageMessageDto: CreateLandingPageMessageDto) {
+    return this.chatsService.createLandingPageMessage(createLandingPageMessageDto);
   }
 
   @Get(':chat_uuid/messages')

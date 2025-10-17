@@ -1,13 +1,14 @@
 import { Injectable, NotFoundException, BadRequestException, ForbiddenException } from '@nestjs/common';
 import { PrismaService } from '../../core/databases/prisma/prisma.service';
-import { CreateChatDto, CreateChatMessageDto, CreateClientChatDto, CreateClientChatMessageDto, UpdateChatParticipantDto } from './dto/create-chat.dto';
+import { CreateChatDto, CreateChatMessageDto, CreateClientChatDto, CreateClientChatMessageDto, CreateLandingPageMessageDto, UpdateChatParticipantDto } from './dto/create-chat.dto';
 import { UpdateChatDto } from './dto/update-chat.dto';
 import { ChatQueryType, ChatMessageQueryType, ClientChatMessageQueryType } from './dto/chat-query.dto';
-import { ChatType, ChatParticipantRole, ChatMessageType, ChatMessageStatus, DocumentType } from 'generated/prisma';
+import { ChatType, ChatParticipantRole, ChatMessageType, ChatMessageStatus, DocumentType, AccountType } from 'generated/prisma';
 import { DocumentsService } from '../documents/documents.service';
 import { SmsIntegrationService } from '@/integrations/notifications/sms/services/sms.service';
 import { ChatMessageService } from '@/integrations/notifications/mail/services/chat-message.service';
 import { ChatMessageUtils } from '@/integrations/notifications/mail/utils/chat-message.utils';
+import { AuthRoles } from '../auth/interfaces/auth.interface';
 
 @Injectable()
 export class ChatsService {
@@ -246,14 +247,12 @@ export class ChatsService {
 
       const { client_uuid, provider_uuid } = query;
 
-      const participant = await this.prisma.chatParticipant.findFirst({
+      const existingChat = await this.prisma.chat.findFirst({
         where: {
-          account_uuid: client_uuid,
-          chat: {
-            participants: {
-              some: {
-                account_uuid: provider_uuid,
-              }
+          type: ChatType.DIRECT,
+          participants: {
+            every: {
+              account_uuid: { in: [client_uuid, provider_uuid] },
             }
           }
         },
@@ -261,7 +260,7 @@ export class ChatsService {
 
       let chat = null;
 
-      if (!participant) {
+      if (!existingChat) {
 
         const accounts = await this.prisma.account.findMany({
           where: {
@@ -277,14 +276,14 @@ export class ChatsService {
         }
 
         const newChat = await this.create({
-          participant_uuids: [client_uuid],
+          participant_uuids: [client_uuid, provider_uuid],
           type: ChatType.DIRECT,
         }, provider_uuid);
 
         chat = await this.findOne(newChat.uuid, client_uuid, {});
 
       } else {
-        chat = await this.findOne(participant.chat_uuid, client_uuid, {});
+        chat = await this.findOne(existingChat.uuid, client_uuid, {});
       }
 
       return chat;
@@ -486,6 +485,63 @@ export class ChatsService {
 
     } catch (error) {
       throw new BadRequestException(error.message);
+    }
+  }
+
+  async createLandingPageMessage(createLandingPageMessageDto: CreateLandingPageMessageDto) {
+    try {
+
+      const { first_name, last_name, email, phone, content, provider_uuid } = createLandingPageMessageDto;
+
+      let clientAccount = await this.prisma.account.findFirst({
+        where: {
+          OR: [
+            { email },
+            { phone },
+          ],
+        },
+      });
+
+      if (!clientAccount) {
+
+        const newUser = await this.prisma.user.create({
+          data: {
+            email,
+            phone,
+            password: '',
+            accounts: {
+              create: {
+                first_name,
+                last_name,
+                email,
+                phone,
+                account_type: AccountType.CUSTOMER,
+              },
+            }
+          },
+          include: {
+            accounts: true,
+          },
+        });
+
+        clientAccount = newUser.accounts[0];
+
+      }
+
+      let existingChat = await this.getOrCreateClientChat({
+        client_uuid: clientAccount.uuid,
+        provider_uuid: provider_uuid,
+      });
+
+      const newMessage = await this.createMessage(existingChat.uuid, {
+        content: content,
+        type: ChatMessageType.MESSAGE,
+      }, clientAccount.uuid);
+
+      return newMessage;
+
+    } catch (error) {
+
     }
   }
 

@@ -53,6 +53,27 @@ export class CreateClientChatMessageDto {
     sender_uuid?: string;
 }
 
+export class CreateLandingPageMessageDto {
+
+    @IsString()
+    first_name: string;
+
+    @IsString()
+    last_name: string;
+
+    @IsString()
+    email: string;
+
+    @IsString()
+    phone: string;
+
+    @IsString()
+    content: string;
+
+    @IsString()
+    provider_uuid: string;
+}
+
 export class UpdateChatParticipantDto {
     @IsString()
     @IsOptional()
