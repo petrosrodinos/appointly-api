@@ -629,6 +629,11 @@ export class AccountService {
       description: account.description,
       keywords: `${account.category}, ${account.city}, ${account.country}, appointment booking, ${account.first_name}, ${account.last_name}, ${account.title}, ${account.slug} ${servicesTitles ? `, ${servicesTitles}` : ""} ${serviceDescriptions ? `, ${serviceDescriptions}` : ""}`,
       authors: [{ name: account.title }, { name: `${account.first_name} ${account.last_name}` }],
+      icons: {
+        icon: [
+          { url: account.logo?.url, type: "image/png" },
+        ],
+      },
       openGraph: {
         title: account.title,
         description: account.description,
