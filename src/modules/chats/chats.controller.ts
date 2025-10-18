@@ -19,11 +19,6 @@ export class ChatsController {
     return this.chatsService.create(createChatDto, account_uuid);
   }
 
-  // @Post('client')
-  // createClientChat(@Body() createClientChatDto: CreateClientChatDto) {
-  //   return this.chatsService.createClientChat(createClientChatDto);
-  // }
-
   @Get()
   @UseGuards(JwtGuard)
   findAll(@Query(new ZodValidationPipe(ChatQuerySchema)) query: ChatQueryType, @CurrentUser('account_uuid') account_uuid: string) {
@@ -34,6 +29,12 @@ export class ChatsController {
   @Get('client')
   getClientChat(@Query(new ZodValidationPipe(ClientChatMessageQuerySchema)) query: ClientChatMessageQueryType) {
     return this.chatsService.getOrCreateClientChat(query);
+  }
+
+  @Get('unread-count')
+  @UseGuards(JwtGuard)
+  getUnreadCount(@CurrentUser('account_uuid') account_uuid: string) {
+    return this.chatsService.getUnreadCount(account_uuid);
   }
 
   @Get(':uuid')
@@ -76,6 +77,7 @@ export class ChatsController {
     return this.chatsService.createLandingPageMessage(createLandingPageMessageDto);
   }
 
+
   @Get(':chat_uuid/messages')
   @UseGuards(JwtGuard)
   findMessages(@Param('chat_uuid') chat_uuid: string, @Query(new ZodValidationPipe(ChatMessageQuerySchema)) query: ChatMessageQueryType, @CurrentUser('account_uuid') account_uuid: string) {
@@ -83,13 +85,7 @@ export class ChatsController {
   }
 
 
-  @Get('unread-count')
-  @UseGuards(JwtGuard)
-  getUnreadCount(@CurrentUser('account_uuid') account_uuid: string) {
-    return this.chatsService.getUnreadCount(account_uuid);
-  }
-
-  @Patch(':chat_uuid/participant')
+  @Patch(':chat_uuid/participants')
   @UseGuards(JwtGuard)
   updateParticipant(
     @Param('chat_uuid') chat_uuid: string,
@@ -99,7 +95,7 @@ export class ChatsController {
     return this.chatsService.updateParticipant(chat_uuid, updateParticipantDto, account_uuid);
   }
 
-  @Post(':chat_uuid/participant/:participant_uuid')
+  @Post(':chat_uuid/participants/:participant_uuid')
   @UseGuards(JwtGuard)
   addParticipant(
     @Param('chat_uuid') chat_uuid: string,
@@ -109,7 +105,7 @@ export class ChatsController {
     return this.chatsService.addParticipant(chat_uuid, participant_uuid, account_uuid);
   }
 
-  @Delete(':chat_uuid/participant/:participant_uuid')
+  @Delete(':chat_uuid/participants/:participant_uuid')
   @UseGuards(JwtGuard)
   removeParticipant(
     @Param('chat_uuid') chat_uuid: string,
@@ -117,13 +113,6 @@ export class ChatsController {
     @CurrentUser('account_uuid') account_uuid: string
   ) {
     return this.chatsService.removeParticipant(chat_uuid, participant_uuid, account_uuid);
-  }
-
-
-  @Patch('messages/:message_uuid/read')
-  @UseGuards(JwtGuard)
-  markMessageAsRead(@Param('message_uuid') message_uuid: string, @CurrentUser('account_uuid') account_uuid: string) {
-    return this.chatsService.markMessageAsRead(message_uuid, account_uuid);
   }
 
 

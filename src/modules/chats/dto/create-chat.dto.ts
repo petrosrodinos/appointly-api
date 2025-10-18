@@ -1,5 +1,5 @@
 import { IsString, IsOptional, IsEnum, IsArray } from 'class-validator';
-import { ChatMessageType, ChatType } from 'generated/prisma';
+import { ChatMessageType, ChatParticipantRole, ChatType } from 'generated/prisma';
 
 export class CreateChatDto {
     @IsString()
@@ -81,4 +81,8 @@ export class UpdateChatParticipantDto {
 
     @IsOptional()
     notifications?: boolean;
+
+    @IsOptional()
+    @IsEnum(ChatParticipantRole)
+    role?: ChatParticipantRole;
 }

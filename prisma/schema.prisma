@@ -547,6 +547,6 @@ enum ChatMessageType {
 enum ChatMessageStatus {
   SENT
   DELIVERED
-  READ
   FAILED
+  DELETED
 }

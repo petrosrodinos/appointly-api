@@ -64,50 +64,6 @@ export class ChatsService {
     }
   }
 
-  async createClientChat(createClientChatDto: CreateClientChatDto) {
-    try {
-      const { client_uuid, provider_uuid } = createClientChatDto;
-
-      const accounts = await this.prisma.account.findMany({
-        where: {
-          OR: [
-            { uuid: client_uuid },
-            { uuid: provider_uuid },
-          ],
-        },
-      });
-
-      if (accounts.length !== 2) {
-        throw new BadRequestException('Accounts not found');
-      }
-
-      const participant = await this.prisma.chatParticipant.findFirst({
-        where: {
-          account_uuid: client_uuid,
-          chat: {
-            participants: {
-              some: {
-                account_uuid: provider_uuid,
-              }
-            }
-          }
-        },
-      });
-
-      if (participant) {
-        throw new BadRequestException('Chat already exists');
-      }
-
-      const chat = await this.create({
-        participant_uuids: [client_uuid],
-        type: ChatType.DIRECT,
-      }, provider_uuid);
-
-      return chat;
-    } catch (error) {
-      throw new BadRequestException(error.message);
-    }
-  }
 
   async findAll(query: ChatQueryType, account_uuid: string) {
     try {
@@ -734,42 +690,6 @@ export class ChatsService {
     }
   }
 
-
-  async markMessageAsRead(message_uuid: string, account_uuid: string) {
-    try {
-      const message = await this.prisma.chatMessage.findUnique({
-        where: { uuid: message_uuid },
-        include: {
-          chat: {
-            include: {
-              participants: true,
-            },
-          },
-        },
-      });
-
-      if (!message) {
-        throw new NotFoundException('Message not found');
-      }
-
-      const isParticipant = message.chat.participants.some(
-        (p) => p.account_uuid === account_uuid
-      );
-
-      if (!isParticipant) {
-        throw new ForbiddenException('You are not a participant in this chat');
-      }
-
-      const updatedMessage = await this.prisma.chatMessage.update({
-        where: { uuid: message_uuid },
-        data: { status: ChatMessageStatus.READ },
-      });
-
-      return updatedMessage;
-    } catch (error) {
-      throw new BadRequestException(error.message);
-    }
-  }
 
   async getUnreadCount(account_uuid: string) {
     try {
