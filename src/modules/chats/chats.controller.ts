@@ -27,8 +27,13 @@ export class ChatsController {
 
 
   @Get('client')
-  getClientChat(@Query(new ZodValidationPipe(ClientChatMessageQuerySchema)) query: ClientChatMessageQueryType) {
+  getOrCreateClientChat(@Query(new ZodValidationPipe(ClientChatMessageQuerySchema)) query: ClientChatMessageQueryType) {
     return this.chatsService.getOrCreateClientChat(query);
+  }
+
+  @Get('provider-client')
+  getProviderClientChat(@Query(new ZodValidationPipe(ClientChatMessageQuerySchema)) query: ClientChatMessageQueryType) {
+    return this.chatsService.getProviderClientChat(query);
   }
 
   @Get('unread-count')
@@ -76,14 +81,6 @@ export class ChatsController {
   createLandingPageMessage(@Body() createLandingPageMessageDto: CreateLandingPageMessageDto) {
     return this.chatsService.createLandingPageMessage(createLandingPageMessageDto);
   }
-
-
-  @Get(':chat_uuid/messages')
-  @UseGuards(JwtGuard)
-  findMessages(@Param('chat_uuid') chat_uuid: string, @Query(new ZodValidationPipe(ChatMessageQuerySchema)) query: ChatMessageQueryType, @CurrentUser('account_uuid') account_uuid: string) {
-    return this.chatsService.findMessages(chat_uuid, query, account_uuid);
-  }
-
 
   @Patch(':chat_uuid/participants')
   @UseGuards(JwtGuard)

@@ -125,12 +125,35 @@ export class ChatsService {
         this.prisma.chat.count({ where }),
       ]);
 
+      const chatsWithReadStatus = chats.map((chat) => {
+        const currentParticipant = chat.participants.find(
+          (p) => p.account_uuid === account_uuid
+        );
+
+        const mostRecentMessage = chat.messages[0];
+
+        let read = true;
+
+        if (mostRecentMessage && mostRecentMessage.sender_uuid !== account_uuid) {
+          if (!currentParticipant?.last_read_at) {
+            read = false;
+          } else {
+            read = new Date(mostRecentMessage.created_at) <= new Date(currentParticipant.last_read_at);
+          }
+        }
+
+        return {
+          ...chat,
+          read,
+        };
+      });
+
       const total_pages = Math.ceil(total / limit);
       const has_next = page < total_pages;
       const has_prev = page > 1;
 
       return {
-        data: chats,
+        data: chatsWithReadStatus,
         pagination: {
           total,
           page,
@@ -239,6 +262,34 @@ export class ChatsService {
 
       } else {
         chat = await this.findOne(existingChat.uuid, client_uuid, {});
+      }
+
+      return chat;
+
+    } catch (error) {
+      throw new BadRequestException(error.message);
+    }
+  }
+
+  async getProviderClientChat(query: ClientChatMessageQueryType) {
+
+    try {
+
+      const { provider_uuid, client_uuid } = query;
+
+      const chat = await this.prisma.chat.findFirst({
+        where: {
+          type: ChatType.DIRECT,
+          participants: {
+            every: {
+              account_uuid: { in: [provider_uuid, client_uuid] },
+            }
+          }
+        },
+      });
+
+      if (!chat) {
+        throw new NotFoundException('Chat not found');
       }
 
       return chat;
@@ -512,66 +563,6 @@ export class ChatsService {
     }
   }
 
-  async findMessages(chat_uuid: string, query: ChatMessageQueryType, account_uuid: string) {
-    try {
-      const { page = 1, limit = 50 } = query;
-
-      const chat = await this.prisma.chat.findUnique({
-        where: { uuid: chat_uuid },
-        include: {
-          participants: true,
-        },
-      });
-
-      if (!chat) {
-        throw new NotFoundException('Chat not found');
-      }
-
-      const isParticipant = chat.participants.some(
-        (p) => p.account_uuid === account_uuid
-      );
-
-      if (!isParticipant) {
-        throw new ForbiddenException('You are not a participant in this chat');
-      }
-
-      const [messages, total] = await Promise.all([
-        this.prisma.chatMessage.findMany({
-          where: { chat_uuid },
-          include: {
-            sender: {
-              include: {
-                logo: true,
-              },
-            },
-            documents: true,
-          },
-          orderBy: { created_at: 'desc' },
-          skip: (page - 1) * limit,
-          take: limit,
-        }),
-        this.prisma.chatMessage.count({ where: { chat_uuid } }),
-      ]);
-
-      const total_pages = Math.ceil(total / limit);
-      const has_next = page < total_pages;
-      const has_prev = page > 1;
-
-      return {
-        data: messages,
-        pagination: {
-          total,
-          page,
-          limit,
-          total_pages,
-          has_next,
-          has_prev,
-        },
-      };
-    } catch (error) {
-      throw new BadRequestException(error.message);
-    }
-  }
 
   async updateParticipant(chat_uuid: string, updateParticipantDto: UpdateChatParticipantDto, account_uuid: string) {
     try {
