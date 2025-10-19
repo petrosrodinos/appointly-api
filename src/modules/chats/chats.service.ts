@@ -721,7 +721,6 @@ export class ChatsService {
           messages: {
             where: {
               sender_uuid: { not: account_uuid },
-              status: { not: ChatMessageStatus.READ },
             },
           },
         },
