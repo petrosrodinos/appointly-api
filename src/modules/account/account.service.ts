@@ -58,6 +58,12 @@ export class AccountService {
       return { user: userWithAccounts, access_token: token, expires_in: expires_in };
 
     } catch (error) {
+      if (error.code === 'P2002' && error.meta?.target?.includes('slug')) {
+        throw new ConflictException('This slug is already taken. Please choose a different one');
+      }
+      if (error instanceof ConflictException) {
+        throw error;
+      }
       throw new BadRequestException('Failed to create account');
     }
   }
@@ -220,6 +226,9 @@ export class AccountService {
 
       return account;
     } catch (error) {
+      if (error.code === 'P2002' && error.meta?.target?.includes('slug')) {
+        throw new ConflictException('This slug is already taken. Please choose a different one');
+      }
       if (error instanceof NotFoundException) {
         throw error;
       }
