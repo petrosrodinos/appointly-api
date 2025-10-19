@@ -82,14 +82,15 @@ export class ChatsController {
     return this.chatsService.createLandingPageMessage(createLandingPageMessageDto);
   }
 
-  @Patch(':chat_uuid/participants')
+  @Patch(':chat_uuid/participants/:participant_uuid')
   @UseGuards(JwtGuard)
   updateParticipant(
     @Param('chat_uuid') chat_uuid: string,
+    @Param('participant_uuid') participant_uuid: string,
     @Body() updateParticipantDto: UpdateChatParticipantDto,
     @CurrentUser('account_uuid') account_uuid: string
   ) {
-    return this.chatsService.updateParticipant(chat_uuid, updateParticipantDto, account_uuid);
+    return this.chatsService.updateParticipant(chat_uuid, participant_uuid, updateParticipantDto, account_uuid);
   }
 
   @Post(':chat_uuid/participants/:participant_uuid')

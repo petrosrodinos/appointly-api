@@ -29,6 +29,7 @@ export class ChatsService {
       const participant = await this.prisma.chatParticipant.findFirst({
         where: {
           chat: {
+            type: chatData.type || ChatType.DIRECT,
             participants: {
               every: {
                 account_uuid: { in: participant_uuids },
@@ -564,21 +565,44 @@ export class ChatsService {
   }
 
 
-  async updateParticipant(chat_uuid: string, updateParticipantDto: UpdateChatParticipantDto, account_uuid: string) {
+  async updateParticipant(chat_uuid: string, participant_uuid: string, updateParticipantDto: UpdateChatParticipantDto, account_uuid: string) {
     try {
-      const participant = await this.prisma.chatParticipant.findFirst({
-        where: {
-          chat_uuid,
-          account_uuid,
+
+      const chat = await this.prisma.chat.findUnique({
+        where: { uuid: chat_uuid },
+        include: {
+          participants: true,
         },
       });
 
-      if (!participant) {
+      if (!chat) {
+        throw new NotFoundException('Chat not found');
+      }
+
+      const participantToUpdate = chat.participants.find(
+        (p) => p.account_uuid === participant_uuid
+      );
+
+      if (!participantToUpdate) {
         throw new NotFoundException('Participant not found');
       }
 
+      const currentParticipant = chat.participants.find(
+        (p) => p.account_uuid === account_uuid
+      );
+
+      if (!currentParticipant) {
+        throw new ForbiddenException('You are not a participant in this chat');
+      }
+
+      if (updateParticipantDto.role !== participantToUpdate.role) {
+        if (currentParticipant.role !== ChatParticipantRole.OWNER) {
+          throw new ForbiddenException('You are not allowed to update participant role');
+        }
+      }
+
       const updatedParticipant = await this.prisma.chatParticipant.update({
-        where: { uuid: participant.uuid },
+        where: { uuid: participantToUpdate.uuid },
         data: {
           ...updateParticipantDto,
           last_read_at: updateParticipantDto.last_read_at ? new Date(updateParticipantDto.last_read_at) : undefined,
@@ -600,7 +624,7 @@ export class ChatsService {
         },
       });
 
-      if (!chat) {
+      if (!chat || chat.type === ChatType.DIRECT) {
         throw new NotFoundException('Chat not found');
       }
 
@@ -625,11 +649,7 @@ export class ChatsService {
           chat_uuid,
           account_uuid: participant_uuid,
           role: ChatParticipantRole.MEMBER,
-        },
-        include: {
-          account: true,
-          customer: true,
-        },
+        }
       });
 
       return newParticipant;
@@ -647,7 +667,7 @@ export class ChatsService {
         },
       });
 
-      if (!chat) {
+      if (!chat || chat.type === ChatType.DIRECT) {
         throw new NotFoundException('Chat not found');
       }
 
@@ -667,7 +687,7 @@ export class ChatsService {
         throw new NotFoundException('Participant not found');
       }
 
-      if (participantToRemove.role === ChatParticipantRole.OWNER) {
+      if (participantToRemove.account_uuid === chat.provider_uuid) {
         throw new BadRequestException('Cannot remove chat owner');
       }
 
@@ -675,7 +695,7 @@ export class ChatsService {
         where: { uuid: participantToRemove.uuid },
       });
 
-      return { message: 'Participant removed successfully' };
+      return chat;
     } catch (error) {
       throw new BadRequestException(error.message);
     }
