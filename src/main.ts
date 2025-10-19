@@ -26,7 +26,7 @@ async function bootstrap() {
   });
 
   app.use(
-    '/stripe/webhook',
+    '/stripe/webhooks',
     express.raw({ type: 'application/json' }),
   );
 

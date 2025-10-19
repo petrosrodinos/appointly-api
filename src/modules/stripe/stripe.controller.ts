@@ -92,7 +92,7 @@ export class StripeController {
     }
 
 
-    @Post('webhook')
+    @Post('webhooks')
     async webhook(@Req() req: any, @Headers('stripe-signature') signature: string) {
         const rawBody = req.body as Buffer;
         return this.stripeService.webhook(rawBody, signature);
