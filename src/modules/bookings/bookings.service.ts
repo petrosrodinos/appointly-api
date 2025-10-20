@@ -671,11 +671,22 @@ export class BookingsService {
           updatedBooking.client,
         );
 
-        await this.bookingEmailService.sendClientBookingUpdate(
-          bookingData,
-          updatedBooking.client.email,
-          `Booking Updated - ${updatedBooking.service.name}`
-        );
+        if (updatedBooking.client.email) {
+          await this.bookingEmailService.sendClientBookingUpdate(
+            bookingData,
+            updatedBooking.client.email,
+            `Booking Updated - ${updatedBooking.service.name}`
+          );
+        } else {
+          if (updatedBooking.client.phone) {
+            await this.bookingSmsService.sendClientBookingUpdate(
+              bookingData,
+              updatedBooking.client.phone,
+            );
+          }
+        }
+
+
       }
 
 

@@ -19,14 +19,8 @@ export class BookingSmsService {
     ): Promise<void> {
 
         try {
-
-            const smsPayload: CreateSms = {
-                to: `+30${clientPhone}`,
-                from: bookingData.provider.slug.toUpperCase() || ShortCodeTypes.sentify,
-                body: BookingSmsUtils.buildBookingConfirmationSms(bookingData),
-            };
-
-            return await this.twillioAdapter.sendSms(smsPayload);
+            const body = BookingSmsUtils.buildBookingConfirmationSms(bookingData);
+            return await this.sendClientBookingSms(body, clientPhone, bookingData.provider.slug);
 
         } catch (error) {
             this.logger.error(`Failed to send booking confirmation sms to ${clientPhone}:`, error);
@@ -39,12 +33,10 @@ export class BookingSmsService {
         clientPhone: string,
     ): Promise<void> {
         try {
-            const smsPayload: CreateSms = {
-                to: `+30${clientPhone}`,
-                from: bookingData.provider.slug.toUpperCase() || ShortCodeTypes.sentify,
-                body: BookingSmsUtils.buildBookingCancellationSms(bookingData),
-            };
-            return await this.twillioAdapter.sendSms(smsPayload);
+
+            const body = BookingSmsUtils.buildBookingCancellationSms(bookingData);
+            return await this.sendClientBookingSms(body, clientPhone, bookingData.provider.slug);
+
         } catch (error) {
             this.logger.error(`Failed to send booking cancellation sms to ${clientPhone}:`, error);
             throw error;
@@ -56,12 +48,8 @@ export class BookingSmsService {
         clientPhone: string,
     ): Promise<void> {
         try {
-            const smsPayload: CreateSms = {
-                to: `+30${clientPhone}`,
-                from: bookingData.provider.slug.toUpperCase() || ShortCodeTypes.sentify,
-                body: BookingSmsUtils.buildBookingCompletionSms(bookingData),
-            };
-            return await this.twillioAdapter.sendSms(smsPayload);
+            const body = BookingSmsUtils.buildBookingCompletionSms(bookingData);
+            return await this.sendClientBookingSms(body, clientPhone, bookingData.provider.slug);
         }
         catch (error) {
             this.logger.error(`Failed to send booking completion sms to ${clientPhone}:`, error);
@@ -74,17 +62,31 @@ export class BookingSmsService {
         clientPhone: string,
     ): Promise<void> {
         try {
-            const smsPayload: CreateSms = {
-                to: `+30${clientPhone}`,
-                from: bookingData.provider.slug.toUpperCase() || ShortCodeTypes.sentify,
-                body: BookingSmsUtils.buildBookingUpdateSms(bookingData),
-            };
-            return await this.twillioAdapter.sendSms(smsPayload);
+
+            const body = BookingSmsUtils.buildBookingUpdateSms(bookingData);
+            return await this.sendClientBookingSms(body, clientPhone, bookingData.provider.slug);
         }
         catch (error) {
             this.logger.error(`Failed to send booking update sms to ${clientPhone}:`, error);
             throw error;
         }
+    }
+
+    async sendClientBookingSms(body: string, clientPhone: string, providerSlug: string) {
+
+        try {
+            const smsPayload: CreateSms = {
+                to: `+30${clientPhone}`,
+                from: providerSlug.toUpperCase() || ShortCodeTypes.sentify,
+                body: body,
+            };
+            return await this.twillioAdapter.sendSms(smsPayload);
+        } catch (error) {
+            this.logger.error(`Failed to send booking sms to ${clientPhone}:`, error);
+            throw error;
+        }
+
+
     }
 
 

@@ -4,7 +4,7 @@ export class BookingSmsUtils {
 
     static buildBookingConfirmationSms(bookingData: BookingConfirmationData) {
 
-        const { booking, service, provider, client } = bookingData;
+        const { booking, service, provider, client, booking_url } = bookingData;
 
         const body = `
             Hello ${client.first_name},
@@ -14,6 +14,7 @@ export class BookingSmsUtils {
             - Time: ${booking.start_time} - ${booking.end_time}
             - Price: ${booking.price}
             - Location: ${booking.address},
+        You can view your booking details at ${booking_url}.
         `;
 
         return body;
@@ -21,7 +22,7 @@ export class BookingSmsUtils {
 
     static buildBookingCancellationSms(bookingData: BookingConfirmationData) {
 
-        const { booking, service, provider, client } = bookingData;
+        const { booking, service, provider, client, booking_url } = bookingData;
 
         const body = `
             Hello ${client.first_name},
@@ -31,6 +32,7 @@ export class BookingSmsUtils {
             - Time: ${booking.start_time} - ${booking.end_time}
             - Price: ${booking.price}
             - Location: ${booking.address},
+        You can view your booking details at ${booking_url}.
         `;
 
         return body;
@@ -38,11 +40,12 @@ export class BookingSmsUtils {
 
     static buildBookingCompletionSms(bookingData: BookingConfirmationData) {
 
-        const { service, provider, client } = bookingData;
+        const { service, provider, client, booking_url } = bookingData;
 
         const body = `
             Hello ${client.first_name},
             Your booking at ${provider.title} for ${service.name} has been completed.
+            You can leave a review at ${booking_url}.
         `;
 
         return body;
@@ -50,7 +53,7 @@ export class BookingSmsUtils {
 
     static buildBookingUpdateSms(bookingData: BookingConfirmationData) {
 
-        const { booking, service, provider, client } = bookingData;
+        const { booking, service, provider, client, booking_url } = bookingData;
 
         const body = `
             Hello ${client.first_name},
@@ -60,6 +63,7 @@ export class BookingSmsUtils {
             - Time: ${booking.start_time} - ${booking.end_time}
             - Price: ${booking.price}
             - Location: ${booking.address},
+        You can view your booking details at ${booking_url}.
         `;
 
         return body;
