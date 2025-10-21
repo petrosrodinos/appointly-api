@@ -3,7 +3,6 @@ import { EmailConfig } from '@/shared/config/email';
 import { TemplateService } from '@/integrations/notifications/mail/utils/templates.utils';
 import { CreateEmail, EmailTemplates } from '@/integrations/notifications/mail/interfaces/mail.interfaces';
 import { SendGridAdapter } from '@/integrations/notifications/mail/sendgrid/sendgrid.adapter';
-import { Account } from 'generated/prisma';
 import { ChatMessageData, SendBulkChatMessagesDto } from '../interfaces/chat-message.interface';
 import { ChatMessageUtils } from '../utils/chat-message.utils';
 
@@ -61,7 +60,7 @@ export class ChatMessageEmailService {
         }
     }
 
-    async sendBulkChatMessages(
+    async sendBulkChatEmailMessages(
         { message, provider, recipients, subject }: SendBulkChatMessagesDto
     ): Promise<void> {
         try {

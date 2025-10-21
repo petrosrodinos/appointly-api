@@ -1,12 +1,5 @@
-import { Account } from "generated/prisma";
-import { ChatMessageData } from "../interfaces/chat-message.interface";
+import { BuildChatMessageDataProps, ChatMessageData } from "../interfaces/chat-message.interface";
 
-interface BuildChatMessageDataProps {
-    content: string;
-    provider: Account;
-    recipient: Account;
-    sender?: Account;
-}
 
 export class ChatMessageUtils {
     static buildChatMessageData({ content, provider, recipient, sender }: BuildChatMessageDataProps): ChatMessageData {

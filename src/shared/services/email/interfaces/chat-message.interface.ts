@@ -7,6 +7,13 @@ export interface SendBulkChatMessagesDto {
     subject: string;
 }
 
+export interface BuildChatMessageDataProps {
+    content: string;
+    provider: Account;
+    recipient: Account;
+    sender?: Account;
+}
+
 
 export interface ChatMessageData {
     provider: {

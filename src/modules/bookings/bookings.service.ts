@@ -12,8 +12,8 @@ import { AccountType } from 'generated/prisma';
 import { BookingEmailUtils } from '@/shared/services/email/utils/booking-email.utils';
 import { bookingFeesUtils, bookingOverlapQuery, isPastBooking } from './utils/booking.utils';
 import { StripePaymentsService } from '@/integrations/stripe/services/stripe-payments.service';
-import { BookingSmsService } from '@/integrations/notifications/sms/services/booking-sms.service';
 import { BookingEmailService } from '@/shared/services/email/services/booking-email.service';
+import { BookingSmsService } from '@/shared/services/sms/services/booking-sms.service';
 @Injectable()
 export class BookingsService {
   constructor(

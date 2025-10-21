@@ -1,8 +1,8 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { TwillioAdapter } from '../twillio/twilio.adapter';
-import { CreateSms, ShortCodeTypes } from '../interfaces/sms.interfaces';
-import { BookingSmsUtils } from '../utils/booking-sms.utils';
+import { TwillioAdapter } from '../../../../integrations/notifications/sms/twillio/twilio.adapter';
+import { CreateSms } from '../../../../integrations/notifications/sms/interfaces/sms.interfaces';
 import { BookingConfirmationData } from '@/shared/services/email/interfaces/booking-confirmation.interface';
+import { BookingSmsUtils } from '../utils/booking-sms.utils';
 
 @Injectable()
 export class BookingSmsService {
@@ -77,7 +77,7 @@ export class BookingSmsService {
         try {
             const smsPayload: CreateSms = {
                 to: `+30${clientPhone}`,
-                from: providerSlug.toUpperCase() || ShortCodeTypes.sentify,
+                from: providerSlug.toUpperCase(),
                 body: body,
             };
             return await this.twillioAdapter.sendSms(smsPayload);
