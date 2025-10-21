@@ -5,6 +5,7 @@ import { CreateEmail, EmailTemplates } from '@/integrations/notifications/mail/i
 import { SendGridAdapter } from '@/integrations/notifications/mail/sendgrid/sendgrid.adapter';
 import { ChatMessageData, SendBulkChatMessagesDto } from '../interfaces/chat-message.interface';
 import { ChatMessageUtils } from '../utils/chat-message.utils';
+import { ChatType } from 'generated/prisma';
 
 @Injectable()
 export class ChatMessageEmailService {
@@ -17,11 +18,19 @@ export class ChatMessageEmailService {
 
 
     async sendChatMessage(
+        chat_type: ChatType,
         chatMessageData: ChatMessageData,
         subject: string
     ): Promise<void> {
         try {
-            const html = await this.templateService.renderTemplate(EmailTemplates.CHAT_MESSAGE, chatMessageData);
+
+            let html: string;
+
+            if (chat_type === ChatType.GROUP || chat_type === ChatType.DIRECT) {
+                html = await this.templateService.renderTemplate(EmailTemplates.CHAT_GROUP_MESSAGE, chatMessageData);
+            } else {
+                html = await this.templateService.renderTemplate(EmailTemplates.CHAT_GROUP_MESSAGE, chatMessageData);
+            }
 
             const emailPayload: CreateEmail = {
                 to: chatMessageData.recipient.email,
@@ -40,14 +49,13 @@ export class ChatMessageEmailService {
 
     async sendClientMessageConfirmation(
         chatMessageData: ChatMessageData,
-        subject: string
     ): Promise<void> {
         try {
             const html = await this.templateService.renderTemplate(EmailTemplates.CHAT_CLIENT_MESSAGE_CONFIRMATION, chatMessageData);
 
             const emailPayload: CreateEmail = {
                 to: chatMessageData.recipient.email,
-                subject: subject,
+                subject: 'Message received',
                 from: EmailConfig.email_addresses.confirmation,
                 html: html,
             }
@@ -61,7 +69,7 @@ export class ChatMessageEmailService {
     }
 
     async sendBulkChatEmailMessages(
-        { message, provider, recipients, subject }: SendBulkChatMessagesDto
+        { chat_type, message, provider, recipients, subject }: SendBulkChatMessagesDto
     ): Promise<void> {
         try {
             const chatMessageData = recipients.map((r) => ChatMessageUtils.buildChatMessageData({
@@ -70,7 +78,7 @@ export class ChatMessageEmailService {
                 recipient: r,
             }));
 
-            const promises = chatMessageData.map((data) => this.sendChatMessage(data, subject));
+            const promises = chatMessageData.map((data) => this.sendChatMessage(chat_type, data, subject));
             await Promise.all(promises);
 
             return;

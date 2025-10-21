@@ -1,6 +1,8 @@
 import { Account } from "generated/prisma";
+import { ChatType } from "generated/prisma";
 
 export interface SendBulkChatMessagesDto {
+    chat_type: ChatType;
     message: string;
     provider: Account;
     recipients: Account[];

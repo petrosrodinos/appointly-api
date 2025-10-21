@@ -44,7 +44,8 @@ export const EmailTemplates = {
     CLIENT_BOOKING_CANCELLATION: 'client-booking-cancellation',
     PROVIDER_BOOKING_CREATION: 'provider-booking-creation',
     PROVIDER_BOOKING_CANCELLATION: 'provider-booking-cancellation',
-    CHAT_MESSAGE: 'chat-message',
+    CHAT_GROUP_MESSAGE: 'chat-group-message',
+    CHAT_INTERNAL_MESSAGE: 'chat-internal-message',
     CHAT_CLIENT_MESSAGE_CONFIRMATION: 'chat-client-message-confirmation',
 } as const;
 

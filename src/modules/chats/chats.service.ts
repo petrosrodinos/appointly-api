@@ -451,12 +451,12 @@ export class ChatsService {
 
         if (message.type === ChatMessageType.EMAIL) {
 
-          await this.chatMessageEmailService.sendBulkChatEmailMessages({ message: message.content, provider: providerAccount.account, recipients, subject: messageData?.email_subject || `New message from ${providerAccount.account.title}` });
+          await this.chatMessageEmailService.sendBulkChatEmailMessages({ chat_type: chat.type, message: message.content, provider: providerAccount.account, recipients, subject: messageData?.email_subject || `New message from ${providerAccount.account.title}` });
         }
 
         if (message.type === ChatMessageType.SMS) {
 
-          await this.chatMessageSmsService.sendBulkChatSmsMessages({ message: message.content, provider: providerAccount.account, recipients });
+          await this.chatMessageSmsService.sendBulkChatSmsMessages({ chat_type: chat.type, message: message.content, provider: providerAccount.account, recipients });
 
 
         }
@@ -549,7 +549,12 @@ export class ChatsService {
         }
       );
 
-      await this.chatMessageEmailService.sendClientMessageConfirmation(chatMessageData, 'Message received');
+      if (createLandingPageMessageDto.confirmation_message_provider === 'email') {
+        await this.chatMessageEmailService.sendClientMessageConfirmation(chatMessageData);
+      } else {
+        await this.chatMessageSmsService.sendClientMessageConfirmation(chatMessageData);
+      }
+
 
       return newMessage;
 

@@ -5,6 +5,7 @@ import { CreateSms } from "@/integrations/notifications/sms/interfaces/sms.inter
 import { ChatMessageUtils } from "../../email/utils/chat-message.utils";
 import { SendBulkChatSmsMessagesDto } from "../interfaces/chat-message.interface";
 import { ChatMessageSmsUtils } from "../utils/chat-message-sms.utils";
+import { ChatType } from "generated/prisma";
 
 @Injectable()
 export class ChatMessageSmsService {
@@ -16,11 +17,18 @@ export class ChatMessageSmsService {
     ) { }
 
     async sendChatMessage(
+        chat_type: ChatType,
         chatMessageData: ChatMessageData,
     ): Promise<void> {
         try {
 
-            const body = ChatMessageSmsUtils.buildChatMessageSms(chatMessageData);
+            let body: string;
+
+            if (chat_type === ChatType.GROUP || chat_type === ChatType.DIRECT) {
+                body = ChatMessageSmsUtils.buildGroupChatMessageSms(chatMessageData);
+            } else {
+                body = ChatMessageSmsUtils.buildInternalChatMessageSms(chatMessageData);
+            }
 
             const smsPayload: CreateSms = {
                 to: `+30${chatMessageData.recipient.phone}`,
@@ -37,8 +45,31 @@ export class ChatMessageSmsService {
         }
     }
 
+    async sendClientMessageConfirmation(
+        chatMessageData: ChatMessageData,
+    ): Promise<void> {
+
+        try {
+
+            const body = ChatMessageSmsUtils.buildClientMessageConfirmationSms(chatMessageData);
+
+            const smsPayload: CreateSms = {
+                to: `+30${chatMessageData.recipient.phone}`,
+                from: chatMessageData.provider.slug.toUpperCase(),
+                body: body
+            };
+
+            return await this.smsIntegrationService.sendSms(smsPayload);
+
+        }
+        catch (error) {
+            this.logger.error(`Failed to send client message confirmation:`, error);
+            throw error;
+        }
+    }
+
     async sendBulkChatSmsMessages(
-        { message, provider, recipients }: SendBulkChatSmsMessagesDto,
+        { chat_type, message, provider, recipients }: SendBulkChatSmsMessagesDto,
     ): Promise<void> {
 
         try {
@@ -49,7 +80,7 @@ export class ChatMessageSmsService {
                 recipient: r,
             }));
 
-            const smsPromises = chatMessageData.map((data) => this.sendChatMessage(data));
+            const smsPromises = chatMessageData.map((data) => this.sendChatMessage(chat_type, data));
 
             await Promise.all(smsPromises);
         }
