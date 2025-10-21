@@ -9,11 +9,11 @@ import { Prisma, PaymentType, PaymentStatus, BookingStatus } from 'generated/pri
 import { DateTime } from 'luxon';
 import { AuthRoles } from '../auth/interfaces/auth.interface';
 import { AccountType } from 'generated/prisma';
-import { BookingEmailService } from '@/integrations/notifications/mail/services/booking-email.service';
-import { BookingEmailUtils } from '@/integrations/notifications/mail/utils/booking-email.utils';
+import { BookingEmailUtils } from '@/shared/services/email/utils/booking-email.utils';
 import { bookingFeesUtils, bookingOverlapQuery, isPastBooking } from './utils/booking.utils';
 import { StripePaymentsService } from '@/integrations/stripe/services/stripe-payments.service';
 import { BookingSmsService } from '@/integrations/notifications/sms/services/booking-sms.service';
+import { BookingEmailService } from '@/shared/services/email/services/booking-email.service';
 @Injectable()
 export class BookingsService {
   constructor(

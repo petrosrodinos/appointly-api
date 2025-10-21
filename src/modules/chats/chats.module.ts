@@ -4,10 +4,10 @@ import { ChatsController } from './chats.controller';
 import { PrismaModule } from '../../core/databases/prisma/prisma.module';
 import { DocumentsModule } from '../documents/documents.module';
 import { SmsIntegrationModule } from '@/integrations/notifications/sms/sms.module';
-import { MailIntegrationModule } from '@/integrations/notifications/mail/mail.module';
+import { EmailServiceModule } from '@/shared/services/email/email-service.module';
 
 @Module({
-  imports: [PrismaModule, DocumentsModule, SmsIntegrationModule, MailIntegrationModule],
+  imports: [PrismaModule, DocumentsModule, SmsIntegrationModule, EmailServiceModule],
   controllers: [ChatsController],
   providers: [ChatsService],
   exports: [ChatsService],

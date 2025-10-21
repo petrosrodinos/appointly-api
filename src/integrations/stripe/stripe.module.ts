@@ -6,10 +6,10 @@ import { StripeConfig } from './stripe.config';
 import { StripePaymentsService } from './services/stripe-payments.service';
 import { StripePaymentsWebhooksService } from './services/stripe-payments-webhooks.service';
 import { PrismaModule } from '@/core/databases/prisma/prisma.module';
-import { MailIntegrationModule } from '../notifications/mail/mail.module';
+import { EmailServiceModule } from '@/shared/services/email/email-service.module';
 
 @Module({
-    imports: [ConfigModule, PrismaModule, MailIntegrationModule],
+    imports: [ConfigModule, PrismaModule, EmailServiceModule],
     providers: [StripeConfig, StripeAccountsService, StripeProductsService, StripePaymentsService, StripePaymentsWebhooksService],
     exports: [StripeConfig, StripeAccountsService, StripeProductsService, StripePaymentsService, StripePaymentsWebhooksService],
 })

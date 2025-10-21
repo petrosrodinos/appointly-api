@@ -1,3 +1,13 @@
+import { Account } from "generated/prisma";
+
+export interface SendBulkChatMessagesDto {
+    message: string;
+    provider: Account;
+    recipients: Account[];
+    subject: string;
+}
+
+
 export interface ChatMessageData {
     provider: {
         title?: string;

@@ -6,8 +6,8 @@ import { PrismaService } from '@/core/databases/prisma/prisma.service';
 import { PaymentIntentWithCharges } from '../interfaces/stripe-webhooks.interface';
 import { BookingStatus, PaymentStatus } from 'generated/prisma';
 import { StripePaymentsService } from './stripe-payments.service';
-import { BookingEmailUtils } from '@/integrations/notifications/mail/utils/booking-email.utils';
-import { BookingEmailService } from '@/integrations/notifications/mail/services/booking-email.service';
+import { BookingEmailUtils } from '@/shared/services/email/utils/booking-email.utils';
+import { BookingEmailService } from '@/shared/services/email/services/booking-email.service';
 
 
 @Injectable()

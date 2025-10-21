@@ -6,8 +6,8 @@ import { ChatQueryType, ChatMessageQueryType, ClientChatMessageQueryType } from 
 import { ChatType, ChatParticipantRole, ChatMessageType, ChatMessageStatus, DocumentType, AccountType } from 'generated/prisma';
 import { DocumentsService } from '../documents/documents.service';
 import { SmsIntegrationService } from '@/integrations/notifications/sms/services/sms.service';
-import { ChatMessageService } from '@/integrations/notifications/mail/services/chat-message.service';
-import { ChatMessageUtils } from '@/integrations/notifications/mail/utils/chat-message.utils';
+import { ChatMessageEmailService } from '@/shared/services/email/services/chat-message-email.service';
+import { ChatMessageUtils } from '@/shared/services/email/utils/chat-message.utils';
 
 @Injectable()
 export class ChatsService {
@@ -15,7 +15,7 @@ export class ChatsService {
     private readonly prisma: PrismaService,
     private readonly documentsService: DocumentsService,
     private readonly smsService: SmsIntegrationService,
-    private readonly chatMessageService: ChatMessageService,
+    private readonly chatMessageEmailService: ChatMessageEmailService,
   ) { }
 
   async create(createChatDto: CreateChatDto, account_uuid: string) {
@@ -450,21 +450,29 @@ export class ChatsService {
 
         if (message.type === ChatMessageType.EMAIL) {
 
-          await this.chatMessageService.sendBulkChatMessages(message.content, providerAccount.account, recipients, messageData?.email_subject || `New message from ${providerAccount.account.title}`);
-
+          await this.chatMessageEmailService.sendBulkChatMessages({ message: message.content, provider: providerAccount.account, recipients, subject: messageData?.email_subject || `New message from ${providerAccount.account.title}` });
         }
 
         if (message.type === ChatMessageType.SMS) {
 
-          const recipientsPhones = recipients.filter((account) => account.phone !== null).map((account) => account.phone);
+          const recipientsTexts = recipients.filter((account) => account.phone !== null).map((account) => {
+            return `+30${account.phone}`;
+          })
 
-          const sms = recipientsPhones.map((phone) => ({
-            from: providerAccount.account.slug.toUpperCase(),
-            to: `+30${phone}`,
-            body: message.content,
-          }));
+          const body = `
+          ${providerAccount.account.title} has sent you a new message:
+          ${message.content}
+          Use this link to continue the conversation:
+          ${process.env.NEXT_PUBLIC_APP_URL}/chat/${providerAccount.uuid}/${account_uuid}
+          `
 
-          await this.smsService.sendBulkSms(sms);
+          // const sms = recipientsAccounts.map((account) => ({
+          //   from: providerAccount.account.slug.toUpperCase(),
+          //   to: `+30${account.phone}`,
+          //   body: body,
+          // }));
+
+          // await this.smsService.sendBulkSms(sms);
         }
       }
 
@@ -555,7 +563,7 @@ export class ChatsService {
         }
       );
 
-      await this.chatMessageService.sendClientMessageConfirmation(chatMessageData, 'Message received');
+      await this.chatMessageEmailService.sendClientMessageConfirmation(chatMessageData, 'Message received');
 
       return newMessage;
 

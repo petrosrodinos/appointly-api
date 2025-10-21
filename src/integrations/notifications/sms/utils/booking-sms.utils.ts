@@ -1,4 +1,4 @@
-import { BookingConfirmationData } from "../../mail/interfaces/booking-confirmation.interface";
+import { BookingConfirmationData } from '@/shared/services/email/interfaces/booking-confirmation.interface';
 
 export class BookingSmsUtils {
 

@@ -1,15 +1,15 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { EmailConfig } from '@/shared/config/email';
-import { TemplateService } from '../utils/templates.utils';
-import { CreateEmail, EmailTemplates } from '../interfaces/mail.interfaces';
-import { SendGridAdapter } from '../sendgrid/sendgrid.adapter';
-import { ChatMessageData } from '../interfaces/chat-message.interface';
+import { TemplateService } from '@/integrations/notifications/mail/utils/templates.utils';
+import { CreateEmail, EmailTemplates } from '@/integrations/notifications/mail/interfaces/mail.interfaces';
+import { SendGridAdapter } from '@/integrations/notifications/mail/sendgrid/sendgrid.adapter';
 import { Account } from 'generated/prisma';
+import { ChatMessageData, SendBulkChatMessagesDto } from '../interfaces/chat-message.interface';
 import { ChatMessageUtils } from '../utils/chat-message.utils';
 
 @Injectable()
-export class ChatMessageService {
-    private readonly logger = new Logger(ChatMessageService.name);
+export class ChatMessageEmailService {
+    private readonly logger = new Logger(ChatMessageEmailService.name);
 
     constructor(
         private templateService: TemplateService,
@@ -62,10 +62,7 @@ export class ChatMessageService {
     }
 
     async sendBulkChatMessages(
-        message: string,
-        provider: Account,
-        recipients: Account[],
-        subject: string
+        { message, provider, recipients, subject }: SendBulkChatMessagesDto
     ): Promise<void> {
         try {
             const chatMessageData = recipients.map((r) => ChatMessageUtils.buildChatMessageData({

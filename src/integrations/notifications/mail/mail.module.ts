@@ -4,8 +4,6 @@ import { SendGridAdapter } from './sendgrid/sendgrid.adapter';
 import { MailIntegrationService } from './services/mail.service';
 import { SendgridConfig } from './sendgrid/sendgrid.config';
 import { TemplateService } from './utils/templates.utils';
-import { BookingEmailService } from './services/booking-email.service';
-import { ChatMessageService } from './services/chat-message.service';
 
 @Module({
     imports: [ConfigModule],
@@ -14,10 +12,8 @@ import { ChatMessageService } from './services/chat-message.service';
         SendGridAdapter,
         SendgridConfig,
         TemplateService,
-        BookingEmailService,
-        ChatMessageService,
         Logger
     ],
-    exports: [MailIntegrationService, SendGridAdapter, BookingEmailService, ChatMessageService],
+    exports: [MailIntegrationService, SendGridAdapter],
 })
 export class MailIntegrationModule { }

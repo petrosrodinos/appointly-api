@@ -1,8 +1,8 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { TwillioAdapter } from '../twillio/twilio.adapter';
-import { BookingConfirmationData } from '../../mail/interfaces/booking-confirmation.interface';
 import { CreateSms, ShortCodeTypes } from '../interfaces/sms.interfaces';
 import { BookingSmsUtils } from '../utils/booking-sms.utils';
+import { BookingConfirmationData } from '@/shared/services/email/interfaces/booking-confirmation.interface';
 
 @Injectable()
 export class BookingSmsService {
