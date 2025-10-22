@@ -25,6 +25,7 @@ import { AnalyticsEventsModule } from './modules/analytics-events/analytics-even
 import { AccountThemesModule } from './modules/account-themes/account-themes.module';
 import { RatingsModule } from './modules/ratings/ratings.module';
 import { ChatsModule } from './modules/chats/chats.module';
+import { CampaignsModule } from './modules/campaigns/campaigns.module';
 
 @Module({
   imports: [
@@ -52,7 +53,8 @@ import { ChatsModule } from './modules/chats/chats.module';
     AnalyticsEventsModule,
     AccountThemesModule,
     RatingsModule,
-    ChatsModule
+    ChatsModule,
+    CampaignsModule
   ],
   controllers: [AppController],
   providers: [AppService],

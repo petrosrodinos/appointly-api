@@ -1,0 +1,26 @@
+import { Campaign } from 'generated/prisma';
+
+export interface PaginatedCampaignsResponse {
+    data: Campaign[];
+    pagination: {
+        total: number;
+        page: number;
+        limit: number;
+        total_pages: number;
+        has_next: boolean;
+        has_prev: boolean;
+    };
+}
+
+export interface CampaignAnalyticsResponse {
+    total_campaigns: number;
+    active_campaigns: number;
+    total_sent: number;
+    total_delivered: number;
+    total_opened: number;
+    total_clicked: number;
+    delivery_rate: number;
+    open_rate: number;
+    click_rate: number;
+}
+

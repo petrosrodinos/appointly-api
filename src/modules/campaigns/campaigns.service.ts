@@ -1,0 +1,260 @@
+import { Injectable, BadRequestException, NotFoundException } from '@nestjs/common';
+import { PrismaService } from '@/core/databases/prisma/prisma.service';
+import { CreateCampaignDto } from './dto/create-campaign.dto';
+import { UpdateCampaignDto } from './dto/update-campaign.dto';
+import { CampaignQueryType } from './dto/campaign-query.dto';
+import { PaginatedCampaignsResponse, CampaignAnalyticsResponse } from './interfaces/campaign.interface';
+import { Campaign } from 'generated/prisma';
+
+@Injectable()
+export class CampaignsService {
+  constructor(private readonly prisma: PrismaService) { }
+
+  async create(account_uuid: string, createCampaignDto: CreateCampaignDto): Promise<Campaign> {
+    try {
+      if (createCampaignDto.service_uuid) {
+        const service = await this.prisma.service.findUnique({
+          where: { uuid: createCampaignDto.service_uuid, account_uuid },
+        });
+
+        if (!service) {
+          throw new NotFoundException('Service not found');
+        }
+      }
+
+      const campaign = await this.prisma.campaign.create({
+        data: {
+          account_uuid,
+          name: createCampaignDto.name,
+          description: createCampaignDto.description,
+          service_uuid: createCampaignDto.service_uuid,
+          type: createCampaignDto.type,
+          channel: createCampaignDto.channel,
+          status: createCampaignDto.status,
+          segment_type: createCampaignDto.segment_type,
+          filters: createCampaignDto.filters,
+          subject: createCampaignDto.subject,
+          message: createCampaignDto.message,
+          html_content: createCampaignDto.html_content,
+          send_at: createCampaignDto.send_at ? new Date(createCampaignDto.send_at) : new Date(),
+          recurring: createCampaignDto.recurring,
+          recurring_rule: createCampaignDto.recurring_rule,
+          metadata: createCampaignDto.metadata,
+        }
+      });
+
+      return campaign;
+    } catch (error) {
+      throw new BadRequestException(error.message);
+    }
+  }
+
+  async findAll(account_uuid: string, query: CampaignQueryType): Promise<PaginatedCampaignsResponse> {
+    try {
+      const where: any = { account_uuid };
+
+      if (query.status) {
+        where.status = query.status;
+      }
+
+      if (query.type) {
+        where.type = query.type;
+      }
+
+      if (query.channel) {
+        where.channel = query.channel;
+      }
+
+      if (query.segment_type) {
+        where.segment_type = query.segment_type;
+      }
+
+      if (query.service_uuid) {
+        where.service_uuid = query.service_uuid;
+      }
+
+      if (query.recurring !== undefined) {
+        where.recurring = query.recurring;
+      }
+
+      if (query.search) {
+        where.OR = [
+          { name: { contains: query.search, mode: 'insensitive' } },
+          { description: { contains: query.search, mode: 'insensitive' } },
+        ];
+      }
+
+      const orderBy = query.order_direction === 'asc' ? 'asc' : 'desc';
+      const orderByField = query.order_by ? query.order_by : 'created_at';
+
+      const page = query.page || 1;
+      const limit = query.limit || 10;
+      const skip = (page - 1) * limit;
+
+      const [campaigns, total] = await Promise.all([
+        this.prisma.campaign.findMany({
+          where,
+          orderBy: { [orderByField]: orderBy },
+          skip,
+          take: limit,
+          include: {
+            service: true,
+          },
+        }),
+        this.prisma.campaign.count({ where }),
+      ]);
+
+      const total_pages = Math.ceil(total / limit);
+      const has_next = page < total_pages;
+      const has_prev = page > 1;
+
+      return {
+        data: campaigns,
+        pagination: {
+          total,
+          page,
+          limit,
+          total_pages,
+          has_next,
+          has_prev,
+        },
+      };
+    } catch (error) {
+      throw new BadRequestException(error.message);
+    }
+  }
+
+  async findOne(uuid: string, account_uuid: string): Promise<Campaign> {
+    try {
+      const campaign = await this.prisma.campaign.findUnique({
+        where: { uuid, account_uuid },
+        include: {
+          service: true,
+        },
+      });
+
+      if (!campaign) {
+        throw new NotFoundException('Campaign not found');
+      }
+
+      return campaign;
+    } catch (error) {
+      throw new BadRequestException(error.message);
+    }
+  }
+
+  async update(uuid: string, account_uuid: string, updateCampaignDto: UpdateCampaignDto): Promise<Campaign> {
+    try {
+      const existingCampaign = await this.prisma.campaign.findUnique({
+        where: { uuid, account_uuid },
+      });
+
+      if (!existingCampaign) {
+        throw new NotFoundException('Campaign not found');
+      }
+
+      if (updateCampaignDto.service_uuid) {
+        const service = await this.prisma.service.findUnique({
+          where: { uuid: updateCampaignDto.service_uuid, account_uuid },
+        });
+
+        if (!service) {
+          throw new NotFoundException('Service not found');
+        }
+      }
+
+      const updateData: any = { ...updateCampaignDto };
+
+      if (updateCampaignDto.send_at) {
+        updateData.send_at = new Date(updateCampaignDto.send_at);
+      }
+
+      const updatedCampaign = await this.prisma.campaign.update({
+        where: { uuid, account_uuid },
+        data: updateData
+      });
+
+      return updatedCampaign;
+    } catch (error) {
+      throw new BadRequestException(error.message);
+    }
+  }
+
+  async remove(uuid: string, account_uuid: string): Promise<void> {
+    try {
+      const campaign = await this.prisma.campaign.findUnique({
+        where: { uuid, account_uuid },
+      });
+
+      if (!campaign) {
+        throw new NotFoundException('Campaign not found');
+      }
+
+      await this.prisma.campaign.delete({
+        where: { uuid },
+      });
+    } catch (error) {
+      throw new BadRequestException(error.message);
+    }
+  }
+
+  async getAnalytics(account_uuid: string): Promise<CampaignAnalyticsResponse> {
+    try {
+      const campaigns = await this.prisma.campaign.findMany({
+        where: { account_uuid },
+      });
+
+      const total_campaigns = campaigns.length;
+      const active_campaigns = campaigns.filter(c => c.status === 'ACTIVE' || c.status === 'SCHEDULED').length;
+      const total_sent = campaigns.reduce((sum, c) => sum + c.sent_count, 0);
+      const total_delivered = campaigns.reduce((sum, c) => sum + c.delivered_count, 0);
+      const total_opened = campaigns.reduce((sum, c) => sum + c.opened_count, 0);
+      const total_clicked = campaigns.reduce((sum, c) => sum + c.clicked_count, 0);
+
+      const delivery_rate = total_sent > 0 ? (total_delivered / total_sent) * 100 : 0;
+      const open_rate = total_delivered > 0 ? (total_opened / total_delivered) * 100 : 0;
+      const click_rate = total_opened > 0 ? (total_clicked / total_opened) * 100 : 0;
+
+      return {
+        total_campaigns,
+        active_campaigns,
+        total_sent,
+        total_delivered,
+        total_opened,
+        total_clicked,
+        delivery_rate: Math.round(delivery_rate * 100) / 100,
+        open_rate: Math.round(open_rate * 100) / 100,
+        click_rate: Math.round(click_rate * 100) / 100,
+      };
+    } catch (error) {
+      throw new BadRequestException(error.message);
+    }
+  }
+
+  async updateAnalytics(uuid: string, account_uuid: string, analytics: {
+    sent_count?: number;
+    delivered_count?: number;
+    opened_count?: number;
+    clicked_count?: number;
+    failed_count?: number;
+  }): Promise<Campaign> {
+    try {
+      const campaign = await this.prisma.campaign.findUnique({
+        where: { uuid, account_uuid },
+      });
+
+      if (!campaign) {
+        throw new NotFoundException('Campaign not found');
+      }
+
+      const updatedCampaign = await this.prisma.campaign.update({
+        where: { uuid },
+        data: analytics,
+      });
+
+      return updatedCampaign;
+    } catch (error) {
+      throw new BadRequestException(error.message);
+    }
+  }
+}

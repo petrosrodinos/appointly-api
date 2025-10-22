@@ -78,7 +78,7 @@ model Account {
   chats              Chat[]
   participants       ChatParticipant[]
   chat_messages      ChatMessage[]
-
+  campaigns          Campaign[]
   @@unique([user_uuid, account_type], name: "unique_account")
   @@index([uuid])
   @@index([user_uuid])
@@ -148,6 +148,7 @@ model Service {
   openning_hours    OpeningHour[]
   ratings           Rating[]
   account           Account          @relation(fields: [account_uuid], references: [uuid], onDelete: Cascade)
+  campaigns         Campaign[]
 
   @@index([uuid])
   @@index([account_uuid])
@@ -353,6 +354,42 @@ model ChatMessage {
   @@map("chat_messages")
 }
 
+model Campaign {
+ id               Int              @id @default(autoincrement())
+  uuid             String           @unique @default(uuid())
+  account_uuid     String
+  service_uuid     String?
+  name             String
+  description      String?
+  type             CampaignType     @default(CUSTOM)
+  channel          CampaignChannel  @default(EMAIL)
+  status           CampaignStatus   @default(DRAFT)
+  segment_type     SegmentType      @default(CUSTOM)
+  filters          Json?           
+  subject          String?
+  message          String?
+  html_content     String?
+  send_at          DateTime?        @default(now())
+  recurring        Boolean          @default(false)
+  recurring_rule   String?
+  sent_count       Int              @default(0)
+  delivered_count  Int              @default(0)
+  opened_count     Int              @default(0)
+  clicked_count    Int              @default(0)
+  failed_count     Int              @default(0)
+
+  metadata         Json?
+  created_at       DateTime         @default(now())
+  updated_at       DateTime         @updatedAt
+  account       Account  @relation(fields: [account_uuid], references: [uuid], onDelete: Cascade)
+  service       Service? @relation(fields: [service_uuid], references: [uuid], onDelete: Cascade)
+  analytics_events AnalyticsEvent[]
+
+  @@index([uuid])
+  @@index([account_uuid])
+  @@map("campaigns")
+}
+
 model AccountTheme {
   id           Int   @id @default(autoincrement())
   uuid         String   @unique @default(uuid())
@@ -381,6 +418,7 @@ model AnalyticsEvent {
   provider_uuid String
   service_uuid  String?
   booking_uuid  String?
+  campaign_uuid String?
   type          AnalyticsEventType
   metadata      Json?
   created_at    DateTime           @default(now())
@@ -388,7 +426,7 @@ model AnalyticsEvent {
   booking       Booking?           @relation(fields: [booking_uuid], references: [uuid], onDelete: Cascade)
   provider      Account            @relation(fields: [provider_uuid], references: [uuid], onDelete: Cascade)
   service       Service?           @relation(fields: [service_uuid], references: [uuid], onDelete: Cascade)
-
+  campaign      Campaign?          @relation(fields: [campaign_uuid], references: [uuid], onDelete: Cascade)
   @@index([uuid])
   @@index([provider_uuid])
   @@index([service_uuid])
@@ -549,4 +587,45 @@ enum ChatMessageStatus {
   DELIVERED
   FAILED
   DELETED
+}
+
+enum CampaignType {
+  CUSTOM
+  OFFER
+  HOLIDAY
+  BIRTHDAY
+  ANNIVERSARY
+  REENGAGEMENT
+  FEEDBACK_REQUEST
+  SYSTEM_ANNOUNCEMENT
+}
+
+enum CampaignChannel {
+  EMAIL
+  SMS
+  PUSH_NOTIFICATION
+  IN_APP_NOTIFICATION
+}
+
+enum CampaignStatus {
+  DRAFT
+  SCHEDULED
+  SENDING
+  ACTIVE
+  COMPLETED
+  CANCELLED
+  FAILED
+}
+
+enum SegmentType {
+  CUSTOM
+  FREQUENT_CUSTOMERS
+  HIGH_RATING
+  LOW_RATING
+  RECENT_CUSTOMERS
+  INACTIVE_CUSTOMERS
+  TOP_SPENDERS
+  NEW_CUSTOMERS
+  VIP_CUSTOMERS
+  CHURN_RISK
 }
