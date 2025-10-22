@@ -4,7 +4,7 @@ import { CreateCampaignDto } from './dto/create-campaign.dto';
 import { UpdateCampaignDto } from './dto/update-campaign.dto';
 import { CampaignQueryType } from './dto/campaign-query.dto';
 import { PaginatedCampaignsResponse, CampaignAnalyticsResponse } from './interfaces/campaign.interface';
-import { Campaign } from 'generated/prisma';
+import { Campaign, CampaignStatus } from 'generated/prisma';
 
 @Injectable()
 export class CampaignsService {
@@ -193,6 +193,36 @@ export class CampaignsService {
       await this.prisma.campaign.delete({
         where: { uuid },
       });
+    } catch (error) {
+      throw new BadRequestException(error.message);
+    }
+  }
+
+  async duplicate(uuid: string, account_uuid: string): Promise<Campaign> {
+    try {
+      const campaign = await this.prisma.campaign.findUnique({
+        where: { uuid, account_uuid },
+      });
+
+      if (!campaign) {
+        throw new NotFoundException('Campaign not found');
+      }
+
+      delete campaign.uuid;
+      delete campaign.id;
+
+      const duplicatedCampaign = await this.prisma.campaign.create({
+        data: {
+          ...campaign,
+          name: `${campaign.name} (Copy)`,
+          description: `${campaign.description} (Copy)`,
+          status: CampaignStatus.DRAFT,
+          metadata: {},
+        },
+      });
+
+      return duplicatedCampaign;
+
     } catch (error) {
       throw new BadRequestException(error.message);
     }

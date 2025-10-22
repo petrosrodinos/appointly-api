@@ -2,7 +2,6 @@ import { Controller, Get, Post, Body, Patch, Param, Delete, Query, UseGuards } f
 import { CampaignsService } from './campaigns.service';
 import { CreateCampaignDto } from './dto/create-campaign.dto';
 import { UpdateCampaignDto } from './dto/update-campaign.dto';
-import { UpdateCampaignMetricsDto } from './dto/update-campaign-metrics.dto';
 import { CampaignQuerySchema, CampaignQueryType } from './dto/campaign-query.dto';
 import { CurrentUser } from '@/shared/decorators/current-user.decorator';
 import { ZodValidationPipe } from '@/shared/pipes/zod.validation.pipe';
@@ -48,4 +47,11 @@ export class CampaignsController {
   remove(@Param('uuid') uuid: string, @CurrentUser('account_uuid') account_uuid: string) {
     return this.campaignsService.remove(uuid, account_uuid);
   }
+
+  @Post(':uuid/duplicate')
+  @UseGuards(JwtGuard)
+  duplicate(@Param('uuid') uuid: string, @CurrentUser('account_uuid') account_uuid: string) {
+    return this.campaignsService.duplicate(uuid, account_uuid);
+  }
+
 }
