@@ -7,7 +7,6 @@ import { Customer, CustomerAnalytics, CustomerListResponse } from './interfaces/
 import { DateTime } from 'luxon';
 import { BookingStatuses } from '../bookings/interfaces/booking.interface';
 import { AccountType } from 'generated/prisma';
-import { CustomerSegmentQueryType } from './dto/customer-segment-query.schema';
 
 @Injectable()
 export class CustomersService {
@@ -438,26 +437,6 @@ export class CustomersService {
     }
   }
 
-
-  async getCustomersBySegment(account_uuid: string, query: CustomerSegmentQueryType): Promise<Customer[]> {
-    try {
-      const { channel, segment_type } = query;
-
-      const customers = await this.prisma.customer.findMany({
-        where: {
-          provider_uuid: account_uuid,
-        },
-        include: {
-          client: true,
-        },
-      });
-
-      return customers;
-
-    } catch (error) {
-      throw new BadRequestException(error.message);
-    }
-  }
 
   async getAllCustomers(): Promise<Customer[]> {
     try {

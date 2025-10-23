@@ -292,4 +292,39 @@ export class RatingsService {
       throw new BadRequestException(error.message);
     }
   }
+
+  async getProviderAverageRatingsByCustomers(provider_uuid: string): Promise<Record<string, number>> {
+    try {
+      const ratings = await this.prisma.rating.findMany({
+        where: { provider_uuid },
+        select: {
+          client_uuid: true,
+          total: true,
+        },
+      });
+
+
+      const customerRatings = new Map<string, number[]>();
+
+      ratings.forEach(rating => {
+        if (!customerRatings.has(rating.client_uuid)) {
+          customerRatings.set(rating.client_uuid, []);
+        }
+        customerRatings.get(rating.client_uuid)!.push(rating.total);
+      });
+
+      console.log('customerRatings', customerRatings);
+
+      const customerAverages: Record<string, number> = {};
+
+      customerRatings.forEach((ratings, client_uuid) => {
+        const average = ratings.reduce((sum, rating) => sum + rating, 0) / ratings.length;
+        customerAverages[client_uuid] = Math.round(average * 10) / 10;
+      });
+
+      return customerAverages;
+    } catch (error) {
+      throw new BadRequestException(error.message);
+    }
+  }
 }

@@ -24,3 +24,11 @@ export interface CampaignAnalyticsResponse {
     click_rate: number;
 }
 
+
+export interface CustomerSegment {
+    count: number;
+    percentage: number;
+    total_customers: number;
+    cost: number;
+}
+

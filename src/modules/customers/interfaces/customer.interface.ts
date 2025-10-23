@@ -1,4 +1,4 @@
-import { Account, Booking } from "generated/prisma";
+import { Account, Booking, CampaignChannel } from "generated/prisma";
 
 export interface Customer {
     id: number;

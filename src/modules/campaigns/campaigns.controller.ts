@@ -6,6 +6,7 @@ import { CampaignQuerySchema, CampaignQueryType } from './dto/campaign-query.dto
 import { CurrentUser } from '@/shared/decorators/current-user.decorator';
 import { ZodValidationPipe } from '@/shared/pipes/zod.validation.pipe';
 import { JwtGuard } from '@/shared/guards/jwt.guard';
+import { CustomerSegmentQuerySchema, CustomerSegmentQueryType } from './dto/customer-segment-query.schema';
 
 @Controller('campaigns')
 export class CampaignsController {
@@ -27,6 +28,16 @@ export class CampaignsController {
   @UseGuards(JwtGuard)
   getAnalytics(@CurrentUser('account_uuid') account_uuid: string) {
     return this.campaignsService.getAnalytics(account_uuid);
+  }
+
+  @Get('segment')
+  @UseGuards(JwtGuard)
+  getCustomersBySegment(@CurrentUser('account_uuid') account_uuid: string, @Query(new ZodValidationPipe(CustomerSegmentQuerySchema)) query: CustomerSegmentQueryType) {
+    try {
+      return this.campaignsService.getCustomersBySegment(account_uuid, query);
+    } catch (error) {
+      throw error;
+    }
   }
 
   @Get(':uuid')
@@ -53,5 +64,7 @@ export class CampaignsController {
   duplicate(@Param('uuid') uuid: string, @CurrentUser('account_uuid') account_uuid: string) {
     return this.campaignsService.duplicate(uuid, account_uuid);
   }
+
+
 
 }

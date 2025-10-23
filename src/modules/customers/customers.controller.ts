@@ -6,7 +6,6 @@ import { JwtGuard } from '@/shared/guards/jwt.guard';
 import { CurrentUser } from '@/shared/decorators/current-user.decorator';
 import { ZodValidationPipe } from '@/shared/pipes/zod.validation.pipe';
 import { CustomerQuerySchema, CustomerQueryType } from './dto/customer-query.schema';
-import { CustomerSegmentQuerySchema, CustomerSegmentQueryType } from './dto/customer-segment-query.schema';
 
 @Controller('customers')
 export class CustomersController {
@@ -84,18 +83,6 @@ export class CustomersController {
       throw error;
     }
   }
-
-
-  @Get('segment')
-  @UseGuards(JwtGuard)
-  getCustomersBySegment(@CurrentUser('account_uuid') account_uuid: string, @Query(new ZodValidationPipe(CustomerSegmentQuerySchema)) query: CustomerSegmentQueryType) {
-    try {
-      return this.customersService.getCustomersBySegment(account_uuid, query);
-    } catch (error) {
-      throw error;
-    }
-  }
-
 
 }
 

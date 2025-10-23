@@ -3,12 +3,19 @@ import { PrismaService } from '@/core/databases/prisma/prisma.service';
 import { CreateCampaignDto } from './dto/create-campaign.dto';
 import { UpdateCampaignDto } from './dto/update-campaign.dto';
 import { CampaignQueryType } from './dto/campaign-query.dto';
-import { PaginatedCampaignsResponse, CampaignAnalyticsResponse } from './interfaces/campaign.interface';
-import { Campaign, CampaignStatus } from 'generated/prisma';
+import { PaginatedCampaignsResponse, CampaignAnalyticsResponse, CustomerSegment } from './interfaces/campaign.interface';
+import { Campaign, CampaignStatus, SegmentType, CustomerTag, CampaignChannel } from 'generated/prisma';
+import { CAMPAIGN_CHANNEL_COSTS } from '@/shared/config/campaign-channels';
+import { DateTime } from 'luxon';
+import { CustomerSegmentQueryType } from './dto/customer-segment-query.schema';
+import { RatingsService } from '../ratings/ratings.service';
 
 @Injectable()
 export class CampaignsService {
-  constructor(private readonly prisma: PrismaService) { }
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly ratingsService: RatingsService
+  ) { }
 
   async create(account_uuid: string, createCampaignDto: CreateCampaignDto): Promise<Campaign> {
     try {
@@ -222,6 +229,217 @@ export class CampaignsService {
       });
 
       return duplicatedCampaign;
+
+    } catch (error) {
+      throw new BadRequestException(error.message);
+    }
+  }
+
+
+  async getCustomersBySegment(account_uuid: string, query: CustomerSegmentQueryType): Promise<CustomerSegment> {
+    try {
+      const { message_channel, segment_type } = query;
+
+      const getBaseWhereClause = () => {
+        const baseWhere: any = {
+          provider_uuid: account_uuid,
+        };
+
+        if (message_channel === CampaignChannel.EMAIL) {
+          baseWhere.client = {
+            email: {
+              not: null,
+            },
+          };
+        } else if (message_channel === CampaignChannel.SMS || message_channel === CampaignChannel.WHATSAPP) {
+          baseWhere.client = {
+            phone: {
+              not: null,
+            },
+          };
+        }
+
+        return baseWhere;
+      };
+
+      const baseWhere = getBaseWhereClause();
+
+      const total_customers = await this.prisma.customer.count({
+        where: baseWhere,
+      });
+
+      let segmentCustomers = [];
+      let segmentCount = 0;
+
+      switch (segment_type) {
+        case SegmentType.NEW_CUSTOMERS:
+          const one_month_ago = DateTime.now().minus({ months: 1 }).toJSDate();
+          segmentCustomers = await this.prisma.customer.findMany({
+            where: {
+              ...baseWhere,
+              created_at: { gte: one_month_ago },
+            },
+          });
+          segmentCount = segmentCustomers.length;
+          break;
+
+        case SegmentType.FREQUENT_CUSTOMERS:
+          const repeatCustomers = await this.prisma.customer.findMany({
+            where: {
+              ...baseWhere,
+              client: {
+                ...baseWhere.client,
+                client_bookings: {
+                  some: {},
+                },
+              },
+            },
+            include: {
+              client: {
+                include: {
+                  _count: {
+                    select: {
+                      client_bookings: true,
+                    },
+                  },
+                },
+              },
+            },
+          });
+          segmentCustomers = repeatCustomers.filter(
+            customer => customer.client?._count?.client_bookings > 1
+          );
+          segmentCount = segmentCustomers.length;
+          break;
+
+        case SegmentType.CHURN_RISK:
+          const three_months_ago = DateTime.now().minus({ months: 3 }).toJSDate();
+          segmentCustomers = await this.prisma.customer.findMany({
+            where: {
+              ...baseWhere,
+              client: {
+                ...baseWhere.client,
+                client_bookings: {
+                  none: {
+                    created_at: { gte: three_months_ago },
+                  },
+                },
+              },
+            },
+          });
+          segmentCount = segmentCustomers.length;
+          break;
+
+        case SegmentType.TOP_SPENDERS:
+          const highValueCustomers = await this.prisma.customer.findMany({
+            where: baseWhere,
+            include: {
+              client: {
+                include: {
+                  client_bookings: {
+                    select: {
+                      price: true,
+                    },
+                  },
+                },
+              },
+            },
+          });
+
+          segmentCustomers = highValueCustomers.filter(customer => {
+            const totalAmount = customer.client?.client_bookings?.reduce(
+              (sum, booking) => sum + (booking.price ?? 0),
+              0
+            ) ?? 0;
+            return totalAmount > 500;
+          });
+          segmentCount = segmentCustomers.length;
+          break;
+
+        case SegmentType.INACTIVE_CUSTOMERS:
+          const six_months_ago = DateTime.now().minus({ months: 6 }).toJSDate();
+          segmentCustomers = await this.prisma.customer.findMany({
+            where: {
+              ...baseWhere,
+              client: {
+                ...baseWhere.client,
+                client_bookings: {
+                  none: {
+                    created_at: { gte: six_months_ago },
+                  },
+                },
+              },
+            },
+          });
+          segmentCount = segmentCustomers.length;
+          break;
+
+        case SegmentType.RECENT_CUSTOMERS:
+          const two_weeks_ago = DateTime.now().minus({ weeks: 2 }).toJSDate();
+          segmentCustomers = await this.prisma.customer.findMany({
+            where: {
+              ...baseWhere,
+              created_at: { gte: two_weeks_ago },
+            },
+          });
+          segmentCount = segmentCustomers.length;
+          break;
+
+        case SegmentType.VIP_CUSTOMERS:
+          segmentCustomers = await this.prisma.customer.findMany({
+            where: {
+              ...baseWhere,
+              tag: CustomerTag.VIP,
+            },
+          });
+          segmentCount = segmentCustomers.length;
+          break;
+
+        case SegmentType.HIGH_RATING:
+          const customerAverageRatings = await this.ratingsService.getProviderAverageRatingsByCustomers(account_uuid);
+          const allCustomers = await this.prisma.customer.findMany({
+            where: baseWhere,
+          });
+
+          segmentCustomers = allCustomers.filter(customer => {
+            const averageRating = customerAverageRatings[customer.client_uuid];
+            return averageRating !== undefined && averageRating >= 4;
+          });
+          segmentCount = segmentCustomers.length;
+          break;
+
+        case SegmentType.LOW_RATING:
+          const customerLowRatings = await this.ratingsService.getProviderAverageRatingsByCustomers(account_uuid);
+          const allCustomersLowAll = await this.prisma.customer.findMany({
+            where: baseWhere,
+          });
+
+          segmentCustomers = allCustomersLowAll.filter(customer => {
+            const averageRating = customerLowRatings[customer.client_uuid];
+            return averageRating !== undefined && averageRating <= 3;
+          });
+          segmentCount = segmentCustomers.length;
+          break;
+
+        case SegmentType.CUSTOM:
+        default:
+          segmentCustomers = await this.prisma.customer.findMany({
+            where: baseWhere,
+          });
+          segmentCount = segmentCustomers.length;
+          break;
+      }
+
+      const percentage = total_customers > 0 ? (segmentCount / total_customers) * 100 : 0;
+
+      const cost = segmentCount * CAMPAIGN_CHANNEL_COSTS[message_channel];
+
+      return {
+        count: segmentCount,
+        percentage,
+        total_customers,
+        cost,
+      };
 
     } catch (error) {
       throw new BadRequestException(error.message);
