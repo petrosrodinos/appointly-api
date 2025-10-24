@@ -56,4 +56,8 @@ export class CreateCampaignDto {
     @IsOptional()
     @IsObject()
     metadata?: any;
+
+    @IsOptional()
+    @IsBoolean()
+    enabled?: boolean;
 }

@@ -65,6 +65,12 @@ export class CampaignsController {
     return this.campaignsService.duplicate(uuid, account_uuid);
   }
 
+  @Post(':uuid/send')
+  @UseGuards(JwtGuard)
+  sendCampaign(@Param('uuid') uuid: string, @CurrentUser('account_uuid') account_uuid: string) {
+    return this.campaignsService.sendCampaign(uuid, account_uuid);
+  }
+
 
 
 }
