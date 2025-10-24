@@ -1,5 +1,5 @@
 import { IsString, IsOptional, IsEnum, IsObject, IsBoolean, IsDateString } from 'class-validator';
-import { CampaignType, CampaignChannel, CampaignStatus, SegmentType } from 'generated/prisma';
+import { CampaignType, MessageChannel, CampaignStatus, SegmentType } from 'generated/prisma';
 
 export class CreateCampaignDto {
     @IsString()
@@ -16,8 +16,8 @@ export class CreateCampaignDto {
     @IsEnum(CampaignType)
     type: CampaignType;
 
-    @IsEnum(CampaignChannel)
-    channel: CampaignChannel;
+    @IsEnum(MessageChannel)
+    channel: MessageChannel;
 
     @IsEnum(CampaignStatus)
     status: CampaignStatus;
@@ -35,7 +35,7 @@ export class CreateCampaignDto {
 
     @IsOptional()
     @IsString()
-    message?: string;
+    content?: string;
 
     @IsOptional()
     @IsString()

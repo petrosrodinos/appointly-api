@@ -14,6 +14,7 @@
     "studio:local": "npx dotenv -e .env.local -- npx prisma studio",
     "studio:dev": "npx dotenv -e .env.development -- npx prisma studio",
     "studio:prod": "npx dotenv -e .env.production -- npx prisma studio",
+    "reset:dev": "npx dotenv -e .env.development -- npx prisma migrate reset",
     "start": "nest start",
     "start:local": "npx dotenv -e .env.local -- nest start  --watch",
     "start:dev": "npx dotenv -e .env.development -- nest start --watch",

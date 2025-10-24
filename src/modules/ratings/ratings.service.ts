@@ -313,8 +313,6 @@ export class RatingsService {
         customerRatings.get(rating.client_uuid)!.push(rating.total);
       });
 
-      console.log('customerRatings', customerRatings);
-
       const customerAverages: Record<string, number> = {};
 
       customerRatings.forEach((ratings, client_uuid) => {

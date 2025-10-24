@@ -4,7 +4,7 @@ import { CreateCampaignDto } from './dto/create-campaign.dto';
 import { UpdateCampaignDto } from './dto/update-campaign.dto';
 import { CampaignQueryType } from './dto/campaign-query.dto';
 import { PaginatedCampaignsResponse, CampaignAnalyticsResponse, CustomerSegment } from './interfaces/campaign.interface';
-import { Campaign, CampaignStatus, SegmentType, CustomerTag, CampaignChannel } from 'generated/prisma';
+import { Campaign, CampaignStatus, SegmentType, CustomerTag, MessageChannel } from 'generated/prisma';
 import { CAMPAIGN_CHANNEL_COSTS } from '@/shared/config/campaign-channels';
 import { DateTime } from 'luxon';
 import { CustomerSegmentQueryType } from './dto/customer-segment-query.schema';
@@ -40,18 +40,24 @@ export class CampaignsService {
           status: createCampaignDto.status,
           segment_type: createCampaignDto.segment_type,
           filters: createCampaignDto.filters,
-          subject: createCampaignDto.subject,
-          message: createCampaignDto.message,
-          html_content: createCampaignDto.html_content,
           send_at: createCampaignDto.send_at ? new Date(createCampaignDto.send_at) : new Date(),
           recurring: createCampaignDto.recurring,
           recurring_rule: createCampaignDto.recurring_rule,
           metadata: createCampaignDto.metadata,
+          message_template: {
+            create: {
+              account_uuid,
+              content: createCampaignDto.content,
+              channel: createCampaignDto.channel,
+              html_content: createCampaignDto.html_content,
+            }
+          }
         }
       });
 
       return campaign;
     } catch (error) {
+      console.log(error);
       throw new BadRequestException(error.message);
     }
   }
@@ -96,14 +102,14 @@ export class CampaignsService {
 
       const page = query.page || 1;
       const limit = query.limit || 10;
-      const skip = (page - 1) * limit;
+      const skip = (page - 1) * limit as number;
 
       const [campaigns, total] = await Promise.all([
         this.prisma.campaign.findMany({
           where,
-          orderBy: { [orderByField]: orderBy },
+          orderBy: { [orderByField as string]: orderBy },
           skip,
-          take: limit,
+          take: limit as number,
           include: {
             service: true,
           },
@@ -111,7 +117,7 @@ export class CampaignsService {
         this.prisma.campaign.count({ where }),
       ]);
 
-      const total_pages = Math.ceil(total / limit);
+      const total_pages = Math.ceil(total / limit as number);
       const has_next = page < total_pages;
       const has_prev = page > 1;
 
@@ -137,6 +143,7 @@ export class CampaignsService {
         where: { uuid, account_uuid },
         include: {
           service: true,
+          message_template: true,
         },
       });
 
@@ -178,7 +185,17 @@ export class CampaignsService {
 
       const updatedCampaign = await this.prisma.campaign.update({
         where: { uuid, account_uuid },
-        data: updateData
+        data: {
+          ...updateData,
+          message_template: {
+            update: {
+              channel: updateCampaignDto.channel,
+              subject: updateCampaignDto.subject,
+              content: updateCampaignDto.content,
+              html_content: updateCampaignDto.html_content,
+            }
+          }
+        }
       });
 
       return updatedCampaign;
@@ -245,13 +262,13 @@ export class CampaignsService {
           provider_uuid: account_uuid,
         };
 
-        if (message_channel === CampaignChannel.EMAIL) {
+        if (message_channel === MessageChannel.EMAIL) {
           baseWhere.client = {
             email: {
               not: null,
             },
           };
-        } else if (message_channel === CampaignChannel.SMS || message_channel === CampaignChannel.WHATSAPP) {
+        } else if (message_channel === MessageChannel.SMS || message_channel === MessageChannel.WHATSAPP) {
           baseWhere.client = {
             phone: {
               not: null,
@@ -432,7 +449,7 @@ export class CampaignsService {
 
       const percentage = total_customers > 0 ? (segmentCount / total_customers) * 100 : 0;
 
-      const cost = segmentCount * CAMPAIGN_CHANNEL_COSTS[message_channel];
+      const cost = segmentCount * CAMPAIGN_CHANNEL_COSTS[message_channel as MessageChannel];
 
       return {
         count: segmentCount,
@@ -453,7 +470,7 @@ export class CampaignsService {
       });
 
       const total_campaigns = campaigns.length;
-      const active_campaigns = campaigns.filter(c => c.status === 'ACTIVE' || c.status === 'SCHEDULED').length;
+      const active_campaigns = campaigns.filter(c => c.recurring && c.status === CampaignStatus.SENDING).length;
       const total_sent = campaigns.reduce((sum, c) => sum + c.sent_count, 0);
       const total_delivered = campaigns.reduce((sum, c) => sum + c.delivered_count, 0);
       const total_opened = campaigns.reduce((sum, c) => sum + c.opened_count, 0);

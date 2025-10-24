@@ -1,12 +1,12 @@
 import { z } from 'zod';
-import { CampaignType, CampaignChannel, CampaignStatus, SegmentType } from 'generated/prisma';
+import { CampaignType, MessageChannel, CampaignStatus, SegmentType } from 'generated/prisma';
 
 export const CampaignQuerySchema = z.object({
     page: z.string().optional().transform((val) => val ? parseInt(val, 10) : 1),
     limit: z.string().optional().transform((val) => val ? parseInt(val, 10) : 10),
     status: z.nativeEnum(CampaignStatus).optional(),
     type: z.nativeEnum(CampaignType).optional(),
-    channel: z.nativeEnum(CampaignChannel).optional(),
+    channel: z.nativeEnum(MessageChannel).optional(),
     segment_type: z.nativeEnum(SegmentType).optional(),
     service_uuid: z.string().optional(),
     search: z.string().optional(),

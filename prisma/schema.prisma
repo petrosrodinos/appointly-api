@@ -354,7 +354,7 @@ model ChatMessage {
   @@index([sender_uuid])
   @@map("chat_messages")
 }
-
+// CampaignChannel
 model Campaign {
  id               Int              @id @default(autoincrement())
   uuid             String           @unique @default(uuid())
@@ -364,13 +364,10 @@ model Campaign {
   description      String?
   enabled          Boolean          @default(true)
   type             CampaignType     @default(CUSTOM)
-  channel          CampaignChannel  @default(EMAIL)
-  status           CampaignStatus   @default(SCHEDULED)
+  channel          MessageChannel  @default(EMAIL)
+  status           CampaignStatus   @default(SENDING)
   segment_type     SegmentType      @default(CUSTOM)
   filters          Json?           
-  subject          String?
-  message          String?
-  html_content     String?
   send_at          DateTime?        @default(now())
   recurring        Boolean          @default(false)
   recurring_rule   String?
@@ -399,7 +396,7 @@ model MessageTemplate {
   campaign_uuid     String? @unique
   channel           MessageChannel
   subject           String?     
-  text_content      String?     
+  content String?     
   html_content      String?     
   metadata          Json?       
   created_at        DateTime    @default(now())
@@ -602,7 +599,8 @@ enum ChatMessageType {
   MESSAGE
   DOCUMENT   
   EMAIL    
-  SMS     
+  SMS
+  WHATSAPP
 }
 
 enum ChatMessageStatus {
@@ -616,20 +614,11 @@ enum CampaignType {
   CUSTOM
   OFFER
   HOLIDAY
-  // BIRTHDAY
-  // ANNIVERSARY
   REENGAGEMENT
   FEEDBACK_REQUEST
   SYSTEM_ANNOUNCEMENT
 }
 
-enum CampaignChannel {
-  EMAIL
-  SMS
-  PUSH_NOTIFICATION
-  IN_APP_NOTIFICATION
-  WHATSAPP
-}
 
 enum MessageChannel {
   EMAIL
@@ -640,13 +629,10 @@ enum MessageChannel {
 }
 
 enum CampaignStatus {
-  // DRAFT
-  SCHEDULED   // with send_at date
-  SENDING    // for one-time campaigns
-  ACTIVE    // for recurring campaigns
+  DRAFT
+  SENDING
   COMPLETED
-  // CANCELLED
-  // FAILED
+  SCHEDULED
 }
 
 enum SegmentType {
