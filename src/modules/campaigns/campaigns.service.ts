@@ -4,7 +4,7 @@ import { CreateCampaignDto } from './dto/create-campaign.dto';
 import { UpdateCampaignDto } from './dto/update-campaign.dto';
 import { CampaignQueryType } from './dto/campaign-query.dto';
 import { PaginatedCampaignsResponse, CampaignAnalyticsResponse, CustomerSegment } from './interfaces/campaign.interface';
-import { Campaign, CampaignStatus, SegmentType, CustomerTag, MessageChannel, Customer, Account, MessageTemplate } from 'generated/prisma';
+import { Campaign, CampaignStatus, SegmentType, CustomerTag, MessageChannel, Customer, Account, MessageTemplate, BookingStatus } from 'generated/prisma';
 import { CAMPAIGN_CHANNEL_COSTS } from '@/shared/config/campaign-channels';
 import { DateTime } from 'luxon';
 import { CustomerSegmentQueryType } from './dto/customer-segment-query.schema';
@@ -33,6 +33,8 @@ export class CampaignsService {
         }
       }
 
+      const { total_customers } = await this.getCustomersByFilters(account_uuid, { channel: createCampaignDto.channel, segment_type: createCampaignDto.segment_type });
+
       const campaign = await this.prisma.campaign.create({
         data: {
           account_uuid,
@@ -43,6 +45,7 @@ export class CampaignsService {
           channel: createCampaignDto.channel,
           status: createCampaignDto.status,
           segment_type: createCampaignDto.segment_type,
+          to_sent_count: total_customers,
           filters: createCampaignDto.filters,
           send_at: createCampaignDto.send_at ? new Date(createCampaignDto.send_at) : new Date(),
           recurring: createCampaignDto.recurring,
@@ -292,13 +295,11 @@ export class CampaignsService {
 
     try {
 
-      const { channel, segment_type } = query;
-
-      const { segmentCount, total_customers } = await this.getCustomersByFilters(account_uuid, { channel, segment_type });
+      const { segmentCount, total_customers } = await this.getCustomersByFilters(account_uuid, query);
 
       const percentage = total_customers > 0 ? (segmentCount / total_customers) * 100 : 0;
 
-      const cost = segmentCount * CAMPAIGN_CHANNEL_COSTS[channel as MessageChannel];
+      const cost = segmentCount * CAMPAIGN_CHANNEL_COSTS[query.channel as MessageChannel];
 
       return {
         count: segmentCount,
@@ -352,7 +353,11 @@ export class CampaignsService {
       const campaign = await this.prisma.campaign.findUnique({
         where: { uuid, account_uuid },
         include: {
-          account: true,
+          account: {
+            include: {
+              logo: true,
+            },
+          },
           message_template: true,
         },
       });
@@ -431,7 +436,10 @@ export class CampaignsService {
 
   private async getCustomersByFilters(account_uuid: string, query: CustomerSegmentQueryType, includeClient: boolean = false): Promise<{ segmentCustomers: any[], segmentCount: number, total_customers: number }> {
 
-    const { channel, segment_type } = query;
+    const { channel, segment_type, months_ago, weeks_ago, bookings, total_amount, high_rating, low_rating } = query;
+
+
+    console.log(query);
 
     const includeClientClause: any = includeClient ? { include: { client: true } } : {};
 
@@ -468,7 +476,7 @@ export class CampaignsService {
 
     switch (segment_type) {
       case SegmentType.NEW_CUSTOMERS:
-        const one_month_ago = DateTime.now().minus({ months: 1 }).toJSDate();
+        const one_month_ago = DateTime.now().minus({ months: months_ago ?? 1 }).toJSDate();
         segmentCustomers = await this.prisma.customer.findMany({
           where: {
             ...baseWhere,
@@ -486,7 +494,9 @@ export class CampaignsService {
             client: {
               ...baseWhere.client,
               client_bookings: {
-                some: {},
+                some: {
+                  status: BookingStatus.COMPLETED,
+                },
               },
             },
           },
@@ -503,13 +513,13 @@ export class CampaignsService {
           },
         });
         segmentCustomers = repeatCustomers.filter(
-          customer => customer.client?._count?.client_bookings > 1
+          customer => customer.client?._count?.client_bookings > (bookings ?? 5)
         );
         segmentCount = segmentCustomers.length;
         break;
 
       case SegmentType.CHURN_RISK:
-        const three_months_ago = DateTime.now().minus({ months: 3 }).toJSDate();
+        const three_months_ago = DateTime.now().minus({ months: months_ago ?? 3 }).toJSDate();
         segmentCustomers = await this.prisma.customer.findMany({
           where: {
             ...baseWhere,
@@ -534,6 +544,9 @@ export class CampaignsService {
             client: {
               include: {
                 client_bookings: {
+                  where: {
+                    status: BookingStatus.COMPLETED,
+                  },
                   select: {
                     price: true,
                   },
@@ -548,13 +561,13 @@ export class CampaignsService {
             (sum, booking) => sum + (booking.price ?? 0),
             0
           ) ?? 0;
-          return totalAmount > 500;
+          return totalAmount > (total_amount ?? 500);
         });
         segmentCount = segmentCustomers.length;
         break;
 
       case SegmentType.INACTIVE_CUSTOMERS:
-        const six_months_ago = DateTime.now().minus({ months: 6 }).toJSDate();
+        const six_months_ago = DateTime.now().minus({ months: months_ago ?? 6 }).toJSDate();
         segmentCustomers = await this.prisma.customer.findMany({
           where: {
             ...baseWhere,
@@ -573,7 +586,7 @@ export class CampaignsService {
         break;
 
       case SegmentType.RECENT_CUSTOMERS:
-        const two_weeks_ago = DateTime.now().minus({ weeks: 2 }).toJSDate();
+        const two_weeks_ago = DateTime.now().minus({ weeks: weeks_ago ?? 2 }).toJSDate();
         segmentCustomers = await this.prisma.customer.findMany({
           where: {
             ...baseWhere,
@@ -604,7 +617,7 @@ export class CampaignsService {
 
         segmentCustomers = allCustomers.filter(customer => {
           const averageRating = customerAverageRatings[customer.client_uuid];
-          return averageRating !== undefined && averageRating >= 4;
+          return averageRating !== undefined && averageRating >= (high_rating ?? 4);
         });
         segmentCount = segmentCustomers.length;
         break;
@@ -618,12 +631,12 @@ export class CampaignsService {
 
         segmentCustomers = allCustomersLowAll.filter(customer => {
           const averageRating = customerLowRatings[customer.client_uuid];
-          return averageRating !== undefined && averageRating <= 3;
+          return averageRating !== undefined && averageRating <= (low_rating ?? 3);
         });
         segmentCount = segmentCustomers.length;
         break;
 
-      case SegmentType.CUSTOM:
+      case SegmentType.ALL:
       default:
         segmentCustomers = await this.prisma.customer.findMany({
           where: baseWhere,

@@ -371,6 +371,7 @@ model Campaign {
   send_at          DateTime?        @default(now())
   recurring        Boolean          @default(false)
   recurring_rule   String?
+  to_sent_count    Int              @default(0)
   sent_count       Int              @default(0)
   delivered_count  Int              @default(0)
   opened_count     Int              @default(0)
@@ -638,6 +639,7 @@ enum CampaignStatus {
 }
 
 enum SegmentType {
+  ALL
   CUSTOM
   FREQUENT_CUSTOMERS
   HIGH_RATING
