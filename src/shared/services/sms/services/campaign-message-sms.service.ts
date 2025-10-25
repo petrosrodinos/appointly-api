@@ -39,7 +39,7 @@ export class CampaignMessageSmsService {
 
 
     async sendBulkCampaignSmsMessages(
-        { content, provider, recipients }: SendBulkCampaignSmsMessagesDto,
+        { content, provider, recipients, campaign_uuid }: SendBulkCampaignSmsMessagesDto,
     ): Promise<void> {
 
         try {
@@ -48,6 +48,7 @@ export class CampaignMessageSmsService {
                 content: content,
                 provider: provider,
                 recipient: r,
+                campaign_uuid: campaign_uuid,
             }));
 
             const smsPromises = campaignMessageData.map((data) => this.sendCampaignMessage(data));

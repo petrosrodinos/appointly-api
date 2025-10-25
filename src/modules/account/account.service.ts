@@ -132,6 +132,7 @@ export class AccountService {
 
   async findProvider(uuid_or_slug: string) {
     try {
+
       const account = await this.prisma.account.findFirst({
         where: { OR: [{ uuid: uuid_or_slug }, { slug: uuid_or_slug }] },
         include: {

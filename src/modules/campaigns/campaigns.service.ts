@@ -315,7 +315,7 @@ export class CampaignsService {
       });
 
       const total_campaigns = campaigns.length;
-      const active_campaigns = campaigns.filter(c => c.recurring && c.status === CampaignStatus.SENDING).length;
+      const active_campaigns = campaigns.filter(c => c.recurring && c.status === CampaignStatus.SENDING && c.enabled).length;
       const total_sent = campaigns.reduce((sum, c) => sum + c.sent_count, 0);
       const total_delivered = campaigns.reduce((sum, c) => sum + c.delivered_count, 0);
       const total_opened = campaigns.reduce((sum, c) => sum + c.opened_count, 0);
@@ -402,6 +402,7 @@ export class CampaignsService {
           content: campaign.message_template.content,
           provider: campaign.account,
           recipients: segmentCustomers.map(customer => customer.client),
+          campaign_uuid: uuid,
         });
       }
 

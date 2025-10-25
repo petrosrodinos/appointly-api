@@ -6,7 +6,6 @@ import { ChatMessageUtils } from "../../email/utils/chat-message.utils";
 import { SendBulkChatSmsMessagesDto } from "../interfaces/chat-message.interface";
 import { ChatMessageSmsUtils } from "../utils/chat-message-sms.utils";
 import { ChatType } from "generated/prisma";
-import { CampaignMessageUtils } from "../../email/utils/campaign-message.utils";
 
 @Injectable()
 export class ChatMessageSmsService {
@@ -75,7 +74,7 @@ export class ChatMessageSmsService {
 
         try {
 
-            const chatMessageData = recipients.map((r) => CampaignMessageUtils.buildCampaignMessageData({
+            const chatMessageData = recipients.map((r) => ChatMessageUtils.buildChatMessageData({
                 content: message,
                 provider: provider,
                 recipient: r,

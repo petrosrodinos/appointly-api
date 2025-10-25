@@ -17,7 +17,7 @@ export class AnalyticsEventsService {
 
       if (createAnalyticsEventDto.type === AnalyticsEventType.CAMPAIGN_PROVIDER_PAGE_VIEW) {
 
-        await this.prisma.campaign.update({
+        const campaign = await this.prisma.campaign.update({
           where: { uuid: createAnalyticsEventDto.campaign_uuid },
           data: {
             clicked_count: {
@@ -26,6 +26,7 @@ export class AnalyticsEventsService {
           },
         });
       }
+
 
       return analyticsEvent;
     } catch (error) {
