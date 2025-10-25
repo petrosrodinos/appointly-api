@@ -19,7 +19,13 @@ async function bootstrap() {
   const enabledCors = process.env.NODE_ENV !== 'local' && process.env.NODE_ENV !== 'development' ? [process.env.APP_URL, process.env.LANDING_URL] : ['http://localhost:5173', 'http://localhost:3000'];
 
   app.enableCors({
-    origin: enabledCors,
+    origin: (origin, callback) => {
+      if (!origin || enabledCors.includes(origin)) {
+        callback(null, true);
+      } else {
+        callback(new Error(`CORS blocked for origin: ${origin}`));
+      }
+    },
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH'],
     allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With', 'Access-Control-Allow-Origin'],
