@@ -1,5 +1,4 @@
 import { ChatMessageData } from "../../email/interfaces/chat-message.interface";
-import { ChatType } from "generated/prisma";
 
 export class ChatMessageSmsUtils {
 

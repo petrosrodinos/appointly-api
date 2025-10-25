@@ -394,10 +394,10 @@ model MessageTemplate {
   uuid              String   @unique @default(uuid())
   account_uuid      String
   campaign_uuid     String? @unique
+  name             String?
   channel           MessageChannel
   subject           String?     
-  content String?     
-  html_content      String?     
+  content String    
   metadata          Json?       
   created_at        DateTime    @default(now())
   updated_at        DateTime    @updatedAt

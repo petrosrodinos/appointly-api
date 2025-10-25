@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { GoogleMapsService as GoogleMapsServiceUtils } from '@/shared/utils/google-maps/google-maps.service';
+import { GoogleMapsService as GoogleMapsServiceUtils } from '@/shared/services/google-maps/google-maps.service';
 
 @Injectable()
 export class GoogleMapsService {
