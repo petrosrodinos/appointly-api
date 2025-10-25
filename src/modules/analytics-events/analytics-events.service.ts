@@ -11,22 +11,30 @@ export class AnalyticsEventsService {
 
   async create(createAnalyticsEventDto: CreateAnalyticsEventDto) {
     try {
-      const analyticsEvent = await this.prisma.analyticsEvent.create({
-        data: createAnalyticsEventDto
-      });
 
-      if (createAnalyticsEventDto.type === AnalyticsEventType.CAMPAIGN_PROVIDER_PAGE_VIEW) {
+      const promises = [
+        new Promise(async (resolve, reject) => {
+          const analyticsEvent = await this.prisma.analyticsEvent.create({
+            data: createAnalyticsEventDto
+          });
+          resolve(analyticsEvent);
+        }),
+        new Promise(async (resolve, reject) => {
+          if (createAnalyticsEventDto.type === AnalyticsEventType.CAMPAIGN_PROVIDER_PAGE_VIEW) {
+            await this.prisma.campaign.update({
+              where: { uuid: createAnalyticsEventDto.campaign_uuid },
+              data: {
+                clicked_count: {
+                  increment: 1,
+                },
+              },
+            });
+          }
+          resolve(null);
+        }),
+      ]
 
-        const campaign = await this.prisma.campaign.update({
-          where: { uuid: createAnalyticsEventDto.campaign_uuid },
-          data: {
-            clicked_count: {
-              increment: 1,
-            },
-          },
-        });
-      }
-
+      const [analyticsEvent, _] = await Promise.all(promises);
 
       return analyticsEvent;
     } catch (error) {
