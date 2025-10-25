@@ -262,6 +262,10 @@ export class CampaignsService {
           name: `${campaign.name} (Copy)`,
           description: campaign.description,
           status: CampaignStatus.DRAFT,
+          clicked_count: 0,
+          opened_count: 0,
+          sent_count: 0,
+          delivered_count: 0,
           enabled: false,
           metadata: {},
           message_template: {
@@ -353,7 +357,7 @@ export class CampaignsService {
         },
       });
 
-      if (!campaign || campaign.status === CampaignStatus.COMPLETED || campaign.enabled === false) {
+      if (!campaign || campaign.status === CampaignStatus.COMPLETED) {
         throw new NotFoundException('Campaign not found or already completed');
       }
 
