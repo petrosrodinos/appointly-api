@@ -15,6 +15,18 @@ export class AnalyticsEventsService {
         data: createAnalyticsEventDto
       });
 
+      if (createAnalyticsEventDto.type === AnalyticsEventType.CAMPAIGN_PROVIDER_PAGE_VIEW) {
+
+        await this.prisma.campaign.update({
+          where: { uuid: createAnalyticsEventDto.campaign_uuid },
+          data: {
+            clicked_count: {
+              increment: 1,
+            },
+          },
+        });
+      }
+
       return analyticsEvent;
     } catch (error) {
       throw new BadRequestException(`Failed to create analytics event: ${error.message}`);
@@ -32,7 +44,7 @@ export class AnalyticsEventsService {
       })
 
       if (!booking) {
-        throw new NotFoundException('Booking not found');
+        return null;
       }
 
       const event = await this.prisma.analyticsEvent.create({
@@ -49,6 +61,41 @@ export class AnalyticsEventsService {
       console.error('Error tracking email open', error);
     }
 
+  }
+
+  async trackCampaignEmailOpen(campaign_uuid: string) {
+    try {
+      const campaign = await this.prisma.campaign.findFirst({
+        where: { uuid: campaign_uuid }
+      });
+
+      if (!campaign) {
+        return null;
+      }
+
+      const [event] = await Promise.all([
+        this.prisma.analyticsEvent.create({
+          data: {
+            provider_uuid: campaign.account_uuid,
+            campaign_uuid: campaign_uuid,
+            type: AnalyticsEventType.CAMPAIGN_EMAIL_OPENED,
+          },
+        }),
+        this.prisma.campaign.update({
+          where: { uuid: campaign_uuid },
+          data: {
+            opened_count: {
+              increment: 1,
+            },
+          },
+        })
+      ]);
+
+      return event;
+
+    } catch (error) {
+      console.error('Error tracking campaign open', error);
+    }
   }
 
   async findAll(query: AnalyticsEventQueryType, account_uuid?: string) {

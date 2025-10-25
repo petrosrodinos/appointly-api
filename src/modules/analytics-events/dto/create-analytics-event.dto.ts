@@ -17,6 +17,11 @@ export class CreateAnalyticsEventDto {
     @IsString()
     booking_uuid?: string;
 
+    @ApiPropertyOptional({ description: 'Campaign UUID' })
+    @IsOptional()
+    @IsString()
+    campaign_uuid?: string;
+
     @ApiProperty({ enum: AnalyticsEventType, description: 'Analytics event type' })
     @IsEnum(AnalyticsEventType)
     type: AnalyticsEventType;

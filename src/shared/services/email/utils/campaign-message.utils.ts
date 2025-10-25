@@ -1,10 +1,9 @@
 import { BuildCampaignMessageDataProps, CampaignMessageData } from "../interfaces/campaign-message.interfaces";
 
-
 export class CampaignMessageUtils {
-    static buildCampaignMessageData({ content, provider, recipient }: BuildCampaignMessageDataProps): CampaignMessageData {
-        const app_url = process.env.APP_URL;
-        const provider_page = `${app_url}/${provider.slug}`;
+    static buildCampaignMessageData({ content, provider, recipient, campaign_uuid }: BuildCampaignMessageDataProps): CampaignMessageData {
+        const provider_page = `${process.env.LANDING_URL}/${provider.slug}?utm_source=campaign&utm_campaign=${campaign_uuid}`;
+        const analytics_url = `${process.env.API_URL}/analytics-events/campaign/email/open/${campaign_uuid}`;
         return {
             provider: {
                 uuid: provider.uuid,
@@ -26,6 +25,7 @@ export class CampaignMessageUtils {
             },
             content: content,
             provider_page: provider_page,
+            analytics_url: analytics_url,
         };
     }
 }

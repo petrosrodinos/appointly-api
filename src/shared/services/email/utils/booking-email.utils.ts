@@ -63,11 +63,11 @@ export class BookingEmailUtils {
         };
     }
 
-    static generateUrls(urls: any, bookingUuid: string, slug: string) {
+    static generateUrls(urls: any, booking_uuid: string, slug: string) {
         return {
-            booking_url: `${urls.app}/booking/${bookingUuid}`,
+            booking_url: `${urls.app}/booking/${booking_uuid}`,
             provider_url: `${urls.landing}/${slug}`,
-            analytics_url: `${urls.api}/analytics-events/email/open/${bookingUuid}`
+            analytics_url: `${urls.api}/analytics-events/booking/email/open/${booking_uuid}`
         };
     }
 

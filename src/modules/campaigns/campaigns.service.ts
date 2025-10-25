@@ -393,6 +393,7 @@ export class CampaignsService {
           provider: campaign.account,
           recipients: segmentCustomers.map(customer => customer.client),
           subject: campaign.message_template.subject,
+          campaign_uuid: uuid,
         });
       }
 

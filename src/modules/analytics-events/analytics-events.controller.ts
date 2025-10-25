@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, Query, UseGuards, Res } from '@nestjs/common';
+import { Controller, Get, Post, Body, Param, Delete, Query, UseGuards, Res } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { AnalyticsEventsService } from './analytics-events.service';
 import { CreateAnalyticsEventDto } from './dto/create-analytics-event.dto';
@@ -9,6 +9,7 @@ import { JwtGuard } from '../../shared/guards/jwt.guard';
 import { Roles } from '@/shared/decorators/roles.decorator';
 import { AuthRoles } from '../auth/interfaces/auth.interface';
 import { Response } from 'express';
+
 @ApiTags('analytics-events')
 @Controller('analytics-events')
 export class AnalyticsEventsController {
@@ -19,7 +20,7 @@ export class AnalyticsEventsController {
     return this.analyticsEventsService.create(createAnalyticsEventDto);
   }
 
-  @Get('email/open/:booking_uuid')
+  @Get('booking/email/open/:booking_uuid')
   async trackEmailOpen(@Param('booking_uuid') booking_uuid: string, @Res() res: Response) {
 
     await this.analyticsEventsService.trackEmailOpen(booking_uuid);
@@ -28,6 +29,22 @@ export class AnalyticsEventsController {
       'R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==',
       'base64'
     );
+    res.setHeader('Content-Type', 'image/gif');
+    res.setHeader('Content-Length', pixel.length);
+    res.end(pixel);
+
+  }
+
+  @Get('campaign/email/open/:campaign_uuid')
+  async trackCampaignEmailOpen(@Param('campaign_uuid') campaign_uuid: string, @Res() res: Response) {
+
+    await this.analyticsEventsService.trackCampaignEmailOpen(campaign_uuid);
+
+    const pixel = Buffer.from(
+      'R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==',
+      'base64'
+    );
+
     res.setHeader('Content-Type', 'image/gif');
     res.setHeader('Content-Length', pixel.length);
     res.end(pixel);
