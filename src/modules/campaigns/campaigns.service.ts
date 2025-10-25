@@ -196,7 +196,7 @@ export class CampaignsService {
         }
       }
 
-      const { subject, content, html_content, channel, ...campaignFields } = updateCampaignDto;
+      const { subject, content, html_content, channel, name, ...campaignFields } = updateCampaignDto;
 
       const updateData: any = { ...campaignFields };
 
@@ -208,6 +208,7 @@ export class CampaignsService {
         where: { uuid, account_uuid },
         data: {
           ...updateData,
+          name: name,
           message_template: {
             update: {
               channel: channel,
@@ -437,9 +438,6 @@ export class CampaignsService {
   private async getCustomersByFilters(account_uuid: string, query: CustomerSegmentQueryType, includeClient: boolean = false): Promise<{ segmentCustomers: any[], segmentCount: number, total_customers: number }> {
 
     const { channel, segment_type, months_ago, weeks_ago, bookings, total_amount, high_rating, low_rating } = query;
-
-
-    console.log(query);
 
     const includeClientClause: any = includeClient ? { include: { client: true } } : {};
 
