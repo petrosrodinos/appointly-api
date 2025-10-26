@@ -1,4 +1,4 @@
-import { LocationType, PaymentType } from 'generated/prisma/client';
+import { LocationType, MessageChannel, PaymentType } from 'generated/prisma/client';
 import { BookingStatus } from '../interfaces/booking.interface';
 
 export class Booking {
@@ -22,6 +22,7 @@ export class Booking {
     payment_type: PaymentType;
     price: number;
     duration: number;
+    confirmation_message_channel: MessageChannel;
     status_change_description?: string;
     meta?: any;
     created_at: Date;

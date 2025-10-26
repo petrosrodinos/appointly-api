@@ -266,6 +266,7 @@ export class BookingsService {
           address: createBookingDto.address,
           city: createBookingDto.city,
           area: createBookingDto.area,
+          confirmation_message_channel: createBookingDto.confirmation_message_channel,
           location_type: createBookingDto.location_type,
           payment_type: createBookingDto.payment_type,
           client_notes: createBookingDto.client_notes,
@@ -545,6 +546,8 @@ export class BookingsService {
         },
         include: {
           service: true,
+          provider: true,
+          client: true,
         },
       });
 
@@ -557,133 +560,130 @@ export class BookingsService {
       const end_time = endTime.toFormat('HH:mm');
 
 
-      // if (updateBookingDto.date && updateBookingDto.start_time && (updateBookingDto.date !== booking.date || updateBookingDto.start_time !== booking.start_time)) {
+      if (updateBookingDto.date && updateBookingDto.start_time && (updateBookingDto.date !== booking.date || updateBookingDto.start_time !== booking.start_time)) {
 
-      // const service = booking.service;
+        const service = booking.service;
 
-      // const timeOverlapQuery = {
-      //   where: {
-      //     uuid: { not: uuid },
-      //     AND: [
-      //       {
-      //         OR: [
-      //           { provider_uuid: account_uuid },
-      //           { client_uuid: account_uuid },
-      //         ]
-      //       },
-      //       { date: updateBookingDto.date },
-      //       {
-      //         OR: [
-      //           {
-      //             AND: [
-      //               { start_time: { lte: updateBookingDto.start_time } },
-      //               { end_time: { gt: updateBookingDto.start_time } }
-      //             ]
-      //           },
-      //           {
-      //             AND: [
-      //               { start_time: { lt: end_time } },
-      //               { end_time: { gte: end_time } }
-      //             ]
-      //           },
-      //           {
-      //             AND: [
-      //               { start_time: { gte: updateBookingDto.start_time } },
-      //               { end_time: { lte: end_time } }
-      //             ]
-      //           }
-      //         ]
-      //       }
-      //     ]
-      //   },
-      // };
+        const timeOverlapQuery = {
+          where: {
+            uuid: { not: uuid },
+            AND: [
+              {
+                OR: [
+                  { provider_uuid: account_uuid },
+                  { client_uuid: account_uuid },
+                ]
+              },
+              { date: updateBookingDto.date },
+              {
+                OR: [
+                  {
+                    AND: [
+                      { start_time: { lte: updateBookingDto.start_time } },
+                      { end_time: { gt: updateBookingDto.start_time } }
+                    ]
+                  },
+                  {
+                    AND: [
+                      { start_time: { lt: end_time } },
+                      { end_time: { gte: end_time } }
+                    ]
+                  },
+                  {
+                    AND: [
+                      { start_time: { gte: updateBookingDto.start_time } },
+                      { end_time: { lte: end_time } }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+        };
 
-      // const slotCountQuery = {
-      //   where: {
-      //     uuid: { not: uuid },
-      //     provider_uuid: account_uuid,
-      //     date: updateBookingDto.date,
-      //     service_uuid: booking.service_uuid,
-      //     OR: [
-      //       {
-      //         AND: [
-      //           { start_time: { lte: updateBookingDto.start_time } },
-      //           { end_time: { gt: updateBookingDto.start_time } }
-      //         ]
-      //       },
-      //       {
-      //         AND: [
-      //           { start_time: { lt: end_time } },
-      //           { end_time: { gte: end_time } }
-      //         ]
-      //       },
-      //       {
-      //         AND: [
-      //           { start_time: { gte: updateBookingDto.start_time } },
-      //           { end_time: { lte: end_time } }
-      //         ]
-      //       }
-      //     ]
-      //   },
-      // };
+        const slotCountQuery = {
+          where: {
+            uuid: { not: uuid },
+            provider_uuid: account_uuid,
+            date: updateBookingDto.date,
+            service_uuid: booking.service_uuid,
+            OR: [
+              {
+                AND: [
+                  { start_time: { lte: updateBookingDto.start_time } },
+                  { end_time: { gt: updateBookingDto.start_time } }
+                ]
+              },
+              {
+                AND: [
+                  { start_time: { lt: end_time } },
+                  { end_time: { gte: end_time } }
+                ]
+              },
+              {
+                AND: [
+                  { start_time: { gte: updateBookingDto.start_time } },
+                  { end_time: { lte: end_time } }
+                ]
+              }
+            ]
+          },
+        };
 
-      // const [overlappingBooking, existingBookingsCount] = await Promise.all([
-      //   this.prisma.booking.findFirst(timeOverlapQuery),
-      //   this.prisma.booking.count(slotCountQuery)
-      // ]);
+        const [overlappingBooking, existingBookingsCount] = await Promise.all([
+          this.prisma.booking.findFirst(timeOverlapQuery),
+          this.prisma.booking.count(slotCountQuery)
+        ]);
 
-      // if (overlappingBooking) {
-      //   throw new ConflictException(ErrorCodes.Bookings.BOOKING_ALREADY_EXISTS);
-      // }
+        if (overlappingBooking) {
+          throw new ConflictException(ErrorCodes.Bookings.BOOKING_ALREADY_EXISTS);
+        }
 
-      // if (existingBookingsCount >= service.slots) {
-      //   throw new ConflictException(ErrorCodes.Bookings.NO_AVAILABLE_SLOTS);
-      // }
+        if (existingBookingsCount >= service.slots) {
+          throw new ConflictException(ErrorCodes.Bookings.NO_AVAILABLE_SLOTS);
+        }
 
-      // }
+
+      }
+
+      try {
+        const isPast = isPastBooking(updateBookingDto.date, updateBookingDto.start_time);
+
+        if (!isPast) {
+          const bookingData = BookingEmailUtils.buildBookingConfirmationData(
+            booking,
+            booking.service,
+            booking.provider,
+            booking.client,
+          );
+
+          if (booking.confirmation_message_channel === MessageChannel.EMAIL && booking.client.email) {
+            await this.bookingEmailService.sendClientBookingUpdate(
+              bookingData,
+              booking.client.email,
+              `Booking Updated - ${booking.service.name}`
+            );
+          }
+
+          if (booking.confirmation_message_channel === MessageChannel.SMS && booking.client.phone) {
+            await this.bookingSmsService.sendClientBookingUpdate(
+              bookingData,
+              booking.client.phone,
+            );
+          }
+
+        }
+      } catch (error) {
+        console.error('Failed to send booking update email:', error);
+      }
 
       const updatedBooking = await this.prisma.booking.update({
         where: { uuid },
         data: {
           ...updateBookingDto,
           end_time: end_time,
-        },
-        include: {
-          service: true,
-          provider: true,
-          client: true,
-        },
-      });
-
-
-      const isPast = isPastBooking(updatedBooking.date, updatedBooking.start_time);
-
-      if (!isPast) {
-        const bookingData = BookingEmailUtils.buildBookingConfirmationData(
-          updatedBooking,
-          updatedBooking.service,
-          updatedBooking.provider,
-          updatedBooking.client,
-        );
-
-        if (updatedBooking.client.email) {
-          await this.bookingEmailService.sendClientBookingUpdate(
-            bookingData,
-            updatedBooking.client.email,
-            `Booking Updated - ${updatedBooking.service.name}`
-          );
-        } else {
-          if (updatedBooking.client.phone) {
-            await this.bookingSmsService.sendClientBookingUpdate(
-              bookingData,
-              updatedBooking.client.phone,
-            );
-          }
         }
-
-
-      }
-
+      });
 
       return updatedBooking;
     } catch (error) {
@@ -723,7 +723,7 @@ export class BookingsService {
 
         const isPast = isPastBooking(updatedBooking.date, updatedBooking.start_time);
 
-        if (!isPast && updatedBooking.client.email) {
+        if (!isPast) {
 
           const bookingData = BookingEmailUtils.buildBookingConfirmationData(
             updatedBooking,
@@ -734,67 +734,63 @@ export class BookingsService {
 
           switch (updateBookingStatusDto.status) {
             case BookingStatuses.CONFIRMED:
-              if (updatedBooking.client.email) {
+              if (updatedBooking.confirmation_message_channel === MessageChannel.EMAIL && updatedBooking.client.email) {
                 await this.bookingEmailService.sendClientBookingConfirmation(
                   bookingData,
                   updatedBooking.client.email,
                   `Booking Confirmed - ${updatedBooking.service.name}`
                 );
-              } else {
-                if (updatedBooking.client.phone) {
-                  await this.bookingSmsService.sendClientBookingConfirmation(
-                    bookingData,
-                    updatedBooking.client.phone,
-                  );
-                }
+              }
+              if (updatedBooking.confirmation_message_channel === MessageChannel.SMS && updatedBooking.client.phone) {
+                await this.bookingSmsService.sendClientBookingConfirmation(
+                  bookingData,
+                  updatedBooking.client.phone,
+                );
               }
               break;
             case BookingStatuses.CANCELLED:
-              if (updatedBooking.client.email) {
+              if (updatedBooking.confirmation_message_channel === MessageChannel.EMAIL && updatedBooking.client.email) {
                 await this.bookingEmailService.sendClientBookingCancellation(
                   bookingData,
                   updatedBooking.client.email,
                   `Booking Cancelled - ${updatedBooking.service.name}`
                 );
-              } else {
-                if (updatedBooking.client.phone) {
-                  await this.bookingSmsService.sendClientBookingCancellation(
-                    bookingData,
-                    updatedBooking.client.phone,
-                  );
-                }
+              }
+              if (updatedBooking.confirmation_message_channel === MessageChannel.SMS && updatedBooking.client.phone) {
+                await this.bookingSmsService.sendClientBookingCancellation(
+                  bookingData,
+                  updatedBooking.client.phone,
+                );
               }
               break;
             case BookingStatuses.REJECTED:
-              if (updatedBooking.client.email) {
+              if (updatedBooking.confirmation_message_channel === MessageChannel.EMAIL && updatedBooking.client.email) {
                 await this.bookingEmailService.sendClientBookingCancellation(
                   bookingData,
                   updatedBooking.client.email,
                   `Booking Rejected - ${updatedBooking.service.name}`
                 );
-              } else {
-                if (updatedBooking.client.phone) {
-                  await this.bookingSmsService.sendClientBookingCancellation(
-                    bookingData,
-                    updatedBooking.client.phone,
-                  );
-                }
+              }
+              if (updatedBooking.confirmation_message_channel === MessageChannel.SMS && updatedBooking.client.phone) {
+                await this.bookingSmsService.sendClientBookingCancellation(
+                  bookingData,
+                  updatedBooking.client.phone,
+                );
               }
               break;
             case BookingStatuses.COMPLETED:
-              if (updatedBooking.client.email) {
+              if (updatedBooking.confirmation_message_channel === MessageChannel.EMAIL && updatedBooking.client.email) {
                 await this.bookingEmailService.sendClientBookingCompletion(
                   bookingData,
                   updatedBooking.client.email,
                   `Booking Completed - ${updatedBooking.service.name}`
                 );
-              } else {
-                if (updatedBooking.client.phone) {
-                  await this.bookingSmsService.sendClientBookingCompletion(
-                    bookingData,
-                    updatedBooking.client.phone,
-                  );
-                }
+              }
+              if (updatedBooking.confirmation_message_channel === MessageChannel.SMS && updatedBooking.client.phone) {
+                await this.bookingSmsService.sendClientBookingCompletion(
+                  bookingData,
+                  updatedBooking.client.phone,
+                );
               }
               break;
           }

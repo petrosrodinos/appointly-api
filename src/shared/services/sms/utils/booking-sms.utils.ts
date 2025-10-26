@@ -1,4 +1,5 @@
 import { BookingConfirmationData } from '@/shared/services/email/interfaces/booking-confirmation.interface';
+import { LocationType } from 'generated/prisma';
 
 export class BookingSmsUtils {
 
@@ -13,7 +14,7 @@ export class BookingSmsUtils {
             - Date: ${booking.date}
             - Time: ${booking.start_time} - ${booking.end_time}
             - Price: ${booking.price}
-            - Location: ${booking.address},
+            ${booking.location_type === LocationType.HOME && `- Location: ${booking.address}`}
         You can view your booking details at ${booking_url}.
         `;
 
@@ -31,7 +32,6 @@ export class BookingSmsUtils {
             - Date: ${booking.date}
             - Time: ${booking.start_time} - ${booking.end_time}
             - Price: ${booking.price}
-            - Location: ${booking.address},
         You can view your booking details at ${booking_url}.
         `;
 
@@ -62,7 +62,8 @@ export class BookingSmsUtils {
             - Date: ${booking.date}
             - Time: ${booking.start_time} - ${booking.end_time}
             - Price: ${booking.price}
-            - Location: ${booking.address},
+            ${booking.location_type === LocationType.HOME && `- Location: ${booking.address}`}
+
         You can view your booking details at ${booking_url}.
         `;
 

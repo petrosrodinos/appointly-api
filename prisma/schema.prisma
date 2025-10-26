@@ -175,6 +175,7 @@ model Booking {
   city                               String?
   address                            String?
   area                               String?
+  confirmation_message_channel       MessageChannel @default(EMAIL)
   provider_status_change_description String?          @default("")
   client_status_change_description   String?          @default("")
   creator_type                       AccountType      @default(PROVIDER)
