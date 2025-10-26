@@ -74,7 +74,7 @@ export class CreateLandingPageMessageDto {
     provider_uuid: string;
 
     @IsString()
-    confirmation_message_provider?: 'email' | 'sms';
+    confirmation_message_channel: 'EMAIL' | 'SMS';
 }
 
 export class UpdateChatParticipantDto {

@@ -3,7 +3,7 @@ import { PrismaService } from '../../core/databases/prisma/prisma.service';
 import { CreateChatDto, CreateChatMessageDto, CreateClientChatMessageDto, CreateLandingPageMessageDto, UpdateChatParticipantDto } from './dto/create-chat.dto';
 import { UpdateChatDto } from './dto/update-chat.dto';
 import { ChatQueryType, ChatMessageQueryType, ClientChatMessageQueryType } from './dto/chat-query.dto';
-import { ChatType, ChatParticipantRole, ChatMessageType, ChatMessageStatus, DocumentType, AccountType } from 'generated/prisma';
+import { ChatType, ChatParticipantRole, ChatMessageType, ChatMessageStatus, DocumentType, AccountType, MessageChannel } from 'generated/prisma';
 import { DocumentsService } from '../documents/documents.service';
 import { ChatMessageEmailService } from '@/shared/services/email/services/chat-message-email.service';
 import { ChatMessageUtils } from '@/shared/services/email/utils/chat-message.utils';
@@ -549,7 +549,7 @@ export class ChatsService {
         }
       );
 
-      if (createLandingPageMessageDto.confirmation_message_provider === 'email') {
+      if (createLandingPageMessageDto.confirmation_message_channel === MessageChannel.EMAIL) {
         await this.chatMessageEmailService.sendClientMessageConfirmation(chatMessageData);
       } else {
         await this.chatMessageSmsService.sendClientMessageConfirmation(chatMessageData);

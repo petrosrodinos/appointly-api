@@ -33,7 +33,13 @@ export class CampaignsService {
         }
       }
 
-      const { total_customers } = await this.getCustomersByFilters(account_uuid, { channel: createCampaignDto.channel, segment_type: createCampaignDto.segment_type });
+      const query: CustomerSegmentQueryType = {
+        channel: createCampaignDto.channel,
+        segment_type: createCampaignDto.segment_type,
+        ...(createCampaignDto.filters as any),
+      }
+
+      const { total_customers } = await this.getCustomersByFilters(account_uuid, query);
 
       const campaign = await this.prisma.campaign.create({
         data: {

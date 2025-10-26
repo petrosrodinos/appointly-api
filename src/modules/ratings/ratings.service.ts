@@ -106,6 +106,11 @@ export class RatingsService {
             },
             booking: true,
             service: true,
+            provider: {
+              include: {
+                logo: true,
+              },
+            },
           },
           orderBy: orderByClause,
           skip: (page - 1) * limit,

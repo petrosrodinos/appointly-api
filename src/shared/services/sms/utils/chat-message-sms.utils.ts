@@ -6,7 +6,7 @@ export class ChatMessageSmsUtils {
 
         const { provider, content, chat_url } = chatMessageData;
 
-        const body = `${provider.title} has sent you a message: ${content}. Please follow this link to continue our conversation: ${chat_url}${chat_url}
+        const body = `${provider.title} has sent you a message: ${content}. Please follow this link to continue our conversation: ${chat_url}
         `;
 
         return body;

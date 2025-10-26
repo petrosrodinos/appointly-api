@@ -473,8 +473,8 @@ export class AccountService {
         profit: s._sum.price ?? 0,
       }));
 
-      const conversionRate = bookingPageViews > 0
-        ? parseFloat(((totalBookingsAll / bookingPageViews) * 100).toFixed(2))
+      const conversionRate = profileViews > 0
+        ? parseFloat(((totalBookingsAll / profileViews) * 100).toFixed(2))
         : 0;
 
       return {

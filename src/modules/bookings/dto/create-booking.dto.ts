@@ -104,6 +104,9 @@ export class CreateBookingFromClientDto {
     @IsString()
     email?: string;
 
+    @IsString()
+    confirmation_message_channel: 'EMAIL' | 'SMS';
+
     @IsOptional()
     @IsObject()
     meta?: any;

@@ -5,7 +5,7 @@ import { UpdateBookingDto } from './dto/update-booking.dto';
 import { BookingQueryType, BookingsChartQueryType } from './dto/booking-query.dto';
 import { BookingsChart, BookingStatuses, PeakData } from './interfaces/booking.interface';
 import { ErrorCodes } from '../../shared/config/error-codes';
-import { Prisma, PaymentType, PaymentStatus, BookingStatus } from 'generated/prisma';
+import { Prisma, PaymentType, PaymentStatus, BookingStatus, MessageChannel } from 'generated/prisma';
 import { DateTime } from 'luxon';
 import { AuthRoles } from '../auth/interfaces/auth.interface';
 import { AccountType } from 'generated/prisma';
@@ -158,7 +158,7 @@ export class BookingsService {
 
   async createFromClient(createBookingDto: CreateBookingFromClientDto) {
     try {
-      const { service_uuid, date, start_time } = createBookingDto;
+      const { service_uuid, date, start_time, confirmation_message_channel } = createBookingDto;
 
       const service = await this.prisma.service.findUnique({
         where: { uuid: service_uuid },
@@ -301,7 +301,7 @@ export class BookingsService {
 
       try {
 
-        if (service.account && createBookingDto.payment_type !== PaymentType.ONLINE_PAYMENT) {
+        if (createBookingDto.payment_type !== PaymentType.ONLINE_PAYMENT) {
 
           const bookingData = BookingEmailUtils.buildBookingConfirmationData(
             booking,
@@ -310,7 +310,7 @@ export class BookingsService {
             clientAccount,
           );
 
-          if (clientAccount.email) {
+          if (confirmation_message_channel === MessageChannel.EMAIL) {
 
             await this.bookingEmailService.sendClientBookingConfirmation(
               bookingData,
@@ -318,15 +318,10 @@ export class BookingsService {
               `Booking Created - ${service.name}`
             );
           } else {
-
-            if (clientAccount.phone) {
-
-              await this.bookingSmsService.sendClientBookingConfirmation(
-                bookingData,
-                clientAccount.phone,
-              );
-
-            }
+            await this.bookingSmsService.sendClientBookingConfirmation(
+              bookingData,
+              clientAccount.phone,
+            );
           }
 
         }
