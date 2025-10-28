@@ -17,6 +17,7 @@ export const ChatMessageQuerySchema = z.object({
 export const ClientChatMessageQuerySchema = z.object({
     client_uuid: z.string(),
     provider_uuid: z.string(),
+    include_messages: z.string().optional().transform((val) => val === 'true'),
 });
 
 export type ChatMessageQueryType = z.infer<typeof ChatMessageQuerySchema>;

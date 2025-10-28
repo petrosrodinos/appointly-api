@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { Schema } from './ai.schemas';
 
 export interface AIGenerateOptions {
-    provider: AiProvider;
+    provider?: AiProvider;
     model?: AiModel;
     system?: string;
     prompt: string;

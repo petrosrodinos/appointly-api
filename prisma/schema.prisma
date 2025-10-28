@@ -605,6 +605,7 @@ enum ChatMessageType {
   EMAIL    
   SMS
   WHATSAPP
+  AUTO_RESPONSE
 }
 
 enum ChatMessageStatus {

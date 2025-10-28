@@ -13,8 +13,8 @@ export class GoogleMapsService {
     async getTimezone(lat: number, lng: number) {
 
         try {
-            const timestamp = Math.floor(Date.now() / 1000);
 
+            const timestamp = Math.floor(Date.now() / 1000);
 
             const url = `https://maps.googleapis.com/maps/api/timezone/json?location=${lat},${lng}&timestamp=${timestamp}&key=${this.apiKey}`;
 

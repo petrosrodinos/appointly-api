@@ -4,12 +4,9 @@ import {
     AIGenerateObjectResponse,
     AIGenerateOptions,
     AIGenerateTextResponse,
-    AiModels,
-    AiProviders,
     AIStreamTextOptions,
 } from './ai.interface';
 import { AiConfig } from './ai.config';
-import { Schema } from './ai.schemas';
 import { z } from 'zod';
 
 @Injectable()
@@ -130,27 +127,6 @@ export class AiIntegrationService {
         }
     }
 
-    async analyze(prompt: string) {
-
-        const { postAnalysis } = this.aiConfig.getSystemPrompt();
-
-        try {
-
-            const analysis = await this.generateTextWithSchema({
-                provider: AiProviders.openai,
-                model: AiModels.openai.gpt4oMini,
-                system: postAnalysis,
-                prompt: prompt,
-                schema: Schema,
-            });
-
-            return analysis;
-
-        } catch (error) {
-            this.logger.error(`Error analyzing posts: ${error.message}`, error.stack);
-            throw new Error(`Failed to analyze posts: ${error.message}`);
-        }
-    }
 
 
 }

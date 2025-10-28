@@ -3,11 +3,12 @@ import { PrismaService } from '../../core/databases/prisma/prisma.service';
 import { CreateChatDto, CreateChatMessageDto, CreateClientChatMessageDto, CreateLandingPageMessageDto, UpdateChatParticipantDto } from './dto/create-chat.dto';
 import { UpdateChatDto } from './dto/update-chat.dto';
 import { ChatQueryType, ChatMessageQueryType, ClientChatMessageQueryType } from './dto/chat-query.dto';
-import { ChatType, ChatParticipantRole, ChatMessageType, ChatMessageStatus, DocumentType, AccountType, MessageChannel } from 'generated/prisma';
+import { ChatType, ChatParticipantRole, ChatMessageType, ChatMessageStatus, DocumentType, AccountType, MessageChannel, Account } from 'generated/prisma';
 import { DocumentsService } from '../documents/documents.service';
 import { ChatMessageEmailService } from '@/shared/services/email/services/chat-message-email.service';
 import { ChatMessageUtils } from '@/shared/services/email/utils/chat-message.utils';
 import { ChatMessageSmsService } from '@/shared/services/sms/services/chat-message-sms.service';
+import { AiChatService } from '@/shared/services/ai/services/chat.service';
 
 @Injectable()
 export class ChatsService {
@@ -16,6 +17,7 @@ export class ChatsService {
     private readonly documentsService: DocumentsService,
     private readonly chatMessageSmsService: ChatMessageSmsService,
     private readonly chatMessageEmailService: ChatMessageEmailService,
+    private readonly aiChatService: AiChatService,
   ) { }
 
   async create(createChatDto: CreateChatDto, account_uuid: string) {
@@ -276,7 +278,7 @@ export class ChatsService {
 
     try {
 
-      const { provider_uuid, client_uuid } = query;
+      const { provider_uuid, client_uuid, include_messages } = query;
 
       const chat = await this.prisma.chat.findFirst({
         where: {
@@ -291,6 +293,11 @@ export class ChatsService {
 
       if (!chat) {
         throw new NotFoundException('Chat not found');
+      }
+
+      if (include_messages) {
+        return await this.findOne(chat.uuid, client_uuid, {});
+
       }
 
       return chat;
@@ -492,40 +499,58 @@ export class ChatsService {
   async createLandingPageMessage(createLandingPageMessageDto: CreateLandingPageMessageDto) {
     try {
 
-      const { first_name, last_name, email, phone, content, provider_uuid } = createLandingPageMessageDto;
+      const { first_name, last_name, email, phone, content, provider_uuid, client_uuid, human_chat, confirmation_message_channel } = createLandingPageMessageDto;
 
-      let clientAccount = await this.prisma.account.findFirst({
-        where: {
-          OR: [
-            { email },
-            { phone },
-          ],
-        },
-      });
+      if (!client_uuid && (!first_name || !last_name || !email || !phone)) {
+        throw new BadRequestException('Client UUID or name and email are required');
+      }
 
-      if (!clientAccount) {
+      let clientAccount = null;
 
-        const newUser = await this.prisma.user.create({
-          data: {
-            email,
-            phone,
-            password: '',
-            accounts: {
-              create: {
-                first_name,
-                last_name,
-                email,
-                phone,
-                account_type: AccountType.CUSTOMER,
-              },
-            }
-          },
-          include: {
-            accounts: true,
+      if (client_uuid) {
+
+        clientAccount = await this.prisma.account.findUnique({
+          where: { uuid: client_uuid },
+        });
+
+        if (!clientAccount) {
+          throw new NotFoundException('Client account not found');
+        }
+
+      } else {
+
+        clientAccount = await this.prisma.account.findFirst({
+          where: {
+            OR: [
+              { email },
+              { phone },
+            ],
           },
         });
 
-        clientAccount = newUser.accounts[0];
+        if (!clientAccount) {
+          const newUser = await this.prisma.user.create({
+            data: {
+              email,
+              phone,
+              password: '',
+              accounts: {
+                create: {
+                  first_name,
+                  last_name,
+                  email,
+                  phone,
+                  account_type: AccountType.CUSTOMER,
+                },
+              }
+            },
+            include: {
+              accounts: true,
+            },
+          });
+
+          clientAccount = newUser.accounts[0];
+        }
 
       }
 
@@ -534,29 +559,45 @@ export class ChatsService {
         provider_uuid: provider_uuid,
       });
 
-      const newMessage = await this.createMessage(existingChat.uuid, {
+      let newMessage = await this.createMessage(existingChat.uuid, {
         content: content,
         type: ChatMessageType.MESSAGE,
       }, clientAccount.uuid);
 
       const providerAccount = existingChat.participants.find((p) => p.account_uuid === provider_uuid).account;
 
-      const chatMessageData = ChatMessageUtils.buildChatMessageData(
-        {
-          content,
-          provider: providerAccount,
-          recipient: clientAccount,
-        }
-      );
+      if (human_chat && confirmation_message_channel) {
 
-      if (createLandingPageMessageDto.confirmation_message_channel === MessageChannel.EMAIL) {
-        await this.chatMessageEmailService.sendClientMessageConfirmation(chatMessageData);
+        const chatMessageData = ChatMessageUtils.buildChatMessageData(
+          {
+            content,
+            provider: providerAccount,
+            recipient: clientAccount,
+          }
+        );
+
+        if (confirmation_message_channel === MessageChannel.EMAIL) {
+          await this.chatMessageEmailService.sendClientMessageConfirmation(chatMessageData);
+        } else {
+          await this.chatMessageSmsService.sendClientMessageConfirmation(chatMessageData);
+        }
+
       } else {
-        await this.chatMessageSmsService.sendClientMessageConfirmation(chatMessageData);
+
+        const aiResponse = await this.aiChatService.generateResponse(providerAccount.uuid, clientAccount, existingChat.messages, content);
+
+        newMessage = await this.createMessage(existingChat.uuid, {
+          content: aiResponse.response,
+          type: ChatMessageType.AUTO_RESPONSE,
+        }, providerAccount.uuid);
+
       }
 
 
-      return newMessage;
+      return {
+        client: clientAccount,
+        message: newMessage,
+      };
 
     } catch (error) {
       throw new BadRequestException(error.message);
