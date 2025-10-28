@@ -576,11 +576,17 @@ export class ChatsService {
           }
         );
 
-        if (confirmation_message_channel === MessageChannel.EMAIL) {
-          await this.chatMessageEmailService.sendClientMessageConfirmation(chatMessageData);
-        } else {
-          await this.chatMessageSmsService.sendClientMessageConfirmation(chatMessageData);
-        }
+        setImmediate(async () => {
+          try {
+            if (confirmation_message_channel === MessageChannel.EMAIL) {
+              await this.chatMessageEmailService.sendClientMessageConfirmation(chatMessageData);
+            } else {
+              await this.chatMessageSmsService.sendClientMessageConfirmation(chatMessageData);
+            }
+          } catch (error) {
+            console.log(error);
+          }
+        })
 
       } else {
 
@@ -600,6 +606,7 @@ export class ChatsService {
       };
 
     } catch (error) {
+      console.log(error);
       throw new BadRequestException(error.message);
     }
   }

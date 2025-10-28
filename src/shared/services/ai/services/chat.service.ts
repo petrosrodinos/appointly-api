@@ -2,6 +2,7 @@ import { PrismaService } from '@/core/databases/prisma/prisma.service';
 import { AiIntegrationService } from '@/integrations/ai/ai.service';
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { Account, ChatMessage } from 'generated/prisma';
+import { ChatUtils } from '../utils/chat.utils';
 
 @Injectable()
 export class AiChatService {
@@ -26,7 +27,7 @@ export class AiChatService {
                 throw new BadRequestException('Provider not found');
             }
 
-            const systemPrompt = `You are a helpful assistant that generates responses for a chat and you are speaking with a client. You are given the following information about the provider: ${JSON.stringify(provider)}. The client has the following information: ${JSON.stringify(client)}. The chat has the following messages: ${JSON.stringify(messages)}.`;
+            const systemPrompt = ChatUtils.buildChatPrompt(provider, client, messages);
 
             const response = await this.aiService.generateText({
                 prompt: prompt,
