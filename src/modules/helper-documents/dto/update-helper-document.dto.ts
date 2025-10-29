@@ -7,7 +7,4 @@ export class UpdateHelperDocumentDto extends PartialType(CreateHelperDocumentDto
     @IsString()
     raw_text?: string;
 
-    @IsOptional()
-    @IsString()
-    vector_store_id?: string;
 }

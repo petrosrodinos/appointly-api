@@ -77,9 +77,13 @@ export class FaqService {
         orderBy = {
           updated_at: order_direction,
         };
+      } else if (order_by === 'order') {
+        orderBy = {
+          order: order_direction,
+        };
       } else {
         orderBy = {
-          created_at: 'desc',
+          order: 'asc',
         };
       }
 

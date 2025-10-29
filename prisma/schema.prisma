@@ -438,6 +438,7 @@ model Faq{
   account_uuid  String
   question      String
   answer        String
+  order         Int      @default(0)
   created_at    DateTime @default(now())
   updated_at    DateTime @updatedAt
   account       Account  @relation(fields: [account_uuid], references: [uuid], onDelete: Cascade)
