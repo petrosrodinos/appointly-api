@@ -3,10 +3,11 @@ import { CreateFaqDto } from './dto/create-faq.dto';
 import { UpdateFaqDto } from './dto/update-faq.dto';
 import { PrismaService } from '@/core/databases/prisma/prisma.service';
 import { FaqQueryType } from './dto/faq-query.schema';
+import { AiFaqService } from '@/shared/services/ai/services/faq.service';
 
 @Injectable()
 export class FaqService {
-  constructor(private readonly prisma: PrismaService) { }
+  constructor(private readonly prisma: PrismaService, private readonly aiFaqService: AiFaqService) { }
 
   async create(account_uuid: string, createFaqDto: CreateFaqDto) {
     try {
@@ -22,6 +23,33 @@ export class FaqService {
     } catch (error) {
       throw new BadRequestException(error.message);
     }
+  }
+
+  async createFromHelperDocument(account_uuid: string, helper_document_uuid: string) {
+
+    const helperDocument = await this.prisma.helperDocument.findFirst({
+      where: {
+        uuid: helper_document_uuid,
+        account_uuid,
+      },
+    });
+
+    if (!helperDocument) {
+      throw new NotFoundException('Helper document not found');
+    }
+
+    const generatedFaqs = await this.aiFaqService.generateFaqs(helperDocument.raw_text);
+
+    const faqs = await this.prisma.faq.createMany({
+      data: generatedFaqs.map((faq: any) => ({
+        account_uuid,
+        question: faq.question,
+        answer: faq.answer,
+      })),
+    });
+
+    return faqs;
+
   }
 
   async findAll(account_uuid: string, query: FaqQueryType) {

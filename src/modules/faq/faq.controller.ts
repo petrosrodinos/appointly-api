@@ -24,6 +24,19 @@ export class FaqController {
     }
   }
 
+  @Post('helper-document/:helper_document_uuid')
+  @UseGuards(JwtGuard)
+  createFromHelperDocument(
+    @CurrentUser('account_uuid') account_uuid: string,
+    @Param('helper_document_uuid') helper_document_uuid: string
+  ) {
+    try {
+      return this.faqService.createFromHelperDocument(account_uuid, helper_document_uuid);
+    } catch (error) {
+      throw error;
+    }
+  }
+
   @Get()
   @UseGuards(JwtGuard)
   findAll(
