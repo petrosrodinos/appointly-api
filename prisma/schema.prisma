@@ -81,7 +81,8 @@ model Account {
   campaigns          Campaign[]
   message_templates  MessageTemplate[]
   helper_documents HelperDocument[]
-
+  faqs             Faq[]
+  
   @@unique([user_uuid, account_type], name: "unique_account")
   @@index([uuid])
   @@index([user_uuid])
@@ -429,6 +430,21 @@ model HelperDocument {
   @@index([uuid])
   @@index([account_uuid])
   @@map("helper_documents")
+}
+
+model Faq{
+  id            Int      @id @default(autoincrement())
+  uuid          String   @unique @default(uuid())
+  account_uuid  String
+  question      String
+  answer        String
+  created_at    DateTime @default(now())
+  updated_at    DateTime @updatedAt
+  account       Account  @relation(fields: [account_uuid], references: [uuid], onDelete: Cascade)
+  
+  @@index([uuid])
+  @@index([account_uuid])
+  @@map("faqs")
 }
 
 model AccountTheme {

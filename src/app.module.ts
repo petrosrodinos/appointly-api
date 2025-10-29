@@ -27,6 +27,7 @@ import { RatingsModule } from './modules/ratings/ratings.module';
 import { ChatsModule } from './modules/chats/chats.module';
 import { CampaignsModule } from './modules/campaigns/campaigns.module';
 import { HelperDocumentsModule } from './modules/helper-documents/helper-documents.module';
+import { FaqModule } from './modules/faq/faq.module';
 
 @Module({
   imports: [
@@ -56,7 +57,8 @@ import { HelperDocumentsModule } from './modules/helper-documents/helper-documen
     RatingsModule,
     ChatsModule,
     CampaignsModule,
-    HelperDocumentsModule
+    HelperDocumentsModule,
+    FaqModule
   ],
   controllers: [AppController],
   providers: [AppService],
