@@ -2,7 +2,7 @@ import { BadRequestException, Injectable, OnModuleInit } from '@nestjs/common';
 import { Pinecone, Index } from '@pinecone-database/pinecone';
 import { ConfigService } from '@nestjs/config';
 import { AiIntegrationService } from '@/integrations/ai/ai.service';
-import { PineconeIndexes, QueryDocumentInterface, UpsertDocumentInterface } from './interfaces/pinecone.interfaces';
+import { DeleteDocumentInterface, PineconeIndexes, QueryDocumentInterface, UpsertDocumentInterface } from './interfaces/pinecone.interfaces';
 
 @Injectable()
 export class PineconeService implements OnModuleInit {
@@ -67,6 +67,17 @@ export class PineconeService implements OnModuleInit {
         } catch (error) {
             console.error(error);
             throw new BadRequestException('Failed to query document from Pinecone');
+        }
+    }
+
+    async deleteDocument(data: DeleteDocumentInterface) {
+        try {
+            const { index_name, id } = data;
+            const index = this.getIndex(index_name);
+            await index.deleteMany([id]);
+        } catch (error) {
+            console.error(error);
+            throw new BadRequestException('Failed to delete document from Pinecone');
         }
     }
 

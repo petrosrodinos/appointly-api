@@ -204,6 +204,11 @@ export class HelperDocumentsService {
 
       await this.documentsService.removeAllByHelperDocument(existingHelperDocument.uuid, account_uuid);
 
+      await this.pineconeService.deleteDocument({
+        index_name: PineconeIndexes.UPLOADED_DOCUMENTS,
+        id: existingHelperDocument.uuid,
+      });
+
       await this.prisma.helperDocument.delete({
         where: { uuid },
       });

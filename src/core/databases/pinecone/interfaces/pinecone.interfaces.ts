@@ -11,6 +11,11 @@ export interface QueryDocumentInterface {
     topK?: number;
 }
 
+export interface DeleteDocumentInterface {
+    index_name: PineconeIndexes;
+    id: string;
+}
+
 export const PineconeIndexes = {
     PROVIDER_INFO: 'provider-info',
     UPLOADED_DOCUMENTS: 'uploaded-documents',
