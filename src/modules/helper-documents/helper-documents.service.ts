@@ -2,19 +2,21 @@ import { Injectable, BadRequestException, NotFoundException } from '@nestjs/comm
 import { UpdateHelperDocumentDto } from './dto/update-helper-document.dto';
 import { PrismaService } from '@/core/databases/prisma/prisma.service';
 import { HelperDocumentQueryType } from './dto/helper-document-query.schema';
-import { HelperDocument, HelperDocumentListResponse } from './interfaces/helper-document.interface';
 import { TextExtractionUtil } from './utils/text-extraction.util';
 import { DocumentType } from 'generated/prisma';
 import { DocumentsService } from '../documents/documents.service';
+import { PineconeIndexes, UpsertDocumentInterface } from '@/core/databases/pinecone/interfaces/pinecone.interfaces';
+import { PineconeService } from '@/core/databases/pinecone/pinecone.service';
 
 @Injectable()
 export class HelperDocumentsService {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly documentsService: DocumentsService
+    private readonly documentsService: DocumentsService,
+    private readonly pineconeService: PineconeService
   ) { }
 
-  async create(account_uuid: string, file: Express.Multer.File): Promise<HelperDocument> {
+  async create(account_uuid: string, file: Express.Multer.File) {
     try {
 
       if (!file) {
@@ -27,8 +29,6 @@ export class HelperDocumentsService {
         throw new BadRequestException('Could not extract text from the file');
       }
 
-      const tempVectorStoreId = await TextExtractionUtil.generateVectorStoreId('temp', account_uuid);
-
       const document = await this.documentsService.create({
         file,
         account_uuid,
@@ -40,10 +40,27 @@ export class HelperDocumentsService {
           account_uuid: account_uuid,
           document_uuid: document.uuid,
           raw_text: rawText,
-          vector_store_id: tempVectorStoreId,
         }
       });
 
+      const upsertData: UpsertDocumentInterface = {
+        index_name: PineconeIndexes.UPLOADED_DOCUMENTS,
+        id: helperDocument.uuid,
+        text: rawText,
+        metadata: {
+          account_uuid: account_uuid,
+          helper_document_uuid: helperDocument.uuid,
+          type: DocumentType.HELPER_DOCUMENT,
+        },
+      };
+
+      try {
+        await this.pineconeService.upsertDocument(upsertData);
+
+      } catch (error) {
+        await this.remove(helperDocument.uuid, account_uuid);
+        throw new BadRequestException('Failed to upsert document to Pinecone');
+      }
       await this.prisma.document.update({
         where: { uuid: document.uuid },
         data: { helper_document_uuid: helperDocument.uuid }
@@ -56,7 +73,7 @@ export class HelperDocumentsService {
     }
   }
 
-  async findAll(account_uuid: string, query: HelperDocumentQueryType): Promise<HelperDocumentListResponse> {
+  async findAll(account_uuid: string, query: HelperDocumentQueryType) {
     try {
       const { page, limit, document_uuid, order_by, order_direction } = query;
       const skip = (page - 1) * limit;
@@ -118,7 +135,7 @@ export class HelperDocumentsService {
     }
   }
 
-  async findOne(uuid: string, account_uuid: string): Promise<HelperDocument> {
+  async findOne(uuid: string, account_uuid: string) {
     try {
       const helperDocument = await this.prisma.helperDocument.findFirst({
         where: {
@@ -143,7 +160,7 @@ export class HelperDocumentsService {
     }
   }
 
-  async update(uuid: string, account_uuid: string, updateHelperDocumentDto: UpdateHelperDocumentDto): Promise<HelperDocument> {
+  async update(uuid: string, account_uuid: string, updateHelperDocumentDto: UpdateHelperDocumentDto) {
     try {
       const existingHelperDocument = await this.prisma.helperDocument.findFirst({
         where: {

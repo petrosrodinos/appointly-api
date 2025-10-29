@@ -53,7 +53,4 @@ export class TextExtractionUtil {
         }
     }
 
-    static async generateVectorStoreId(document_uuid: string, account_uuid: string): Promise<string> {
-        return `helper_doc_${account_uuid}_${document_uuid}_${Date.now()}`;
-    }
 }

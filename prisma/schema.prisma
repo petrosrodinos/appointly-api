@@ -421,7 +421,6 @@ model HelperDocument {
   account_uuid  String
   document_uuid String @unique
   raw_text      String
-  vector_store_id String @unique
   created_at    DateTime @default(now())
   updated_at    DateTime @updatedAt
   account       Account  @relation(fields: [account_uuid], references: [uuid], onDelete: Cascade)

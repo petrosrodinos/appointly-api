@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { generateObject, generateText, streamText } from 'ai';
+import { embed, generateObject, generateText, streamText } from 'ai';
 import {
     AIGenerateObjectResponse,
     AIGenerateOptions,
@@ -8,6 +8,7 @@ import {
 } from './ai.interface';
 import { AiConfig } from './ai.config';
 import { z } from 'zod';
+import { openai } from '@ai-sdk/openai';
 
 @Injectable()
 export class AiIntegrationService {
@@ -127,6 +128,14 @@ export class AiIntegrationService {
         }
     }
 
+    async embedText(text: string): Promise<number[]> {
+        const embeddingModel = openai.embedding('text-embedding-3-small');
+        const { embedding } = await embed({
+            model: embeddingModel,
+            value: text,
+        });
+        return embedding;
+    }
 
 
 }
