@@ -89,4 +89,16 @@ export class FaqController {
       throw error;
     }
   }
+
+  @Delete()
+  @UseGuards(JwtGuard)
+  removeAll(
+    @CurrentUser('account_uuid') account_uuid: string
+  ) {
+    try {
+      return this.faqService.removeAll(account_uuid);
+    } catch (error) {
+      throw error;
+    }
+  }
 }

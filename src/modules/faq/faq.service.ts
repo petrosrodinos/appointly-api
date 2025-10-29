@@ -189,4 +189,14 @@ export class FaqService {
       throw new BadRequestException(error.message);
     }
   }
+
+  async removeAll(account_uuid: string) {
+    try {
+      await this.prisma.faq.deleteMany({
+        where: { account_uuid },
+      });
+    } catch (error) {
+      throw new BadRequestException(error.message);
+    }
+  }
 }
