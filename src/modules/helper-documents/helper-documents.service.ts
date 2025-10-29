@@ -51,6 +51,7 @@ export class HelperDocumentsService {
           account_uuid: account_uuid,
           helper_document_uuid: helperDocument.uuid,
           type: DocumentType.HELPER_DOCUMENT,
+          text: rawText,
         },
       };
 

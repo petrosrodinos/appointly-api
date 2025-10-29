@@ -590,7 +590,7 @@ export class ChatsService {
 
       } else {
 
-        const aiResponse = await this.aiChatService.generateResponse(providerAccount.uuid, clientAccount, existingChat.messages, content);
+        const aiResponse = await this.aiChatService.generateResponse(providerAccount.uuid, existingChat.messages, content);
 
         newMessage = await this.createMessage(existingChat.uuid, {
           content: aiResponse.response,

@@ -55,12 +55,12 @@ export class PineconeService implements OnModuleInit {
 
     async query(data: QueryDocumentInterface) {
         try {
-            const { index_name, text, topK } = data;
+            const { index_name, text, topK = 10 } = data;
             const index = this.getIndex(index_name);
             const queryEmbedding = await this.embedText(text);
             const res = await index.query({
                 vector: queryEmbedding,
-                topK,
+                topK: topK,
                 includeMetadata: true,
             });
             return res.matches.map((m) => m.metadata);

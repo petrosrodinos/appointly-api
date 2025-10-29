@@ -3,7 +3,7 @@ import { DateTime } from "luxon";
 
 export class ChatUtils {
 
-    static buildChatPrompt(provider: Account, client: Account, messages: ChatMessage[]): string {
+    static buildChatPrompt(provider: Account, text: string, messages: ChatMessage[]): string {
         const service_url_template = `${process.env.APP_URL}/book/:service_uuid`;
 
         const provider_timezone = provider?.timezone ?? 'UTC';
@@ -17,8 +17,8 @@ export class ChatUtils {
         });
 
         return `You are a helpful assistant that generates responses for a chat and you are speaking with a client. 
-        You are given the following information about the provider: ${JSON.stringify(provider)}. 
-        The client has the following information: ${JSON.stringify(client)}. 
+        You are given the following information about the provider: ${JSON.stringify(provider)}.
+        and more information about the providers policies, procedures, etc: ${text}.
         The chat has the following messages: ${JSON.stringify(finalMessages)}.
         When asked a service details, provide the summary of the service description.
         When asked a question about booking an appointment or availability for a specific service, tell the client to visit ${service_url_template},
