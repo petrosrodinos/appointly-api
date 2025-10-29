@@ -80,6 +80,8 @@ model Account {
   chat_messages      ChatMessage[]
   campaigns          Campaign[]
   message_templates  MessageTemplate[]
+  helper_documents HelperDocument[]
+
   @@unique([user_uuid, account_type], name: "unique_account")
   @@index([uuid])
   @@index([user_uuid])
@@ -412,6 +414,24 @@ model MessageTemplate {
   @@map("message_templates")
 }
 
+
+model HelperDocument {
+  id            Int      @id @default(autoincrement())
+  uuid          String   @unique @default(uuid())
+  account_uuid  String
+  document_uuid String @unique
+  raw_text      String
+  vector_store_id String @unique
+  created_at    DateTime @default(now())
+  updated_at    DateTime @updatedAt
+  account       Account  @relation(fields: [account_uuid], references: [uuid], onDelete: Cascade)
+  document      Document @relation("helper_documents", fields: [document_uuid], references: [uuid], onDelete: Cascade)
+  
+  @@index([uuid])
+  @@index([account_uuid])
+  @@map("helper_documents")
+}
+
 model AccountTheme {
   id           Int   @id @default(autoincrement())
   uuid         String   @unique @default(uuid())
@@ -470,16 +490,19 @@ model Document {
   created_at         DateTime      @default(now())
   customer_note_uuid String?
   chat_message_uuid  String?
+  helper_document_uuid String? @unique
   account_banner     Account?      @relation("banner")
   account_logo       Account?      @relation("logo")
   account_images     Account       @relation("images", fields: [account_uuid], references: [uuid], onDelete: Cascade)
   note_document      CustomerNote? @relation("note_documents", fields: [customer_note_uuid], references: [uuid], onDelete: Cascade)
   service            Service?      @relation(fields: [service_uuid], references: [uuid], onDelete: Cascade)
   chat_message       ChatMessage?  @relation("chat_message_documents", fields: [chat_message_uuid], references: [uuid], onDelete: Cascade)
-  
+  helper_document    HelperDocument? @relation("helper_documents")
+
   @@index([account_uuid])
   @@index([service_uuid])
   @@index([chat_message_uuid])
+  @@index([helper_document_uuid])
   @@map("documents")
 }
 
@@ -584,6 +607,7 @@ enum DocumentType {
   CERTIFICATE
   NOTE_DOCUMENT
   CHAT_MESSAGE_DOCUMENT
+  HELPER_DOCUMENT
 }
 
 enum ChatType {

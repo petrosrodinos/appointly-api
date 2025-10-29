@@ -26,6 +26,7 @@ import { AccountThemesModule } from './modules/account-themes/account-themes.mod
 import { RatingsModule } from './modules/ratings/ratings.module';
 import { ChatsModule } from './modules/chats/chats.module';
 import { CampaignsModule } from './modules/campaigns/campaigns.module';
+import { HelperDocumentsModule } from './modules/helper-documents/helper-documents.module';
 
 @Module({
   imports: [
@@ -54,7 +55,8 @@ import { CampaignsModule } from './modules/campaigns/campaigns.module';
     AccountThemesModule,
     RatingsModule,
     ChatsModule,
-    CampaignsModule
+    CampaignsModule,
+    HelperDocumentsModule
   ],
   controllers: [AppController],
   providers: [AppService],

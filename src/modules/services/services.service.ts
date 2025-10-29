@@ -5,7 +5,6 @@ import { PrismaService } from '@/core/databases/prisma/prisma.service';
 import { Service, PaginatedServicesResponse } from './entities/service.entity';
 import { ServicesQueryType } from './dto/services-query.schema';
 import { DocumentsService } from '../documents/documents.service';
-import { UploadImageResponse } from '@/integrations/storage/gcs/gcs.interfaces';
 import { StripeProductsService } from '@/integrations/stripe/services/stripe-products.service';
 import { DocumentType } from 'generated/prisma';
 
@@ -244,7 +243,7 @@ export class ServicesService {
       } catch (error) {
       }
 
-      await this.documentsService.removeAll(uuid, account_uuid);
+      await this.documentsService.removeAllByService(uuid, account_uuid);
 
       await this.prisma.service.delete({
         where: { uuid },

@@ -49,5 +49,9 @@ export class CreateDocumentDto {
     chat_message_uuid?: string;
 
     @IsString()
+    @IsOptional()
+    helper_document_uuid?: string;
+
+    @IsString()
     type: DocumentType;
 }
