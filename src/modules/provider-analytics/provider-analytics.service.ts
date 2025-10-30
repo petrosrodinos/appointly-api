@@ -1,7 +1,7 @@
 import { PrismaService } from '@/core/databases/prisma/prisma.service';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { AccountType, AnalyticsEventType, BookingStatus } from 'generated/prisma/client';
-const pLimit = require('p-limit');
+import pLimit from 'p-limit';
 import { DateTime } from 'luxon';
 import { ProviderdAnalytics } from './interfaces/provider-analytics.service';
 import { ProviderAnalyticsService as AiProviderAnalyticsService } from '@/shared/services/ai/services/provider-analytics.service';
