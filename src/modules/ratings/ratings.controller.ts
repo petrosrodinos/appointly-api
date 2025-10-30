@@ -40,6 +40,11 @@ export class RatingsController {
     return this.ratingsService.findOneByBookingUuid(booking_uuid);
   }
 
+  @Get('ai-response/:uuid')
+  generateAiRatingResponse(@Param('uuid') uuid: string, @CurrentUser('account_uuid') account_uuid: string) {
+    return this.ratingsService.generateAiRatingResponse(uuid, account_uuid);
+  }
+
   @Get('average/customers/:provider_uuid')
   getProviderAverageRatingsByCustomers(@Param('provider_uuid') provider_uuid: string) {
     return this.ratingsService.getProviderAverageRatingsByCustomers(provider_uuid);

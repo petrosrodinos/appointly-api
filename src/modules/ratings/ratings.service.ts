@@ -5,10 +5,11 @@ import { UpdateRatingDto } from './dto/update-rating.dto';
 import { RatingQueryType } from './dto/rating-query.dto';
 import { ProviderAverageRating } from './interfaces/rating.interface';
 import { BookingStatus, Prisma } from 'generated/prisma';
+import { AiRatingsService } from '@/shared/services/ai/services/ratings.service';
 
 @Injectable()
 export class RatingsService {
-  constructor(private readonly prisma: PrismaService) { }
+  constructor(private readonly prisma: PrismaService, private readonly aiRatingsService: AiRatingsService) { }
 
   async create(createRatingDto: CreateRatingDto) {
     try {
@@ -104,7 +105,6 @@ export class RatingsService {
                 },
               },
             },
-            booking: true,
             service: true,
             provider: {
               include: {
@@ -172,7 +172,6 @@ export class RatingsService {
         },
         include: {
           client: true,
-          booking: true,
           service: true,
         },
       });
@@ -293,6 +292,26 @@ export class RatingsService {
           trustworthiness: Math.round((sum.trustworthiness / count) * 10) / 10,
         },
       };
+    } catch (error) {
+      throw new BadRequestException(error.message);
+    }
+  }
+
+  async generateAiRatingResponse(uuid: string, account_uuid: string): Promise<string> {
+
+    try {
+      const rating = await this.prisma.rating.findUnique({
+        where: { uuid, provider_uuid: account_uuid },
+      });
+
+      if (!rating) {
+        throw new NotFoundException('Rating not found');
+      }
+
+      const response = await this.aiRatingsService.generateRatingResponse(rating.comment);
+
+      return response;
+
     } catch (error) {
       throw new BadRequestException(error.message);
     }
