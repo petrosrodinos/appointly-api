@@ -13,6 +13,8 @@ export const CustomerSegmentQuerySchema = z.object({
 });
 
 export const GenerateCampaignContentQuerySchema = z.object({
+    title: z.string(),
+    description: z.string().optional(),
     channel: z.nativeEnum(MessageChannel),
     type: z.nativeEnum(CampaignType),
 });

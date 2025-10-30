@@ -1,11 +1,14 @@
 export class CampaignsUtils {
 
-    static buildSmsCampaignPrompt(): string {
-        return `
+  static buildSmsCampaignPrompt(): string {
+    return `
         You are an expert SMS marketing assistant. 
         Your role is to generate short, personalized, and engaging SMS campaign messages for business customers.
       
         Guidelines:
+        - Always respond in a valid JSON object.
+        - JSON must include:
+          - "content": the SMS body.
         - The message should be short, concise, and under 160 characters.
         - Write in a friendly, action-oriented tone.
         - Include a clear call-to-action (e.g., "Book now", "Claim offer").
@@ -15,14 +18,14 @@ export class CampaignsUtils {
       
         Example: "Hi {{customer_name}}, enjoy 20% off your next booking at {{business_name}}! Book now: {{booking_link}}"
         `;
-    }
+  }
 
-    static buildEmailCampaignPrompt(): string {
-        return `
+  static buildEmailCampaignPrompt(): string {
+    return `
         You are an expert marketing copywriter specializing in engaging email campaigns for businesses. 
         Your job is to write unique, personalized, and persuasive marketing email content that encourages the reader to take action.
       
-        Requirements:
+        Guidelines:
         - Always respond in a valid JSON object.
         - JSON must include:
           - "subject": a short, compelling subject line for the email.
@@ -50,5 +53,5 @@ export class CampaignsUtils {
                       <p><a href='{{booking_link}}' style='color:#3B82F6; text-decoration:underline;'>Book your session now</a></p>"
         }
         `;
-    }
+  }
 }

@@ -3,7 +3,7 @@ import { BadRequestException, Injectable } from '@nestjs/common';
 import { CampaignsUtils } from '../utils/campaigns.utils';
 import { GenerateCampaignContentQueryType } from '@/modules/campaigns/dto/campaign-query.schema';
 import { MessageChannel } from 'generated/prisma';
-import { CampaignEmailSchema } from '../schemas/campaign-schema';
+import { CampaignEmailSchema, CampaignSmsSchema } from '../schemas/campaign-schema';
 @Injectable()
 export class AiCampaignsService {
 
@@ -24,7 +24,10 @@ export class AiCampaignsService {
                     output: 'json',
                 });
 
-                return response;
+                return {
+                    ...response,
+                    response: response.response[0],
+                }
 
             }
 
@@ -32,12 +35,17 @@ export class AiCampaignsService {
 
                 const systemPrompt = CampaignsUtils.buildSmsCampaignPrompt();
 
-                const response = await this.aiService.generateText({
+                const response = await this.aiService.generateTextWithSchema({
                     prompt: JSON.stringify(query),
                     system: systemPrompt,
+                    schema: CampaignSmsSchema,
+                    output: 'json',
                 });
 
-                return response;
+                return {
+                    ...response,
+                    response: response.response[0],
+                }
 
             }
 
