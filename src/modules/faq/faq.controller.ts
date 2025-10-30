@@ -38,13 +38,11 @@ export class FaqController {
   }
 
   @Get()
-  @UseGuards(JwtGuard)
   findAll(
-    @CurrentUser('account_uuid') account_uuid: string,
     @Query(new ZodValidationPipe(FaqQuerySchema)) query: FaqQueryType
   ) {
     try {
-      return this.faqService.findAll(account_uuid, query);
+      return this.faqService.findAll(query);
     } catch (error) {
       throw error;
     }

@@ -52,10 +52,14 @@ export class FaqService {
 
   }
 
-  async findAll(account_uuid: string, query: FaqQueryType) {
+  async findAll(query: FaqQueryType) {
     try {
-      const { page, limit, search, order_by, order_direction } = query;
+      const { account_uuid, page, limit, search, order_by, order_direction } = query;
       const skip = (page - 1) * limit;
+
+      if (!account_uuid) {
+        throw new BadRequestException('Account UUID is required');
+      }
 
       const where: any = {
         account_uuid,
