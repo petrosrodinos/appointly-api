@@ -82,7 +82,8 @@ model Account {
   message_templates  MessageTemplate[]
   helper_documents HelperDocument[]
   faqs             Faq[]
-  
+  provider_analytics ProviderAnalytics? @relation("provider_analytics")
+
   @@unique([user_uuid, account_type], name: "unique_account")
   @@index([uuid])
   @@index([user_uuid])
@@ -446,6 +447,33 @@ model Faq{
   @@index([uuid])
   @@index([account_uuid])
   @@map("faqs")
+}
+
+model ProviderAnalytics {
+  id            Int      @id @default(autoincrement())
+  uuid          String   @unique @default(uuid())
+  account_uuid  String @unique
+  total_bookings Json?
+  total_customers Json?
+  total_revenue Json?
+  average_booking_price Int?
+  average_booking_duration Int?
+  profile_views Int?
+  conversion_rate Int?
+  no_show_rate Int?
+  cancellation_rate Int?
+  most_booked_services Json?
+  ratings_sentiment String?
+  analytics_sentiment String?
+  last_ratings_updated DateTime @default(now())
+  last_analytics_updated DateTime @default(now())
+  created_at    DateTime @default(now())
+  updated_at    DateTime @updatedAt
+  account       Account  @relation("provider_analytics", fields: [account_uuid], references: [uuid], onDelete: Cascade)
+  
+  @@index([uuid])
+  @@index([account_uuid])
+  @@map("provider_analytics")
 }
 
 model AccountTheme {

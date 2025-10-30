@@ -28,6 +28,8 @@ import { ChatsModule } from './modules/chats/chats.module';
 import { CampaignsModule } from './modules/campaigns/campaigns.module';
 import { HelperDocumentsModule } from './modules/helper-documents/helper-documents.module';
 import { FaqModule } from './modules/faq/faq.module';
+import { ProviderInfoModule } from './modules/internal/provider-info/provider-info.module';
+import { ProviderAnalyticsModule } from './modules/provider-analytics/provider-analytics.module';
 
 @Module({
   imports: [
@@ -58,7 +60,9 @@ import { FaqModule } from './modules/faq/faq.module';
     ChatsModule,
     CampaignsModule,
     HelperDocumentsModule,
-    FaqModule
+    FaqModule,
+    ProviderInfoModule,
+    ProviderAnalyticsModule
   ],
   controllers: [AppController],
   providers: [AppService],

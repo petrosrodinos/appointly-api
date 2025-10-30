@@ -4,9 +4,10 @@ import { Module } from '@nestjs/common';
 import { AiChatService } from './services/chat.service';
 import { AiFaqService } from './services/faq.service';
 import { PineconeModule } from '@/core/databases/pinecone/pinecone.module';
+import { ProviderAnalyticsService } from './services/provider-analytics.service';
 @Module({
     imports: [AiIntegrationModule, PrismaModule, PineconeModule],
-    providers: [AiChatService, AiFaqService],
-    exports: [AiChatService, AiFaqService],
+    providers: [AiChatService, AiFaqService, ProviderAnalyticsService],
+    exports: [AiChatService, AiFaqService, ProviderAnalyticsService],
 })
 export class AiServiceModule { }

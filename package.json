@@ -69,6 +69,7 @@
     "luxon": "^3.7.1",
     "node-telegram-bot-api": "^0.66.0",
     "otp-generator": "^4.0.1",
+    "p-limit": "^7.2.0",
     "passport": "^0.7.0",
     "passport-jwt": "^4.0.1",
     "reflect-metadata": "^0.1.13",

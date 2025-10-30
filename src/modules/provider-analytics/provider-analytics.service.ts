@@ -1,0 +1,184 @@
+import { PrismaService } from '@/core/databases/prisma/prisma.service';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { AccountType, AnalyticsEventType, BookingStatus } from 'generated/prisma/client';
+import pLimit from 'p-limit';
+import { DateTime } from 'luxon';
+import { ProviderdAnalytics } from './interfaces/provider-analytics.service';
+import { ProviderAnalyticsService as AiProviderAnalyticsService } from '@/shared/services/ai/services/provider-analytics.service';
+@Injectable()
+export class ProviderAnalyticsService {
+
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly aiProviderAnalyticsService: AiProviderAnalyticsService,
+  ) { }
+
+  async updateProviderAnalytics() {
+
+    const accounts = await this.prisma.account.findMany({
+      where: {
+        account_type: AccountType.PROVIDER,
+        active: true,
+        archived: false,
+      },
+      include: {
+        provider_ratings: true,
+      },
+    });
+
+    const limit = pLimit(5);
+    await Promise.allSettled(
+      accounts.map(account => limit(async () => {
+
+        const analytics = await this.getAnalytics(account.uuid);
+
+        const ratingsSentiment = await this.aiProviderAnalyticsService.generateProviderRatingsSentiment(account.provider_ratings);
+
+        const analyticsSentiment = await this.aiProviderAnalyticsService.generateProviderAnalyticsSentiment(analytics);
+
+        return this.prisma.providerAnalytics.upsert({
+          where: { account_uuid: account.uuid },
+          update: { ...analytics, ratings_sentiment: ratingsSentiment, analytics_sentiment: analyticsSentiment },
+          create: { account: { connect: { uuid: account.uuid } }, ...analytics },
+        });
+      }))
+    );
+
+  }
+
+  async findOne(account_uuid: string) {
+
+    try {
+      return this.prisma.providerAnalytics.findUnique({
+        where: { account_uuid },
+      });
+    } catch (error) {
+      throw new BadRequestException('Failed to fetch provider analytics');
+    }
+
+  }
+
+
+  async getAnalytics(account_uuid: string): Promise<ProviderdAnalytics> {
+    try {
+      const account = await this.prisma.account.findUnique({
+        where: { uuid: account_uuid },
+      });
+
+      if (!account) {
+        throw new NotFoundException('Account not found');
+      }
+
+      const now = DateTime.now();
+      const startOfMonth = now.startOf('month').toJSDate();
+
+      const [
+        totalBookingsAll,
+        totalBookingsMonth,
+        totalCustomersAll,
+        totalCustomersMonth,
+        revenueAll,
+        revenueMonth,
+        statistics,
+        mostBookedServices,
+        profileViews,
+        bookingPageViews,
+        noShowRate,
+        cancellationRate,
+      ] = await Promise.all([
+        this.prisma.booking.count({
+          where: { provider_uuid: account_uuid, status: BookingStatus.COMPLETED },
+        }),
+        this.prisma.booking.count({
+          where: { provider_uuid: account_uuid, status: BookingStatus.COMPLETED, created_at: { gte: startOfMonth } },
+        }),
+        this.prisma.customer.count({
+          where: { provider_uuid: account_uuid },
+        }),
+        this.prisma.customer.count({
+          where: { provider_uuid: account_uuid, created_at: { gte: startOfMonth } },
+        }),
+        this.prisma.booking.aggregate({
+          where: { provider_uuid: account_uuid, status: BookingStatus.COMPLETED },
+          _sum: { price: true },
+        }),
+        this.prisma.booking.aggregate({
+          where: { provider_uuid: account_uuid, status: BookingStatus.COMPLETED, created_at: { gte: startOfMonth } },
+          _sum: { price: true },
+        }),
+        this.prisma.booking.aggregate({
+          where: { provider_uuid: account_uuid, status: BookingStatus.COMPLETED },
+          _avg: { price: true, duration: true },
+        }),
+        this.prisma.booking.groupBy({
+          by: ['service_uuid'],
+          where: { status: BookingStatus.COMPLETED, provider_uuid: account_uuid },
+          _count: { service_uuid: true },
+          _sum: { price: true },
+          orderBy: { _count: { service_uuid: 'desc' } },
+          take: 5,
+        }),
+        this.prisma.analyticsEvent.count({
+          where: { provider_uuid: account_uuid, type: AnalyticsEventType.PROVIDER_PAGE_VIEW },
+        }),
+        this.prisma.analyticsEvent.count({
+          where: { provider_uuid: account_uuid, type: AnalyticsEventType.BOOKING_PAGE_VIEW },
+        }),
+        this.prisma.booking.aggregate({
+          where: { provider_uuid: account_uuid, status: BookingStatus.NO_SHOW },
+          _count: { id: true },
+        }),
+        this.prisma.booking.aggregate({
+          where: { provider_uuid: account_uuid, status: BookingStatus.CANCELLED },
+          _count: { id: true },
+        }),
+      ]);
+
+      const average_booking_price = statistics._avg.price ?? 0;
+      const average_booking_duration = statistics._avg.duration ?? 0;
+      const no_show_rate = noShowRate._count.id ?? 0;
+      const cancellation_rate = cancellationRate._count.id ?? 0;
+
+      const serviceIds = mostBookedServices.map(s => s.service_uuid);
+      const services = await this.prisma.service.findMany({
+        where: { uuid: { in: serviceIds } },
+      });
+
+      const most_booked_services = mostBookedServices.map(s => ({
+        name: services.find(svc => svc.uuid === s.service_uuid)?.name,
+        count: s._count.service_uuid,
+        profit: s._sum.price ?? 0,
+      }));
+
+      const conversionRate = profileViews > 0
+        ? parseFloat(((totalBookingsAll / profileViews) * 100).toFixed(2))
+        : 0;
+
+      return {
+        total_bookings: {
+          all: totalBookingsAll,
+          month: totalBookingsMonth,
+        },
+        total_customers: {
+          all: totalCustomersAll,
+          month: totalCustomersMonth,
+        },
+        total_revenue: {
+          all: revenueAll._sum.price ?? 0,
+          month: revenueMonth._sum.price ?? 0,
+        },
+        profile_views: profileViews,
+        conversion_rate: conversionRate,
+        average_booking_price,
+        average_booking_duration,
+        most_booked_services,
+        no_show_rate,
+        cancellation_rate,
+      };
+    } catch (error) {
+      console.error(error);
+      throw new BadRequestException('Failed to get statistics');
+    }
+  }
+
+}

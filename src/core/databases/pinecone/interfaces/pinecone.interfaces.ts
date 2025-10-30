@@ -9,6 +9,7 @@ export interface QueryDocumentInterface {
     index_name: PineconeIndexes;
     text: string;
     topK?: number;
+    minScore?: number;
     filter?: any;
 }
 

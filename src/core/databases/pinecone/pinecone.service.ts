@@ -55,15 +55,20 @@ export class PineconeService implements OnModuleInit {
 
     async query(data: QueryDocumentInterface) {
         try {
-            const { index_name, text, topK = 10 } = data;
+            const { index_name, text, filter, topK = 10, minScore = 0.05 } = data;
             const index = this.getIndex(index_name);
             const queryEmbedding = await this.embedText(text);
             const res = await index.query({
                 vector: queryEmbedding,
                 topK: topK,
                 includeMetadata: true,
+                filter: filter,
             });
-            return res.matches.map((m) => m.metadata);
+
+            const filtered = (res.matches || []).filter(m => m.score >= minScore);
+
+            return filtered.map((m) => m.metadata);
+
         } catch (error) {
             console.error(error);
             throw new BadRequestException('Failed to query document from Pinecone');

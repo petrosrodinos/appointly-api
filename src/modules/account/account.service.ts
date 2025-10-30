@@ -7,17 +7,20 @@ import { AuthResponse } from '../auth/entities/auth-response.entity';
 import { CreateJwtService } from '@/shared/utils/jwt/jwt.service';
 import { DocumentsService } from '../documents/documents.service';
 import { groupBy } from 'lodash';
-import { Account, AnalyticsEventType, BookingStatus, DocumentType, OpeningHour } from 'generated/prisma';
-import { ProviderdAnalytics, SeoResponse } from './interfaces/account.interface';
-import { DateTime } from 'luxon';
+import { DocumentType, OpeningHour } from 'generated/prisma';
+import { SeoResponse } from './interfaces/account.interface';
 import { getBusinessType } from '@/shared/config/account/account-categories';
+import { ProviderdAnalytics } from '../provider-analytics/interfaces/provider-analytics.service';
+import { ProviderAnalyticsService } from '../provider-analytics/provider-analytics.service';
 
 @Injectable()
 export class AccountService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly documentsService: DocumentsService,
-    private readonly jwtService: CreateJwtService) { }
+    private readonly providerAnalyticsService: ProviderAnalyticsService,
+    private readonly jwtService: CreateJwtService
+  ) { }
 
   async create(user_uuid: string, createAccountDto: CreateAccountDto): Promise<AuthResponse> {
     try {
@@ -387,120 +390,7 @@ export class AccountService {
 
   async getAnalytics(account_uuid: string): Promise<ProviderdAnalytics> {
     try {
-      const account = await this.prisma.account.findUnique({
-        where: { uuid: account_uuid },
-      });
-
-      if (!account) {
-        throw new NotFoundException('Account not found');
-      }
-
-      const now = DateTime.now();
-      const startOfMonth = now.startOf('month').toJSDate();
-
-      const [
-        totalBookingsAll,
-        totalBookingsMonth,
-        totalCustomersAll,
-        totalCustomersMonth,
-        revenueAll,
-        revenueMonth,
-        statistics,
-        mostBookedServices,
-        profileViews,
-        bookingPageViews,
-        noShowRate,
-        cancellationRate,
-      ] = await Promise.all([
-        this.prisma.booking.count({
-          where: { provider_uuid: account_uuid, status: BookingStatus.COMPLETED },
-        }),
-        this.prisma.booking.count({
-          where: { provider_uuid: account_uuid, status: BookingStatus.COMPLETED, created_at: { gte: startOfMonth } },
-        }),
-        this.prisma.customer.count({
-          where: { provider_uuid: account_uuid },
-        }),
-        this.prisma.customer.count({
-          where: { provider_uuid: account_uuid, created_at: { gte: startOfMonth } },
-        }),
-        this.prisma.booking.aggregate({
-          where: { provider_uuid: account_uuid, status: BookingStatus.COMPLETED },
-          _sum: { price: true },
-        }),
-        this.prisma.booking.aggregate({
-          where: { provider_uuid: account_uuid, status: BookingStatus.COMPLETED, created_at: { gte: startOfMonth } },
-          _sum: { price: true },
-        }),
-        this.prisma.booking.aggregate({
-          where: { provider_uuid: account_uuid, status: BookingStatus.COMPLETED },
-          _avg: { price: true, duration: true },
-        }),
-        this.prisma.booking.groupBy({
-          by: ['service_uuid'],
-          where: { status: BookingStatus.COMPLETED, provider_uuid: account_uuid },
-          _count: { service_uuid: true },
-          _sum: { price: true },
-          orderBy: { _count: { service_uuid: 'desc' } },
-          take: 5,
-        }),
-        this.prisma.analyticsEvent.count({
-          where: { provider_uuid: account_uuid, type: AnalyticsEventType.PROVIDER_PAGE_VIEW },
-        }),
-        this.prisma.analyticsEvent.count({
-          where: { provider_uuid: account_uuid, type: AnalyticsEventType.BOOKING_PAGE_VIEW },
-        }),
-        this.prisma.booking.aggregate({
-          where: { provider_uuid: account_uuid, status: BookingStatus.NO_SHOW },
-          _count: { id: true },
-        }),
-        this.prisma.booking.aggregate({
-          where: { provider_uuid: account_uuid, status: BookingStatus.CANCELLED },
-          _count: { id: true },
-        }),
-      ]);
-
-      const average_booking_price = statistics._avg.price ?? 0;
-      const average_booking_duration = statistics._avg.duration ?? 0;
-      const no_show_rate = noShowRate._count.id ?? 0;
-      const cancellation_rate = cancellationRate._count.id ?? 0;
-
-      const serviceIds = mostBookedServices.map(s => s.service_uuid);
-      const services = await this.prisma.service.findMany({
-        where: { uuid: { in: serviceIds } },
-      });
-
-      const most_booked_services = mostBookedServices.map(s => ({
-        name: services.find(svc => svc.uuid === s.service_uuid)?.name,
-        count: s._count.service_uuid,
-        profit: s._sum.price ?? 0,
-      }));
-
-      const conversionRate = profileViews > 0
-        ? parseFloat(((totalBookingsAll / profileViews) * 100).toFixed(2))
-        : 0;
-
-      return {
-        total_bookings: {
-          all: totalBookingsAll,
-          month: totalBookingsMonth,
-        },
-        total_customers: {
-          all: totalCustomersAll,
-          month: totalCustomersMonth,
-        },
-        total_revenue: {
-          all: revenueAll._sum.price ?? 0,
-          month: revenueMonth._sum.price ?? 0,
-        },
-        profile_views: profileViews,
-        conversion_rate: conversionRate,
-        average_booking_price,
-        average_booking_duration,
-        most_booked_services,
-        no_show_rate,
-        cancellation_rate,
-      };
+      return this.providerAnalyticsService.getAnalytics(account_uuid);
     } catch (error) {
       console.error(error);
       throw new BadRequestException('Failed to get statistics');
