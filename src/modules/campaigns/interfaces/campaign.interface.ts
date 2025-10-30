@@ -32,3 +32,8 @@ export interface CustomerSegment {
     cost: number;
 }
 
+export interface GenerateCampaignContentResponse {
+    content: string;
+    subject?: string;
+}
+

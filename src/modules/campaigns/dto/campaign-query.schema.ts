@@ -1,4 +1,4 @@
-import { MessageChannel, SegmentType } from "generated/prisma";
+import { CampaignType, MessageChannel, SegmentType } from "generated/prisma";
 import { z } from "zod";
 
 export const CustomerSegmentQuerySchema = z.object({
@@ -10,7 +10,13 @@ export const CustomerSegmentQuerySchema = z.object({
     total_amount: z.string().optional().default("500").transform((val) => parseInt(val)),
     high_rating: z.string().optional().default("4").transform((val) => parseInt(val)),
     low_rating: z.string().optional().default("3").transform((val) => parseInt(val)),
-
 });
 
+export const GenerateCampaignContentQuerySchema = z.object({
+    channel: z.nativeEnum(MessageChannel),
+    type: z.nativeEnum(CampaignType),
+});
+
+
+export type GenerateCampaignContentQueryType = z.infer<typeof GenerateCampaignContentQuerySchema>;
 export type CustomerSegmentQueryType = z.infer<typeof CustomerSegmentQuerySchema>;

@@ -3,14 +3,15 @@ import { PrismaService } from '@/core/databases/prisma/prisma.service';
 import { CreateCampaignDto } from './dto/create-campaign.dto';
 import { UpdateCampaignDto } from './dto/update-campaign.dto';
 import { CampaignQueryType } from './dto/campaign-query.dto';
-import { PaginatedCampaignsResponse, CampaignAnalyticsResponse, CustomerSegment } from './interfaces/campaign.interface';
+import { PaginatedCampaignsResponse, CampaignAnalyticsResponse, CustomerSegment, GenerateCampaignContentResponse } from './interfaces/campaign.interface';
 import { Campaign, CampaignStatus, SegmentType, CustomerTag, MessageChannel, Customer, Account, MessageTemplate, BookingStatus } from 'generated/prisma';
 import { CAMPAIGN_CHANNEL_COSTS } from '@/shared/config/campaign-channels';
 import { DateTime } from 'luxon';
-import { CustomerSegmentQueryType } from './dto/customer-segment-query.schema';
+import { CustomerSegmentQueryType, GenerateCampaignContentQueryType } from './dto/campaign-query.schema';
 import { RatingsService } from '../ratings/ratings.service';
 import { CampaignMessageEmailService } from '@/shared/services/email/services/campaign-message-email.service';
 import { CampaignMessageSmsService } from '@/shared/services/sms/services/campaign-message-sms.service';
+import { AiCampaignsService } from '@/shared/services/ai/services/campaigns.service';
 
 @Injectable()
 export class CampaignsService {
@@ -18,7 +19,8 @@ export class CampaignsService {
     private readonly prisma: PrismaService,
     private readonly ratingsService: RatingsService,
     private readonly campaignMessageEmailService: CampaignMessageEmailService,
-    private readonly campaignMessageSmsService: CampaignMessageSmsService
+    private readonly campaignMessageSmsService: CampaignMessageSmsService,
+    private readonly aiCampaignsService: AiCampaignsService
   ) { }
 
   async create(account_uuid: string, createCampaignDto: CreateCampaignDto): Promise<Campaign> {
@@ -382,6 +384,19 @@ export class CampaignsService {
       });
 
       return campaign;
+
+    } catch (error) {
+      throw new BadRequestException(error.message);
+    }
+  }
+
+  async generateContent(account_uuid: string, query: GenerateCampaignContentQueryType) {
+
+    try {
+
+      const response = await this.aiCampaignsService.generateCampaignContent(query);
+
+      return response.response
 
     } catch (error) {
       throw new BadRequestException(error.message);

@@ -6,9 +6,10 @@ import { AiFaqService } from './services/faq.service';
 import { PineconeModule } from '@/core/databases/pinecone/pinecone.module';
 import { ProviderAnalyticsService } from './services/provider-analytics.service';
 import { AiRatingsService } from './services/ratings.service';
+import { AiCampaignsService } from './services/campaigns.service';
 @Module({
     imports: [AiIntegrationModule, PrismaModule, PineconeModule],
-    providers: [AiChatService, AiFaqService, ProviderAnalyticsService, AiRatingsService],
-    exports: [AiChatService, AiFaqService, ProviderAnalyticsService, AiRatingsService],
+    providers: [AiChatService, AiFaqService, ProviderAnalyticsService, AiRatingsService, AiCampaignsService],
+    exports: [AiChatService, AiFaqService, ProviderAnalyticsService, AiRatingsService, AiCampaignsService],
 })
 export class AiServiceModule { }

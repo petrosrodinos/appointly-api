@@ -6,7 +6,7 @@ import { CampaignQuerySchema, CampaignQueryType } from './dto/campaign-query.dto
 import { CurrentUser } from '@/shared/decorators/current-user.decorator';
 import { ZodValidationPipe } from '@/shared/pipes/zod.validation.pipe';
 import { JwtGuard } from '@/shared/guards/jwt.guard';
-import { CustomerSegmentQuerySchema, CustomerSegmentQueryType } from './dto/customer-segment-query.schema';
+import { CustomerSegmentQuerySchema, CustomerSegmentQueryType, GenerateCampaignContentQuerySchema, GenerateCampaignContentQueryType } from './dto/campaign-query.schema';
 
 @Controller('campaigns')
 export class CampaignsController {
@@ -40,6 +40,12 @@ export class CampaignsController {
     }
   }
 
+  @Get('generate-content')
+  @UseGuards(JwtGuard)
+  generateContent(@CurrentUser('account_uuid') account_uuid: string, @Query(new ZodValidationPipe(GenerateCampaignContentQuerySchema)) query: GenerateCampaignContentQueryType) {
+    return this.campaignsService.generateContent(account_uuid, query);
+  }
+
   @Get(':uuid')
   @UseGuards(JwtGuard)
   findOne(@Param('uuid') uuid: string, @CurrentUser('account_uuid') account_uuid: string) {
@@ -70,7 +76,6 @@ export class CampaignsController {
   runCampaign(@Param('uuid') uuid: string, @CurrentUser('account_uuid') account_uuid: string) {
     return this.campaignsService.runCampaign(uuid, account_uuid);
   }
-
 
 
 }
