@@ -193,7 +193,7 @@ export class ServicesService {
       ]);
 
 
-      if (updateServiceDto.price != existingService.price) {
+      if (updateServiceDto.price != existingService.price && updateServiceDto.price !== undefined) {
 
         const newPriceId = await this.stripeProductsService.changePrice(
           existingService.stripe_product_id,

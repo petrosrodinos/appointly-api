@@ -137,6 +137,9 @@ export class AccountService {
         where: { OR: [{ uuid: uuid_or_slug }, { slug: uuid_or_slug }] },
         include: {
           services: {
+            where: {
+              visible: true,
+            },
             include: {
               images: true,
             }
