@@ -418,23 +418,26 @@ export class CampaignsService {
 
       const { segmentCustomers, segmentCount } = await this.getCustomersByFilters(account_uuid, query, true);
 
+      const recipients = segmentCustomers.map(customer => customer.client);
+
+      if (recipients.length === 0) {
+        throw new BadRequestException('No recipients found');
+      }
+
+      const campaignData = {
+        content: campaign.message_template.content,
+        provider: campaign.account,
+        recipients,
+        subject: campaign.message_template.subject,
+        campaign_uuid: uuid,
+      }
+
       if (channel === MessageChannel.EMAIL) {
-        await this.campaignMessageEmailService.sendBulkCampaignEmailMessages({
-          content: campaign.message_template.content,
-          provider: campaign.account,
-          recipients: segmentCustomers.map(customer => customer.client),
-          subject: campaign.message_template.subject,
-          campaign_uuid: uuid,
-        });
+        await this.campaignMessageEmailService.sendBulkCampaignEmailMessages(campaignData);
       }
 
       if (channel === MessageChannel.SMS) {
-        await this.campaignMessageSmsService.sendBulkCampaignSmsMessages({
-          content: campaign.message_template.content,
-          provider: campaign.account,
-          recipients: segmentCustomers.map(customer => customer.client),
-          campaign_uuid: uuid,
-        });
+        await this.campaignMessageSmsService.sendBulkCampaignSmsMessages(campaignData);
       }
 
       const updatedCampaign = await this.prisma.campaign.update({
@@ -653,6 +656,21 @@ export class CampaignsService {
           return averageRating !== undefined && averageRating <= (low_rating ?? 3);
         });
         segmentCount = segmentCustomers.length;
+        break;
+
+      case SegmentType.NO_RATING:
+        const unratedCustomers = await this.prisma.customer.findMany({
+          where: {
+            provider_uuid: account_uuid,
+            client: {
+              client_ratings: {
+                none: { provider_uuid: account_uuid },
+              },
+            },
+          },
+          ...includeClientClause,
+        });
+        segmentCount = unratedCustomers.length;
         break;
 
       case SegmentType.ALL:
