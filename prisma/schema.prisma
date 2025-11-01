@@ -191,7 +191,7 @@ model Booking {
   provider                           Account          @relation("provider_bookings", fields: [provider_uuid], references: [uuid], onDelete: Cascade)
   service                            Service          @relation(fields: [service_uuid], references: [uuid], onDelete: Cascade)
   payment                            Payment?
-  ratings                            Rating[]
+  rating                            Rating?          
 
   @@index([uuid])
   @@index([provider_uuid])
@@ -278,7 +278,7 @@ model Rating {
   uuid            String   @unique @default(uuid())
   provider_uuid   String
   client_uuid     String
-  booking_uuid    String
+  booking_uuid    String @unique
   service_uuid    String?
   punctuality     Int      @default(0)
   friendliness    Int      @default(0)
@@ -290,7 +290,7 @@ model Rating {
   response        String?
   created_at      DateTime @default(now())
   updated_at      DateTime @updatedAt
-  booking         Booking  @relation(fields: [booking_uuid], references: [uuid], onDelete: Cascade)
+  booking         Booking?  @relation(fields: [booking_uuid], references: [uuid], onDelete: Cascade)
   client          Account  @relation("client_ratings", fields: [client_uuid], references: [uuid], onDelete: Cascade)
   provider        Account  @relation("provider_ratings", fields: [provider_uuid], references: [uuid], onDelete: Cascade)
   service         Service? @relation(fields: [service_uuid], references: [uuid], onDelete: Cascade)

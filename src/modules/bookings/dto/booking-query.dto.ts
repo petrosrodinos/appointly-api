@@ -24,6 +24,12 @@ export const BookingsChartQuerySchema = z.object({
     service_uuid: z.string().optional()
 });
 
-export type BookingsChartQueryType = z.infer<typeof BookingsChartQuerySchema>;
+export const ClientBookingsQuerySchema = z.object({
+    client_uuid: z.string(),
+    provider_uuid: z.string().optional(),
+    with_ratings: z.string().optional().transform((val) => val === 'true'),
+});
 
+export type ClientBookingsQueryType = z.infer<typeof ClientBookingsQuerySchema>;
+export type BookingsChartQueryType = z.infer<typeof BookingsChartQuerySchema>;
 export type BookingQueryType = z.infer<typeof BookingQuerySchema>;

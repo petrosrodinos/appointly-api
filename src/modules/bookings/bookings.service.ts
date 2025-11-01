@@ -2,7 +2,7 @@ import { Injectable, NotFoundException, BadRequestException, ConflictException }
 import { PrismaService } from '../../core/databases/prisma/prisma.service';
 import { CreateBookingFromClientDto, CreateBookingFromProviderDto, UpdateBookingClientDto, UpdateBookingStatusDto } from './dto/create-booking.dto';
 import { UpdateBookingDto } from './dto/update-booking.dto';
-import { BookingQueryType, BookingsChartQueryType } from './dto/booking-query.dto';
+import { BookingQueryType, BookingsChartQueryType, ClientBookingsQueryType } from './dto/booking-query.dto';
 import { BookingsChart, BookingStatuses, PeakData } from './interfaces/booking.interface';
 import { ErrorCodes } from '../../shared/config/error-codes';
 import { Prisma, PaymentType, PaymentStatus, BookingStatus, MessageChannel } from 'generated/prisma';
@@ -1031,19 +1031,26 @@ export class BookingsService {
     }
   }
 
-  async clientBookingsWithNoRatings(provider_uuid: string, client_uuid: string) {
+  async getClientBookings(query: ClientBookingsQueryType) {
 
     try {
 
+      const { client_uuid, provider_uuid, with_ratings } = query;
+
       const bookings = await this.prisma.booking.findMany({
         where: {
-          provider_uuid, client_uuid, status: BookingStatus.COMPLETED,
-          ratings: {
-            none: {},
-          },
+          provider_uuid: provider_uuid,
+          client_uuid,
+          status: BookingStatus.COMPLETED,
+          ...(!with_ratings ? {
+            rating: {
+              is: null,
+            },
+          } : {}),
         },
         include: {
           service: true,
+          rating: with_ratings ? true : false,
           provider: {
             include: {
               logo: true,

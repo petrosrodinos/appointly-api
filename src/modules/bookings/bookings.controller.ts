@@ -2,7 +2,7 @@ import { Controller, Get, Post, Body, Patch, Param, Delete, Query, UseGuards, Pu
 import { BookingsService } from './bookings.service';
 import { CreateBookingFromClientDto, CreateBookingFromProviderDto, UpdateBookingClientDto, UpdateBookingStatusDto } from './dto/create-booking.dto';
 import { UpdateBookingDto } from './dto/update-booking.dto';
-import { BookingQuerySchema, BookingQueryType, BookingsChartQuerySchema, BookingsChartQueryType } from './dto/booking-query.dto';
+import { BookingQuerySchema, BookingQueryType, BookingsChartQuerySchema, BookingsChartQueryType, ClientBookingsQuerySchema, ClientBookingsQueryType } from './dto/booking-query.dto';
 import { CurrentUser } from '../../shared/decorators/current-user.decorator';
 import { ZodValidationPipe } from '../../shared/pipes/zod.validation.pipe';
 import { JwtGuard } from '@/shared/guards/jwt.guard';
@@ -40,9 +40,9 @@ export class BookingsController {
     return this.bookingsService.getPeakBookings(account_uuid, interval);
   }
 
-  @Get('client/no-ratings/:provider_uuid/:client_uuid')
-  clientBookingsWithNoRatings(@Param('provider_uuid') provider_uuid: string, @Param('client_uuid') client_uuid: string) {
-    return this.bookingsService.clientBookingsWithNoRatings(provider_uuid, client_uuid);
+  @Get('client')
+  clientBookings(@Query(new ZodValidationPipe(ClientBookingsQuerySchema)) query: ClientBookingsQueryType) {
+    return this.bookingsService.getClientBookings(query);
   }
 
   @Get(':uuid')
