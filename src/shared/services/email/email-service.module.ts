@@ -5,9 +5,10 @@ import { TemplateService } from '@/integrations/notifications/mail/utils/templat
 import { ChatMessageEmailService } from './services/chat-message-email.service';
 import { CampaignMessageEmailService } from './services/campaign-message-email.service';
 import { PrismaModule } from '@/core/databases/prisma/prisma.module';
+import { CampaignsModule } from '../campaigns/campaigns.module';
 
 @Module({
-    imports: [MailIntegrationModule, PrismaModule],
+    imports: [MailIntegrationModule, PrismaModule, CampaignsModule],
     providers: [BookingEmailService, ChatMessageEmailService, CampaignMessageEmailService, TemplateService, Logger],
     exports: [BookingEmailService, ChatMessageEmailService, CampaignMessageEmailService],
 })

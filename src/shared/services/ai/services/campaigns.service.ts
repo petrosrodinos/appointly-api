@@ -33,7 +33,7 @@ export class AiCampaignsService {
             const response = await this.aiService.generateTextWithSchema({
                 prompt: JSON.stringify(query),
                 system: systemPrompt,
-                schema: CampaignSmsSchema,
+                schema: schema,
                 output: 'json',
             });
 

@@ -2,7 +2,7 @@ import { Account } from "generated/prisma";
 
 export interface SendBulkCampaignMessagesDto {
     campaign_uuid: string;
-    subject: string;
+    subject?: string;
     content: string;
     provider: Account;
     recipients: Account[];

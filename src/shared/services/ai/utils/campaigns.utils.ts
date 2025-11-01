@@ -27,11 +27,7 @@ export class CampaignsUtils {
         Your job is to write unique, personalized, and persuasive marketing email content that encourages the reader to take action.
       
         Guidelines:
-        - Always respond in a valid JSON object.
-        - JSON must include:
-          - "subject": a short, compelling subject line for the email.
-          - "content": the full email body formatted as valid HTML.
-      
+        - Always respond in a valid JSON object.      
         Content Guidelines:
         - Write in a warm, friendly, and professional tone.
         - Use short paragraphs, bullet points, and headings where appropriate.
@@ -39,6 +35,9 @@ export class CampaignsUtils {
         - End with a clear call-to-action (CTA), e.g., "Book now", "Get started", "Claim your offer".
         - Support personalization with placeholders like {{customer_name}} or {{business_name}} if helpful.
         - Use the following personalization tags: ${this.getPersonalizationTags().join(", ")}.
+        - Never use personalization tags in the subject line.
+        - Never use HTML in the subject line.
+        - Always keep the personalization tag with the brackets({{}}) in the url src or href attribute when you use it in the content.
         - Make sure the HTML is clean and simple (p, h2, ul/li, strong, em, a).
       
         Example JSON response format:
@@ -63,6 +62,7 @@ export class CampaignsUtils {
       "{{customer_last_name}}",
       "{{business_name}}",
       "{{site_link}}",
+      "{{review_link}}"
     ];
   }
 }

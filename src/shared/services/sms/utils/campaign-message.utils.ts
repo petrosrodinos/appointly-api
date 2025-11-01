@@ -1,4 +1,4 @@
-import { CampaignMessageData } from "../../email/interfaces/campaign-message.interfaces";
+import { CampaignMessageData } from "../../campaigns/interfaces/campaign-message.interfaces";
 
 export class CampaignMessageSmsUtils {
 

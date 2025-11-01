@@ -63,6 +63,10 @@ export class CampaignMessageUtils {
                 tag: "{{site_link}}",
                 replacement: provider_page,
             },
+            {
+                tag: "{{review_link}}",
+                replacement: `${process.env.APP_URL}/bookings?client=${recipient.uuid}&provider=${provider.uuid}`,
+            },
         ]
 
         let replacedContent = content;
