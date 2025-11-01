@@ -1031,6 +1031,36 @@ export class BookingsService {
     }
   }
 
+  async clientBookingsWithNoRatings(provider_uuid: string, client_uuid: string) {
+
+    try {
+
+      const bookings = await this.prisma.booking.findMany({
+        where: {
+          provider_uuid, client_uuid, status: BookingStatus.COMPLETED,
+          ratings: {
+            none: {},
+          },
+        },
+        include: {
+          service: true,
+          provider: {
+            include: {
+              logo: true,
+            },
+          },
+        },
+        orderBy: {
+          created_at: 'desc',
+        },
+      });
+
+      return bookings;
+
+    } catch (error) {
+      throw new BadRequestException(error.message);
+    }
+  }
 
   async bookingsChart(account_uuid: string, query: BookingsChartQueryType): Promise<BookingsChart[]> {
     try {

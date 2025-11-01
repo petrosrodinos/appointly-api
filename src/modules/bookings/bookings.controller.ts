@@ -40,6 +40,11 @@ export class BookingsController {
     return this.bookingsService.getPeakBookings(account_uuid, interval);
   }
 
+  @Get('client/no-ratings/:provider_uuid/:client_uuid')
+  clientBookingsWithNoRatings(@Param('provider_uuid') provider_uuid: string, @Param('client_uuid') client_uuid: string) {
+    return this.bookingsService.clientBookingsWithNoRatings(provider_uuid, client_uuid);
+  }
+
   @Get(':uuid')
   findOne(@Param('uuid') uuid: string, @Query('account_uuid') account_uuid: string) {
     return this.bookingsService.findOne(uuid, account_uuid);
@@ -58,10 +63,10 @@ export class BookingsController {
   }
 
   @Put(':uuid/client')
-  @UseGuards(JwtGuard)
   updateBookingClient(@Param('uuid') uuid: string, @Body() updateBookingClientDto: UpdateBookingClientDto) {
     return this.bookingsService.updateBookingClient(uuid, updateBookingClientDto);
   }
+
 
   @Get('availability/:service_uuid')
   serviceAvailability(@Param('service_uuid') service_uuid: string, @Query('date') date: string) {
