@@ -13,40 +13,33 @@ export class AiCampaignsService {
 
         try {
 
+            let systemPrompt = '';
+            let schema = null;
+
             if (query.channel === MessageChannel.EMAIL) {
 
-                const systemPrompt = CampaignsUtils.buildEmailCampaignPrompt();
-
-                const response = await this.aiService.generateTextWithSchema({
-                    prompt: JSON.stringify(query),
-                    system: systemPrompt,
-                    schema: CampaignEmailSchema,
-                    output: 'json',
-                });
-
-                return {
-                    ...response,
-                    response: response.response[0],
-                }
+                systemPrompt = CampaignsUtils.buildEmailCampaignPrompt();
+                schema = CampaignEmailSchema;
 
             }
 
             if (query.channel === MessageChannel.SMS) {
 
-                const systemPrompt = CampaignsUtils.buildSmsCampaignPrompt();
+                systemPrompt = CampaignsUtils.buildSmsCampaignPrompt();
+                schema = CampaignSmsSchema;
 
-                const response = await this.aiService.generateTextWithSchema({
-                    prompt: JSON.stringify(query),
-                    system: systemPrompt,
-                    schema: CampaignSmsSchema,
-                    output: 'json',
-                });
+            }
 
-                return {
-                    ...response,
-                    response: response.response[0],
-                }
+            const response = await this.aiService.generateTextWithSchema({
+                prompt: JSON.stringify(query),
+                system: systemPrompt,
+                schema: CampaignSmsSchema,
+                output: 'json',
+            });
 
+            return {
+                ...response,
+                response: response.response[0],
             }
 
 

@@ -13,6 +13,7 @@ export class CampaignsUtils {
         - Write in a friendly, action-oriented tone.
         - Include a clear call-to-action (e.g., "Book now", "Claim offer").
         - Personalize when possible using placeholders like {{customer_name}} or {{business_name}}.
+        - Use the following personalization tags: ${this.getPersonalizationTags().join(", ")}.
         - Avoid HTML and emojis.
         - Do not include quotation marks around the SMS body in your output.
       
@@ -37,6 +38,7 @@ export class CampaignsUtils {
         - Emphasize benefits for the customer, not just features.
         - End with a clear call-to-action (CTA), e.g., "Book now", "Get started", "Claim your offer".
         - Support personalization with placeholders like {{customer_name}} or {{business_name}} if helpful.
+        - Use the following personalization tags: ${this.getPersonalizationTags().join(", ")}.
         - Make sure the HTML is clean and simple (p, h2, ul/li, strong, em, a).
       
         Example JSON response format:
@@ -53,5 +55,14 @@ export class CampaignsUtils {
                       <p><a href='{{booking_link}}' style='color:#3B82F6; text-decoration:underline;'>Book your session now</a></p>"
         }
         `;
+  }
+
+  static getPersonalizationTags(): string[] {
+    return [
+      "{{customer_name}}",
+      "{{customer_last_name}}",
+      "{{business_name}}",
+      "{{site_link}}",
+    ];
   }
 }

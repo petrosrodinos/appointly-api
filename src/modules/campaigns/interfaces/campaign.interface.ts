@@ -37,3 +37,5 @@ export interface GenerateCampaignContentResponse {
     subject?: string;
 }
 
+
+

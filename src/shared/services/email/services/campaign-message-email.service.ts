@@ -6,6 +6,7 @@ import { SendGridAdapter } from '@/integrations/notifications/mail/sendgrid/send
 import { CampaignMessageData, SendBulkCampaignMessagesDto } from '../interfaces/campaign-message.interfaces';
 import { CampaignMessageUtils } from '../utils/campaign-message.utils';
 import { SanitizeHtmlUtils } from '@/shared/utils/sanitize-html/sanitize-html.utils';
+import { PrismaService } from '@/core/databases/prisma/prisma.service';
 
 @Injectable()
 export class CampaignMessageEmailService {
@@ -14,6 +15,7 @@ export class CampaignMessageEmailService {
     constructor(
         private templateService: TemplateService,
         private sendgridAdapter: SendGridAdapter,
+        private prisma: PrismaService,
     ) { }
 
 
@@ -48,22 +50,37 @@ export class CampaignMessageEmailService {
 
             const safeHtml = SanitizeHtmlUtils.sanitizeHtmlCampaignContent(content);
 
+            const serviceUuidTags = CampaignMessageUtils.extractUuidTags(safeHtml);
+
+            const services = await this.prisma.service.findMany({
+                where: {
+                    uuid: {
+                        in: serviceUuidTags,
+                    },
+                },
+            });
+
+            const serviceMap = new Map(services.map(s => [s.uuid, s]));
+
             const campaignMessageData = recipients.map((r) => CampaignMessageUtils.buildCampaignMessageData({
                 content: safeHtml,
                 provider: provider,
                 recipient: r,
                 campaign_uuid: campaign_uuid,
+                serviceMap: serviceMap,
             }));
+
+            console.log(campaignMessageData);
+
+            return;
 
             const promises = campaignMessageData.map((data) => this.sendCampaignMessage(data, subject));
             await Promise.all(promises);
 
             return;
-
         } catch (error) {
-            this.logger.error(`Failed to send bulk chat messages:`, error);
+            this.logger.error(`Failed to send bulk campaign messages:`, error);
             throw error;
         }
     }
-
 }

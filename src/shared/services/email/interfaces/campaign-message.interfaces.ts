@@ -13,6 +13,7 @@ export interface BuildCampaignMessageDataProps {
     content: string;
     recipient: Account;
     provider?: Account;
+    serviceMap?: Map<string, any>;
 }
 
 

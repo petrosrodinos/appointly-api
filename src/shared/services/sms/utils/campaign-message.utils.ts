@@ -4,9 +4,9 @@ export class CampaignMessageSmsUtils {
 
     static buildCampaignMessageSms(campaignMessageData: CampaignMessageData): string {
 
-        const { provider_page, content } = campaignMessageData;
+        const { content } = campaignMessageData;
 
-        const body = `${content}, Visit our website for more information: ${provider_page}`;
+        const body = `${content}`;
 
         return body;
     }
