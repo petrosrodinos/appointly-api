@@ -1,6 +1,7 @@
 import { BookingConfirmationData } from '../interfaces/booking-confirmation.interface';
 import { Booking } from '@/modules/bookings/entities/booking.entity';
 import { Service } from '@/modules/services/entities/service.entity';
+import { ApiUrls, AppUrls } from '@/shared/config/app-urls';
 import { Account, BookingStatus, LocationType, PaymentType } from 'generated/prisma';
 
 export class BookingEmailUtils {
@@ -10,12 +11,6 @@ export class BookingEmailUtils {
         provider: Account,
         client: Account,
     ): BookingConfirmationData {
-        const urls = {
-            app: process.env.APP_URL,
-            landing: process.env.LANDING_URL,
-            api: process.env.API_URL
-        }
-        const { booking_url, provider_url, analytics_url } = this.generateUrls(urls, booking.uuid, provider.slug);
         const { label, description } = this.getStatusLabelAndDescription(booking.status);
         return {
             booking: {
@@ -57,19 +52,12 @@ export class BookingEmailUtils {
                 email: client.email || '',
                 phone: client.phone || '',
             },
-            booking_url: booking_url,
-            provider_url: provider_url,
-            analytics_url: analytics_url
+            booking_url: AppUrls.booking_url(booking.uuid),
+            provider_url: AppUrls.provider_page(provider.slug),
+            analytics_url: ApiUrls.booking_email_open(booking.uuid)
         };
     }
 
-    static generateUrls(urls: any, booking_uuid: string, slug: string) {
-        return {
-            booking_url: `${urls.app}/booking/${booking_uuid}`,
-            provider_url: `${urls.landing}/${slug}`,
-            analytics_url: `${urls.api}/analytics-events/booking/email/open/${booking_uuid}`
-        };
-    }
 
     static getStatusLabelAndDescription(status: BookingStatus) {
 

@@ -1,10 +1,9 @@
+import { AppUrls } from "@/shared/config/app-urls";
 import { BuildChatMessageDataProps, ChatMessageData } from "../interfaces/chat-message.interface";
 
 
 export class ChatMessageUtils {
     static buildChatMessageData({ content, provider, recipient, sender }: BuildChatMessageDataProps): ChatMessageData {
-        const app_url = process.env.APP_URL;
-        const chat_url = `${app_url}/chat/${provider.uuid}/${recipient.uuid}`;
         return {
             provider: {
                 uuid: provider.uuid,
@@ -32,7 +31,7 @@ export class ChatMessageUtils {
                 phone: recipient.phone,
             },
             content: content,
-            chat_url: chat_url,
+            chat_url: AppUrls.chat_url(provider.uuid, recipient.uuid),
         };
     }
 }

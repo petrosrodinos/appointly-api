@@ -7,7 +7,9 @@ import {
     StripePrice,
 } from '@/integrations/stripe/interfaces/stripe-products.interface';
 import { StripePaymentsWebhooksService } from '@/integrations/stripe/services/stripe-payments-webhooks.service';
-import { StripePaymentsService } from '@/integrations/stripe/services/stripe-payments.service';
+import { StripeCouponsService } from '@/integrations/stripe/services/stripe-coupons.service';
+import { StripeCustomersService } from '@/integrations/stripe/services/stripe-customers.service';
+import { AppUrls } from '@/shared/config/app-urls';
 
 @Injectable()
 export class StripeService {
@@ -15,7 +17,8 @@ export class StripeService {
         private readonly stripeAccountsService: StripeAccountsService,
         private readonly stripeProductsService: StripeProductsService,
         private readonly stripePaymentsWebhooksService: StripePaymentsWebhooksService,
-        private readonly stripePaymentsService: StripePaymentsService,
+        private readonly stripeCustomersService: StripeCustomersService,
+        private readonly stripeCouponsService: StripeCouponsService,
         private readonly prisma: PrismaService,
     ) { }
 
@@ -30,14 +33,28 @@ export class StripeService {
                 throw new BadRequestException('Account already has a stripe account');
             }
 
+            if (account.stripe_customer_id) {
+                throw new BadRequestException('Account already has a stripe customer');
+            }
+
             const stripeAccount = await this.stripeAccountsService.createConnectAccount(
                 account,
             );
+
+            const stripeCustomer = await this.stripeCustomersService.createCustomer({
+                name: `${account.first_name} ${account.last_name}`,
+                email: account.email,
+                phone: account.phone,
+                metadata: {
+                    account_uuid: account_uuid,
+                },
+            });
 
             await this.prisma.account.update({
                 where: { uuid: account_uuid },
                 data: {
                     stripe_account_id: stripeAccount.account_id,
+                    stripe_customer_id: stripeCustomer.id,
                 },
             });
 
@@ -131,10 +148,18 @@ export class StripeService {
 
             await this.stripeAccountsService.deleteConnectAccount(account.stripe_account_id);
 
+            if (!account.stripe_customer_id) {
+                throw new NotFoundException('Stripe customer not found');
+            }
+
+            await this.stripeCustomersService.deleteCustomer(account.stripe_customer_id);
+
             await this.prisma.account.update({
                 where: { uuid: account_uuid },
                 data: {
                     stripe_account_id: null,
+                    stripe_customer_id: null,
+                    stripe_payment_method_id: null,
                 },
             });
 
@@ -147,43 +172,142 @@ export class StripeService {
     }
 
 
-    async listProducts(account_uuid: string): Promise<StripeProduct[]> {
+    async createBillingPortalSession(account_uuid: string) {
         try {
             const account = await this.prisma.account.findUnique({
                 where: { uuid: account_uuid },
             });
 
-            if (!account || !account.stripe_account_id) {
-                throw new NotFoundException('Account or Stripe account not found');
+            if (!account || !account.stripe_customer_id) {
+                throw new NotFoundException('Account or Stripe customer not found');
             }
 
-            return await this.stripeProductsService.listProducts(
-                account.stripe_account_id,
-            );
+            const session = await this.stripeCustomersService.createBillingPortalSession(account.stripe_customer_id, AppUrls.billing);
+
+            return session;
+
         } catch (error) {
             throw new BadRequestException(error.message);
         }
     }
 
-    async listPrices(account_uuid: string, service_uuid: string): Promise<StripePrice[]> {
+    async getCustomer(account_uuid: string) {
         try {
 
-            const service = await this.prisma.service.findUnique({
-                where: { uuid: service_uuid, account_uuid },
-                include: {
-                    account: true,
-                },
+            const account = await this.prisma.account.findUnique({
+                where: { uuid: account_uuid },
             });
 
-            if (!service || !service.stripe_product_id) {
-                throw new NotFoundException('Service not found');
+            if (!account || !account.stripe_customer_id) {
+                throw new NotFoundException('Account or Stripe customer not found');
             }
 
-            return await this.stripeProductsService.listPrices(service.stripe_product_id, service.account.stripe_account_id);
+            return await this.stripeCustomersService.getCustomer(account.stripe_customer_id);
+
+
         } catch (error) {
             throw new BadRequestException(error.message);
         }
     }
+
+
+    async getPaymentMethods(account_uuid: string) {
+        try {
+            const account = await this.prisma.account.findUnique({
+                where: { uuid: account_uuid },
+            });
+
+            if (!account || !account.stripe_customer_id) {
+                throw new NotFoundException('Account or Stripe customer not found');
+            }
+
+            return await this.stripeCustomersService.getPaymentMethods(account.stripe_customer_id);
+
+        } catch (error) {
+            throw new BadRequestException(error.message);
+        }
+    }
+
+    async createPaymentIntent(account_uuid: string) {
+        try {
+            const account = await this.prisma.account.findUnique({
+                where: { uuid: account_uuid },
+            });
+
+            if (!account || !account.stripe_customer_id || !account.stripe_payment_method_id) {
+                throw new NotFoundException('Account or Stripe customer or payment method not found');
+            }
+
+            const paymentIntent = await this.stripeCustomersService.createPaymentIntent({
+                account_uuid: account_uuid,
+                amount: 100,
+                currency: 'eur',
+                customer_id: account.stripe_customer_id,
+                payment_method_id: account.stripe_payment_method_id,
+            });
+
+            return paymentIntent;
+        } catch (error) {
+            throw new BadRequestException(error.message);
+        }
+    }
+
+    async setDefaultPaymentMethod(account_uuid: string, payment_method_id: string) {
+        try {
+            const account = await this.prisma.account.findUnique({
+                where: { uuid: account_uuid },
+            });
+
+            if (!account || !account.stripe_customer_id) {
+                throw new NotFoundException('Account or Stripe customer not found');
+
+            }
+
+            await this.stripeCustomersService.setDefaultPaymentMethod(account.stripe_customer_id, payment_method_id);
+
+            return {
+                message: 'Default payment method set successfully',
+            };
+
+        } catch (error) {
+            throw new BadRequestException(error.message);
+        }
+    }
+
+    async deletePaymentMethod(account_uuid: string, payment_method_id: string) {
+        try {
+
+            const account = await this.prisma.account.findUnique({
+                where: { uuid: account_uuid },
+            });
+
+
+            if (!account || !account.stripe_customer_id) {
+                throw new NotFoundException('Account or Stripe customer not found');
+            }
+
+            const paymentMethods = await this.stripeCustomersService.getPaymentMethods(account.stripe_customer_id);
+
+            if (!paymentMethods.some(pm => pm.id === payment_method_id)) {
+                throw new NotFoundException('Payment method not found');
+            }
+
+            await this.stripeCustomersService.deletePaymentMethod(payment_method_id);
+
+            await this.prisma.account.updateMany({
+                where: { uuid: account_uuid, stripe_payment_method_id: payment_method_id },
+                data: { stripe_payment_method_id: null },
+            });
+
+            return {
+                message: 'Payment method deleted successfully',
+            };
+
+        } catch (error) {
+            throw new BadRequestException(error.message);
+        }
+    }
+
 
     async webhook(body: any, signature: string) {
         try {

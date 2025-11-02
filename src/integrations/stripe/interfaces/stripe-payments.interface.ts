@@ -67,3 +67,10 @@ export interface StripeFee {
   fee: number;
   net: number;
 }
+
+export const StripePaymentContext = {
+  PROVIDER_PAYMENT: 'provider_payment',
+  BOOKING_PAYMENT: 'booking_payment',
+} as const;
+
+export type StripePaymentContext = typeof StripePaymentContext[keyof typeof StripePaymentContext];

@@ -1,3 +1,4 @@
+import { ApiUrls, AppUrls } from "@/shared/config/app-urls";
 import { BuildCampaignMessageDataProps, CampaignMessageData } from "../interfaces/campaign-message.interfaces";
 import { validate } from 'uuid';
 export class CampaignMessageUtils {
@@ -16,8 +17,8 @@ export class CampaignMessageUtils {
     }
 
     static buildMessageData({ content, provider, recipient, campaign_uuid }: BuildCampaignMessageDataProps): CampaignMessageData {
-        const provider_page = `${process.env.LANDING_URL}/${provider.slug}?utm_source=campaign&utm_campaign=${campaign_uuid}`;
-        const analytics_url = `${process.env.API_URL}/analytics-events/campaign/email/open/${campaign_uuid}`;
+        const provider_page = `${AppUrls.provider_page(provider.slug)}?utm_source=campaign&utm_campaign=${campaign_uuid}`;
+        const analytics_url = ApiUrls.campaign_email_open(campaign_uuid);
         return {
             provider: {
                 uuid: provider.uuid,

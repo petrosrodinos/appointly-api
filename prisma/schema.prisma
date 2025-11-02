@@ -55,6 +55,9 @@ model Account {
   verified           Boolean          @default(false)
   archived           Boolean          @default(false)
   stripe_account_id  String?          @unique
+  stripe_customer_id String?          @unique
+  stripe_payment_method_id String?    @unique
+  credits                Int          @default(0)
   created_at         DateTime         @default(now())
   updated_at         DateTime         @updatedAt
   account_theme      AccountTheme?
@@ -83,6 +86,7 @@ model Account {
   helper_documents HelperDocument[]
   faqs             Faq[]
   provider_analytics ProviderAnalytics? @relation("provider_analytics")
+  coupons           Coupon[]
 
   @@unique([user_uuid, account_type], name: "unique_account")
   @@index([uuid])
@@ -154,11 +158,41 @@ model Service {
   ratings           Rating[]
   account           Account          @relation(fields: [account_uuid], references: [uuid], onDelete: Cascade)
   campaigns         Campaign[]
+  service_coupons   ServiceCoupon[]
 
   @@index([uuid])
   @@index([account_uuid])
   @@map("services")
 }
+
+model Coupon {
+  id            Int      @id @default(autoincrement())
+  uuid          String   @unique @default(uuid())
+  account_uuid  String
+  stripe_coupon_id     String @unique
+  created_at    DateTime @default(now())
+  updated_at    DateTime @updatedAt
+  account       Account  @relation(fields: [account_uuid], references: [uuid], onDelete: Cascade)
+  service_coupons   ServiceCoupon[]
+  @@index([account_uuid])
+  @@map("coupons")
+}
+
+model ServiceCoupon {
+  id            Int      @id @default(autoincrement())
+  uuid          String   @unique @default(uuid())
+  service_uuid  String
+  coupon_uuid   String
+  created_at    DateTime @default(now())
+  updated_at    DateTime @updatedAt
+  service       Service  @relation(fields: [service_uuid], references: [uuid], onDelete: Cascade)
+  coupon        Coupon   @relation(fields: [coupon_uuid], references: [uuid], onDelete: Cascade)
+
+  @@index([service_uuid])
+  @@index([coupon_uuid])
+  @@map("service_coupons")
+}
+
 
 model Booking {
   id                                 Int              @id @default(autoincrement())
@@ -202,26 +236,27 @@ model Booking {
 model Payment {
   id                    Int           @id @default(autoincrement())
   uuid                  String        @unique @default(uuid())
-  booking_uuid          String        @unique
+  booking_uuid          String?        @unique
   provider_uuid         String
-  client_uuid           String
+  client_uuid           String?
+  payment_context       PaymentContext @default(BOOKING)
   amount                Int
-  currency              String
-  platform_fee_amount   Int?
-  stripe_fee_amount     Int?
-  payout_amount         Int?
+  currency              String? @default("eur")
+  platform_fee_amount   Int?      @default(0)
+  stripe_fee_amount     Int?      @default(0)
+  payout_amount         Int?      @default(0)
   status                PaymentStatus @default(REQUIRES_PAYMENT)
   payment_method        PaymentType   @default(ONLINE_PAYMENT)
   stripe_session_id     String?       @unique
   stripe_payment_intent String?       @unique
   stripe_charge_id      String?       @unique
   stripe_payment_url    String?       @unique
+  stripe_transfer_id    String?       @unique
   metadata              Json?
   created_at            DateTime      @default(now())
   updated_at            DateTime      @updatedAt
-  stripe_transfer_id    String?       @unique
-  booking               Booking       @relation(fields: [booking_uuid], references: [uuid], onDelete: Cascade)
-  client                Account       @relation("client_payments", fields: [client_uuid], references: [uuid], onDelete: Cascade)
+  booking               Booking?       @relation(fields: [booking_uuid], references: [uuid], onDelete: Cascade)
+  client                Account?       @relation("client_payments", fields: [client_uuid], references: [uuid], onDelete: Cascade)
   provider              Account       @relation("provider_payments", fields: [provider_uuid], references: [uuid], onDelete: Cascade)
 
   @@index([booking_uuid])
@@ -721,4 +756,12 @@ enum SegmentType {
   NEW_CUSTOMERS
   VIP_CUSTOMERS
   CHURN_RISK
+}
+
+enum PaymentContext {
+  BOOKING
+  PLATFORM_FEE
+  CREDITS
+  SUBSCRIPTION
+  OTHER
 }

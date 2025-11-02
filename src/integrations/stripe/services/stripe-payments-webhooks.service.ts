@@ -4,10 +4,11 @@ import { StripeConfig } from '../stripe.config';
 import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '@/core/databases/prisma/prisma.service';
 import { PaymentIntentWithCharges } from '../interfaces/stripe-webhooks.interface';
-import { BookingStatus, PaymentStatus } from 'generated/prisma';
+import { BookingStatus, PaymentContext, PaymentStatus } from 'generated/prisma';
 import { StripePaymentsService } from './stripe-payments.service';
 import { BookingEmailUtils } from '@/shared/services/email/utils/booking-email.utils';
 import { BookingEmailService } from '@/shared/services/email/services/booking-email.service';
+import { StripePaymentContext } from '../interfaces/stripe-payments.interface';
 
 
 @Injectable()
@@ -39,9 +40,9 @@ export class StripePaymentsWebhooksService {
             throw new BadRequestException(`Webhook Error: ${err.message}`);
         }
 
-        if (!this.relativeEvents.has(event.type) || !event) {
-            return;
-        }
+        // if (!this.relativeEvents.has(event.type) || !event) {
+        //     return;
+        // }
 
         try {
 
@@ -129,11 +130,110 @@ export class StripePaymentsWebhooksService {
                     break;
                 }
 
+                case 'setup_intent.succeeded': {
+                    const setupIntent = event.data.object as Stripe.SetupIntent;
+
+                    const customerId = setupIntent.customer as string;
+                    const paymentMethodId = setupIntent.payment_method as string;
+
+                    if (!customerId || !paymentMethodId) break;
+
+                    try {
+                        await this.prisma.account.update({
+                            where: {
+                                stripe_customer_id: customerId,
+                                OR: [
+                                    { stripe_payment_method_id: null },
+                                    { stripe_payment_method_id: '' },
+                                ]
+                            },
+                            data: {
+                                stripe_payment_method_id: paymentMethodId,
+                            },
+                        });
+                    } catch (error) {
+                    }
+
+                    break;
+                }
+
+                case 'customer.updated': {
+                    const customer = event.data.object as Stripe.Customer;
+
+                    const defaultPaymentMethod = customer?.invoice_settings?.default_payment_method as string;
+
+                    if (!defaultPaymentMethod) break;
+
+                    try {
+                        await this.prisma.account.update({
+                            where: { stripe_customer_id: customer.id },
+                            data: { stripe_payment_method_id: defaultPaymentMethod },
+                        });
+                    } catch (error) {
+                        console.error('Failed to update default payment method:', error.message);
+                    }
+                }
+
+                case 'payment_method.detached': {
+                    const paymentMethod = event.data.object as Stripe.PaymentMethod;
+                    try {
+                        await this.prisma.account.updateMany({
+                            where: { stripe_payment_method_id: paymentMethod.id },
+                            data: { stripe_payment_method_id: null },
+                        });
+                    } catch (error) {
+                        console.error('Failed to detach payment method:', error.message);
+                    }
+                    break;
+                }
+
                 case "charge.succeeded": {
                     const charge = event.data.object as Stripe.Charge;
 
                     if (!charge.payment_intent) return;
 
+                    // Provider payment flow
+                    if (charge.metadata?.context === StripePaymentContext.PROVIDER_PAYMENT) {
+                        const account_uuid = charge.metadata?.account_uuid;
+
+                        if (account_uuid) {
+                            if (charge.customer && charge.payment_method) {
+                                const amount = charge.amount_captured / 100;
+                                try {
+                                    await this.prisma.account.update({
+                                        where: {
+                                            uuid: account_uuid,
+                                        },
+                                        data: {
+                                            stripe_payment_method_id: charge.payment_method as string,
+                                        },
+                                    });
+
+                                    await this.prisma.payment.create({
+                                        data: {
+                                            amount: amount,
+                                            payout_amount: amount,
+                                            currency: charge.currency,
+                                            provider_uuid: account_uuid,
+                                            payment_context: PaymentContext.CREDITS,
+                                            stripe_charge_id: charge.id,
+                                            stripe_transfer_id: charge?.transfer as string | null,
+                                            stripe_payment_intent: charge.payment_intent as string,
+                                            status: PaymentStatus.SUCCEEDED,
+                                            platform_fee_amount: charge.application_fee_amount / 100,
+                                        },
+                                    });
+                                } catch (error) {
+                                    console.error('Failed to attach payment method:', error.message);
+                                }
+                            }
+
+                        }
+
+                        break;
+                    }
+
+                    // Bookings flow
                     const { fee } = await this.stripePaymentsService.getStripeFee(
                         charge.balance_transaction as string
                     );

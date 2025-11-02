@@ -1,10 +1,11 @@
-import { PaymentStatus } from "generated/prisma";
+import { PaymentContext, PaymentStatus } from "generated/prisma";
 import { z } from "zod";
 
 export const PaymentQuerySchema = z.object({
     booking_uuid: z.string().optional(),
     client_uuid: z.string().optional(),
     status: z.nativeEnum(PaymentStatus).optional(),
+    payment_context: z.nativeEnum(PaymentContext).optional(),
     date_from: z.string().optional(),
     date_to: z.string().optional(),
     search: z.string().optional(),

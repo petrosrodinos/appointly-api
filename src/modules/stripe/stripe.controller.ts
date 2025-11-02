@@ -7,6 +7,7 @@ import {
     Param,
     Headers,
     Req,
+    Body,
 } from '@nestjs/common';
 import { StripeService } from './stripe.service';
 import { JwtGuard } from '../../shared/guards/jwt.guard';
@@ -68,29 +69,65 @@ export class StripeController {
         }
     }
 
-
-    @Get('products')
+    @Post('customers/billing-portal')
     @UseGuards(JwtGuard)
-    async listProducts(
-        @CurrentUser('account_uuid') account_uuid: string) {
+    async createBillingPortalSession(@CurrentUser('account_uuid') account_uuid: string) {
         try {
-            return await this.stripeService.listProducts(account_uuid);
+            return await this.stripeService.createBillingPortalSession(account_uuid);
         } catch (error) {
             throw error;
         }
     }
 
-
-    @Get('services/:service_uuid/prices')
+    @Get('customers')
     @UseGuards(JwtGuard)
-    async listPrices(@CurrentUser('account_uuid') account_uuid: string, @Param('service_uuid') service_uuid: string) {
+    async getCustomer(@CurrentUser('account_uuid') account_uuid: string) {
         try {
-            return await this.stripeService.listPrices(account_uuid, service_uuid);
+            return await this.stripeService.getCustomer(account_uuid);
         } catch (error) {
             throw error;
         }
     }
 
+    @Get('customers/payment-methods')
+    @UseGuards(JwtGuard)
+    async getPaymentMethods(@CurrentUser('account_uuid') account_uuid: string) {
+        try {
+            return await this.stripeService.getPaymentMethods(account_uuid);
+        } catch (error) {
+            throw error;
+        }
+    }
+
+    @Post('customers/payment-intent')
+    @UseGuards(JwtGuard)
+    async createPaymentIntent(@CurrentUser('account_uuid') account_uuid: string) {
+        try {
+            return await this.stripeService.createPaymentIntent(account_uuid);
+        } catch (error) {
+            throw error;
+        }
+    }
+
+    @Post('customers/payment-methods/default')
+    @UseGuards(JwtGuard)
+    async setDefaultPaymentMethod(@CurrentUser('account_uuid') account_uuid: string, @Body('payment_method_id') payment_method_id: string) {
+        try {
+            return await this.stripeService.setDefaultPaymentMethod(account_uuid, payment_method_id);
+        } catch (error) {
+            throw error;
+        }
+    }
+
+    @Delete('customers/payment-methods/:payment_method_id')
+    @UseGuards(JwtGuard)
+    async deletePaymentMethod(@CurrentUser('account_uuid') account_uuid: string, @Param('payment_method_id') payment_method_id: string) {
+        try {
+            return await this.stripeService.deletePaymentMethod(account_uuid, payment_method_id);
+        } catch (error) {
+            throw error;
+        }
+    }
 
     @Post('webhooks')
     async webhook(@Req() req: any, @Headers('stripe-signature') signature: string) {

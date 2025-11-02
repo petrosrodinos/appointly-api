@@ -32,7 +32,7 @@ export class PaymentsService {
 
   async findAll(account_uuid: string, query: PaymentQueryType): Promise<PaginatedPaymentsResponse> {
     try {
-      const { booking_uuid, client_uuid, status, search, date_from, date_to, page = 1, limit = 10, order_by = 'created_at', order_direction = 'desc' } = query;
+      const { booking_uuid, client_uuid, status, payment_context, search, date_from, date_to, page = 1, limit = 10, order_by = 'created_at', order_direction = 'desc' } = query;
 
       const where: any = {
         provider_uuid: account_uuid,
@@ -48,6 +48,10 @@ export class PaymentsService {
 
       if (status) {
         where.status = status;
+      }
+
+      if (payment_context) {
+        where.payment_context = payment_context;
       }
 
       if (search) {
@@ -86,7 +90,11 @@ export class PaymentsService {
             },
             client: {
               include: {
-                client_customers: true
+                client_customers: {
+                  where: {
+                    provider_uuid: account_uuid,
+                  },
+                }
               },
             }
           },

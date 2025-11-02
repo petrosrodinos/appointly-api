@@ -1,17 +1,15 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import Stripe from 'stripe';
 import { StripeConfig } from '../stripe.config';
-import { ConfigService } from '@nestjs/config';
-import { StripeSessionResponse, StripeFee, StripePaymentIntentResponse, StripeChargeResponse, StripeTransferResponse } from '../interfaces/stripe-payments.interface';
+import { StripeSessionResponse, StripeFee, StripePaymentIntentResponse, StripeChargeResponse, StripePaymentContext } from '../interfaces/stripe-payments.interface';
+import { AppUrls } from '@/shared/config/app-urls';
 
 @Injectable()
 export class StripePaymentsService {
     private stripe: Stripe;
-    private appUrl: string;
 
-    constructor(private stripeConfig: StripeConfig, private configService: ConfigService) {
+    constructor(private stripeConfig: StripeConfig) {
         this.stripe = this.stripeConfig.getStripeClient();
-        this.appUrl = this.configService.get<string>('APP_URL');
     }
 
     async createCheckoutSession(stripe_account_id: string, price_id: string, booking_uuid: string, client_email: string, platform_fee?: number | null): Promise<Stripe.Response<Stripe.Checkout.Session>> {
@@ -36,9 +34,10 @@ export class StripePaymentsService {
                 metadata: {
                     booking_uuid: booking_uuid,
                     stripe_account_id: stripe_account_id,
+                    context: StripePaymentContext.BOOKING_PAYMENT,
                 },
-                success_url: `${this.appUrl}/booking/${booking_uuid}?session_id={CHECKOUT_SESSION_ID}`,
-                cancel_url: `${this.appUrl}/booking/${booking_uuid}`,
+                success_url: AppUrls.booking_success_url(booking_uuid),
+                cancel_url: AppUrls.booking_cancel_url(booking_uuid),
             }
         );
 

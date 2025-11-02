@@ -16,13 +16,23 @@ async function bootstrap() {
   const document = SwaggerModule.createDocument(app, config);
   SwaggerModule.setup('api', app, document);
 
-  const enabledCors = process.env.NODE_ENV !== 'local' && process.env.NODE_ENV !== 'development' ? [process.env.APP_URL, process.env.LANDING_URL] : ['http://localhost:5173', 'http://localhost:3000'];
+  // 'http://localhost:5173', 'http://localhost:3000'
+  // const enabledCors = process.env.NODE_ENV !== 'local' && process.env.NODE_ENV !== 'development' ? [process.env.APP_URL, process.env.LANDING_URL] : ['*'];
+
+
+  const isLocal = process.env.NODE_ENV === 'local' || process.env.NODE_ENV === 'development';
+
+  const enabledCors = isLocal
+    ? ['*']
+    : [process.env.APP_URL, process.env.LANDING_URL];
+
 
   app.enableCors({
     origin: (origin, callback) => {
-      if (!origin || enabledCors.includes(origin)) {
+      if (!origin || enabledCors.includes('*') || enabledCors.includes(origin)) {
         callback(null, true);
       } else {
+        console.warn(`CORS blocked for origin: ${origin}`);
         callback(new Error(`CORS blocked for origin: ${origin}`));
       }
     },
@@ -36,6 +46,6 @@ async function bootstrap() {
     express.raw({ type: 'application/json' }),
   );
 
-  await app.listen(3001);
+  await app.listen(3001, '0.0.0.0');
 }
 bootstrap();

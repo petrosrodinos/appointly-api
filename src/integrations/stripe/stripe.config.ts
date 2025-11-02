@@ -41,6 +41,8 @@ export class StripeConfig {
             'charge.succeeded',
             'charge.refunded',
             'payment_intent.payment_failed',
+            'setup_intent.succeeded',
+            'customer.updated'
         ]);
     }
 

@@ -7,6 +7,7 @@ import {
 import { Account } from 'generated/prisma';
 import { StripeConfig } from '../stripe.config';
 import { ConfigService } from '@nestjs/config';
+import { AppUrls } from '@/shared/config/app-urls';
 
 @Injectable()
 export class StripeAccountsService {
@@ -24,7 +25,7 @@ export class StripeAccountsService {
         try {
             const stripeAccount = await this.stripe.accounts.create({
                 type: 'express',
-                country: 'GR',
+                country: account.country.toUpperCase(),
                 email: account.email,
                 business_type: 'individual',
                 capabilities: {
@@ -67,8 +68,8 @@ export class StripeAccountsService {
         try {
             const accountLink = await this.stripe.accountLinks.create({
                 account: stripe_account_id,
-                refresh_url: `${this.appUrl}/dashboard/profile/payments`,
-                return_url: `${this.appUrl}/dashboard/profile/payments`,
+                refresh_url: AppUrls.billing,
+                return_url: AppUrls.billing,
                 type: 'account_onboarding',
             });
 
