@@ -402,11 +402,12 @@ model Campaign {
   service_uuid     String?
   name             String
   description      String?
+  cost            Int              @default(0)
   enabled          Boolean          @default(true)
   type             CampaignType     @default(CUSTOM)
   channel          MessageChannel  @default(EMAIL)
-  status           CampaignStatus   @default(SENDING)
-  segment_type     SegmentType      @default(CUSTOM)
+  status           CampaignStatus   @default(DRAFT)
+  segment_type     SegmentType      @default(ALL)
   filters          Json?           
   send_at          DateTime?        @default(now())
   recurring        Boolean          @default(false)

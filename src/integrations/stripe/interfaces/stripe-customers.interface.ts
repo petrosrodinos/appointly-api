@@ -53,5 +53,5 @@ export interface CreatePaymentIntentRequest {
     amount: number;
     currency?: string;
     description?: string;
-    payment_method_id: string;
+    payment_method_id?: string;
 }

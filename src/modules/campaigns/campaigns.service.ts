@@ -12,6 +12,7 @@ import { RatingsService } from '../ratings/ratings.service';
 import { CampaignMessageEmailService } from '@/shared/services/email/services/campaign-message-email.service';
 import { CampaignMessageSmsService } from '@/shared/services/sms/services/campaign-message-sms.service';
 import { AiCampaignsService } from '@/shared/services/ai/services/campaigns.service';
+import { StripeCustomersService } from '@/integrations/stripe/services/stripe-customers.service';
 
 @Injectable()
 export class CampaignsService {
@@ -20,7 +21,9 @@ export class CampaignsService {
     private readonly ratingsService: RatingsService,
     private readonly campaignMessageEmailService: CampaignMessageEmailService,
     private readonly campaignMessageSmsService: CampaignMessageSmsService,
-    private readonly aiCampaignsService: AiCampaignsService
+    private readonly aiCampaignsService: AiCampaignsService,
+    private readonly stripeCustomersService: StripeCustomersService,
+
   ) { }
 
   async create(account_uuid: string, createCampaignDto: CreateCampaignDto): Promise<Campaign> {
@@ -41,7 +44,7 @@ export class CampaignsService {
         ...(createCampaignDto.filters as any),
       }
 
-      const { total_customers } = await this.getCustomersByFilters(account_uuid, query);
+      const { total_customers, cost } = await this.getCustomersByFilters(account_uuid, query);
 
       const campaign = await this.prisma.campaign.create({
         data: {
@@ -54,6 +57,7 @@ export class CampaignsService {
           status: createCampaignDto.status,
           segment_type: createCampaignDto.segment_type,
           to_sent_count: total_customers,
+          cost: cost,
           filters: createCampaignDto.filters,
           send_at: createCampaignDto.send_at ? new Date(createCampaignDto.send_at) : new Date(),
           recurring: createCampaignDto.recurring,
@@ -304,11 +308,9 @@ export class CampaignsService {
 
     try {
 
-      const { segmentCount, total_customers } = await this.getCustomersByFilters(account_uuid, query);
+      const { segmentCount, total_customers, cost } = await this.getCustomersByFilters(account_uuid, query);
 
       const percentage = total_customers > 0 ? (segmentCount / total_customers) * 100 : 0;
-
-      const cost = segmentCount * CAMPAIGN_CHANNEL_COSTS[query.channel as MessageChannel];
 
       return {
         count: segmentCount,
@@ -416,12 +418,28 @@ export class CampaignsService {
         ...(filters as any),
       }
 
-      const { segmentCustomers, segmentCount } = await this.getCustomersByFilters(account_uuid, query, true);
+      const { segmentCustomers, segmentCount, cost } = await this.getCustomersByFilters(account_uuid, query, true);
 
       const recipients = segmentCustomers.map(customer => customer.client);
 
       if (recipients.length === 0) {
         throw new BadRequestException('No recipients found');
+      }
+
+      if (cost > 0.50) {
+        const account = await this.prisma.account.findUnique({
+          where: { uuid: account_uuid },
+          select: {
+            stripe_customer_id: true,
+          }
+        });
+
+        await this.stripeCustomersService.createPaymentIntent({
+          account_uuid: account_uuid,
+          customer_id: account.stripe_customer_id,
+          amount: cost,
+          description: `Campaign ${campaign.name} sent to ${segmentCount} customers`,
+        });
       }
 
       const campaignData = {
@@ -447,6 +465,7 @@ export class CampaignsService {
           delivered_count: segmentCount,
           status: CampaignStatus.COMPLETED,
           enabled: true,
+          cost: cost,
         },
       });
 
@@ -459,7 +478,7 @@ export class CampaignsService {
 
 
 
-  private async getCustomersByFilters(account_uuid: string, query: CustomerSegmentQueryType, includeClient: boolean = false): Promise<{ segmentCustomers: any[], segmentCount: number, total_customers: number }> {
+  private async getCustomersByFilters(account_uuid: string, query: CustomerSegmentQueryType, includeClient: boolean = false): Promise<{ segmentCustomers: any[], segmentCount: number, total_customers: number, cost: number }> {
 
     const { channel, segment_type, months_ago, weeks_ago, bookings, total_amount, high_rating, low_rating } = query;
 
@@ -683,10 +702,13 @@ export class CampaignsService {
         break;
     }
 
+    const cost = segmentCount * CAMPAIGN_CHANNEL_COSTS[channel as MessageChannel];
+
     return {
       segmentCustomers,
       segmentCount,
       total_customers,
+      cost,
     };
   }
 

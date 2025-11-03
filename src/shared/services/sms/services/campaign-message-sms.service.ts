@@ -4,7 +4,7 @@ import { CreateSms } from "@/integrations/notifications/sms/interfaces/sms.inter
 import { CampaignMessageData, SendBulkCampaignMessagesDto } from "../../campaigns/interfaces/campaign-message.interfaces";
 import { CampaignMessageSmsUtils } from "../utils/campaign-message.utils";
 import { CampaignsService } from "../../campaigns/services/campaigns.service";
-import pLimit from "p-limit";
+import * as pLimit from "p-limit";
 
 @Injectable()
 export class CampaignMessageSmsService {

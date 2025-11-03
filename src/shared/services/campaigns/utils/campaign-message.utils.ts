@@ -72,7 +72,7 @@ export class CampaignMessageUtils {
 
         let replacedContent = content;
         personalizationTags.forEach((tag) => {
-            replacedContent = replacedContent.replace(tag.tag, tag.replacement);
+            replacedContent = replacedContent.replaceAll(tag.tag, tag.replacement);
         });
         return replacedContent;
     }

@@ -93,13 +93,16 @@ export class StripeCustomersService {
         data: CreatePaymentIntentRequest,
     ): Promise<Stripe.PaymentIntent> {
         try {
+
+            const customer = await this.getCustomer(data.customer_id);
+
             const paymentIntent = await this.stripe.paymentIntents.create({
                 amount: Math.round(data.amount * 100),
                 currency: data.currency || 'eur',
                 customer: data.customer_id,
-                payment_method: data.payment_method_id,
-                confirm: !!data.payment_method_id,
-                off_session: !!data.payment_method_id,
+                payment_method: customer.default_payment_method,
+                confirm: true,
+                off_session: true,
                 description: data.description,
                 metadata: {
                     context: StripePaymentContext.PROVIDER_PAYMENT,

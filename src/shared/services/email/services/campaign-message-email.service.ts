@@ -6,7 +6,7 @@ import { SendGridAdapter } from '@/integrations/notifications/mail/sendgrid/send
 import { CampaignMessageData, SendBulkCampaignMessagesDto } from '../../campaigns/interfaces/campaign-message.interfaces';
 import { SanitizeHtmlUtils } from '@/shared/utils/sanitize-html/sanitize-html.utils';
 import { CampaignsService } from '../../campaigns/services/campaigns.service';
-import pLimit from 'p-limit';
+import * as pLimit from 'p-limit';
 
 @Injectable()
 export class CampaignMessageEmailService {
