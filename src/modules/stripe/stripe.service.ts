@@ -2,10 +2,6 @@ import { Injectable, BadRequestException, NotFoundException } from '@nestjs/comm
 import { StripeAccountsService } from '@/integrations/stripe/services/stripe-accounts..service';
 import { StripeProductsService } from '@/integrations/stripe/services/stripe-products.service';
 import { PrismaService } from '@/core/databases/prisma/prisma.service';
-import {
-    StripeProduct,
-    StripePrice,
-} from '@/integrations/stripe/interfaces/stripe-products.interface';
 import { StripePaymentsWebhooksService } from '@/integrations/stripe/services/stripe-payments-webhooks.service';
 import { StripeCouponsService } from '@/integrations/stripe/services/stripe-coupons.service';
 import { StripeCustomersService } from '@/integrations/stripe/services/stripe-customers.service';

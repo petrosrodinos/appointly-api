@@ -89,7 +89,15 @@ export class StripeAccountsService {
 
     async getConnectAccount(stripe_account_id: string): Promise<StripeConnectAccount> {
         try {
-            const account = await this.stripe.accounts.retrieve(stripe_account_id);
+            const account = await this.stripe.accounts.retrieve(stripe_account_id, {
+                expand: [
+                    'individual',
+                    'company',
+                    'external_accounts',
+                    'business_profile',
+                    'requirements',
+                ],
+            });
 
             return {
                 account_id: account.id,
@@ -97,6 +105,11 @@ export class StripeAccountsService {
                 details_submitted: account.details_submitted,
                 payouts_enabled: account.payouts_enabled,
                 finished_onboarding: account.charges_enabled && account.payouts_enabled,
+                individual: account.individual,
+                company: account.company,
+                external_accounts: account.external_accounts,
+                business_profile: account.business_profile,
+                requirements: account.requirements,
                 capabilities: {
                     transfers: account.capabilities?.transfers === "active",
                     card_payments: account.capabilities?.card_payments === "active",

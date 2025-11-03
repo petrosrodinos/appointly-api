@@ -69,7 +69,7 @@ export class StripeController {
         }
     }
 
-    @Post('customers/billing-portal')
+    @Get('customers/billing-portal')
     @UseGuards(JwtGuard)
     async createBillingPortalSession(@CurrentUser('account_uuid') account_uuid: string) {
         try {
