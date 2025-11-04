@@ -13,7 +13,8 @@ export class ServicesService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly documentsService: DocumentsService,
-    private readonly stripeProductsService: StripeProductsService
+    private readonly stripeProductsService: StripeProductsService,
+
   ) { }
 
   async create(account_uuid: string, createServiceDto: CreateServiceDto): Promise<Service> {
@@ -290,6 +291,8 @@ export class ServicesService {
       throw new BadRequestException(`Failed to toggle visibility: ${error.message}`);
     }
   }
+
+
 
   async uploadImages(service_uuid: string, account_uuid: string, files: Express.Multer.File[]) {
     try {

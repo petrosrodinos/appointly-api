@@ -30,6 +30,7 @@ import { HelperDocumentsModule } from './modules/helper-documents/helper-documen
 import { FaqModule } from './modules/faq/faq.module';
 import { ProviderInfoModule } from './modules/internal/provider-info/provider-info.module';
 import { ProviderAnalyticsModule } from './modules/provider-analytics/provider-analytics.module';
+import { CouponsModule } from './modules/coupons/coupons.module';
 
 @Module({
   imports: [
@@ -62,7 +63,8 @@ import { ProviderAnalyticsModule } from './modules/provider-analytics/provider-a
     HelperDocumentsModule,
     FaqModule,
     ProviderInfoModule,
-    ProviderAnalyticsModule
+    ProviderAnalyticsModule,
+    CouponsModule
   ],
   controllers: [AppController],
   providers: [AppService],

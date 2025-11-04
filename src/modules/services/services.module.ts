@@ -3,13 +3,13 @@ import { ServicesService } from './services.service';
 import { ServicesController } from './services.controller';
 import { PrismaModule } from '@/core/databases/prisma/prisma.module';
 import { DocumentsModule } from '../documents/documents.module';
-import { StripeProductsService } from '@/integrations/stripe/services/stripe-products.service';
 import { StripeConfig } from '@/integrations/stripe/stripe.config';
+import { StripeIntegrationModule } from '@/integrations/stripe/stripe.module';
 
 @Module({
-  imports: [PrismaModule, DocumentsModule],
+  imports: [PrismaModule, DocumentsModule, StripeIntegrationModule],
   controllers: [ServicesController],
-  providers: [ServicesService, StripeProductsService, StripeConfig],
+  providers: [ServicesService, StripeConfig],
   exports: [ServicesService],
 })
 export class ServicesModule { }

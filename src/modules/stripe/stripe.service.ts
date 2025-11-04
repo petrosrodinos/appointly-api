@@ -3,7 +3,6 @@ import { StripeAccountsService } from '@/integrations/stripe/services/stripe-acc
 import { StripeProductsService } from '@/integrations/stripe/services/stripe-products.service';
 import { PrismaService } from '@/core/databases/prisma/prisma.service';
 import { StripePaymentsWebhooksService } from '@/integrations/stripe/services/stripe-payments-webhooks.service';
-import { StripeCouponsService } from '@/integrations/stripe/services/stripe-coupons.service';
 import { StripeCustomersService } from '@/integrations/stripe/services/stripe-customers.service';
 import { AppUrls } from '@/shared/config/app-urls';
 
@@ -14,7 +13,6 @@ export class StripeService {
         private readonly stripeProductsService: StripeProductsService,
         private readonly stripePaymentsWebhooksService: StripePaymentsWebhooksService,
         private readonly stripeCustomersService: StripeCustomersService,
-        private readonly stripeCouponsService: StripeCouponsService,
         private readonly prisma: PrismaService,
     ) { }
 

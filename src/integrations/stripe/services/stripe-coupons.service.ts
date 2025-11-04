@@ -25,7 +25,7 @@ export class StripeCouponsService {
                     name: data.name,
                     amount_off: data.amount_off ? data.amount_off * 100 : undefined,
                     percent_off: data.percent_off,
-                    currency: data.currency,
+                    currency: data.currency ?? 'eur',
                     duration: data.duration,
                     duration_in_months: data.duration_in_months,
                     max_redemptions: data.max_redemptions,
