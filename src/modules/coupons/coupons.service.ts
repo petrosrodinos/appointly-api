@@ -93,6 +93,9 @@ export class CouponsService {
     try {
       const coupons = await this.prisma.coupon.findMany({
         where: { account_uuid },
+        include: {
+          service_coupons: true
+        },
       });
 
       const stripeCoupons = await this.stripeCouponsService.listCoupons(undefined);
@@ -113,6 +116,18 @@ export class CouponsService {
     try {
       const coupon = await this.prisma.coupon.findUnique({
         where: { account_uuid, uuid: coupon_uuid },
+        include: {
+          service_coupons: {
+            include: {
+              service: {
+                select: {
+                  uuid: true,
+                  name: true,
+                },
+              },
+            }
+          }
+        },
       });
 
       if (!coupon) {
@@ -150,6 +165,26 @@ export class CouponsService {
 
     } catch (error) {
       throw new BadRequestException(`Failed to delete coupon: ${error.message}`);
+    }
+  }
+
+
+  async getServiceCoupons(account_uuid: string, service_uuid: string): Promise<Coupon[]> {
+    try {
+      const coupons = await this.prisma.coupon.findMany({
+        where: { account_uuid, service_coupons: { some: { service_uuid } } },
+      });
+
+      const stripeCoupons = await this.stripeCouponsService.listCoupons(undefined);
+
+      const mappedCoupons = coupons.map(coupon => ({
+        ...coupon,
+        stripe_coupon: stripeCoupons.find(stripeCoupon => stripeCoupon.id === coupon.stripe_coupon_id),
+      }));
+
+      return mappedCoupons;
+    } catch (error) {
+      throw new BadRequestException(`Failed to get service coupons: ${error.message}`);
     }
   }
 }

@@ -34,4 +34,9 @@ export class CouponsController {
   remove(@CurrentUser('account_uuid') account_uuid: string, @Param('coupon_uuid') coupon_uuid: string) {
     return this.couponsService.delete(account_uuid, coupon_uuid);
   }
+
+  @Get('service/:service_uuid')
+  getServiceCoupons(@CurrentUser('account_uuid') account_uuid: string, @Param('service_uuid') service_uuid: string) {
+    return this.couponsService.getServiceCoupons(account_uuid, service_uuid);
+  }
 }
