@@ -5,6 +5,9 @@ import {
     StripeCoupon,
     CreateCouponRequest,
     UpdateCouponRequest,
+    StripePromotionCode,
+    UpdatePromotionCodeRequest,
+    CreatePromotionCodeRequest,
 } from '../interfaces/stripe-coupons.interface';
 
 @Injectable()
@@ -166,6 +169,137 @@ export class StripeCouponsService {
                 `Failed to enable coupon for product: ${error.message}`,
             );
         }
+    }
+
+
+    async createPromotionCode(
+        stripe_account_id: string | undefined,
+        data: CreatePromotionCodeRequest,
+    ): Promise<StripePromotionCode> {
+        try {
+            const promo = await this.stripe.promotionCodes.create(
+                {
+                    coupon: data.coupon_id,
+                    code: data.code,
+                    max_redemptions: data.max_redemptions,
+                    expires_at: data.expires_at,
+                    restrictions: data.restrictions,
+                    metadata: data.metadata,
+                },
+                {
+                    stripeAccount: stripe_account_id ?? undefined,
+                },
+            );
+
+            return this.mapPromotionCode(promo);
+        } catch (error) {
+            throw new BadRequestException(
+                `Failed to create Stripe promotion code: ${error.message}`,
+            );
+        }
+    }
+
+
+    async getPromotionCode(
+        promotion_code_id: string,
+        stripe_account_id?: string,
+    ): Promise<StripePromotionCode> {
+        try {
+            const promo = await this.stripe.promotionCodes.retrieve(promotion_code_id, {
+                stripeAccount: stripe_account_id ?? undefined,
+            });
+            return this.mapPromotionCode(promo);
+        } catch (error) {
+            throw new BadRequestException(
+                `Failed to retrieve promotion code: ${error.message}`,
+            );
+        }
+    }
+
+
+    async getPromotionCodes(
+        stripe_account_id?: string,
+        filters?: { active?: boolean; coupon?: string },
+    ): Promise<StripePromotionCode[]> {
+        try {
+            const promotions = await this.stripe.promotionCodes.list(
+                {
+                    limit: 50,
+                    active: filters?.active,
+                    coupon: filters?.coupon,
+                },
+                {
+                    stripeAccount: stripe_account_id ?? undefined,
+                },
+            );
+
+            return promotions.data.map(this.mapPromotionCode);
+        } catch (error) {
+            throw new BadRequestException(
+                `Failed to list promotion codes: ${error.message}`,
+            );
+        }
+    }
+
+
+    async updatePromotionCode(
+        promotion_code_id: string,
+        data: UpdatePromotionCodeRequest,
+        stripe_account_id?: string,
+    ): Promise<StripePromotionCode> {
+        try {
+            const promo = await this.stripe.promotionCodes.update(
+                promotion_code_id,
+                {
+                    active: data.active,
+                    metadata: data.metadata,
+                    restrictions: data.restrictions,
+                },
+                {
+                    stripeAccount: stripe_account_id ?? undefined,
+                },
+            );
+            return this.mapPromotionCode(promo);
+        } catch (error) {
+            throw new BadRequestException(
+                `Failed to update promotion code: ${error.message}`,
+            );
+        }
+    }
+
+
+    async deactivatePromotionCode(
+        promotion_code_id: string,
+        stripe_account_id?: string,
+    ): Promise<StripePromotionCode> {
+        try {
+            const promo = await this.stripe.promotionCodes.update(
+                promotion_code_id,
+                { active: false },
+                { stripeAccount: stripe_account_id ?? undefined },
+            );
+            return this.mapPromotionCode(promo);
+        } catch (error) {
+            throw new BadRequestException(
+                `Failed to deactivate promotion code: ${error.message}`,
+            );
+        }
+    }
+
+
+    private mapPromotionCode(promo: Stripe.PromotionCode): StripePromotionCode {
+        return {
+            id: promo.id,
+            code: promo.code,
+            active: promo.active,
+            max_redemptions: promo.max_redemptions,
+            times_redeemed: promo.times_redeemed,
+            coupon: typeof promo.coupon === 'string' ? promo.coupon : promo.coupon.id,
+            expires_at: promo.expires_at,
+            metadata: promo.metadata ?? {},
+            restrictions: promo.restrictions,
+            created: promo.created,
+        };
     }
 
     private mapCoupon(coupon: Stripe.Coupon): StripeCoupon {

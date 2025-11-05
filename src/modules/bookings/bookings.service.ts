@@ -168,6 +168,10 @@ export class BookingsService {
         },
       });
 
+      if (!service || service?.visible === false) {
+        throw new NotFoundException('Service not found');
+      }
+
       const accountTimezone = service?.account?.timezone || 'UTC';
       const bookingDateTime = DateTime.fromFormat(
         `${date} ${start_time}`,
@@ -180,12 +184,7 @@ export class BookingsService {
         throw new BadRequestException('Cannot create booking for past date and time');
       }
 
-      if (!service || service?.visible === false) {
-        throw new NotFoundException('Service not found');
-      }
-
       const { timeOverlapQuery, slotCountQuery, end_time } = bookingOverlapQuery(createBookingDto, service, date);
-
 
       const [overlappingBooking, existingBookingsCount] = await Promise.all([
         this.prisma.booking.findFirst(timeOverlapQuery),

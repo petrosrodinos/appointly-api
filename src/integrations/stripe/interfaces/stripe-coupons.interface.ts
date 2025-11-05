@@ -1,3 +1,5 @@
+import Stripe from "stripe";
+
 export interface StripeCoupon {
     id: string;
     name?: string;
@@ -36,3 +38,32 @@ export interface UpdateCouponRequest {
     name?: string;
     metadata?: Record<string, string>;
 }
+
+export interface StripePromotionCode {
+    id: string;
+    code: string;
+    active: boolean;
+    max_redemptions?: number | null;
+    times_redeemed: number;
+    coupon: string;
+    expires_at?: number | null;
+    metadata?: Record<string, string>;
+    restrictions?: Stripe.PromotionCode.Restrictions;
+    created: number;
+}
+
+export interface CreatePromotionCodeRequest {
+    coupon_id: string;
+    code: string;
+    max_redemptions?: number;
+    expires_at?: number;
+    restrictions?: Stripe.PromotionCode.Restrictions;
+    metadata?: Record<string, string>;
+}
+
+export interface UpdatePromotionCodeRequest {
+    active?: boolean;
+    metadata?: Record<string, string>;
+    restrictions?: Partial<Stripe.PromotionCode.Restrictions>;
+}
+
