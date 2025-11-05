@@ -1,3 +1,5 @@
+import { Service } from "generated/prisma";
+
 export interface StripeProduct {
     id: string;
     name: string;
@@ -19,22 +21,26 @@ export interface StripePrice {
 }
 
 export interface CreateProductRequest {
-    name: string;
-    description?: string;
+    service: Service;
+    stripe_account_id?: string;
     metadata?: Record<string, string>;
 }
 
 export interface CreatePriceRequest {
     product_id: string;
-    unit_amount: number;
-    currency: string;
-    type: 'one_time' | 'recurring';
+    service: Service;
+    stripe_account_id?: string;
+    currency?: string;
     metadata?: Record<string, string>;
 }
 
 export interface UpdatePriceRequest {
-    price?: number;
-    active?: boolean;
+    product_id: string;
+    price_id: string;
+    price: number;
+    service: Service;
+    stripe_account_id?: string;
+    currency?: string;
     metadata?: Record<string, string>;
 }
 
@@ -43,4 +49,11 @@ export interface UpdateProductRequest {
     name?: string;
     description?: string;
     metadata?: Record<string, string>;
+}
+
+export interface ToggleProductAndPriceRequest {
+    product_id: string;
+    price_id: string;
+    active: boolean;
+    stripe_account_id?: string;
 }

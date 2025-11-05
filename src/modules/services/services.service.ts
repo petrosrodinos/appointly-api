@@ -6,7 +6,7 @@ import { Service, PaginatedServicesResponse } from './entities/service.entity';
 import { ServicesQueryType } from './dto/services-query.schema';
 import { DocumentsService } from '../documents/documents.service';
 import { StripeProductsService } from '@/integrations/stripe/services/stripe-products.service';
-import { DocumentType } from 'generated/prisma';
+import { DocumentType, PaymentType } from 'generated/prisma';
 
 @Injectable()
 export class ServicesService {
@@ -20,9 +20,16 @@ export class ServicesService {
   async create(account_uuid: string, createServiceDto: CreateServiceDto): Promise<Service> {
     try {
 
-      const stripeProduct = await this.stripeProductsService.createProduct(undefined, account_uuid, createServiceDto);
+      const account = await this.prisma.account.findUnique({
+        where: { uuid: account_uuid },
+        select: {
+          stripe_account_id: true,
+        },
+      });
 
-      const stripePrice = await this.stripeProductsService.createPrice(undefined, stripeProduct.id, account_uuid, createServiceDto);
+      if (!account.stripe_account_id && createServiceDto.payment_types.includes(PaymentType.ONLINE_PAYMENT)) {
+        throw new BadRequestException('Stripe account not found, please connect your Stripe account to create a service with online payment');
+      }
 
       const service = await this.prisma.service.create({
         data: {
@@ -34,8 +41,6 @@ export class ServicesService {
           location_types: createServiceDto.location_types,
           payment_types: createServiceDto.payment_types,
           visible: createServiceDto.visible ?? true,
-          stripe_product_id: stripeProduct.id,
-          stripe_price_id: stripePrice.id,
           account: {
             connect: {
               uuid: account_uuid,
@@ -44,6 +49,20 @@ export class ServicesService {
         },
       });
 
+      if (createServiceDto.payment_types.includes(PaymentType.ONLINE_PAYMENT)) {
+
+        const { product, price } = await this.stripeProductsService.createProductAndPrice({
+          service,
+        });
+
+        await this.prisma.service.update({
+          where: { uuid: service.uuid },
+          data: {
+            stripe_product_id: product.id,
+            stripe_price_id: price.id,
+          },
+        });
+      }
 
       return service;
     } catch (error) {
@@ -160,7 +179,8 @@ export class ServicesService {
   }
 
 
-  async update(uuid: string, account_uuid: string, updateServiceDto: UpdateServiceDto): Promise<Service> {
+  async update(uuid: string, account_uuid: string, updateServiceDto: UpdateServiceDto) {
+
     try {
       const existingService = await this.prisma.service.findUnique({
         where: { uuid, account_uuid },
@@ -177,15 +197,16 @@ export class ServicesService {
         throw new NotFoundException(`Service not found`);
       }
 
-      const [updatedService] = await Promise.all([
+      if (updateServiceDto.payment_types.includes(PaymentType.ONLINE_PAYMENT) && !existingService.account.stripe_account_id) {
+        throw new BadRequestException('Stripe account not found, please connect your Stripe account to update a service with online payment');
+      }
+
+      const [updatedService] = await Promise.allSettled([
         this.prisma.service.update({
           where: { uuid, account_uuid },
-          data: updateServiceDto,
-          include: {
-            images: true,
-          },
+          data: updateServiceDto
         }),
-        this.stripeProductsService.updateProduct(existingService.stripe_product_id,
+        this.stripeProductsService.updateProduct(existingService?.stripe_product_id,
           undefined,
           {
             name: updateServiceDto.name,
@@ -197,16 +218,33 @@ export class ServicesService {
       if (updateServiceDto.price != existingService.price && updateServiceDto.price !== undefined) {
 
         const newPriceId = await this.stripeProductsService.changePrice(
-          existingService.stripe_product_id,
-          existingService.stripe_price_id,
-          undefined,
-          updateServiceDto.price
+          {
+            product_id: existingService.stripe_product_id,
+            price_id: existingService.stripe_price_id,
+            price: updateServiceDto.price,
+            service: existingService,
+          }
         );
 
         await this.prisma.service.update({
           where: { uuid, account_uuid },
           data: {
             stripe_price_id: newPriceId,
+          },
+        });
+      }
+
+
+      if (updateServiceDto.payment_types.includes(PaymentType.ONLINE_PAYMENT) && !existingService.stripe_product_id) {
+        const { product, price } = await this.stripeProductsService.createProductAndPrice({
+          service: existingService,
+        });
+
+        await this.prisma.service.update({
+          where: { uuid, account_uuid },
+          data: {
+            stripe_product_id: product.id,
+            stripe_price_id: price.id,
           },
         });
       }
@@ -222,11 +260,6 @@ export class ServicesService {
     try {
       const existingService = await this.prisma.service.findUnique({
         where: { uuid, account_uuid },
-        include: {
-          account: {
-            select: { stripe_account_id: true },
-          },
-        },
       });
 
       if (!existingService) {
@@ -234,14 +267,17 @@ export class ServicesService {
       }
 
 
-      try {
-        await this.stripeProductsService.toggleProductAndPrice(
-          existingService.stripe_product_id,
-          existingService.stripe_price_id,
-          false,
-          undefined
-        );
-      } catch (error) {
+      if (existingService.stripe_product_id && existingService.stripe_price_id) {
+        try {
+          await this.stripeProductsService.toggleProductAndPrice(
+            {
+              product_id: existingService.stripe_product_id,
+              price_id: existingService.stripe_price_id,
+              active: false,
+            }
+          );
+        } catch (error) {
+        }
       }
 
       await this.documentsService.removeAllByService(uuid, account_uuid);
@@ -255,38 +291,33 @@ export class ServicesService {
     }
   }
 
-  async toggleVisibility(uuid: string, account_uuid: string): Promise<Service> {
+  async toggleVisibility(uuid: string, account_uuid: string) {
 
     try {
       const service = await this.prisma.service.findUnique({
-        where: { uuid, account_uuid },
-        include: {
-          account: {
-            select: {
-              stripe_account_id: true,
-            },
-          },
-        },
+        where: { uuid, account_uuid }
       });
 
       if (!service) {
         throw new NotFoundException(`Service with UUID ${uuid} not found`);
       }
 
-      const [updatedService] = await Promise.all([
+      await Promise.allSettled([
         this.prisma.service.update({
           where: { uuid, account_uuid },
           data: { visible: !service.visible },
         }),
         this.stripeProductsService.toggleProductAndPrice(
-          service.stripe_product_id,
-          service.stripe_price_id,
-          !service.visible,
-          undefined
+          {
+            product_id: service.stripe_product_id,
+            price_id: service.stripe_price_id,
+            active: !service.visible,
+          }
         )
       ]);
 
-      return updatedService;
+      return service;
+
     } catch (error) {
       throw new BadRequestException(`Failed to toggle visibility: ${error.message}`);
     }

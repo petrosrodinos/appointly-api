@@ -31,17 +31,18 @@ export class ServicesController {
     return this.servicesService.findOne(uuid);
   }
 
+  @Patch(':uuid/visibility')
+  @UseGuards(JwtGuard)
+  toggleVisibility(@Param('uuid') uuid: string, @CurrentUser('account_uuid') account_uuid: string) {
+    return this.servicesService.toggleVisibility(uuid, account_uuid);
+  }
+
   @Patch(':uuid')
   @UseGuards(JwtGuard)
   update(@Param('uuid') uuid: string, @CurrentUser('account_uuid') account_uuid: string, @Body() updateServiceDto: UpdateServiceDto) {
     return this.servicesService.update(uuid, account_uuid, updateServiceDto);
   }
 
-  @Patch(':uuid/visibility')
-  @UseGuards(JwtGuard)
-  toggleVisibility(@Param('uuid') uuid: string, @CurrentUser('account_uuid') account_uuid: string) {
-    return this.servicesService.toggleVisibility(uuid, account_uuid);
-  }
 
   @Delete(':uuid')
   @UseGuards(JwtGuard)
