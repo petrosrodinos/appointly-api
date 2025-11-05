@@ -94,7 +94,17 @@ export class CouponsService {
       const coupons = await this.prisma.coupon.findMany({
         where: { account_uuid },
         include: {
-          service_coupons: true
+          service_coupons: {
+            include: {
+              service: {
+                select: {
+                  uuid: true,
+                  name: true,
+                  price: true,
+                },
+              },
+            }
+          }
         },
       });
 
