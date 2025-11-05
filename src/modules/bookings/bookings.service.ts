@@ -164,6 +164,7 @@ export class BookingsService {
         where: { uuid: service_uuid },
         include: {
           account: true,
+          service_coupons: true,
         },
       });
 
@@ -280,7 +281,14 @@ export class BookingsService {
 
         const { platform_fee_amount, platform_stripe_fee_amount, payout_amount } = bookingFeesUtils(service.price, 'free');
 
-        session = await this.stripePaymentsService.createCheckoutSession(service.account.stripe_account_id, service.stripe_price_id, booking.uuid, clientAccount.email, platform_stripe_fee_amount);
+        session = await this.stripePaymentsService.createCheckoutSession({
+          stripe_account_id: service.account.stripe_account_id,
+          price_id: service.stripe_price_id,
+          booking_uuid: booking.uuid,
+          client_email: clientAccount.email,
+          platform_fee: platform_stripe_fee_amount,
+          allow_promotion_codes: service.service_coupons.length > 0,
+        });
 
         await this.prisma.payment.create({
           data: {

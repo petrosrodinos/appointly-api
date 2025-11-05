@@ -1,7 +1,7 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import Stripe from 'stripe';
 import { StripeConfig } from '../stripe.config';
-import { StripeSessionResponse, StripeFee, StripePaymentIntentResponse, StripeChargeResponse, StripePaymentContext } from '../interfaces/stripe-payments.interface';
+import { StripeSessionResponse, StripeFee, StripePaymentIntentResponse, StripeChargeResponse, StripePaymentContext, CreateStripeCheckoutSession } from '../interfaces/stripe-payments.interface';
 import { AppUrls } from '@/shared/config/app-urls';
 
 @Injectable()
@@ -12,7 +12,9 @@ export class StripePaymentsService {
         this.stripe = this.stripeConfig.getStripeClient();
     }
 
-    async createCheckoutSession(stripe_account_id: string, price_id: string, booking_uuid: string, client_email: string, platform_fee?: number | null): Promise<Stripe.Response<Stripe.Checkout.Session>> {
+    async createCheckoutSession(payload: CreateStripeCheckoutSession): Promise<Stripe.Response<Stripe.Checkout.Session>> {
+
+        const { stripe_account_id, price_id, booking_uuid, client_email, platform_fee, allow_promotion_codes } = payload;
 
         const session = await this.stripe.checkout.sessions.create(
             {
@@ -24,6 +26,7 @@ export class StripePaymentsService {
                         quantity: 1,
                     },
                 ],
+                allow_promotion_codes: allow_promotion_codes ? true : false,
                 mode: "payment",
                 payment_intent_data: {
                     application_fee_amount: platform_fee ? platform_fee : undefined,

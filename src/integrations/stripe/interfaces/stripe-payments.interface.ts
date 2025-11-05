@@ -1,5 +1,14 @@
 import Stripe from "stripe";
 
+export interface CreateStripeCheckoutSession {
+  stripe_account_id: string;
+  price_id: string;
+  booking_uuid: string;
+  client_email: string;
+  platform_fee?: number | null;
+  allow_promotion_codes?: boolean;
+}
+
 export interface CheckoutSessionDTO {
   id: string;
   status: "open" | "complete" | "expired";
