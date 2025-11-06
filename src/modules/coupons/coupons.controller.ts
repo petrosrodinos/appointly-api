@@ -49,7 +49,6 @@ export class CouponsController {
 
   @Get('promotion-codes')
   getPromotionCodes(@CurrentUser('account_uuid') account_uuid: string) {
-    console.log(account_uuid);
     return this.couponsService.getPromotionCodes(account_uuid);
   }
 

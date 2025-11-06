@@ -114,7 +114,8 @@ export class CouponsService {
                 },
               },
             }
-          }
+          },
+          promotion_codes: true
         },
       });
 
@@ -143,10 +144,12 @@ export class CouponsService {
                 select: {
                   uuid: true,
                   name: true,
+                  price: true,
                 },
               },
             }
-          }
+          },
+          promotion_codes: true
         },
       });
 
@@ -224,9 +227,9 @@ export class CouponsService {
         max_redemptions: createPromotionCodeDto.max_redemptions,
         expires_at: createPromotionCodeDto.expires_at,
         restrictions: {
-          first_time_transaction: createPromotionCodeDto.restrictions.first_time_transaction,
-          minimum_amount: createPromotionCodeDto.restrictions.minimum_amount,
-          minimum_amount_currency: createPromotionCodeDto.restrictions.minimum_amount_currency,
+          first_time_transaction: createPromotionCodeDto?.first_time_transaction ?? false,
+          minimum_amount: createPromotionCodeDto?.minimum_amount ?? 0,
+          minimum_amount_currency: createPromotionCodeDto?.minimum_amount_currency ?? 'eur',
         },
         metadata: {
           ...createPromotionCodeDto.metadata,
@@ -300,6 +303,7 @@ export class CouponsService {
     }
 
   }
+
 
   async getPromotionCode(account_uuid: string, promotion_code_uuid: string) {
     try {

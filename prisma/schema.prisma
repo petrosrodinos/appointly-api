@@ -211,7 +211,7 @@ model PromotionCode {
 model Booking {
   id                                 Int              @id @default(autoincrement())
   uuid                               String           @unique @default(uuid())
-  service_uuid                       String
+  service_uuid                       String?
   provider_uuid                      String
   client_uuid                        String
   date                               String
@@ -237,7 +237,7 @@ model Booking {
   analytics_events                   AnalyticsEvent[]
   client                             Account          @relation("client_bookings", fields: [client_uuid], references: [uuid], onDelete: Cascade)
   provider                           Account          @relation("provider_bookings", fields: [provider_uuid], references: [uuid], onDelete: Cascade)
-  service                            Service          @relation(fields: [service_uuid], references: [uuid], onDelete: Cascade)
+  service                            Service?         @relation(fields: [service_uuid], references: [uuid], onDelete: SetNull)
   payment                            Payment?
   rating                            Rating?          
 
@@ -342,7 +342,7 @@ model Rating {
   booking         Booking?  @relation(fields: [booking_uuid], references: [uuid], onDelete: Cascade)
   client          Account  @relation("client_ratings", fields: [client_uuid], references: [uuid], onDelete: Cascade)
   provider        Account  @relation("provider_ratings", fields: [provider_uuid], references: [uuid], onDelete: Cascade)
-  service         Service? @relation(fields: [service_uuid], references: [uuid], onDelete: Cascade)
+  service         Service? @relation(fields: [service_uuid], references: [uuid], onDelete: SetNull)
 
   @@index([uuid])
   @@index([provider_uuid])
