@@ -32,9 +32,9 @@ export class CouponsController {
     return this.couponsService.delete(account_uuid, coupon_uuid);
   }
 
-  @Get('service/:service_uuid')
-  getServiceCoupons(@CurrentUser('account_uuid') account_uuid: string, @Param('service_uuid') service_uuid: string) {
-    return this.couponsService.getServiceCoupons(account_uuid, service_uuid);
+  @Get('promotion-codes/service/:service_uuid')
+  getServicePromotionCodes(@CurrentUser('account_uuid') account_uuid: string, @Param('service_uuid') service_uuid: string) {
+    return this.couponsService.getServicePromotionCodes(account_uuid, service_uuid);
   }
 
   @Post(':coupon_uuid/promotion-codes')

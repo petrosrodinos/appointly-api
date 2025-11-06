@@ -224,7 +224,6 @@ export class StripeCouponsService {
         try {
             const promotions = await this.stripe.promotionCodes.list(
                 {
-                    limit: 50,
                     active: filters?.active,
                     coupon: filters?.coupon,
                 },

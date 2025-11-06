@@ -192,20 +192,25 @@ export class CouponsService {
   }
 
 
-  async getServiceCoupons(account_uuid: string, service_uuid: string): Promise<Coupon[]> {
+  async getServicePromotionCodes(account_uuid: string, service_uuid: string) {
     try {
       const coupons = await this.prisma.coupon.findMany({
         where: { account_uuid, service_coupons: { some: { service_uuid } } },
       });
 
-      const stripeCoupons = await this.stripeCouponsService.listCoupons(undefined);
+      const promotionCodes = await this.prisma.promotionCode.findMany({
+        where: { coupon_uuid: { in: coupons.map(coupon => coupon.uuid) } },
+      });
 
-      const mappedCoupons = coupons.map(coupon => ({
-        ...coupon,
-        stripe_coupon: stripeCoupons.find(stripeCoupon => stripeCoupon.id === coupon.stripe_coupon_id),
+      const stripePromotionCodes = await this.stripeCouponsService.getPromotionCodes(undefined);
+
+      const mappedPromotionCodes = promotionCodes.map(promotionCode => ({
+        ...promotionCode,
+        stripe_promotion_code: stripePromotionCodes.find(stripePromotionCode => stripePromotionCode.id === promotionCode.stripe_promotion_code_id),
       }));
 
-      return mappedCoupons;
+      return mappedPromotionCodes;
+
     } catch (error) {
       throw new BadRequestException(`Failed to get service coupons: ${error.message}`);
     }
