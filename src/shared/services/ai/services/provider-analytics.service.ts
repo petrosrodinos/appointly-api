@@ -61,7 +61,7 @@ export class ProviderAnalyticsService {
                 return null;
             }
 
-            const systemPrompt = ProviderAnalyticsUtils.buildProviderRatingsSentimentPrompt();
+            const systemPrompt = ProviderAnalyticsUtils.buildProviderLandingRatingsSentimentPrompt();
 
             const response = await this.aiService.generateText({
                 prompt: JSON.stringify(ratings),

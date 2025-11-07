@@ -260,10 +260,21 @@ export class ServicesService {
     try {
       const existingService = await this.prisma.service.findUnique({
         where: { uuid, account_uuid },
+        include: {
+          _count: {
+            select: {
+              bookings: true,
+            }
+          }
+        },
       });
 
       if (!existingService) {
         throw new NotFoundException(`Service with UUID ${uuid} not found`);
+      }
+
+      if (existingService?._count?.bookings > 0) {
+        throw new BadRequestException(`Cannot delete service with bookings`);
       }
 
 

@@ -741,7 +741,7 @@ export class BookingsService {
 
           switch (updateBookingStatusDto.status) {
             case BookingStatuses.CONFIRMED:
-              if (updatedBooking.confirmation_message_channel === MessageChannel.EMAIL && updatedBooking.client.email) {
+              if (!updatedBooking.confirmation_message_channel || updatedBooking?.confirmation_message_channel === MessageChannel.EMAIL && updatedBooking.client.email) {
                 await this.bookingEmailService.sendClientBookingConfirmation(
                   bookingData,
                   updatedBooking.client.email,
@@ -756,7 +756,7 @@ export class BookingsService {
               }
               break;
             case BookingStatuses.CANCELLED:
-              if (updatedBooking.confirmation_message_channel === MessageChannel.EMAIL && updatedBooking.client.email) {
+              if (!updatedBooking.confirmation_message_channel || updatedBooking?.confirmation_message_channel === MessageChannel.EMAIL && updatedBooking.client.email) {
                 await this.bookingEmailService.sendClientBookingCancellation(
                   bookingData,
                   updatedBooking.client.email,
@@ -771,7 +771,7 @@ export class BookingsService {
               }
               break;
             case BookingStatuses.REJECTED:
-              if (updatedBooking.confirmation_message_channel === MessageChannel.EMAIL && updatedBooking.client.email) {
+              if (!updatedBooking.confirmation_message_channel || updatedBooking?.confirmation_message_channel === MessageChannel.EMAIL && updatedBooking.client.email) {
                 await this.bookingEmailService.sendClientBookingCancellation(
                   bookingData,
                   updatedBooking.client.email,
@@ -786,7 +786,7 @@ export class BookingsService {
               }
               break;
             case BookingStatuses.COMPLETED:
-              if (updatedBooking.confirmation_message_channel === MessageChannel.EMAIL && updatedBooking.client.email) {
+              if (!updatedBooking.confirmation_message_channel || updatedBooking?.confirmation_message_channel === MessageChannel.EMAIL && updatedBooking.client.email) {
                 await this.bookingEmailService.sendClientBookingCompletion(
                   bookingData,
                   updatedBooking.client.email,
