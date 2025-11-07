@@ -281,9 +281,17 @@ export class RatingsService {
 
       const count = ratings.length;
 
+      const providerAnalytics = await this.prisma.providerAnalytics.findUnique({
+        where: { account_uuid },
+        select: {
+          ratings_landing_sentiment: true,
+        }
+      });
+
       return {
         average_rating: Math.round((sum.total / count) * 10) / 10,
         total_ratings: count,
+        ratings_landing_sentiment: providerAnalytics?.ratings_landing_sentiment,
         ratings_breakdown: {
           punctuality: Math.round((sum.punctuality / count) * 10) / 10,
           friendliness: Math.round((sum.friendliness / count) * 10) / 10,

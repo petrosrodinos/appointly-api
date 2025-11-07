@@ -514,6 +514,7 @@ model ProviderAnalytics {
   cancellation_rate Int?
   most_booked_services Json?
   ratings_sentiment String?
+  ratings_landing_sentiment String?
   analytics_sentiment String?
   last_ratings_updated DateTime @default(now())
   last_analytics_updated DateTime @default(now())

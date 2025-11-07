@@ -10,5 +10,6 @@ export interface ProviderAverageRating {
     average_rating: number;
     total_ratings: number;
     ratings_breakdown: RatingsBreakdown;
+    ratings_landing_sentiment?: string;
 }
 

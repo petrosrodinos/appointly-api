@@ -15,34 +15,59 @@ export class ProviderAnalyticsService {
 
   async updateProviderAnalytics() {
 
-    const accounts = await this.prisma.account.findMany({
-      where: {
-        account_type: AccountType.PROVIDER,
-        active: true,
-        archived: false,
-      },
-      include: {
-        provider_ratings: true,
-      },
-    });
+    try {
+      const accounts = await this.prisma.account.findMany({
+        where: {
+          account_type: AccountType.PROVIDER,
+          active: true,
+          archived: false,
+        },
+        include: {
+          provider_ratings: true,
+        },
+      });
 
-    const limit = pLimit(5);
-    await Promise.allSettled(
-      accounts.map(account => limit(async () => {
+      const limit = pLimit(5);
+      await Promise.allSettled(
+        accounts.map(account => limit(async () => {
 
-        const analytics = await this.getAnalytics(account.uuid);
+          const analytics = await this.getAnalytics(account.uuid);
 
-        const ratingsSentiment = await this.aiProviderAnalyticsService.generateProviderRatingsSentiment(account.provider_ratings);
+          const [
+            ratingsSentiment,
+            landingRatingsSentiment,
+            analyticsSentiment,
+          ] = await Promise.all([
+            this.aiProviderAnalyticsService.generateProviderRatingsSentiment(account.provider_ratings),
+            this.aiProviderAnalyticsService.generateLandingRatingsSentiment(account.provider_ratings),
+            this.aiProviderAnalyticsService.generateProviderAnalyticsSentiment(analytics),
+          ]);
 
-        const analyticsSentiment = await this.aiProviderAnalyticsService.generateProviderAnalyticsSentiment(analytics);
+          return this.prisma.providerAnalytics.upsert({
+            where: { account_uuid: account.uuid },
+            update: {
+              ...analytics,
+              analytics_sentiment: analyticsSentiment,
+              ratings_sentiment: ratingsSentiment,
+              ratings_landing_sentiment: landingRatingsSentiment,
+            },
+            create: {
+              account: { connect: { uuid: account.uuid } },
+              ...analytics,
+              ratings_landing_sentiment: landingRatingsSentiment,
+              analytics_sentiment: analyticsSentiment,
+              ratings_sentiment: ratingsSentiment,
+            },
+          });
+        }))
+      );
 
-        return this.prisma.providerAnalytics.upsert({
-          where: { account_uuid: account.uuid },
-          update: { ...analytics, ratings_sentiment: ratingsSentiment, analytics_sentiment: analyticsSentiment },
-          create: { account: { connect: { uuid: account.uuid } }, ...analytics },
-        });
-      }))
-    );
+      return { message: 'Provider analytics updated successfully' };
+
+    } catch (error) {
+      throw new BadRequestException('Failed to update provider analytics');
+
+    }
 
   }
 

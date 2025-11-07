@@ -1,6 +1,6 @@
 import { AiIntegrationService } from '@/integrations/ai/ai.service';
 import { ProviderdAnalytics } from '@/modules/provider-analytics/interfaces/provider-analytics.service';
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { ProviderAnalyticsUtils } from '../utils/provider-analytics.utils';
 import { Rating } from 'generated/prisma';
 
@@ -11,28 +11,67 @@ export class ProviderAnalyticsService {
 
     async generateProviderAnalyticsSentiment(analytics: ProviderdAnalytics): Promise<string> {
 
-        const systemPrompt = ProviderAnalyticsUtils.buildProviderAnalyticsSentimentPrompt();
+        try {
 
-        const response = await this.aiService.generateText({
-            prompt: JSON.stringify(analytics),
-            system: systemPrompt,
-        });
+            if (analytics?.total_bookings?.all === 0) {
+                return null;
+            }
 
-        return response.response;
+            const systemPrompt = ProviderAnalyticsUtils.buildProviderAnalyticsSentimentPrompt();
+
+            const response = await this.aiService.generateText({
+                prompt: JSON.stringify(analytics),
+                system: systemPrompt,
+            });
+
+            return response.response;
+        } catch (error) {
+            throw new BadRequestException(error.message);
+        }
 
 
     }
 
     async generateProviderRatingsSentiment(ratings: Rating[]): Promise<string> {
 
-        const systemPrompt = ProviderAnalyticsUtils.buildProviderRatingsSentimentPrompt();
+        try {
 
-        const response = await this.aiService.generateText({
-            prompt: JSON.stringify(ratings),
-            system: systemPrompt,
-        });
+            if (ratings.length === 0) {
+                return null;
+            }
 
-        return response.response;
+            const systemPrompt = ProviderAnalyticsUtils.buildProviderRatingsSentimentPrompt();
+
+            const response = await this.aiService.generateText({
+                prompt: JSON.stringify(ratings),
+                system: systemPrompt,
+            });
+
+            return response.response;
+        } catch (error) {
+            throw new BadRequestException(error.message);
+        }
+    }
+
+    async generateLandingRatingsSentiment(ratings: Rating[]): Promise<string> {
+
+        try {
+
+            if (ratings.length === 0) {
+                return null;
+            }
+
+            const systemPrompt = ProviderAnalyticsUtils.buildProviderRatingsSentimentPrompt();
+
+            const response = await this.aiService.generateText({
+                prompt: JSON.stringify(ratings),
+                system: systemPrompt,
+            });
+
+            return response.response;
+        } catch (error) {
+            throw new BadRequestException(error.message);
+        }
     }
 
 }
