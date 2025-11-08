@@ -2,21 +2,23 @@ import { ApiUrls, AppUrls } from "@/shared/config/app-urls";
 import { BuildCampaignMessageDataProps, CampaignMessageData } from "../interfaces/campaign-message.interfaces";
 import { validate } from 'uuid';
 export class CampaignMessageUtils {
-    static buildCampaignMessageData({ content, provider, recipient, campaign_uuid, serviceMap }: BuildCampaignMessageDataProps): CampaignMessageData {
 
-        const data = this.buildMessageData({ content, provider, recipient, campaign_uuid });
-        let replacedContent = this.replacePersonalizationTags(data.content, data);
+    static buildCampaignMessageData({ content, provider, recipient, campaign_uuid, subject }: BuildCampaignMessageDataProps): CampaignMessageData {
 
-        if (serviceMap) {
-            replacedContent = this.replaceServiceTags(replacedContent, serviceMap);
-        }
+        const data = this.buildMessageData({ content, provider, recipient, campaign_uuid, subject });
 
-        data.content = replacedContent;
+        // if (serviceMap) {
+        //     replacedContent = this.replaceServiceTags(replacedContent, serviceMap);
+        // }
+
+        data.content = this.replacePersonalizationTags(data.content, data);
+        data.subject = this.replacePersonalizationTags(data.subject, data);
+
         return data;
 
     }
 
-    static buildMessageData({ content, provider, recipient, campaign_uuid }: BuildCampaignMessageDataProps): CampaignMessageData {
+    static buildMessageData({ content, provider, recipient, campaign_uuid, subject }: BuildCampaignMessageDataProps): CampaignMessageData {
         const provider_page = `${AppUrls.provider_page(provider.slug)}?utm_source=campaign&utm_campaign=${campaign_uuid}`;
         const analytics_url = ApiUrls.campaign_email_open(campaign_uuid);
         return {
@@ -39,6 +41,7 @@ export class CampaignMessageUtils {
                 phone: recipient.phone,
             },
             content: content,
+            subject: subject,
             provider_page: provider_page,
             analytics_url: analytics_url,
         };

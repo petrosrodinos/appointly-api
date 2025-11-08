@@ -10,6 +10,7 @@ export interface SendBulkCampaignMessagesDto {
 
 export interface BuildCampaignMessageDataProps {
     campaign_uuid: string;
+    subject?: string;
     content: string;
     recipient: Account;
     provider?: Account;
@@ -39,4 +40,5 @@ export interface CampaignMessageData {
     content: string;
     provider_page: string;
     analytics_url: string;
+    subject?: string;
 }

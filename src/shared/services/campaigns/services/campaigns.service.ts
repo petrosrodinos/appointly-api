@@ -11,26 +11,27 @@ export class CampaignsService {
 
     }
 
-    async generateCampaignMessages({ content, provider, recipients, campaign_uuid }: SendBulkCampaignMessagesDto) {
+    async generateCampaignMessages({ content, provider, recipients, subject, campaign_uuid }: SendBulkCampaignMessagesDto) {
 
-        const serviceUuidTags = CampaignMessageUtils.extractUuidTags(content);
+        // const serviceUuidTags = CampaignMessageUtils.extractUuidTags(content);
 
-        const services = await this.prisma.service.findMany({
-            where: {
-                uuid: {
-                    in: serviceUuidTags,
-                },
-            },
-        });
+        // const services = await this.prisma.service.findMany({
+        //     where: {
+        //         uuid: {
+        //             in: serviceUuidTags,
+        //         },
+        //     },
+        // });
 
-        const serviceMap = new Map(services.map(s => [s.uuid, s]));
+        // const serviceMap = new Map(services.map(s => [s.uuid, s]));
 
         const campaignMessageData = recipients.map((r) => CampaignMessageUtils.buildCampaignMessageData({
             content: content,
             provider: provider,
             recipient: r,
             campaign_uuid: campaign_uuid,
-            serviceMap: serviceMap,
+            subject: subject,
+            // serviceMap: serviceMap,
         }));
 
         return campaignMessageData;

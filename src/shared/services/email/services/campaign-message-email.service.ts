@@ -21,7 +21,6 @@ export class CampaignMessageEmailService {
 
     async sendCampaignMessage(
         campaignMessageData: CampaignMessageData,
-        subject: string
     ): Promise<void> {
         try {
 
@@ -29,7 +28,7 @@ export class CampaignMessageEmailService {
 
             const emailPayload: CreateEmail = {
                 to: campaignMessageData.recipient.email,
-                subject: subject,
+                subject: campaignMessageData.subject,
                 from: EmailConfig.email_addresses.confirmation,
                 html: html,
             };
@@ -57,7 +56,7 @@ export class CampaignMessageEmailService {
             const promises = campaignMessageData.map((data) =>
                 limit(async () => {
                     try {
-                        return await this.sendCampaignMessage(data, campaignData.subject);
+                        return await this.sendCampaignMessage(data);
                     } catch (error) {
                     }
                 })
