@@ -6,6 +6,9 @@ import { BookingQuerySchema, BookingQueryType, BookingsChartQuerySchema, Booking
 import { CurrentUser } from '../../shared/decorators/current-user.decorator';
 import { ZodValidationPipe } from '../../shared/pipes/zod.validation.pipe';
 import { JwtGuard } from '@/shared/guards/jwt.guard';
+import { RolesGuard } from '@/shared/guards/roles.guard';
+import { Roles } from '@/shared/decorators/roles.decorator';
+import { AuthRoles } from '../auth/interfaces/auth.interface';
 
 @Controller('bookings')
 export class BookingsController {
@@ -75,13 +78,15 @@ export class BookingsController {
 
 
   @Delete(':uuid')
-  @UseGuards(JwtGuard)
+  @UseGuards(JwtGuard, RolesGuard)
+  @Roles(AuthRoles.ADMIN)
   remove(@Param('uuid') uuid: string, @CurrentUser('account_uuid') account_uuid: string) {
     return this.bookingsService.remove(uuid, account_uuid);
   }
 
   @Delete()
-  @UseGuards(JwtGuard)
+  @UseGuards(JwtGuard, RolesGuard)
+  @Roles(AuthRoles.ADMIN)
   removeAll() {
     return this.bookingsService.deleteAllBookings();
   }

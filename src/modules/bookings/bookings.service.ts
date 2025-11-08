@@ -9,18 +9,15 @@ import { Prisma, PaymentType, PaymentStatus, BookingStatus, MessageChannel } fro
 import { DateTime } from 'luxon';
 import { AuthRoles } from '../auth/interfaces/auth.interface';
 import { AccountType } from 'generated/prisma';
-import { BookingEmailUtils } from '@/shared/services/email/utils/booking-email.utils';
 import { bookingFeesUtils, bookingOverlapQuery, isPastBooking } from './utils/booking.utils';
 import { StripePaymentsService } from '@/integrations/stripe/services/stripe-payments.service';
-import { BookingEmailService } from '@/shared/services/email/services/booking-email.service';
-import { BookingSmsService } from '@/shared/services/sms/services/booking-sms.service';
+import { BookingNotificationsService } from '@/shared/services/notifications/services/booking-notifications.service';
 @Injectable()
 export class BookingsService {
   constructor(
     private readonly prisma: PrismaService,
-    private bookingEmailService: BookingEmailService,
-    private bookingSmsService: BookingSmsService,
     private stripePaymentsService: StripePaymentsService,
+    private bookingNotificationsService: BookingNotificationsService,
   ) { }
 
   async createFromProvider(createBookingDto: CreateBookingFromProviderDto, account_uuid: string) {
@@ -113,38 +110,24 @@ export class BookingsService {
         }
       });
 
-      try {
+      setImmediate(async () => {
+        try {
 
-        const isPast = isPastBooking(booking.date, booking.start_time);
+          const isPast = isPastBooking(booking.date, booking.start_time);
 
-        if (service.account && !isPast) {
+          if (!isPast) {
 
-          const bookingData = BookingEmailUtils.buildBookingConfirmationData(
-            booking,
-            service,
-            service.account,
-            account,
-          );
+            await this.bookingNotificationsService.sendClientBookingConfirmation({
+              booking,
+              service,
+              provider: service.account,
+              client: account,
+            });
 
-          if (account.email) {
-            await this.bookingEmailService.sendClientBookingConfirmation(
-              bookingData,
-              account.email,
-              `Booking Created - ${service.name}`
-            );
-          } else {
-            if (account.phone) {
-              await this.bookingSmsService.sendClientBookingConfirmation(
-                bookingData,
-                account.phone,
-              );
-            }
           }
-
-
+        } catch (error) {
         }
-      } catch (emailError) {
-      }
+      });
 
       return booking;
     } catch (error) {
@@ -158,7 +141,7 @@ export class BookingsService {
 
   async createFromClient(createBookingDto: CreateBookingFromClientDto) {
     try {
-      const { service_uuid, date, start_time, confirmation_message_channel } = createBookingDto;
+      const { service_uuid, date, start_time } = createBookingDto;
 
       const service = await this.prisma.service.findUnique({
         where: { uuid: service_uuid },
@@ -305,59 +288,32 @@ export class BookingsService {
       }
 
 
-      try {
+      setImmediate(async () => {
 
-        if (createBookingDto.payment_type !== PaymentType.ONLINE_PAYMENT) {
+        try {
 
-          const bookingData = BookingEmailUtils.buildBookingConfirmationData(
-            booking,
-            service,
-            service.account,
-            clientAccount,
-          );
+          if (createBookingDto.payment_type !== PaymentType.ONLINE_PAYMENT) {
 
-          if (confirmation_message_channel === MessageChannel.EMAIL) {
+            await this.bookingNotificationsService.sendClientBookingConfirmation({
+              booking,
+              service,
+              provider: service.account,
+              client: clientAccount,
+            });
 
-            await this.bookingEmailService.sendClientBookingConfirmation(
-              bookingData,
-              clientAccount.email,
-              `Booking Created - ${service.name}`
-            );
-          } else {
-            await this.bookingSmsService.sendClientBookingConfirmation(
-              bookingData,
-              clientAccount.phone,
-            );
+            await this.bookingNotificationsService.sendProviderBookingConfirmation({
+              booking,
+              service,
+              provider: service.account,
+              client: clientAccount,
+            });
+
           }
 
+        } catch (error) {
+          console.error('Failed to send booking notifications:', error);
         }
-
-      } catch (emailError) {
-        console.error('Failed to send booking confirmation email:', emailError);
-      }
-
-
-      try {
-
-        if (createBookingDto.payment_type !== PaymentType.ONLINE_PAYMENT) {
-
-          const bookingData = BookingEmailUtils.buildBookingConfirmationData(
-            booking,
-            service,
-            service.account,
-            clientAccount,
-          );
-
-          await this.bookingEmailService.sendProviderBookingCreation(
-            bookingData,
-            service.account.email,
-            `Booking Created - ${service.name}`
-          );
-        }
-
-      } catch (emailError) {
-        console.error('Failed to send booking creation email:', emailError);
-      }
+      })
 
       return {
         booking,
@@ -536,8 +492,6 @@ export class BookingsService {
     return booking;
   }
 
-
-
   async update(uuid: string, updateBookingDto: UpdateBookingDto, account_uuid: string) {
 
     try {
@@ -648,38 +602,6 @@ export class BookingsService {
           throw new ConflictException(ErrorCodes.Bookings.NO_AVAILABLE_SLOTS);
         }
 
-
-      }
-
-      try {
-        const isPast = isPastBooking(updateBookingDto.date, updateBookingDto.start_time);
-
-        if (!isPast) {
-          const bookingData = BookingEmailUtils.buildBookingConfirmationData(
-            booking,
-            booking.service,
-            booking.provider,
-            booking.client,
-          );
-
-          if (booking.confirmation_message_channel === MessageChannel.EMAIL && booking.client.email) {
-            await this.bookingEmailService.sendClientBookingUpdate(
-              bookingData,
-              booking.client.email,
-              `Booking Updated - ${booking.service.name}`
-            );
-          }
-
-          if (booking.confirmation_message_channel === MessageChannel.SMS && booking.client.phone) {
-            await this.bookingSmsService.sendClientBookingUpdate(
-              bookingData,
-              booking.client.phone,
-            );
-          }
-
-        }
-      } catch (error) {
-        console.error('Failed to send booking update email:', error);
       }
 
       const updatedBooking = await this.prisma.booking.update({
@@ -690,7 +612,27 @@ export class BookingsService {
         }
       });
 
+      setImmediate(async () => {
+        try {
+          const isPast = isPastBooking(updateBookingDto.date, updateBookingDto.start_time);
+
+          if (!isPast) {
+
+            await this.bookingNotificationsService.sendClientBookingUpdate({
+              booking: updatedBooking,
+              service: booking.service,
+              provider: booking.provider,
+              client: booking.client,
+            });
+
+          }
+        } catch (error) {
+          console.error('Failed to send booking update email:', error);
+        }
+      });
+
       return updatedBooking;
+
     } catch (error) {
       throw new BadRequestException(error.message);
     }
@@ -724,86 +666,54 @@ export class BookingsService {
       });
 
 
-      try {
+      setImmediate(async () => {
+        try {
 
-        const isPast = isPastBooking(updatedBooking.date, updatedBooking.start_time);
+          const isPast = isPastBooking(updatedBooking.date, updatedBooking.start_time);
 
-        if (!isPast) {
+          if (!isPast) {
 
-          const bookingData = BookingEmailUtils.buildBookingConfirmationData(
-            updatedBooking,
-            updatedBooking.service,
-            updatedBooking.provider,
-            updatedBooking.client,
-          );
-
-          switch (updateBookingStatusDto.status) {
-            case BookingStatuses.CONFIRMED:
-              if (!updatedBooking.confirmation_message_channel || updatedBooking?.confirmation_message_channel === MessageChannel.EMAIL && updatedBooking.client.email) {
-                await this.bookingEmailService.sendClientBookingConfirmation(
-                  bookingData,
-                  updatedBooking.client.email,
-                  `Booking Confirmed - ${updatedBooking.service.name}`
-                );
-              }
-              if (updatedBooking.confirmation_message_channel === MessageChannel.SMS && updatedBooking.client.phone) {
-                await this.bookingSmsService.sendClientBookingConfirmation(
-                  bookingData,
-                  updatedBooking.client.phone,
-                );
-              }
-              break;
-            case BookingStatuses.CANCELLED:
-              if (!updatedBooking.confirmation_message_channel || updatedBooking?.confirmation_message_channel === MessageChannel.EMAIL && updatedBooking.client.email) {
-                await this.bookingEmailService.sendClientBookingCancellation(
-                  bookingData,
-                  updatedBooking.client.email,
-                  `Booking Cancelled - ${updatedBooking.service.name}`
-                );
-              }
-              if (updatedBooking.confirmation_message_channel === MessageChannel.SMS && updatedBooking.client.phone) {
-                await this.bookingSmsService.sendClientBookingCancellation(
-                  bookingData,
-                  updatedBooking.client.phone,
-                );
-              }
-              break;
-            case BookingStatuses.REJECTED:
-              if (!updatedBooking.confirmation_message_channel || updatedBooking?.confirmation_message_channel === MessageChannel.EMAIL && updatedBooking.client.email) {
-                await this.bookingEmailService.sendClientBookingCancellation(
-                  bookingData,
-                  updatedBooking.client.email,
-                  `Booking Rejected - ${updatedBooking.service.name}`
-                );
-              }
-              if (updatedBooking.confirmation_message_channel === MessageChannel.SMS && updatedBooking.client.phone) {
-                await this.bookingSmsService.sendClientBookingCancellation(
-                  bookingData,
-                  updatedBooking.client.phone,
-                );
-              }
-              break;
-            case BookingStatuses.COMPLETED:
-              if (!updatedBooking.confirmation_message_channel || updatedBooking?.confirmation_message_channel === MessageChannel.EMAIL && updatedBooking.client.email) {
-                await this.bookingEmailService.sendClientBookingCompletion(
-                  bookingData,
-                  updatedBooking.client.email,
-                  `Booking Completed - ${updatedBooking.service.name}`
-                );
-              }
-              if (updatedBooking.confirmation_message_channel === MessageChannel.SMS && updatedBooking.client.phone) {
-                await this.bookingSmsService.sendClientBookingCompletion(
-                  bookingData,
-                  updatedBooking.client.phone,
-                );
-              }
-              break;
+            switch (updateBookingStatusDto.status) {
+              case BookingStatuses.CONFIRMED:
+                await this.bookingNotificationsService.sendClientBookingConfirmation({
+                  booking: updatedBooking,
+                  service: updatedBooking.service,
+                  provider: updatedBooking.provider,
+                  client: updatedBooking.client,
+                });
+                break;
+              case BookingStatuses.CANCELLED:
+                await this.bookingNotificationsService.sendClientBookingCancellation({
+                  booking: updatedBooking,
+                  service: updatedBooking.service,
+                  provider: updatedBooking.provider,
+                  client: updatedBooking.client,
+                });
+                break;
+              case BookingStatuses.REJECTED:
+                await this.bookingNotificationsService.sendClientBookingCancellation({
+                  booking: updatedBooking,
+                  service: updatedBooking.service,
+                  provider: updatedBooking.provider,
+                  client: updatedBooking.client,
+                  subject: `Booking Rejected - ${updatedBooking.service.name}`,
+                });
+                break;
+              case BookingStatuses.COMPLETED:
+                await this.bookingNotificationsService.sendClientBookingCompletion({
+                  booking: updatedBooking,
+                  service: updatedBooking.service,
+                  provider: updatedBooking.provider,
+                  client: updatedBooking.client,
+                });
+                break;
+            }
           }
-        }
 
-      } catch (emailError) {
-        console.error('Failed to send booking status update email:', emailError);
-      }
+        } catch (emailError) {
+          console.error('Failed to send booking status update email:', emailError);
+        }
+      });
 
       return updatedBooking;
     } catch (error) {
@@ -851,44 +761,27 @@ export class BookingsService {
 
 
       try {
-        if (updatedBooking.client.email) {
 
-          const bookingData = BookingEmailUtils.buildBookingConfirmationData(
-            updatedBooking,
-            updatedBooking.service,
-            updatedBooking.provider,
-            updatedBooking.client,
-          );
+        if (updatedBooking.status === BookingStatuses.CANCELLED) {
 
-          await this.bookingEmailService.sendClientBookingCancellation(
-            bookingData,
-            updatedBooking.client.email,
-            `Booking Cancelled - ${updatedBooking.service.name}`
-          );
+          await this.bookingNotificationsService.sendClientBookingCancellation({
+            booking: updatedBooking,
+            service: updatedBooking.service,
+            provider: updatedBooking.provider,
+            client: updatedBooking.client,
+          });
+
+          await this.bookingNotificationsService.sendProviderBookingCancellation({
+            booking: updatedBooking,
+            service: updatedBooking.service,
+            provider: updatedBooking.provider,
+            client: updatedBooking.client,
+          });
 
         }
-      } catch (emailError) {
-        console.error('Failed to send booking cancellation email:', emailError);
 
-      }
-
-      try {
-
-        const bookingData = BookingEmailUtils.buildBookingConfirmationData(
-          updatedBooking,
-          updatedBooking.service,
-          updatedBooking.provider,
-          updatedBooking.client,
-        );
-
-        await this.bookingEmailService.sendProviderBookingCancellation(
-          bookingData,
-          updatedBooking.provider.email,
-          `Booking Cancelled - ${updatedBooking.service.name}`
-        );
-
-      } catch (emailError) {
-        console.error('Failed to send booking cancellation email to provider:', emailError);
+      } catch (error) {
+        console.error('Failed to send booking cancellation email:', error);
 
       }
 

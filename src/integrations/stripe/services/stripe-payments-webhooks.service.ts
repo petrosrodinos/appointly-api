@@ -6,11 +6,8 @@ import { PrismaService } from '@/core/databases/prisma/prisma.service';
 import { PaymentIntentWithCharges } from '../interfaces/stripe-webhooks.interface';
 import { BookingStatus, MessageChannel, PaymentContext, PaymentStatus } from 'generated/prisma';
 import { StripePaymentsService } from './stripe-payments.service';
-import { BookingEmailUtils } from '@/shared/services/email/utils/booking-email.utils';
-import { BookingEmailService } from '@/shared/services/email/services/booking-email.service';
 import { StripePaymentContext } from '../interfaces/stripe-payments.interface';
-import { BookingSmsService } from '@/shared/services/sms/services/booking-sms.service';
-
+import { BookingNotificationsService } from '@/shared/services/notifications/services/booking-notifications.service';
 
 @Injectable()
 export class StripePaymentsWebhooksService {
@@ -23,8 +20,7 @@ export class StripePaymentsWebhooksService {
         private configService: ConfigService,
         private prisma: PrismaService,
         private stripePaymentsService: StripePaymentsService,
-        private bookingEmailService: BookingEmailService,
-        private bookingSmsService: BookingSmsService,
+        private bookingNotificationsService: BookingNotificationsService,
     ) {
         this.stripe = this.stripeConfig.getStripeClient();
         this.webhookSecret = this.configService.get<string>('STRIPE_WEBHOOK_SECRET');
@@ -220,37 +216,22 @@ export class StripePaymentsWebhooksService {
                         });
 
                         try {
-
-                            const bookingData = BookingEmailUtils.buildBookingConfirmationData(
+                            await this.bookingNotificationsService.sendClientBookingConfirmation({
                                 booking,
-                                booking.service,
-                                booking.provider,
-                                booking.client,
-                            );
+                                service: booking.service,
+                                provider: booking.provider,
+                                client: booking.client,
+                            });
 
-                            if (!booking.confirmation_message_channel || booking?.confirmation_message_channel === MessageChannel.EMAIL) {
-                                await this.bookingEmailService.sendClientBookingConfirmation(
-                                    bookingData,
-                                    booking.client.email,
-                                    `Booking Created - ${booking.service.name}`
-                                );
-                            }
+                            await this.bookingNotificationsService.sendProviderBookingConfirmation({
+                                booking,
+                                service: booking.service,
+                                provider: booking.provider,
+                                client: booking.client,
+                            });
 
-                            if (booking?.confirmation_message_channel === MessageChannel.SMS) {
-                                await this.bookingSmsService.sendClientBookingConfirmation(
-                                    bookingData,
-                                    booking.client.phone,
-                                );
-                            }
-
-                            await this.bookingEmailService.sendProviderBookingCreation(
-                                bookingData,
-                                booking.provider.email,
-                                `Booking Created - ${booking.service.name}`
-                            );
-
-                        } catch (emailError) {
-                            console.error('Failed to send booking creation email:', emailError);
+                        } catch (error) {
+                            console.error('Failed to send booking creation email:', error);
                         }
                     }
 
