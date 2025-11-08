@@ -1,6 +1,6 @@
 import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Query, UseInterceptors, UploadedFile, UploadedFiles } from '@nestjs/common';
 import { AccountService } from './account.service';
-import { CreateAccountDto } from './dto/create-account.dto';
+import { AddCreditsDto, CreateAccountDto } from './dto/create-account.dto';
 import { UpdateAccountDto } from './dto/update-account.dto';
 import { JwtGuard } from '@/shared/guards/jwt.guard';
 import { CurrentUser } from '@/shared/decorators/current-user.decorator';
@@ -81,6 +81,12 @@ export class AccountController {
     return this.accountService.findProvider(uuid_or_slag);
   }
 
+
+  @Post('credits')
+  @UseGuards(JwtGuard)
+  addCredits(@CurrentUser('account_uuid') account_uuid: string, @Body() addCreditsDto: AddCreditsDto) {
+    return this.accountService.addCredits(account_uuid, addCreditsDto);
+  }
 
   @Patch('logo')
   @UseGuards(JwtGuard)

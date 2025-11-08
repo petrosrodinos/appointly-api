@@ -1,4 +1,4 @@
-import { IsString, IsOptional, IsEnum, IsBoolean, IsObject, IsEmail, IsPhoneNumber } from 'class-validator';
+import { IsString, IsOptional, IsEnum, IsBoolean, IsObject, IsEmail, IsPhoneNumber, IsNumber, IsPositive } from 'class-validator';
 import { AccountType } from 'generated/prisma';
 import { MinLength } from 'class-validator';
 
@@ -72,4 +72,14 @@ export class CreateAccountDto {
     timezone?: string;
 
 
+}
+
+export class AddCreditsDto {
+    @IsNumber()
+    @IsPositive()
+    amount: number;
+
+    @IsString()
+    @IsOptional()
+    type?: string;
 }

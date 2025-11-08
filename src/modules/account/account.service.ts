@@ -1,5 +1,5 @@
 import { Injectable, NotFoundException, ConflictException, BadRequestException } from '@nestjs/common';
-import { CreateAccountDto } from './dto/create-account.dto';
+import { AddCreditsDto, CreateAccountDto } from './dto/create-account.dto';
 import { UpdateAccountDto } from './dto/update-account.dto';
 import { PrismaService } from '@/core/databases/prisma/prisma.service';
 import { AccountQueryType } from './dto/account-query.schema';
@@ -12,6 +12,7 @@ import { SeoResponse } from './interfaces/account.interface';
 import { getBusinessType } from '@/shared/config/account/account-categories';
 import { ProviderdAnalytics } from '../provider-analytics/interfaces/provider-analytics.service';
 import { ProviderAnalyticsService } from '../provider-analytics/provider-analytics.service';
+import { StripeCustomersService } from '@/integrations/stripe/services/stripe-customers.service';
 
 @Injectable()
 export class AccountService {
@@ -19,7 +20,8 @@ export class AccountService {
     private readonly prisma: PrismaService,
     private readonly documentsService: DocumentsService,
     private readonly providerAnalyticsService: ProviderAnalyticsService,
-    private readonly jwtService: CreateJwtService
+    private readonly jwtService: CreateJwtService,
+    private readonly stripeCustomersService: StripeCustomersService
   ) { }
 
   async create(user_uuid: string, createAccountDto: CreateAccountDto): Promise<AuthResponse> {
@@ -241,6 +243,35 @@ export class AccountService {
       }
       throw new BadRequestException('Failed to update account');
     }
+  }
+
+  async addCredits(account_uuid: string, addCreditsDto: AddCreditsDto) {
+
+    try {
+
+      const { amount } = addCreditsDto;
+
+      const account = await this.prisma.account.findUnique({
+        where: { uuid: account_uuid },
+        select: { stripe_customer_id: true, stripe_payment_method_id: true },
+      });
+
+      if (!account || !account.stripe_customer_id || !account.stripe_payment_method_id) {
+        throw new NotFoundException('Account or Stripe customer or payment method not found');
+      }
+
+      const paymentIntent = await this.stripeCustomersService.createPaymentIntent({
+        account_uuid: account_uuid,
+        amount: amount,
+        customer_id: account.stripe_customer_id,
+        description: `Purchased ${amount} credits for account ${account_uuid}`,
+      });
+
+      return paymentIntent;
+    } catch (error) {
+      throw new BadRequestException('Failed to add credits');
+    }
+
   }
 
   async addLogo(account_uuid: string, file: Express.Multer.File) {

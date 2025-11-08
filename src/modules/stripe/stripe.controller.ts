@@ -12,6 +12,9 @@ import {
 import { StripeService } from './stripe.service';
 import { JwtGuard } from '../../shared/guards/jwt.guard';
 import { CurrentUser } from '../../shared/decorators/current-user.decorator';
+import { RolesGuard } from '@/shared/guards/roles.guard';
+import { Roles } from '@/shared/decorators/roles.decorator';
+import { AuthRoles } from '../auth/interfaces/auth.interface';
 
 
 @Controller('stripe')
@@ -100,7 +103,8 @@ export class StripeController {
     }
 
     @Post('customers/payment-intent')
-    @UseGuards(JwtGuard)
+    @UseGuards(JwtGuard, RolesGuard)
+    @Roles(AuthRoles.ADMIN)
     async createPaymentIntent(@CurrentUser('account_uuid') account_uuid: string) {
         try {
             return await this.stripeService.createPaymentIntent(account_uuid);

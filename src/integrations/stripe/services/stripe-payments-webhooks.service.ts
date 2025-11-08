@@ -150,37 +150,39 @@ export class StripePaymentsWebhooksService {
                     if (charge.metadata?.context === StripePaymentContext.PROVIDER_PAYMENT) {
                         const account_uuid = charge.metadata?.account_uuid;
 
-                        if (account_uuid) {
-                            if (charge.customer && charge.payment_method) {
-                                const amount = charge.amount_captured;
-                                try {
-                                    await this.prisma.account.update({
-                                        where: {
-                                            uuid: account_uuid,
-                                        },
-                                        data: {
-                                            credits: {
-                                                increment: amount,
-                                            },
-                                            stripe_payment_method_id: charge.payment_method as string,
-                                        },
-                                    });
+                        if (!account_uuid) break;
 
-                                    await this.prisma.payment.create({
-                                        data: {
-                                            amount: amount,
-                                            payout_amount: amount,
-                                            platform_fee_amount: charge.application_fee_amount,
-                                            currency: charge.currency,
-                                            provider_uuid: account_uuid,
-                                            payment_context: PaymentContext.CREDITS,
-                                            stripe_charge_id: charge.id,
-                                            status: PaymentStatus.SUCCEEDED,
+                        if (charge.customer && charge.payment_method) {
+                            const amount = charge.amount_captured;
+                            try {
+                                await this.prisma.account.update({
+                                    where: {
+                                        uuid: account_uuid,
+                                    },
+                                    data: {
+                                        credits: {
+                                            increment: amount / 100,
                                         },
-                                    });
-                                } catch (error) {
-                                    console.error('Failed to attach payment method:', error.message);
-                                }
+                                        stripe_payment_method_id: charge.payment_method as string,
+                                    },
+                                });
+
+                                await this.prisma.payment.create({
+                                    data: {
+                                        amount: amount,
+                                        payout_amount: amount,
+                                        platform_fee_amount: charge.application_fee_amount,
+                                        currency: charge.currency,
+                                        provider_uuid: account_uuid,
+                                        payment_context: PaymentContext.CREDITS,
+                                        stripe_charge_id: charge.id,
+                                        stripe_payment_intent: charge.payment_intent as string,
+                                        stripe_receipt_url: charge.receipt_url as string,
+                                        status: PaymentStatus.SUCCEEDED,
+                                    },
+                                });
+                            } catch (error) {
+                                console.error('Failed to attach payment method:', error.message);
                             }
 
                         }
@@ -201,6 +203,7 @@ export class StripePaymentsWebhooksService {
                                 stripe_charge_id: charge.id,
                                 status: PaymentStatus.SUCCEEDED,
                                 payout_amount: charge.amount_captured,
+                                stripe_receipt_url: charge.receipt_url as string,
                             },
                         });
 

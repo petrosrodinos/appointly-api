@@ -268,6 +268,7 @@ model Payment {
   stripe_charge_id      String?       @unique
   stripe_payment_url    String?       @unique
   stripe_transfer_id    String?       @unique
+  stripe_receipt_url    String?       @unique
   metadata              Json?
   created_at            DateTime      @default(now())
   updated_at            DateTime      @updatedAt
