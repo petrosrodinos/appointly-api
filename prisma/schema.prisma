@@ -259,6 +259,8 @@ model Payment {
   platform_fee_amount   Int?      @default(0)
   stripe_fee_amount     Int?      @default(0)
   payout_amount         Int?      @default(0)
+  total_fee_amount      Int?      @default(0)
+  net_amount            Int?      @default(0)
   status                PaymentStatus @default(REQUIRES_PAYMENT)
   payment_method        PaymentType   @default(ONLINE_PAYMENT)
   stripe_session_id     String?       @unique

@@ -9,9 +9,10 @@ import { PrismaModule } from '@/core/databases/prisma/prisma.module';
 import { EmailServiceModule } from '@/shared/services/email/email-service.module';
 import { StripeCustomersService } from './services/stripe-customers.service';
 import { StripeCouponsService } from './services/stripe-coupons.service';
+import { SmsServiceModule } from '@/shared/services/sms/sms-service.module';
 
 @Module({
-    imports: [ConfigModule, PrismaModule, EmailServiceModule],
+    imports: [ConfigModule, PrismaModule, EmailServiceModule, SmsServiceModule],
     providers: [StripeConfig, StripeAccountsService, StripeProductsService, StripePaymentsService, StripePaymentsWebhooksService, StripeCustomersService, StripeCouponsService],
     exports: [StripeConfig, StripeAccountsService, StripeProductsService, StripePaymentsService, StripePaymentsWebhooksService, StripeCustomersService, StripeCouponsService],
 })

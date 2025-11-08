@@ -278,14 +278,13 @@ export class BookingsService {
 
       if (createBookingDto.payment_type === PaymentType.ONLINE_PAYMENT) {
 
-        const { platform_fee_amount, platform_stripe_fee_amount, payout_amount } = bookingFeesUtils(service.price, 'free');
+        const { platform_fee_amount, payout_amount } = bookingFeesUtils(service.price, 'free');
 
         session = await this.stripePaymentsService.createCheckoutSession({
           stripe_account_id: service.account.stripe_account_id,
           price_id: service.stripe_price_id,
           booking_uuid: booking.uuid,
           client_email: clientAccount.email,
-          platform_fee: platform_stripe_fee_amount,
           allow_promotion_codes: service.service_coupons.length > 0,
         });
 
@@ -300,7 +299,6 @@ export class BookingsService {
             payout_amount: payout_amount,
             status: PaymentStatus.PENDING,
             stripe_session_id: session.id,
-            stripe_payment_intent: session.payment_intent,
             stripe_payment_url: session.url,
           },
         });

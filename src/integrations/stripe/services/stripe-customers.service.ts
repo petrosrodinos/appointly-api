@@ -189,7 +189,7 @@ export class StripeCustomersService {
             const charges = await this.stripe.charges.list({ customer: customer_id, limit: 10 });
             return charges.data.map(c => ({
                 id: c.id,
-                amount: c.amount / 100,
+                amount: c.amount,
                 currency: c.currency,
                 status: c.status,
                 created: c.created,
@@ -207,7 +207,7 @@ export class StripeCustomersService {
             const invoices = await this.stripe.invoices.list({ customer: customer_id, limit: 10 });
             return invoices.data.map(i => ({
                 id: i.id,
-                amount_due: i.amount_due / 100,
+                amount_due: i.amount_due,
                 currency: i.currency,
                 status: i.status,
                 invoice_pdf: i.invoice_pdf,

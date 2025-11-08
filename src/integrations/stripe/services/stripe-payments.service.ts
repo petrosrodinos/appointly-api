@@ -33,6 +33,11 @@ export class StripePaymentsService {
                     transfer_data: {
                         destination: stripe_account_id,
                     },
+                    metadata: {
+                        booking_uuid: booking_uuid,
+                        stripe_account_id: stripe_account_id,
+                        context: StripePaymentContext.BOOKING_PAYMENT,
+                    },
                 },
                 metadata: {
                     booking_uuid: booking_uuid,
@@ -176,14 +181,69 @@ export class StripePaymentsService {
             );
 
             return {
-                fee: bt.fee / 100,
-                net: bt.net / 100,
+                fee: bt.fee,
+                net: bt.net,
             };
         } catch (error) {
             return {
                 fee: 0,
                 net: 0,
             };
+        }
+    }
+
+    async getAccountChargeFees(charge_id: string, stripe_account_id?: string) {
+
+        try {
+
+            const accountCharge = await this.stripe.charges.retrieve(
+                charge_id,
+                { expand: ['balance_transaction'] }
+            );
+
+            const balanceTx = accountCharge.balance_transaction;
+
+            if (typeof balanceTx === 'object' && balanceTx !== null) {
+                return {
+                    fee: balanceTx.fee ?? 0,
+                    net: balanceTx.net ?? 0,
+                    amount: balanceTx.amount ?? 0,
+                };
+            }
+
+            return {
+                fee: 0,
+                net: 0,
+                amount: 0,
+            };
+
+        } catch (error) {
+            console.error('Failed to get account charge fees', error);
+            return {
+                fee: 0,
+                net: 0,
+                amount: 0,
+            };
+        }
+    }
+
+    async getBalanceTransaction(balance_transaction: any) {
+        try {
+
+            const balanceTransaction =
+                typeof balance_transaction === "object"
+                    ? balance_transaction
+                    : await this.stripe.balanceTransactions.retrieve(
+                        balance_transaction as string
+                    );
+
+            return {
+                fee: balanceTransaction.fee ?? 0,
+                net: balanceTransaction.net ?? 0,
+                amount: balanceTransaction.amount ?? 0,
+            };
+        } catch (error) {
+            throw new BadRequestException("Failed to get balance transaction");
         }
     }
 

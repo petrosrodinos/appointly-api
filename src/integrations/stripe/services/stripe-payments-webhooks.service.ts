@@ -4,11 +4,12 @@ import { StripeConfig } from '../stripe.config';
 import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '@/core/databases/prisma/prisma.service';
 import { PaymentIntentWithCharges } from '../interfaces/stripe-webhooks.interface';
-import { BookingStatus, PaymentContext, PaymentStatus } from 'generated/prisma';
+import { BookingStatus, MessageChannel, PaymentContext, PaymentStatus } from 'generated/prisma';
 import { StripePaymentsService } from './stripe-payments.service';
 import { BookingEmailUtils } from '@/shared/services/email/utils/booking-email.utils';
 import { BookingEmailService } from '@/shared/services/email/services/booking-email.service';
 import { StripePaymentContext } from '../interfaces/stripe-payments.interface';
+import { BookingSmsService } from '@/shared/services/sms/services/booking-sms.service';
 
 
 @Injectable()
@@ -23,6 +24,7 @@ export class StripePaymentsWebhooksService {
         private prisma: PrismaService,
         private stripePaymentsService: StripePaymentsService,
         private bookingEmailService: BookingEmailService,
+        private bookingSmsService: BookingSmsService,
     ) {
         this.stripe = this.stripeConfig.getStripeClient();
         this.webhookSecret = this.configService.get<string>('STRIPE_WEBHOOK_SECRET');
@@ -60,73 +62,29 @@ export class StripePaymentsWebhooksService {
 
                     const paymentIntent = (await this.stripe.paymentIntents.retrieve(
                         session.payment_intent as string,
-                        { expand: ["charges"] },
+                        { expand: ["latest_charge.balance_transaction"] },
                     )) as unknown as PaymentIntentWithCharges;
 
-                    const charge = paymentIntent.charges?.data?.[0];
 
                     await this.prisma.payment.updateMany({
-                        where: { stripe_session_id: session.id, status: { not: PaymentStatus.SUCCEEDED } },
+                        where: {
+                            OR: [
+                                { stripe_session_id: session.id },
+                                { booking_uuid: bookingUuid }
+                            ]
+                        },
                         data: {
-                            stripe_payment_intent: paymentIntent.id,
-                            stripe_charge_id: paymentIntent?.latest_charge as string | null,
-                            stripe_transfer_id: charge?.transfer as string | null,
-                            platform_fee_amount: (charge.application_fee_amount / 100) || null,
-                            status:
-                                paymentIntent.status === "succeeded"
-                                    ? PaymentStatus.SUCCEEDED
-                                    : PaymentStatus.FAILED,
-                            payout_amount: paymentIntent.amount_received / 100,
+                            stripe_payment_intent: session?.payment_intent as string,
                         },
                     });
 
                     if (paymentIntent.status === "succeeded") {
-                        await this.prisma.booking.update({
+                        await this.prisma.booking.updateMany({
                             where: { uuid: bookingUuid, status: { not: BookingStatus.CONFIRMED } },
                             data: { status: BookingStatus.CONFIRMED },
                         });
                     }
 
-                    break;
-                }
-
-
-                case "payment_intent.succeeded": {
-                    const pi = event.data.object as PaymentIntentWithCharges;
-
-                    let charge = (pi?.charges?.data ?? [])[0];
-
-                    if (!charge && pi.latest_charge) {
-                        charge = await this.stripe.charges.retrieve(pi.latest_charge as string);
-                    }
-
-                    if (!charge) {
-                        return;
-                    }
-
-                    const { fee } = await this.stripePaymentsService.getStripeFee(
-                        charge?.balance_transaction as string
-                    );
-
-                    await this.prisma.payment.updateMany({
-                        where: { stripe_payment_intent: pi.id, status: { not: PaymentStatus.SUCCEEDED } },
-                        data: {
-                            stripe_charge_id: charge.id,
-                            stripe_transfer_id: charge?.transfer as string | null,
-                            status: PaymentStatus.SUCCEEDED,
-                            stripe_fee_amount: fee,
-                            payout_amount: pi.amount_received / 100,
-                            platform_fee_amount: (charge.application_fee_amount / 100) || null,
-                        },
-                    });
-
-                    const bookingUuid = pi.metadata?.booking_uuid;
-                    if (bookingUuid) {
-                        await this.prisma.booking.update({
-                            where: { uuid: bookingUuid, status: { not: BookingStatus.CONFIRMED } },
-                            data: { status: BookingStatus.CONFIRMED },
-                        });
-                    }
                     break;
                 }
 
@@ -190,7 +148,7 @@ export class StripePaymentsWebhooksService {
                 case "charge.succeeded": {
                     const charge = event.data.object as Stripe.Charge;
 
-                    if (!charge.payment_intent) return;
+                    if (!charge.payment_intent) break;
 
                     // Provider payment flow
                     if (charge.metadata?.context === StripePaymentContext.PROVIDER_PAYMENT) {
@@ -198,13 +156,16 @@ export class StripePaymentsWebhooksService {
 
                         if (account_uuid) {
                             if (charge.customer && charge.payment_method) {
-                                const amount = charge.amount_captured / 100;
+                                const amount = charge.amount_captured;
                                 try {
                                     await this.prisma.account.update({
                                         where: {
                                             uuid: account_uuid,
                                         },
                                         data: {
+                                            credits: {
+                                                increment: amount,
+                                            },
                                             stripe_payment_method_id: charge.payment_method as string,
                                         },
                                     });
@@ -213,14 +174,12 @@ export class StripePaymentsWebhooksService {
                                         data: {
                                             amount: amount,
                                             payout_amount: amount,
+                                            platform_fee_amount: charge.application_fee_amount,
                                             currency: charge.currency,
                                             provider_uuid: account_uuid,
                                             payment_context: PaymentContext.CREDITS,
                                             stripe_charge_id: charge.id,
-                                            stripe_transfer_id: charge?.transfer as string | null,
-                                            stripe_payment_intent: charge.payment_intent as string,
                                             status: PaymentStatus.SUCCEEDED,
-                                            platform_fee_amount: charge.application_fee_amount / 100,
                                         },
                                     });
                                 } catch (error) {
@@ -234,27 +193,24 @@ export class StripePaymentsWebhooksService {
                     }
 
                     // Bookings flow
-                    const { fee } = await this.stripePaymentsService.getStripeFee(
-                        charge.balance_transaction as string
-                    );
+                    if (charge.metadata?.context === StripePaymentContext.BOOKING_PAYMENT) {
 
-                    await this.prisma.payment.updateMany({
-                        where: { stripe_payment_intent: charge.payment_intent as string, status: { not: PaymentStatus.SUCCEEDED } },
-                        data: {
-                            stripe_charge_id: charge.id,
-                            stripe_transfer_id: charge?.transfer as string | null,
-                            status: PaymentStatus.SUCCEEDED,
-                            stripe_fee_amount: fee,
-                            platform_fee_amount: charge.application_fee_amount / 100,
-                            payout_amount: charge.amount_captured / 100,
-                        },
-                    });
+                        const bookingUuid = charge.metadata?.booking_uuid;
 
-                    const bookingUuid = charge.metadata?.booking_uuid;
-                    if (bookingUuid) {
+                        if (!bookingUuid) break;
+
+                        await this.prisma.payment.updateMany({
+                            where: { booking_uuid: charge.metadata?.booking_uuid as string },
+                            data: {
+                                stripe_charge_id: charge.id,
+                                status: PaymentStatus.SUCCEEDED,
+                                payout_amount: charge.amount_captured,
+                            },
+                        });
+
 
                         const booking = await this.prisma.booking.update({
-                            where: { uuid: bookingUuid, status: { not: BookingStatus.CONFIRMED } },
+                            where: { uuid: bookingUuid },
                             data: { status: BookingStatus.CONFIRMED },
                             include: {
                                 service: true,
@@ -272,11 +228,20 @@ export class StripePaymentsWebhooksService {
                                 booking.client,
                             );
 
-                            await this.bookingEmailService.sendClientBookingConfirmation(
-                                bookingData,
-                                booking.client.email,
-                                `Booking Created - ${booking.service.name}`
-                            );
+                            if (!booking.confirmation_message_channel || booking?.confirmation_message_channel === MessageChannel.EMAIL) {
+                                await this.bookingEmailService.sendClientBookingConfirmation(
+                                    bookingData,
+                                    booking.client.email,
+                                    `Booking Created - ${booking.service.name}`
+                                );
+                            }
+
+                            if (booking?.confirmation_message_channel === MessageChannel.SMS) {
+                                await this.bookingSmsService.sendClientBookingConfirmation(
+                                    bookingData,
+                                    booking.client.phone,
+                                );
+                            }
 
                             await this.bookingEmailService.sendProviderBookingCreation(
                                 bookingData,
@@ -291,6 +256,39 @@ export class StripePaymentsWebhooksService {
 
                     break;
                 }
+
+                case "charge.updated":
+
+                    const updatedCharge = event.data.object as Stripe.Charge;
+
+                    const { fee } = await this.stripePaymentsService.getBalanceTransaction(updatedCharge.balance_transaction);
+
+                    const platformFee = (updatedCharge.application_fee_amount ?? 0);
+                    const totalFee = fee + platformFee;
+                    const net = (updatedCharge.amount_captured ?? 0) - totalFee;
+
+                    const booking_uuid = updatedCharge.metadata?.booking_uuid;
+
+                    if (!booking_uuid) break;
+
+                    await this.prisma.payment.updateMany({
+                        where: { booking_uuid: booking_uuid },
+                        data: {
+                            stripe_fee_amount: fee,
+                            platform_fee_amount: platformFee,
+                            total_fee_amount: totalFee,
+                            net_amount: net,
+                        },
+                    });
+
+                    const price = Number((net / 100).toFixed(2));
+
+                    await this.prisma.booking.update({
+                        where: { uuid: booking_uuid },
+                        data: { price }
+                    });
+
+                    break;
 
                 case "charge.refunded": {
                     const charge = event.data.object as Stripe.Charge;
