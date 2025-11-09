@@ -4,7 +4,7 @@ import { CreateCampaignDto } from './dto/create-campaign.dto';
 import { UpdateCampaignDto } from './dto/update-campaign.dto';
 import { CampaignQueryType } from './dto/campaign-query.dto';
 import { PaginatedCampaignsResponse, CampaignAnalyticsResponse, CustomerSegment, GenerateCampaignContentResponse } from './interfaces/campaign.interface';
-import { Campaign, CampaignStatus, SegmentType, CustomerTag, MessageChannel, Customer, Account, MessageTemplate, BookingStatus } from 'generated/prisma';
+import { Campaign, CampaignStatus, SegmentType, CustomerTag, MessageChannel, Customer, Account, MessageTemplate, BookingStatus, CreditsUsageType, CreditsUsageContext } from 'generated/prisma';
 import { CAMPAIGN_CHANNEL_COSTS } from '@/shared/config/campaign-channels';
 import { DateTime } from 'luxon';
 import { CustomerSegmentQueryType, GenerateCampaignContentQueryType } from './dto/campaign-query.schema';
@@ -13,6 +13,8 @@ import { CampaignMessageEmailService } from '@/shared/services/email/services/ca
 import { CampaignMessageSmsService } from '@/shared/services/sms/services/campaign-message-sms.service';
 import { AiCampaignsService } from '@/shared/services/ai/services/campaigns.service';
 import { StripeCustomersService } from '@/integrations/stripe/services/stripe-customers.service';
+import { CreditsEstimationCosts } from '@/shared/config/credits';
+import { CreditsUsageService } from '../credits-usage/credits-usage.service';
 
 @Injectable()
 export class CampaignsService {
@@ -23,7 +25,7 @@ export class CampaignsService {
     private readonly campaignMessageSmsService: CampaignMessageSmsService,
     private readonly aiCampaignsService: AiCampaignsService,
     private readonly stripeCustomersService: StripeCustomersService,
-
+    private readonly creditsUsageService: CreditsUsageService,
   ) { }
 
   async create(account_uuid: string, createCampaignDto: CreateCampaignDto): Promise<Campaign> {
@@ -396,7 +398,18 @@ export class CampaignsService {
 
     try {
 
+      await this.creditsUsageService.preCheckCredits(account_uuid, CreditsEstimationCosts.campaign);
+
       const response = await this.aiCampaignsService.generateCampaignContent(query);
+
+      setImmediate(async () => {
+        await this.creditsUsageService.useCredits(account_uuid, {
+          amount: response.usage?.totalCost ?? 0,
+          tokens: response.usage?.totalTokens ?? 0,
+          type: CreditsUsageType.AI,
+          context: CreditsUsageContext.CAMPAIGN,
+        });
+      });
 
       return response.response
 

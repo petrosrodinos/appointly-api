@@ -18,4 +18,6 @@ export const CreditsConfig = {
 
 export const CreditsEstimationCosts = {
   ratings: 0.01,
+  faq: 0.05,
+  campaign: 0.02,
 } as const;

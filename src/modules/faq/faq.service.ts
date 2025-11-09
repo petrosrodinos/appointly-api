@@ -4,10 +4,16 @@ import { UpdateFaqDto } from './dto/update-faq.dto';
 import { PrismaService } from '@/core/databases/prisma/prisma.service';
 import { FaqQueryType } from './dto/faq-query.schema';
 import { AiFaqService } from '@/shared/services/ai/services/faq.service';
+import { CreditsUsageService } from '../credits-usage/credits-usage.service';
+import { CreditsEstimationCosts } from '@/shared/config/credits';
+import { CreditsUsageContext, CreditsUsageType } from 'generated/prisma';
 
 @Injectable()
 export class FaqService {
-  constructor(private readonly prisma: PrismaService, private readonly aiFaqService: AiFaqService) { }
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly aiFaqService: AiFaqService,
+    private readonly creditsUsageService: CreditsUsageService) { }
 
   async create(account_uuid: string, createFaqDto: CreateFaqDto) {
     try {
@@ -27,28 +33,43 @@ export class FaqService {
 
   async createFromHelperDocument(account_uuid: string, helper_document_uuid: string) {
 
-    const helperDocument = await this.prisma.helperDocument.findFirst({
-      where: {
-        uuid: helper_document_uuid,
-        account_uuid,
-      },
-    });
+    try {
+      const helperDocument = await this.prisma.helperDocument.findFirst({
+        where: {
+          uuid: helper_document_uuid,
+          account_uuid,
+        },
+      });
 
-    if (!helperDocument) {
-      throw new NotFoundException('Helper document not found');
+      if (!helperDocument) {
+        throw new NotFoundException('Helper document not found');
+      }
+
+      await this.creditsUsageService.preCheckCredits(account_uuid, CreditsEstimationCosts.ratings);
+
+      const generatedFaqs = await this.aiFaqService.generateFaqs(helperDocument.raw_text);
+
+      const faqs = await this.prisma.faq.createMany({
+        data: generatedFaqs?.response.map((faq: any) => ({
+          account_uuid,
+          question: faq.question,
+          answer: faq.answer,
+        })),
+      });
+
+      setImmediate(async () => {
+        await this.creditsUsageService.useCredits(account_uuid, {
+          amount: generatedFaqs.usage?.totalCost ?? 0,
+          tokens: generatedFaqs.usage?.totalTokens ?? 0,
+          type: CreditsUsageType.AI,
+          context: CreditsUsageContext.FAQ,
+        });
+      });
+
+      return faqs;
+    } catch (error) {
+      throw new BadRequestException(error.message);
     }
-
-    const generatedFaqs = await this.aiFaqService.generateFaqs(helperDocument.raw_text);
-
-    const faqs = await this.prisma.faq.createMany({
-      data: generatedFaqs.map((faq: any) => ({
-        account_uuid,
-        question: faq.question,
-        answer: faq.answer,
-      })),
-    });
-
-    return faqs;
 
   }
 

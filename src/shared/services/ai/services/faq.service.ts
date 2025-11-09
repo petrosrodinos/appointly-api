@@ -23,7 +23,7 @@ export class AiFaqService {
                 output: 'json',
             });
 
-            return response.response || [];
+            return response;
 
         } catch (error) {
             throw new BadRequestException(error.message);
