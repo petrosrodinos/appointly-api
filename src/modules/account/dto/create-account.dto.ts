@@ -74,12 +74,4 @@ export class CreateAccountDto {
 
 }
 
-export class AddCreditsDto {
-    @IsNumber()
-    @IsPositive()
-    amount: number;
 
-    @IsString()
-    @IsOptional()
-    type?: string;
-}

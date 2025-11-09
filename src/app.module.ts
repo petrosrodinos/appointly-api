@@ -31,6 +31,7 @@ import { FaqModule } from './modules/faq/faq.module';
 import { ProviderInfoModule } from './modules/internal/provider-info/provider-info.module';
 import { ProviderAnalyticsModule } from './modules/provider-analytics/provider-analytics.module';
 import { CouponsModule } from './modules/coupons/coupons.module';
+import { CreditsUsageModule } from './modules/credits-usage/credits-usage.module';
 
 @Module({
   imports: [
@@ -64,7 +65,8 @@ import { CouponsModule } from './modules/coupons/coupons.module';
     FaqModule,
     ProviderInfoModule,
     ProviderAnalyticsModule,
-    CouponsModule
+    CouponsModule,
+    CreditsUsageModule
   ],
   controllers: [AppController],
   providers: [AppService],

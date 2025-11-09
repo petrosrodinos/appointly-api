@@ -57,7 +57,7 @@ model Account {
   stripe_account_id  String?          @unique
   stripe_customer_id String?          @unique
   stripe_payment_method_id String?    @unique
-  credits                Int          @default(0)
+  credits                Decimal?  @db.Decimal(10, 2) @default(0)
   created_at         DateTime         @default(now())
   updated_at         DateTime         @updatedAt
   account_theme      AccountTheme?
@@ -87,7 +87,7 @@ model Account {
   faqs             Faq[]
   provider_analytics ProviderAnalytics? @relation("provider_analytics")
   coupons           Coupon[]
-
+  credits_usage    CreditsUsage[]
   @@unique([user_uuid, account_type], name: "unique_account")
   @@index([uuid])
   @@index([user_uuid])
@@ -530,6 +530,24 @@ model ProviderAnalytics {
   @@map("provider_analytics")
 }
 
+
+
+model CreditsUsage {
+  id            Int      @id @default(autoincrement())
+  uuid          String   @unique @default(uuid())
+  account_uuid  String
+  amount        Decimal  @db.Decimal(10, 2)
+  type          CreditsUsageType @default(AI)
+  context  CreditsUsageContext   @default(OTHER)
+  tokens        Int?
+  created_at    DateTime @default(now())
+  updated_at    DateTime @updatedAt
+  account       Account  @relation(fields: [account_uuid], references: [uuid], onDelete: Cascade)
+
+  @@index([account_uuid])
+  @@map("credits_usage")
+}
+
 model AccountTheme {
   id           Int   @id @default(autoincrement())
   uuid         String   @unique @default(uuid())
@@ -783,4 +801,19 @@ enum PaymentContext {
   CREDITS
   SUBSCRIPTION
   OTHER
+}
+
+enum CreditsUsageType {
+  AI
+  SMS
+  EMAIL
+}
+
+
+enum CreditsUsageContext {
+  OTHER
+  CAMPAIGN
+  REVIEW
+  FAQ
+  CHAT
 }
