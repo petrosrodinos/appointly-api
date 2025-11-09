@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { AIModelInfo, AiModels, AiProvider, AiProviders } from './ai.interface';
+import { AIModelInfo, AiModels, AiProvider, AiProviders } from '../interfaces/ai.interface';
 import { openai } from '@ai-sdk/openai';
 
 @Injectable()
@@ -18,7 +18,7 @@ export class AiConfig {
         { provider: AiProviders.gemini, model: AiModels.gemini.gemini15Pro },
     ];
 
-    getModelAdapter(provider: AiProvider, model: string = AiModels.openai.gpt4o) {
+    getModelAdapter(provider: AiProvider = AiProviders.openai, model: string = AiModels.openai.gpt4o) {
         switch (provider) {
             case AiProviders.openai:
                 return openai(model);

@@ -1,5 +1,5 @@
 import { IsNotEmpty, IsNumber, IsOptional, IsString } from "class-validator";
-import { AiProvider } from "@/integrations/ai/ai.interface";
+import { AiProvider } from "@/integrations/ai/interfaces/ai.interface";
 
 export class CreateAiDto {
 

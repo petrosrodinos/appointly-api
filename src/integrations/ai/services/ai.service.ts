@@ -5,10 +5,11 @@ import {
     AIGenerateOptions,
     AIGenerateTextResponse,
     AIStreamTextOptions,
-} from './ai.interface';
-import { AiConfig } from './ai.config';
+} from '../interfaces/ai.interface';
+import { AiConfig } from '../utils/ai.config';
 import { z } from 'zod';
 import { openai } from '@ai-sdk/openai';
+import { calculateAiCost } from '../utils/ai-cost';
 
 @Injectable()
 export class AiIntegrationService {
@@ -35,13 +36,16 @@ export class AiIntegrationService {
                 presencePenalty: options.presencePenalty,
             });
 
+            const cost = calculateAiCost({
+                provider: options.provider,
+                model: options.model,
+                inputTokens: usage.promptTokens,
+                outputTokens: usage.completionTokens,
+            });
+
             return {
                 response: text,
-                usage: usage ? {
-                    promptTokens: usage.promptTokens,
-                    completionTokens: usage.completionTokens,
-                    totalTokens: usage.totalTokens,
-                } : undefined,
+                usage: cost,
             };
         } catch (error) {
             this.logger.error(`Error generating text: ${error.message}`, error.stack);
@@ -66,13 +70,16 @@ export class AiIntegrationService {
                     system: options?.system || 'You are a helpful assistant.',
                 });
 
+                const cost = calculateAiCost({
+                    provider: options.provider,
+                    model: options.model,
+                    inputTokens: usage.promptTokens,
+                    outputTokens: usage.completionTokens,
+                });
+
                 return {
                     response: object,
-                    usage: usage ? {
-                        promptTokens: usage.promptTokens,
-                        completionTokens: usage.completionTokens,
-                        totalTokens: usage.totalTokens,
-                    } : undefined,
+                    usage: cost,
                 };
 
             } catch (error) {

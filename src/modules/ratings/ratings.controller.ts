@@ -41,6 +41,7 @@ export class RatingsController {
   }
 
   @Get('ai-response/:uuid')
+  @UseGuards(JwtGuard)
   generateAiRatingResponse(@Param('uuid') uuid: string, @CurrentUser('account_uuid') account_uuid: string) {
     return this.ratingsService.generateAiRatingResponse(uuid, account_uuid);
   }

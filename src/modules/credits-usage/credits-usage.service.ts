@@ -4,6 +4,7 @@ import { StripeCustomersService } from '@/integrations/stripe/services/stripe-cu
 import { PrismaService } from '@/core/databases/prisma/prisma.service';
 import { CreditsUsageContext, CreditsUsageType } from 'generated/prisma';
 import { CreditsUsageQueryType } from './dto/credits-query.dto';
+import { ErrorCodes } from '@/shared/config/error-codes';
 @Injectable()
 export class CreditsUsageService {
 
@@ -73,18 +74,7 @@ export class CreditsUsageService {
 
     try {
 
-      const account = await this.prisma.account.findUnique({
-        where: { uuid: account_uuid },
-        select: { credits: true },
-      });
-
-      if (!account) {
-        throw new NotFoundException('Account not found');
-      }
-
-      if (account.credits.lessThan(amount)) {
-        throw new BadRequestException('Insufficient credits');
-      }
+      await this.preCheckCredits(account_uuid, amount);
 
       await this.prisma.account.update({
         where: { uuid: account_uuid },
@@ -104,7 +94,7 @@ export class CreditsUsageService {
       return creditsUsage;
 
     } catch (error) {
-      throw new BadRequestException('Failed to use credits', error.message);
+      throw new BadRequestException(error.message);
     }
 
   }
@@ -153,4 +143,28 @@ export class CreditsUsageService {
     }
   }
 
+
+  async preCheckCredits(account_uuid: string, amount: number) {
+
+    try {
+
+      const account = await this.prisma.account.findUnique({
+        where: { uuid: account_uuid },
+        select: { credits: true },
+      });
+
+      if (!account) {
+        throw new NotFoundException('Account not found');
+      }
+
+      if (account.credits.lessThan(amount)) {
+        throw new BadRequestException(ErrorCodes.CreditsUsage.INSUFFICIENT_CREDITS);
+      }
+
+      return true;
+
+    } catch (error) {
+      throw new BadRequestException(error.message);
+    }
+  }
 }

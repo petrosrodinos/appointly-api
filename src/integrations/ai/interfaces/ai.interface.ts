@@ -1,5 +1,4 @@
 import { z } from 'zod';
-import { Schema } from './ai.schemas';
 
 export interface AIGenerateOptions {
     provider?: AiProvider;
@@ -17,20 +16,12 @@ export interface AIGenerateOptions {
 
 export interface AIGenerateTextResponse {
     response: string;
-    usage?: {
-        promptTokens: number;
-        completionTokens: number;
-        totalTokens: number;
-    };
+    usage?: AICostResponse
 }
 
 export interface AIGenerateObjectResponse {
-    response: Schema[] | null;
-    usage?: {
-        promptTokens: number;
-        completionTokens: number;
-        totalTokens: number;
-    };
+    response: z.ZodSchema[] | null;
+    usage?: AICostResponse
 }
 
 
@@ -43,6 +34,24 @@ export interface AIStreamTextOptions extends AIGenerateOptions {
 export interface AIModelInfo {
     provider: AiProvider;
     model: AiModel;
+}
+
+export interface AICost {
+    provider?: AiProvider,
+    model?: AiModel,
+    inputTokens: number,
+    outputTokens: number,
+}
+
+export interface AICostResponse {
+    inputTokens: number;
+    outputTokens: number;
+    totalTokens: number;
+    inputRate: number;
+    outputRate: number;
+    inputCost: number;
+    outputCost: number;
+    totalCost: number;
 }
 
 export const AiProviders = {

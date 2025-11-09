@@ -1,0 +1,21 @@
+export const CreditsConfig = {
+  sms: (count: number) => {
+    return count * 0.05;
+  },
+  email: (count: number) => {
+    return count * 0.01;
+  },
+  whatsapp: (count: number) => {
+    return count * 0.03;
+  },
+  push_notification: (count: number) => {
+    return count * 0.001;
+  },
+  in_app_notification: (count: number) => {
+    return count * 0.0001;
+  },
+} as const;
+
+export const CreditsEstimationCosts = {
+  ratings: 0.01,
+} as const;

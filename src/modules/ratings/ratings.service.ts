@@ -4,12 +4,16 @@ import { CreateRatingDto } from './dto/create-rating.dto';
 import { UpdateRatingDto } from './dto/update-rating.dto';
 import { RatingQueryType } from './dto/rating-query.dto';
 import { ProviderAverageRating } from './interfaces/rating.interface';
-import { BookingStatus, Prisma } from 'generated/prisma';
+import { BookingStatus, CreditsUsageContext, CreditsUsageType, Prisma } from 'generated/prisma';
 import { AiRatingsService } from '@/shared/services/ai/services/ratings.service';
-
+import { CreditsUsageService } from '../credits-usage/credits-usage.service';
+import { CreditsEstimationCosts } from '@/shared/config/credits';
 @Injectable()
 export class RatingsService {
-  constructor(private readonly prisma: PrismaService, private readonly aiRatingsService: AiRatingsService) { }
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly aiRatingsService: AiRatingsService,
+    private readonly creditsUsageService: CreditsUsageService) { }
 
   async create(createRatingDto: CreateRatingDto) {
     try {
@@ -316,9 +320,20 @@ export class RatingsService {
         throw new NotFoundException('Rating not found');
       }
 
+      await this.creditsUsageService.preCheckCredits(account_uuid, CreditsEstimationCosts.ratings);
+
       const response = await this.aiRatingsService.generateRatingResponse(rating.comment);
 
-      return response;
+      setImmediate(async () => {
+        await this.creditsUsageService.useCredits(account_uuid, {
+          amount: response.usage?.totalCost ?? 0,
+          tokens: response.usage?.totalTokens ?? 0,
+          type: CreditsUsageType.AI,
+          context: CreditsUsageContext.RATING,
+        });
+      });
+
+      return response.response;
 
     } catch (error) {
       throw new BadRequestException(error.message);

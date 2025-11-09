@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
-import { AiIntegrationService } from './ai.service';
-import { AiConfig } from './ai.config';
+import { AiIntegrationService } from './services/ai.service';
+import { AiConfig } from './utils/ai.config';
 
 @Module({
     imports: [],

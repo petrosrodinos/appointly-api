@@ -57,7 +57,7 @@ model Account {
   stripe_account_id  String?          @unique
   stripe_customer_id String?          @unique
   stripe_payment_method_id String?    @unique
-  credits                Decimal?  @db.Decimal(10, 2) @default(0)
+  credits                Decimal?  @db.Decimal(10, 3) @default(0)
   created_at         DateTime         @default(now())
   updated_at         DateTime         @updatedAt
   account_theme      AccountTheme?
@@ -536,7 +536,7 @@ model CreditsUsage {
   id            Int      @id @default(autoincrement())
   uuid          String   @unique @default(uuid())
   account_uuid  String
-  amount        Decimal  @db.Decimal(10, 2)
+  amount        Decimal  @db.Decimal(10, 3)
   type          CreditsUsageType @default(AI)
   context  CreditsUsageContext   @default(OTHER)
   tokens        Int?
@@ -813,7 +813,7 @@ enum CreditsUsageType {
 enum CreditsUsageContext {
   OTHER
   CAMPAIGN
-  REVIEW
+  RATING
   FAQ
   CHAT
 }

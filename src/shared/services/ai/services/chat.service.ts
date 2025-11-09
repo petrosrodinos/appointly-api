@@ -1,5 +1,5 @@
 import { PrismaService } from '@/core/databases/prisma/prisma.service';
-import { AiIntegrationService } from '@/integrations/ai/ai.service';
+import { AiIntegrationService } from '@/integrations/ai/services/ai.service';
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { ChatMessage } from 'generated/prisma';
 import { ChatUtils } from '../utils/chat.utils';

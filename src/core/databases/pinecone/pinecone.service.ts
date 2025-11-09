@@ -1,7 +1,7 @@
 import { BadRequestException, Injectable, OnModuleInit } from '@nestjs/common';
 import { Pinecone, Index } from '@pinecone-database/pinecone';
 import { ConfigService } from '@nestjs/config';
-import { AiIntegrationService } from '@/integrations/ai/ai.service';
+import { AiIntegrationService } from '@/integrations/ai/services/ai.service';
 import { DeleteDocumentInterface, PineconeIndexes, QueryDocumentInterface, UpsertDocumentInterface } from './interfaces/pinecone.interfaces';
 
 @Injectable()

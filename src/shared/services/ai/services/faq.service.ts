@@ -1,4 +1,4 @@
-import { AiIntegrationService } from '@/integrations/ai/ai.service';
+import { AiIntegrationService } from '@/integrations/ai/services/ai.service';
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { FaqUtils } from '../utils/faq.utils';
 import { FaqSchema } from '../schemas/faq-schema';

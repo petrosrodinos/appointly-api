@@ -8,5 +8,6 @@ import { PrismaModule } from '@/core/databases/prisma/prisma.module';
   imports: [PrismaModule, StripeIntegrationModule],
   controllers: [CreditsUsageController],
   providers: [CreditsUsageService],
+  exports: [CreditsUsageService],
 })
 export class CreditsUsageModule { }

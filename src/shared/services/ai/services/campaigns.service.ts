@@ -1,4 +1,4 @@
-import { AiIntegrationService } from '@/integrations/ai/ai.service';
+import { AiIntegrationService } from '@/integrations/ai/services/ai.service';
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { CampaignsUtils } from '../utils/campaigns.utils';
 import { GenerateCampaignContentQueryType } from '@/modules/campaigns/dto/campaign-query.schema';

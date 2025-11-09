@@ -1,4 +1,4 @@
-import { AiIntegrationService } from '@/integrations/ai/ai.service';
+import { AiIntegrationService } from '@/integrations/ai/services/ai.service';
 import { ProviderdAnalytics } from '@/modules/provider-analytics/interfaces/provider-analytics.service';
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { ProviderAnalyticsUtils } from '../utils/provider-analytics.utils';
