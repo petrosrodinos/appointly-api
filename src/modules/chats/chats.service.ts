@@ -3,12 +3,14 @@ import { PrismaService } from '../../core/databases/prisma/prisma.service';
 import { CreateChatDto, CreateChatMessageDto, CreateClientChatMessageDto, CreateLandingPageMessageDto, UpdateChatParticipantDto } from './dto/create-chat.dto';
 import { UpdateChatDto } from './dto/update-chat.dto';
 import { ChatQueryType, ChatMessageQueryType, ClientChatMessageQueryType } from './dto/chat-query.dto';
-import { ChatType, ChatParticipantRole, ChatMessageType, ChatMessageStatus, DocumentType, AccountType, MessageChannel, Account } from 'generated/prisma';
+import { ChatType, ChatParticipantRole, ChatMessageType, ChatMessageStatus, DocumentType, AccountType, MessageChannel, CreditsUsageType, CreditsUsageContext } from 'generated/prisma';
 import { DocumentsService } from '../documents/documents.service';
 import { ChatMessageEmailService } from '@/shared/services/email/services/chat-message-email.service';
-import { ChatMessageUtils } from '@/shared/services/email/utils/chat-message.utils';
 import { ChatMessageSmsService } from '@/shared/services/sms/services/chat-message-sms.service';
 import { AiChatService } from '@/shared/services/ai/services/chat.service';
+import { BookingNotificationsService } from '@/shared/services/notifications/services/booking-notifications.service';
+import { CreditsUsageService } from '../credits-usage/credits-usage.service';
+import { CreditsEstimationCosts } from '@/shared/config/credits';
 
 @Injectable()
 export class ChatsService {
@@ -18,6 +20,8 @@ export class ChatsService {
     private readonly chatMessageSmsService: ChatMessageSmsService,
     private readonly chatMessageEmailService: ChatMessageEmailService,
     private readonly aiChatService: AiChatService,
+    private readonly bookingNotificationsService: BookingNotificationsService,
+    private readonly creditsUsageService: CreditsUsageService,
   ) { }
 
   async create(createChatDto: CreateChatDto, account_uuid: string) {
@@ -441,7 +445,7 @@ export class ChatsService {
         data: { updated_at: new Date() },
       });
 
-      if (message.type !== ChatMessageType.MESSAGE && message.type !== ChatMessageType.DOCUMENT) {
+      if (message.type === ChatMessageType.EMAIL || message.type === ChatMessageType.SMS) {
 
         const participants = await this.prisma.chatParticipant.findMany({
           where: {
@@ -566,36 +570,48 @@ export class ChatsService {
 
       const providerAccount = existingChat.participants.find((p) => p.account_uuid === provider_uuid).account;
 
+      let chat_agent_enabled = false;
+
       if (human_chat && confirmation_message_channel) {
 
-        const chatMessageData = ChatMessageUtils.buildChatMessageData(
-          {
+        setImmediate(async () => {
+          await this.bookingNotificationsService.sendClientChatMessageConfirmation({
             content,
             provider: providerAccount,
             recipient: clientAccount,
-          }
-        );
-
-        setImmediate(async () => {
-          try {
-            if (confirmation_message_channel === MessageChannel.EMAIL) {
-              await this.chatMessageEmailService.sendClientMessageConfirmation(chatMessageData);
-            } else {
-              await this.chatMessageSmsService.sendClientMessageConfirmation(chatMessageData);
-            }
-          } catch (error) {
-            console.log(error);
-          }
+            confirmation_message_channel,
+          });
         })
 
       } else {
 
-        const aiResponse = await this.aiChatService.generateResponse(providerAccount.uuid, existingChat.messages, content);
+        try {
 
-        newMessage = await this.createMessage(existingChat.uuid, {
-          content: aiResponse.response,
-          type: ChatMessageType.AUTO_RESPONSE,
-        }, providerAccount.uuid);
+          await this.creditsUsageService.preCheckCredits(providerAccount.uuid, CreditsEstimationCosts.chat);
+
+          const aiResponse = await this.aiChatService.generateResponse(providerAccount.uuid, existingChat.messages, content);
+
+          newMessage = await this.createMessage(existingChat.uuid, {
+            content: aiResponse.response,
+            type: ChatMessageType.AUTO_RESPONSE,
+          }, providerAccount.uuid);
+
+          chat_agent_enabled = true;
+
+          console.log(aiResponse.usage);
+
+          setImmediate(async () => {
+            await this.creditsUsageService.useCredits(providerAccount.uuid, {
+              amount: aiResponse.usage?.totalCost ?? 0,
+              tokens: aiResponse.usage?.totalTokens ?? 0,
+              type: CreditsUsageType.AI,
+              context: CreditsUsageContext.CHAT,
+            });
+          });
+
+        } catch (error) {
+          chat_agent_enabled = false;
+        }
 
       }
 
@@ -603,6 +619,7 @@ export class ChatsService {
       return {
         client: clientAccount,
         message: newMessage,
+        chat_agent_enabled,
       };
 
     } catch (error) {

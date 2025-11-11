@@ -30,36 +30,27 @@ export class AiChatService {
                 throw new BadRequestException('Provider not found');
             }
 
-            let search_results = [];
 
             const queries = [
-                this.pineconeService.query({
+                {
                     index_name: PineconeIndexes.UPLOADED_DOCUMENTS,
                     text: prompt,
                     topK: 10,
                     filter: {
                         account_uuid: { $eq: String(provider_uuid) },
                     },
-                }),
-                this.pineconeService.query({
+                },
+                {
                     index_name: PineconeIndexes.PROVIDER_INFO,
                     text: prompt,
                     topK: 10,
                     filter: {
                         account_uuid: { $eq: String(provider_uuid) },
                     },
-                }),
+                }
             ];
 
-            const results = await Promise.allSettled(queries);
-
-            for (const res of results) {
-                if (res.status === 'fulfilled' && res.value) {
-                    search_results.push(...res.value);
-                } else if (res.status === 'rejected') {
-                    console.error('Query failed:', res.reason?.message || res.reason);
-                }
-            }
+            const search_results = await this.pineconeService.queryMany(queries);
 
             const text = search_results?.length > 0 ? search_results.map((doc) => doc?.text).join('\n') : '';
 
@@ -69,6 +60,7 @@ export class AiChatService {
                 prompt: prompt,
                 system: systemPrompt,
             });
+
             return response;
 
         } catch (error) {

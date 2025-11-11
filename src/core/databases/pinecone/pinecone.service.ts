@@ -75,6 +75,31 @@ export class PineconeService implements OnModuleInit {
         }
     }
 
+    async queryMany(data: QueryDocumentInterface[]) {
+
+        try {
+
+            let search_results = [];
+
+            const queries = data.map((query) => this.query(query));
+
+            const results = await Promise.allSettled(queries);
+
+            for (const res of results) {
+                if (res.status === 'fulfilled' && res.value) {
+                    search_results.push(...res.value);
+                } else if (res.status === 'rejected') {
+                    console.error('Query failed:', res.reason?.message || res.reason);
+                }
+            }
+
+            return search_results;
+
+        } catch (error) {
+            throw new BadRequestException('Failed to query documents from Pinecone');
+        }
+    }
+
     async deleteDocument(data: DeleteDocumentInterface) {
         try {
             const { index_name, id } = data;

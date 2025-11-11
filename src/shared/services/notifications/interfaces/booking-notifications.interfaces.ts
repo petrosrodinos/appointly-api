@@ -1,4 +1,4 @@
-import { Account, Booking, Service } from "generated/prisma";
+import { Account, Booking, Service, MessageChannel } from "generated/prisma";
 
 export interface BookingNotificationsData {
     booking: Booking;
@@ -6,4 +6,11 @@ export interface BookingNotificationsData {
     provider: Account;
     client: Account;
     subject?: string;
+}
+
+export interface ClientChatMessageNotificationsData {
+    content: string;
+    provider: Account;
+    recipient: Account;
+    confirmation_message_channel: MessageChannel;
 }
