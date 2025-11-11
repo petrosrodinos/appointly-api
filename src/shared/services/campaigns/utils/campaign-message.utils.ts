@@ -73,7 +73,7 @@ export class CampaignMessageUtils {
             },
         ]
 
-        let replacedContent = content;
+        let replacedContent = content ?? '';
         personalizationTags.forEach((tag) => {
             replacedContent = replacedContent.replaceAll(tag.tag, tag.replacement);
         });

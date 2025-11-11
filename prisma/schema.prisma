@@ -412,7 +412,8 @@ model ChatMessage {
   @@index([sender_uuid])
   @@map("chat_messages")
 }
-// CampaignChannel
+
+
 model Campaign {
  id               Int              @id @default(autoincrement())
   uuid             String           @unique @default(uuid())
@@ -420,7 +421,7 @@ model Campaign {
   service_uuid     String?
   name             String
   description      String?
-  cost            Int              @default(0)
+  cost            Decimal?  @db.Decimal(10, 3) @default(0)
   enabled          Boolean          @default(true)
   type             CampaignType     @default(CUSTOM)
   channel          MessageChannel  @default(EMAIL)

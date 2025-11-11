@@ -3,9 +3,8 @@ import { PrismaService } from '@/core/databases/prisma/prisma.service';
 import { CreateCampaignDto } from './dto/create-campaign.dto';
 import { UpdateCampaignDto } from './dto/update-campaign.dto';
 import { CampaignQueryType } from './dto/campaign-query.dto';
-import { PaginatedCampaignsResponse, CampaignAnalyticsResponse, CustomerSegment, GenerateCampaignContentResponse } from './interfaces/campaign.interface';
-import { Campaign, CampaignStatus, SegmentType, CustomerTag, MessageChannel, Customer, Account, MessageTemplate, BookingStatus, CreditsUsageType, CreditsUsageContext } from 'generated/prisma';
-import { CAMPAIGN_CHANNEL_COSTS } from '@/shared/config/campaign-channels';
+import { PaginatedCampaignsResponse, CampaignAnalyticsResponse, CustomerSegment, CustomerSegmentResponse } from './interfaces/campaign.interface';
+import { Campaign, CampaignStatus, SegmentType, CustomerTag, MessageChannel, Account, MessageTemplate, BookingStatus, CreditsUsageType, CreditsUsageContext } from 'generated/prisma';
 import { DateTime } from 'luxon';
 import { CustomerSegmentQueryType, GenerateCampaignContentQueryType } from './dto/campaign-query.schema';
 import { RatingsService } from '../ratings/ratings.service';
@@ -13,7 +12,7 @@ import { CampaignMessageEmailService } from '@/shared/services/email/services/ca
 import { CampaignMessageSmsService } from '@/shared/services/sms/services/campaign-message-sms.service';
 import { AiCampaignsService } from '@/shared/services/ai/services/campaigns.service';
 import { StripeCustomersService } from '@/integrations/stripe/services/stripe-customers.service';
-import { CreditsEstimationCosts } from '@/shared/config/credits';
+import { CreditsCosts, CreditsEstimationCosts } from '@/shared/config/credits';
 import { CreditsUsageService } from '../credits-usage/credits-usage.service';
 
 @Injectable()
@@ -56,7 +55,6 @@ export class CampaignsService {
           service_uuid: createCampaignDto.service_uuid,
           type: createCampaignDto.type,
           channel: createCampaignDto.channel,
-          status: createCampaignDto.status,
           segment_type: createCampaignDto.segment_type,
           to_sent_count: total_customers,
           cost: cost,
@@ -78,7 +76,11 @@ export class CampaignsService {
         }
       });
 
+
       if (campaign.enabled) {
+
+        await this.creditsUsageService.preCheckCredits(account_uuid, campaign.cost.toNumber());
+
         setImmediate(async () => {
           try {
             await this.runCampaign(campaign.uuid, campaign.account_uuid);
@@ -90,7 +92,6 @@ export class CampaignsService {
 
       return campaign;
     } catch (error) {
-      console.log(error);
       throw new BadRequestException(error.message);
     }
   }
@@ -310,15 +311,23 @@ export class CampaignsService {
 
     try {
 
-      const { segmentCount, total_customers, cost } = await this.getCustomersByFilters(account_uuid, query);
+      const { segmentCount, total_customers, percentage, cost } = await this.getCustomersByFilters(account_uuid, query);
 
-      const percentage = total_customers > 0 ? (segmentCount / total_customers) * 100 : 0;
+      const account = await this.prisma.account.findUnique({
+        where: { uuid: account_uuid },
+        select: { credits: true },
+      });
+
+      const has_enough_credits = account.credits.toNumber() >= cost;
+      const missing_credits = cost - account.credits.toNumber();
 
       return {
         count: segmentCount,
         percentage,
         total_customers,
         cost,
+        has_enough_credits,
+        missing_credits,
       };
 
     } catch (error) {
@@ -379,6 +388,12 @@ export class CampaignsService {
         throw new NotFoundException('Campaign not found or already completed');
       }
 
+      await this.creditsUsageService.useCredits(account_uuid, {
+        amount: campaign.cost.toNumber(),
+        type: campaign.channel === MessageChannel.EMAIL ? CreditsUsageType.EMAIL : CreditsUsageType.SMS,
+        context: CreditsUsageContext.CAMPAIGN,
+      });
+
       setImmediate(async () => {
         try {
           await this.sendCampaignMessages(campaign);
@@ -419,7 +434,7 @@ export class CampaignsService {
   }
 
 
-  private async sendCampaignMessages(campaign: Campaign & { message_template: MessageTemplate; account: Account }): Promise<Campaign> {
+  private async sendCampaignMessages(campaign: Campaign & { message_template: MessageTemplate; account: Account }): Promise<any> {
 
     try {
 
@@ -431,28 +446,12 @@ export class CampaignsService {
         ...(filters as any),
       }
 
-      const { segmentCustomers, segmentCount, cost } = await this.getCustomersByFilters(account_uuid, query, true);
+      const { segmentCustomers, segmentCount } = await this.getCustomersByFilters(account_uuid, query, true);
 
       const recipients = segmentCustomers.map(customer => customer.client);
 
       if (recipients.length === 0) {
         throw new BadRequestException('No recipients found');
-      }
-
-      if (cost > 0.50) {
-        const account = await this.prisma.account.findUnique({
-          where: { uuid: account_uuid },
-          select: {
-            stripe_customer_id: true,
-          }
-        });
-
-        await this.stripeCustomersService.createPaymentIntent({
-          account_uuid: account_uuid,
-          customer_id: account.stripe_customer_id,
-          amount: cost,
-          description: `Campaign ${campaign.name} sent to ${segmentCount} customers`,
-        });
       }
 
       const campaignData = {
@@ -478,7 +477,6 @@ export class CampaignsService {
           delivered_count: segmentCount,
           status: CampaignStatus.COMPLETED,
           enabled: true,
-          cost: cost,
         },
       });
 
@@ -491,7 +489,7 @@ export class CampaignsService {
 
 
 
-  private async getCustomersByFilters(account_uuid: string, query: CustomerSegmentQueryType, includeClient: boolean = false): Promise<{ segmentCustomers: any[], segmentCount: number, total_customers: number, cost: number }> {
+  private async getCustomersByFilters(account_uuid: string, query: CustomerSegmentQueryType, includeClient: boolean = false): Promise<CustomerSegmentResponse> {
 
     const { channel, segment_type, months_ago, weeks_ago, bookings, total_amount, high_rating, low_rating } = query;
 
@@ -715,12 +713,15 @@ export class CampaignsService {
         break;
     }
 
-    const cost = segmentCount * CAMPAIGN_CHANNEL_COSTS[channel as MessageChannel];
+    const percentage = total_customers > 0 ? (segmentCount / total_customers) * 100 : 0;
+
+    const cost = segmentCount * CreditsCosts[channel as MessageChannel];
 
     return {
       segmentCustomers,
       segmentCount,
       total_customers,
+      percentage,
       cost,
     };
   }

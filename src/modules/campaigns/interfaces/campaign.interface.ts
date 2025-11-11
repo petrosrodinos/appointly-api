@@ -30,11 +30,21 @@ export interface CustomerSegment {
     percentage: number;
     total_customers: number;
     cost: number;
+    has_enough_credits: boolean;
+    missing_credits: number;
 }
 
 export interface GenerateCampaignContentResponse {
     content: string;
     subject?: string;
+}
+
+export interface CustomerSegmentResponse {
+    segmentCustomers: any[];
+    segmentCount: number;
+    total_customers: number;
+    percentage: number;
+    cost: number;
 }
 
 

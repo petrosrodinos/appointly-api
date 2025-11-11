@@ -1,19 +1,11 @@
-export const CreditsConfig = {
-  sms: (count: number) => {
-    return count * 0.05;
-  },
-  email: (count: number) => {
-    return count * 0.01;
-  },
-  whatsapp: (count: number) => {
-    return count * 0.03;
-  },
-  push_notification: (count: number) => {
-    return count * 0.001;
-  },
-  in_app_notification: (count: number) => {
-    return count * 0.0001;
-  },
+import { MessageChannel } from "generated/prisma";
+
+export const CreditsCosts = {
+  [MessageChannel.EMAIL]: 0.01,
+  [MessageChannel.SMS]: 0.05,
+  [MessageChannel.WHATSAPP]: 0.03,
+  [MessageChannel.PUSH_NOTIFICATION]: 0.001,
+  [MessageChannel.IN_APP_NOTIFICATION]: 0.0001,
 } as const;
 
 export const CreditsEstimationCosts = {
