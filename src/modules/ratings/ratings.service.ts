@@ -261,6 +261,7 @@ export class RatingsService {
             experience: 0,
             trustworthiness: 0,
           },
+          ratings_average: {},
         };
       }
 
@@ -292,6 +293,12 @@ export class RatingsService {
         }
       });
 
+      const ratingsAverage = ratings.reduce<Record<string, number>>((acc, rating) => {
+        const average = (Math.round((rating.total ?? 0) * 10) / 10).toString();
+        acc[average] = (acc[average] ?? 0) + 1;
+        return acc;
+      }, {});
+
       return {
         average_rating: Math.round((sum.total / count) * 10) / 10,
         total_ratings: count,
@@ -303,6 +310,7 @@ export class RatingsService {
           experience: Math.round((sum.experience / count) * 10) / 10,
           trustworthiness: Math.round((sum.trustworthiness / count) * 10) / 10,
         },
+        ratings_average: ratingsAverage,
       };
     } catch (error) {
       throw new BadRequestException(error.message);
