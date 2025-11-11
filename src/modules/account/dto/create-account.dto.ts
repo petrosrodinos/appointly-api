@@ -71,7 +71,9 @@ export class CreateAccountDto {
     @IsString()
     timezone?: string;
 
-
+    @IsOptional()
+    @IsObject()
+    metadata?: any;
 }
 
 

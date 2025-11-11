@@ -225,6 +225,10 @@ export class AccountService {
         where: { uuid: account_uuid },
         data: {
           ...updateAccountDto,
+          metadata: {
+            ...(existingAccount.metadata as Record<string, any> ?? {}),
+            ...(updateAccountDto.metadata as Record<string, any> ?? {}),
+          }
         },
         include: {
           logo: true,
