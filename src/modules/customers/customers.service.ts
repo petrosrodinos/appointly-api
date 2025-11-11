@@ -13,6 +13,8 @@ export class CustomersService {
   constructor(private readonly prisma: PrismaService) { }
 
   async create(account_uuid: string, createCustomerDto: CreateCustomerDto): Promise<Customer> {
+
+    const { tag, ...accountData } = createCustomerDto;
     try {
 
       let clientAccount = await this.prisma.account.findFirst({
@@ -38,12 +40,12 @@ export class CustomersService {
       } else {
         const newUser = await this.prisma.user.create({
           data: {
-            email: createCustomerDto.email,
-            phone: createCustomerDto.phone,
+            email: accountData.email,
+            phone: accountData.phone,
             password: '',
             accounts: {
               create: {
-                ...createCustomerDto,
+                ...accountData,
                 account_type: AccountType.CUSTOMER,
               }
             }
@@ -58,7 +60,7 @@ export class CustomersService {
         data: {
           provider_uuid: account_uuid,
           client_uuid: clientAccount.uuid,
-          tag: createCustomerDto.tag,
+          tag: tag,
         }
       });
 
@@ -400,9 +402,16 @@ export class CustomersService {
         throw new NotFoundException('Customer not found');
       }
 
+      const { tag, ...accountData } = updateCustomerDto;
+
       const updatedCustomer = await this.prisma.customer.update({
         where: { uuid },
-        data: updateCustomerDto,
+        data: {
+          ...(tag !== undefined ? { tag } : {}),
+          client: {
+            update: accountData,
+          },
+        }
       });
 
       return updatedCustomer;

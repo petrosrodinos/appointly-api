@@ -1,8 +1,5 @@
-import { IsEnum, IsOptional } from 'class-validator';
-import { CustomerTag } from 'generated/prisma';
+import { PartialType } from '@nestjs/swagger';
+import { CreateCustomerDto } from './create-customer.dto';
 
-export class UpdateCustomerDto {
-    @IsOptional()
-    @IsEnum(CustomerTag)
-    tag?: CustomerTag;
+export class UpdateCustomerDto extends PartialType(CreateCustomerDto) {
 }
