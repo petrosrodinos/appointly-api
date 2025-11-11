@@ -5,6 +5,8 @@ import { PrismaService } from '@/core/databases/prisma/prisma.service';
 import { CreditsUsageContext, CreditsUsageType } from 'generated/prisma';
 import { CreditsUsageQueryType } from './dto/credits-query.dto';
 import { ErrorCodes } from '@/shared/config/error-codes';
+import { CreditsCosts, CreditsEstimationCosts } from '@/shared/config/credits';
+import { estimateWordsFromPrice } from '@/integrations/ai/utils/ai-cost';
 @Injectable()
 export class CreditsUsageService {
 
@@ -162,6 +164,28 @@ export class CreditsUsageService {
       }
 
       return true;
+
+    } catch (error) {
+      throw new BadRequestException(error.message);
+    }
+  }
+
+  async estimateCredits(amount: number) {
+    try {
+
+      if (!amount) {
+        throw new BadRequestException('Amount is required');
+      }
+
+      const smsCount = amount / CreditsCosts.SMS;
+      const emailCount = amount / CreditsCosts.EMAIL;
+      const wordsCount = estimateWordsFromPrice(amount);
+
+      return {
+        smsCount,
+        emailCount,
+        wordsCount,
+      }
 
     } catch (error) {
       throw new BadRequestException(error.message);

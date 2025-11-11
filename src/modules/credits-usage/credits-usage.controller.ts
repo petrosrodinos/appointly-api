@@ -37,5 +37,9 @@ export class CreditsUsageController {
     return this.creditsUsageService.useCredits(account_uuid, useCreditsDto);
   }
 
-
+  @Get('estimate')
+  @UseGuards(JwtGuard)
+  estimateCredits(@Query('amount') amount: number) {
+    return this.creditsUsageService.estimateCredits(amount);
+  }
 }

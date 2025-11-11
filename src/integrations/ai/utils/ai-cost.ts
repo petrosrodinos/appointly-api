@@ -1,6 +1,7 @@
 import { AiPricing } from './ai-pricing';
 import { AICost, AICostResponse, AiModels, AiProviders } from '../interfaces/ai.interface';
 
+
 export function calculateAiCost(cost: AICost): AICostResponse {
 
     const { provider, model, inputTokens, outputTokens } = cost;
@@ -33,4 +34,20 @@ export function calculateAiCost(cost: AICost): AICostResponse {
         outputCost,
         totalCost: inputCost + outputCost,
     };
+}
+
+export function estimateWordsFromPrice(price: number): number {
+
+    const WORDS_PER_TOKEN = 0.75;
+
+    const providerPricing = AiPricing[AiProviders.openai];
+    const modelPricing = providerPricing[AiModels.openai.gpt4o];
+
+    const avgTokenCost = (modelPricing.input + modelPricing.output) / 2;
+
+    const totalTokens = price / avgTokenCost;
+
+    const estimatedWords = totalTokens * WORDS_PER_TOKEN;
+
+    return Math.floor(estimatedWords);
 }
