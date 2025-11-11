@@ -10,7 +10,7 @@ import { ChatMessageSmsService } from '@/shared/services/sms/services/chat-messa
 import { AiChatService } from '@/shared/services/ai/services/chat.service';
 import { BookingNotificationsService } from '@/shared/services/notifications/services/booking-notifications.service';
 import { CreditsUsageService } from '../credits-usage/credits-usage.service';
-import { CreditsEstimationCosts } from '@/shared/config/credits';
+import { CreditsCosts, CreditsEstimationCosts } from '@/shared/config/credits';
 
 @Injectable()
 export class ChatsService {
@@ -430,6 +430,40 @@ export class ChatsService {
         throw new ForbiddenException('You are not a participant in this chat');
       }
 
+
+      if (messageData.type === ChatMessageType.EMAIL || messageData.type === ChatMessageType.SMS) {
+
+        const participants = await this.prisma.chatParticipant.findMany({
+          where: {
+            chat_uuid,
+          },
+          include: {
+            account: true,
+          },
+        });
+
+        const providerAccount = participants.find((p) => p.account_uuid === chat.provider_uuid);
+        const recipients = participants.filter((p) => p.account_uuid !== account_uuid).map((p) => p.account);
+
+        await this.creditsUsageService.useCredits(account_uuid, {
+          amount: CreditsCosts[messageData.type] * recipients.length,
+          type: messageData.type === ChatMessageType.EMAIL ? CreditsUsageType.EMAIL : CreditsUsageType.SMS,
+          context: CreditsUsageContext.CHAT,
+        });
+
+
+        if (messageData.type === ChatMessageType.EMAIL) {
+
+          await this.chatMessageEmailService.sendBulkChatEmailMessages({ chat_type: chat.type, message: messageData.content, provider: providerAccount.account, recipients, subject: messageData?.email_subject || `New message from ${providerAccount.account.title}` });
+        }
+
+        if (messageData.type === ChatMessageType.SMS) {
+
+          await this.chatMessageSmsService.sendBulkChatSmsMessages({ chat_type: chat.type, message: messageData.content, provider: providerAccount.account, recipients });
+
+        }
+      }
+
       const message = await this.prisma.chatMessage.create({
         data: {
           ...messageData,
@@ -444,34 +478,6 @@ export class ChatsService {
         where: { uuid: chat_uuid },
         data: { updated_at: new Date() },
       });
-
-      if (message.type === ChatMessageType.EMAIL || message.type === ChatMessageType.SMS) {
-
-        const participants = await this.prisma.chatParticipant.findMany({
-          where: {
-            chat_uuid,
-          },
-          include: {
-            account: true,
-          },
-        });
-
-        const providerAccount = participants.find((p) => p.account_uuid === chat.provider_uuid);
-        const recipients = participants.filter((p) => p.account_uuid !== account_uuid).map((p) => p.account);
-
-
-        if (message.type === ChatMessageType.EMAIL) {
-
-          await this.chatMessageEmailService.sendBulkChatEmailMessages({ chat_type: chat.type, message: message.content, provider: providerAccount.account, recipients, subject: messageData?.email_subject || `New message from ${providerAccount.account.title}` });
-        }
-
-        if (message.type === ChatMessageType.SMS) {
-
-          await this.chatMessageSmsService.sendBulkChatSmsMessages({ chat_type: chat.type, message: message.content, provider: providerAccount.account, recipients });
-
-
-        }
-      }
 
       return message;
     } catch (error) {
@@ -597,8 +603,6 @@ export class ChatsService {
           }, providerAccount.uuid);
 
           chat_agent_enabled = true;
-
-          console.log(aiResponse.usage);
 
           setImmediate(async () => {
             await this.creditsUsageService.useCredits(providerAccount.uuid, {
