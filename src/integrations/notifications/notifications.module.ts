@@ -1,12 +1,12 @@
 import { Module } from '@nestjs/common';
-import { MailIntegrationModule } from './mail/mail.module';
+import { SendgridModule } from './sendgrid/sendgrid.module';
 import { TwillioModule } from './twillio/twillio.module';
-import { MailIntegrationService } from './mail/services/mail.service';
+import { MailService } from './sendgrid/services/mail.service';
 import { SmsService } from './twillio/services/sms.service';
 
 @Module({
-    imports: [MailIntegrationModule, TwillioModule],
-    providers: [MailIntegrationService, SmsService],
-    exports: [MailIntegrationService, SmsService],
+    imports: [SendgridModule, TwillioModule],
+    providers: [MailService, SmsService],
+    exports: [MailService, SmsService],
 })
 export class NotificationsIntegrationModule { }

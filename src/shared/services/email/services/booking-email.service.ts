@@ -1,8 +1,8 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { EmailConfig } from '@/shared/config/email';
-import { CreateEmail, EmailTemplates } from '@/integrations/notifications/mail/interfaces/mail.interfaces';
-import { TemplateService } from '@/integrations/notifications/mail/utils/templates.utils';
-import { SendGridAdapter } from '@/integrations/notifications/mail/sendgrid/sendgrid.adapter';
+import { CreateEmail, EmailTemplates } from '@/integrations/notifications/sendgrid/interfaces/mail.interfaces';
+import { TemplateService } from '@/integrations/notifications/sendgrid/utils/templates.utils';
+import { MailService } from '@/integrations/notifications/sendgrid/services/mail.service';
 import { BookingConfirmationData } from '../interfaces/booking-confirmation.interface';
 
 @Injectable()
@@ -11,7 +11,7 @@ export class BookingEmailService {
 
     constructor(
         private templateService: TemplateService,
-        private sendgridAdapter: SendGridAdapter,
+        private mailService: MailService,
     ) { }
 
 
@@ -32,7 +32,7 @@ export class BookingEmailService {
                 html: html,
             };
 
-            return await this.sendgridAdapter.sendEmail(emailPayload);
+            return await this.mailService.sendEmail(emailPayload);
 
         } catch (error) {
             this.logger.error(`Failed to send booking confirmation email to ${clientEmail}:`, error);
@@ -55,7 +55,7 @@ export class BookingEmailService {
                 html: html,
             };
 
-            return await this.sendgridAdapter.sendEmail(emailPayload);
+            return await this.mailService.sendEmail(emailPayload);
         } catch (error) {
             this.logger.error(`Failed to send booking update email to ${clientEmail}:`, error);
             throw error;
@@ -77,7 +77,7 @@ export class BookingEmailService {
                 html: html,
             };
 
-            return await this.sendgridAdapter.sendEmail(emailPayload);
+            return await this.mailService.sendEmail(emailPayload);
         } catch (error) {
             this.logger.error(`Failed to send booking cancellation email to ${clientEmail}:`, error);
             throw error;
@@ -100,7 +100,7 @@ export class BookingEmailService {
                 html: html,
             };
 
-            return await this.sendgridAdapter.sendEmail(emailPayload);
+            return await this.mailService.sendEmail(emailPayload);
         } catch (error) {
             this.logger.error(`Failed to send booking completion email to ${clientEmail}:`, error);
             throw error;
@@ -124,7 +124,7 @@ export class BookingEmailService {
                 html: html,
             };
 
-            return await this.sendgridAdapter.sendEmail(emailPayload);
+            return await this.mailService.sendEmail(emailPayload);
 
         } catch (error) {
             this.logger.error(`Failed to send booking confirmation email to ${clientEmail}:`, error);
@@ -147,7 +147,7 @@ export class BookingEmailService {
                 html: html,
             };
 
-            return await this.sendgridAdapter.sendEmail(emailPayload);
+            return await this.mailService.sendEmail(emailPayload);
         } catch (error) {
             this.logger.error(`Failed to send booking cancellation email to ${clientEmail}:`, error);
             throw error;

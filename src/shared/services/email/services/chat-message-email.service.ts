@@ -1,8 +1,8 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { EmailConfig } from '@/shared/config/email';
-import { TemplateService } from '@/integrations/notifications/mail/utils/templates.utils';
-import { CreateEmail, EmailTemplates } from '@/integrations/notifications/mail/interfaces/mail.interfaces';
-import { SendGridAdapter } from '@/integrations/notifications/mail/sendgrid/sendgrid.adapter';
+import { TemplateService } from '@/integrations/notifications/sendgrid/utils/templates.utils';
+import { CreateEmail, EmailTemplates } from '@/integrations/notifications/sendgrid/interfaces/mail.interfaces';
+import { MailService } from '@/integrations/notifications/sendgrid/services/mail.service';
 import { ChatMessageData, SendBulkChatMessagesDto } from '../interfaces/chat-message.interface';
 import { ChatMessageUtils } from '../utils/chat-message.utils';
 import { ChatType } from 'generated/prisma';
@@ -13,7 +13,7 @@ export class ChatMessageEmailService {
 
     constructor(
         private templateService: TemplateService,
-        private sendgridAdapter: SendGridAdapter,
+        private mailService: MailService,
     ) { }
 
 
@@ -39,7 +39,7 @@ export class ChatMessageEmailService {
                 html: html,
             };
 
-            return await this.sendgridAdapter.sendEmail(emailPayload);
+            return await this.mailService.sendEmail(emailPayload);
 
         } catch (error) {
             this.logger.error(`Failed to send chat message:`, error);
@@ -60,7 +60,7 @@ export class ChatMessageEmailService {
                 html: html,
             }
 
-            return await this.sendgridAdapter.sendEmail(emailPayload);
+            return await this.mailService.sendEmail(emailPayload);
         }
         catch (error) {
             this.logger.error(`Failed to send chat message landing page:`, error);

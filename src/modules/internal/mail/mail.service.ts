@@ -1,13 +1,15 @@
-import { MailIntegrationService } from '@/integrations/notifications/mail/services/mail.service';
+import { MailService } from '@/integrations/notifications/sendgrid/services/mail.service';
 import { Injectable } from '@nestjs/common';
 import { CreateMailDto } from './dto/create-mail.dto';
-import { CreateContact } from '@/integrations/notifications/mail/interfaces/mail.interfaces';
+import { CreateContact } from '@/integrations/notifications/sendgrid/interfaces/mail.interfaces';
+import { ListService } from '@/integrations/notifications/sendgrid/services/list.service';
 
 @Injectable()
-export class MailService {
+export class TestMailService {
 
   constructor(
-    private readonly mailService: MailIntegrationService
+    private readonly mailService: MailService,
+    private readonly listService: ListService
   ) { }
 
   create(createMailDto: CreateMailDto) {
@@ -15,15 +17,15 @@ export class MailService {
   }
 
   createList(name: string) {
-    return this.mailService.createList(name);
+    return this.listService.createList(name);
   }
 
   getLists() {
-    return this.mailService.getLists();
+    return this.listService.getLists();
   }
 
   createContact(data: CreateContact) {
-    return this.mailService.createContact(data);
+    return this.listService.createContact(data);
   }
 
 

@@ -1,11 +1,11 @@
-import { Module } from '@nestjs/common';
-import { MailService } from './mail.service';
+import { Logger, Module } from '@nestjs/common';
+import { TestMailService } from './mail.service';
 import { MailController } from './mail.controller';
-import { MailIntegrationModule } from '@/integrations/notifications/mail/mail.module';
+import { SendgridModule } from '@/integrations/notifications/sendgrid/sendgrid.module';
 
 @Module({
-  imports: [MailIntegrationModule],
+  imports: [SendgridModule],
   controllers: [MailController],
-  providers: [MailService],
+  providers: [TestMailService, Logger],
 })
 export class MailModule { }

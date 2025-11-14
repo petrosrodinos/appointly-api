@@ -6,15 +6,17 @@ import * as bcrypt from 'bcrypt';
 import { CreateJwtService } from '@/shared/utils/jwt/jwt.service';
 import { AuthRoles } from '../interfaces/auth.interface';
 import { WaitlistDto } from '../dto/waitlist.dto';
-import { MailIntegrationService } from '@/integrations/notifications/mail/services/mail.service';
+import { MailService } from '@/integrations/notifications/sendgrid/services/mail.service';
 import { EmailConfig } from '@/shared/config/email';
+import { ListService } from '@/integrations/notifications/sendgrid/services/list.service';
 
 @Injectable()
 export class EmailAuthService {
     constructor(
         private readonly prisma: PrismaService,
         private readonly jwtService: CreateJwtService,
-        private readonly mailService: MailIntegrationService,
+        private readonly mailService: MailService,
+        private readonly listService: ListService,
     ) { }
 
     async registerWithEmail(dto: RegisterEmailDto) {
@@ -128,7 +130,7 @@ export class EmailAuthService {
                 template_id: EmailConfig.templates.waitlist.template_id,
             });
 
-            await this.mailService.createContact({
+            await this.listService.createContact({
                 email: dto.email,
                 external_id: user.uuid,
                 list_id: EmailConfig.lists.waitlist,

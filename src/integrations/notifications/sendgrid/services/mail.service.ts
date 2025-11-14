@@ -3,9 +3,9 @@ import { SendGridAdapter } from "../sendgrid/sendgrid.adapter";
 import { CreateContact, CreateEmail } from "../interfaces/mail.interfaces";
 
 @Injectable()
-export class MailIntegrationService {
+export class MailService {
 
-    private readonly logger = new Logger(MailIntegrationService.name);
+    private readonly logger = new Logger(MailService.name);
 
     constructor(
         private sendgridAdapter: SendGridAdapter,
@@ -28,34 +28,6 @@ export class MailIntegrationService {
                 return await this.sendEmail(create_email);
             });
             return await Promise.all(promises);
-        } catch (error) {
-            this.logger.error(error);
-            throw new Error(error);
-        }
-    }
-
-    public async createList(name: string) {
-        try {
-            return await this.sendgridAdapter.createList(name);
-        } catch (error) {
-            this.logger.error(error);
-            throw new Error(error);
-        }
-    }
-
-
-    public async getLists(): Promise<any> {
-        try {
-            return await this.sendgridAdapter.getLists();
-        } catch (error) {
-            this.logger.error(error);
-            throw new Error(error);
-        }
-    }
-
-    public async createContact(data: CreateContact) {
-        try {
-            return await this.sendgridAdapter.createContact(data);
         } catch (error) {
             this.logger.error(error);
             throw new Error(error);

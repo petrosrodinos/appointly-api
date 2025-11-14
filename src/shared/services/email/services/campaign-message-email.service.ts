@@ -1,12 +1,12 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { EmailConfig } from '@/shared/config/email';
-import { TemplateService } from '@/integrations/notifications/mail/utils/templates.utils';
-import { CreateEmail, EmailTemplates } from '@/integrations/notifications/mail/interfaces/mail.interfaces';
-import { SendGridAdapter } from '@/integrations/notifications/mail/sendgrid/sendgrid.adapter';
+import { TemplateService } from '@/integrations/notifications/sendgrid/utils/templates.utils';
+import { CreateEmail, EmailTemplates } from '@/integrations/notifications/sendgrid/interfaces/mail.interfaces';
 import { CampaignMessageData, SendBulkCampaignMessagesDto } from '../../campaigns/interfaces/campaign-message.interfaces';
 import { SanitizeHtmlUtils } from '@/shared/utils/sanitize-html/sanitize-html.utils';
 import { CampaignsService } from '../../campaigns/services/campaigns.service';
 import * as pLimit from 'p-limit';
+import { MailService } from '@/integrations/notifications/sendgrid/services/mail.service';
 
 @Injectable()
 export class CampaignMessageEmailService {
@@ -14,7 +14,7 @@ export class CampaignMessageEmailService {
 
     constructor(
         private templateService: TemplateService,
-        private sendgridAdapter: SendGridAdapter,
+        private mailService: MailService,
         private campaignsService: CampaignsService,
     ) { }
 
@@ -33,7 +33,7 @@ export class CampaignMessageEmailService {
                 html: html,
             };
 
-            return await this.sendgridAdapter.sendEmail(emailPayload);
+            return await this.mailService.sendEmail(emailPayload);
 
         } catch (error) {
             this.logger.error(`Failed to send chat message:`, error);
