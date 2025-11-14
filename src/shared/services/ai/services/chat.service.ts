@@ -3,8 +3,8 @@ import { AiIntegrationService } from '@/integrations/ai/services/ai.service';
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { ChatMessage } from 'generated/prisma';
 import { ChatUtils } from '../utils/chat.utils';
-import { PineconeService } from '@/core/databases/pinecone/pinecone.service';
-import { PineconeIndexes } from '@/core/databases/pinecone/interfaces/pinecone.interfaces';
+import { PineconeService } from '@/integrations/storage/pinecone/pinecone.service';
+import { PineconeIndexes } from '@/integrations/storage/pinecone/interfaces/pinecone.interfaces';
 
 @Injectable()
 export class AiChatService {

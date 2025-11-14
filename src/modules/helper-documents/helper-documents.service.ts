@@ -5,8 +5,8 @@ import { HelperDocumentQueryType } from './dto/helper-document-query.schema';
 import { TextExtractionUtil } from './utils/text-extraction.util';
 import { DocumentType } from 'generated/prisma';
 import { DocumentsService } from '../documents/documents.service';
-import { PineconeIndexes, UpsertDocumentInterface } from '@/core/databases/pinecone/interfaces/pinecone.interfaces';
-import { PineconeService } from '@/core/databases/pinecone/pinecone.service';
+import { PineconeIndexes, UpsertDocumentInterface } from '@/integrations/storage/pinecone/interfaces/pinecone.interfaces';
+import { PineconeService } from '@/integrations/storage/pinecone/pinecone.service';
 
 @Injectable()
 export class HelperDocumentsService {

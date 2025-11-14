@@ -1,5 +1,5 @@
-import { PineconeIndexes } from "@/core/databases/pinecone/interfaces/pinecone.interfaces";
-import { PineconeService } from "@/core/databases/pinecone/pinecone.service";
+import { PineconeIndexes } from "@/integrations/storage/pinecone/interfaces/pinecone.interfaces";
+import { PineconeService } from "@/integrations/storage/pinecone/pinecone.service";
 import { PrismaService } from "@/core/databases/prisma/prisma.service";
 import { Injectable } from "@nestjs/common";
 import { AccountType } from "generated/prisma/client";

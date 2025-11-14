@@ -3,7 +3,7 @@ import { HelperDocumentsService } from './helper-documents.service';
 import { HelperDocumentsController } from './helper-documents.controller';
 import { PrismaModule } from '@/core/databases/prisma/prisma.module';
 import { DocumentsModule } from '../documents/documents.module';
-import { PineconeModule } from '@/core/databases/pinecone/pinecone.module';
+import { PineconeModule } from '@/integrations/storage/pinecone/pinecone.module';
 @Module({
   imports: [PrismaModule, DocumentsModule, PineconeModule],
   controllers: [HelperDocumentsController],
