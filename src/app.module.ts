@@ -32,6 +32,7 @@ import { ProviderInfoModule } from './modules/internal/provider-info/provider-in
 import { ProviderAnalyticsModule } from './modules/provider-analytics/provider-analytics.module';
 import { CouponsModule } from './modules/coupons/coupons.module';
 import { CreditsUsageModule } from './modules/credits-usage/credits-usage.module';
+import { CallsModule } from './modules/internal/calls/calls.module';
 
 @Module({
   imports: [
@@ -66,7 +67,8 @@ import { CreditsUsageModule } from './modules/credits-usage/credits-usage.module
     ProviderInfoModule,
     ProviderAnalyticsModule,
     CouponsModule,
-    CreditsUsageModule
+    CreditsUsageModule,
+    CallsModule
   ],
   controllers: [AppController],
   providers: [AppService],

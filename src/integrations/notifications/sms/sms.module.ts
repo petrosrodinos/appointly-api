@@ -4,6 +4,7 @@ import { TwillioAdapter } from './twillio/twilio.adapter';
 import { TwillioConfig } from './twillio/twilio.config';
 import { BookingSmsService } from '../../../shared/services/sms/services/booking-sms.service';
 import { SmsIntegrationService } from './services/sms.service';
+import { CallsIntegrationService } from './services/calls.service';
 
 @Module({
     imports: [ConfigModule],
@@ -12,8 +13,9 @@ import { SmsIntegrationService } from './services/sms.service';
         TwillioAdapter,
         TwillioConfig,
         Logger,
-        BookingSmsService
+        BookingSmsService,
+        CallsIntegrationService
     ],
-    exports: [SmsIntegrationService, TwillioAdapter, BookingSmsService],
+    exports: [SmsIntegrationService, TwillioAdapter, BookingSmsService, CallsIntegrationService],
 })
 export class SmsIntegrationModule { }

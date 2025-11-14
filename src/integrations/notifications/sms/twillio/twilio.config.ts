@@ -1,6 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { ShortCode, ShortCodeTypes } from '../interfaces/sms.interfaces';
 
 
 @Injectable()
@@ -30,19 +29,5 @@ export class TwillioConfig {
         return this.twillioClient;
     }
 
-    getTwilioNumbers(): { [key: string]: string } {
-        return {
-            'US': '+17089059169',
-        };
-    }
 
-    getTwilioNumber(country: string): string {
-        return this.getTwilioNumbers()[country];
-    }
-
-    getTwilioShortCodes(): ShortCode {
-        return {
-            sentify: ShortCodeTypes.sentify,
-        }
-    }
 }
