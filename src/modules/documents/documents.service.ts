@@ -1,16 +1,16 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { CreateDocumentDto, CreateDocumentsDto } from './dto/create-document.dto';
-import { GcsIntegrationService } from '@/integrations/storage/gcs/gcs.service';
+import { GcsService } from '@/integrations/storage/gcs/services/gcs.service';
 import { PrismaService } from '@/core/databases/prisma/prisma.service';
-import { UploadImageRequest, UploadImageResponse } from '@/integrations/storage/gcs/gcs.interfaces';
-import { Chat, ChatMessage, Document } from 'generated/prisma';
+import { UploadImageRequest } from '@/integrations/storage/gcs/interfaces/gcs.interfaces';
+import { Document } from 'generated/prisma';
 
 @Injectable()
 export class DocumentsService {
 
   constructor(
     private readonly prisma: PrismaService,
-    private readonly gcsService: GcsIntegrationService
+    private readonly gcsService: GcsService
   ) { }
 
 

@@ -6,8 +6,8 @@ import {
     DeleteImageResponse,
     ListImagesRequest,
     ListImagesResponse
-} from './gcs.interfaces';
-import { GcsConfig } from './gcs.config';
+} from './interfaces/gcs.interfaces';
+import { GcsConfig } from './config/gcs.config';
 
 @Injectable()
 export class GcsAdapter {

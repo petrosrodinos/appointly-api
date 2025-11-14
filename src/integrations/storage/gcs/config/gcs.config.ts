@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Storage } from '@google-cloud/storage';
-import { GcsConfig as GcsConfigInterface } from './gcs.interfaces';
+import { GcsConfig as GcsConfigInterface } from '../interfaces/gcs.interfaces';
 
 @Injectable()
 export class GcsConfig {

@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { GcsAdapter } from './gcs.adapter';
+import { GcsAdapter } from '../gcs.adapter';
 import {
     UploadImageRequest,
     UploadImageResponse,
@@ -7,11 +7,11 @@ import {
     DeleteImageResponse,
     ListImagesRequest,
     ListImagesResponse
-} from './gcs.interfaces';
+} from '../interfaces/gcs.interfaces';
 
 @Injectable()
-export class GcsIntegrationService {
-    private readonly logger = new Logger(GcsIntegrationService.name);
+export class GcsService {
+    private readonly logger = new Logger(GcsService.name);
 
     constructor(
         private gcsAdapter: GcsAdapter

@@ -6,7 +6,7 @@ import { CustomerNoteQueryType } from './dto/customer-note-query.schema';
 import { CustomerNote, CustomerNoteListResponse } from './interfaces/customer-note.interface';
 import { NoteImportance, NoteType, DocumentType } from 'generated/prisma';
 import { DocumentsService } from '../documents/documents.service';
-import { UploadImageResponse } from '@/integrations/storage/gcs/gcs.interfaces';
+import { UploadImageResponse } from '@/integrations/storage/gcs/interfaces/gcs.interfaces';
 
 @Injectable()
 export class CustomerNotesService {

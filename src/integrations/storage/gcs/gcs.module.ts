@@ -1,17 +1,17 @@
 import { Logger, Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { GcsAdapter } from './gcs.adapter';
-import { GcsIntegrationService } from './gcs.service';
-import { GcsConfig } from './gcs.config';
+import { GcsService } from './services/gcs.service';
+import { GcsConfig } from './config/gcs.config';
 
 @Module({
     imports: [ConfigModule],
     providers: [
-        GcsIntegrationService,
+        GcsService,
         GcsAdapter,
         GcsConfig,
         Logger
     ],
-    exports: [GcsIntegrationService, GcsAdapter],
+    exports: [GcsService],
 })
 export class GcsIntegrationModule { }
