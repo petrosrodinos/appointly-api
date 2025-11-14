@@ -1,15 +1,15 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { TwillioAdapter } from '../../../../integrations/notifications/sms/twillio/twilio.adapter';
-import { CreateSms } from '../../../../integrations/notifications/sms/interfaces/sms.interfaces';
+import { CreateSms } from '../../../../integrations/notifications/twillio/interfaces/sms.interfaces';
 import { BookingConfirmationData } from '@/shared/services/email/interfaces/booking-confirmation.interface';
 import { BookingSmsUtils } from '../utils/booking-sms.utils';
+import { SmsService } from '@/integrations/notifications/twillio/services/sms.service';
 
 @Injectable()
 export class BookingSmsService {
     private readonly logger = new Logger(BookingSmsService.name);
 
     constructor(
-        private twillioAdapter: TwillioAdapter,
+        private smsService: SmsService,
     ) { }
 
 
@@ -80,7 +80,7 @@ export class BookingSmsService {
                 from: providerSlug.toUpperCase(),
                 body: body,
             };
-            return await this.twillioAdapter.sendSms(smsPayload);
+            return await this.smsService.sendSms(smsPayload);
         } catch (error) {
             this.logger.error(`Failed to send booking sms to ${clientPhone}:`, error);
             throw error;

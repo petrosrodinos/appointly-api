@@ -1,7 +1,7 @@
-import { SmsIntegrationService } from "@/integrations/notifications/sms/services/sms.service";
+import { SmsService } from "@/integrations/notifications/twillio/services/sms.service";
 import { Injectable, Logger } from "@nestjs/common";
 import { ChatMessageData } from "../../email/interfaces/chat-message.interface";
-import { CreateSms } from "@/integrations/notifications/sms/interfaces/sms.interfaces";
+import { CreateSms } from "@/integrations/notifications/twillio/interfaces/sms.interfaces";
 import { ChatMessageUtils } from "../../email/utils/chat-message.utils";
 import { SendBulkChatSmsMessagesDto } from "../interfaces/chat-message.interface";
 import { ChatMessageSmsUtils } from "../utils/chat-message-sms.utils";
@@ -13,7 +13,7 @@ export class ChatMessageSmsService {
     private readonly logger = new Logger(ChatMessageSmsService.name);
 
     constructor(
-        private readonly smsIntegrationService: SmsIntegrationService
+        private readonly smsService: SmsService
     ) { }
 
     async sendChatMessage(
@@ -36,7 +36,7 @@ export class ChatMessageSmsService {
                 body: body,
             };
 
-            return await this.smsIntegrationService.sendSms(smsPayload);
+            return await this.smsService.sendSms(smsPayload);
 
         }
         catch (error) {
@@ -59,7 +59,7 @@ export class ChatMessageSmsService {
                 body: body
             };
 
-            return await this.smsIntegrationService.sendSms(smsPayload);
+            return await this.smsService.sendSms(smsPayload);
 
         }
         catch (error) {

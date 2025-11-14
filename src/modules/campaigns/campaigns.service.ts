@@ -11,7 +11,6 @@ import { RatingsService } from '../ratings/ratings.service';
 import { CampaignMessageEmailService } from '@/shared/services/email/services/campaign-message-email.service';
 import { CampaignMessageSmsService } from '@/shared/services/sms/services/campaign-message-sms.service';
 import { AiCampaignsService } from '@/shared/services/ai/services/campaigns.service';
-import { StripeCustomersService } from '@/integrations/stripe/services/stripe-customers.service';
 import { CreditsCosts, CreditsEstimationCosts } from '@/shared/config/credits';
 import { CreditsUsageService } from '../credits-usage/credits-usage.service';
 
@@ -23,7 +22,6 @@ export class CampaignsService {
     private readonly campaignMessageEmailService: CampaignMessageEmailService,
     private readonly campaignMessageSmsService: CampaignMessageSmsService,
     private readonly aiCampaignsService: AiCampaignsService,
-    private readonly stripeCustomersService: StripeCustomersService,
     private readonly creditsUsageService: CreditsUsageService,
   ) { }
 

@@ -1,11 +1,11 @@
 import { Module } from '@nestjs/common';
-import { SmsService } from './sms.service';
+import { TestSmsService } from './sms.service';
 import { SmsController } from './sms.controller';
-import { SmsIntegrationModule } from 'src/integrations/notifications/sms/sms.module';
+import { TwillioModule } from '@/integrations/notifications/twillio/twillio.module';
 
 @Module({
-  imports: [SmsIntegrationModule],
+  imports: [TwillioModule],
   controllers: [SmsController],
-  providers: [SmsService],
+  providers: [TestSmsService],
 })
 export class SmsModule { }

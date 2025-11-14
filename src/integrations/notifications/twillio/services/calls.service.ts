@@ -1,28 +1,30 @@
 import { Injectable, Logger } from "@nestjs/common";
-import { TwillioAdapter } from "../twillio/twilio.adapter";
 import { CreateCall } from "../interfaces/calls.interfaces";
+import { TwillioConfig } from "../config/twilio.config";
 
 @Injectable()
-export class CallsIntegrationService {
+export class CallsService {
 
-    private readonly logger = new Logger(CallsIntegrationService.name);
     private twillioNumbers: { [key: string]: string } = {};
+    private twillioClient: any;
+
 
     constructor(
-        private twillioAdapter: TwillioAdapter
+        private twillioConfig: TwillioConfig,
+        private logger: Logger
     ) {
-        this.twillioNumbers = this.twillioAdapter.getTwilioNumbers();
+        this.twillioClient = this.twillioConfig.getTwillioClient();
+        this.twillioNumbers = this.twillioConfig.getTwilioNumbers();
     }
 
     async makeCall(create_call: CreateCall) {
         try {
-            const call = await this.twillioAdapter.makeCall({
+            const call = await this.twillioClient.calls.create({
                 to: create_call.to,
                 from: create_call.from || this.twillioNumbers['US'],
                 url: create_call.url,
             });
 
-            this.logger.debug(`Call initiated: ${call.sid}`);
             return call;
         } catch (error) {
             this.logger.error(`Error making call: ${error.message}`);

@@ -1,6 +1,6 @@
-import { SmsIntegrationService } from "@/integrations/notifications/sms/services/sms.service";
+import { SmsService } from "@/integrations/notifications/twillio/services/sms.service";
 import { Injectable, Logger } from "@nestjs/common";
-import { CreateSms } from "@/integrations/notifications/sms/interfaces/sms.interfaces";
+import { CreateSms } from "@/integrations/notifications/twillio/interfaces/sms.interfaces";
 import { CampaignMessageData, SendBulkCampaignMessagesDto } from "../../campaigns/interfaces/campaign-message.interfaces";
 import { CampaignMessageSmsUtils } from "../utils/campaign-message.utils";
 import { CampaignsService } from "../../campaigns/services/campaigns.service";
@@ -12,7 +12,7 @@ export class CampaignMessageSmsService {
     private readonly logger = new Logger(CampaignMessageSmsService.name);
 
     constructor(
-        private readonly smsIntegrationService: SmsIntegrationService,
+        private readonly smsService: SmsService,
         private readonly campaignsService: CampaignsService,
     ) { }
 
@@ -29,7 +29,7 @@ export class CampaignMessageSmsService {
                 body: body,
             };
 
-            return await this.smsIntegrationService.sendSms(smsPayload);
+            return await this.smsService.sendSms(smsPayload);
 
         }
         catch (error) {

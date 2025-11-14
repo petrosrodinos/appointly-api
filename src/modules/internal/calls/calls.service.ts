@@ -1,12 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import { CreateCallDto } from './dto/create-call.dto';
-import { CallsIntegrationService } from '@/integrations/notifications/sms/services/calls.service';
+import { CallsService } from '@/integrations/notifications/twillio/services/calls.service';
 
 @Injectable()
-export class CallsService {
+export class TestCallsService {
 
   constructor(
-    private readonly callsService: CallsIntegrationService
+    private readonly callsService: CallsService
   ) { }
 
   create(createCallDto: CreateCallDto) {
