@@ -89,6 +89,7 @@ model Account {
   provider_analytics ProviderAnalytics? @relation("provider_analytics")
   coupons           Coupon[]
   credits_usage    CreditsUsage[]
+  voices           Voices[]
   @@unique([user_uuid, account_type], name: "unique_account")
   @@index([uuid])
   @@index([user_uuid])
@@ -548,6 +549,20 @@ model CreditsUsage {
 
   @@index([account_uuid])
   @@map("credits_usage")
+}
+
+model Voices {
+  id Int  @id @default(autoincrement())
+  uuid         String   @unique @default(uuid())
+  account_uuid String
+  title String
+  voice_id String  
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+  account Account @relation(fields: [account_uuid], references: [uuid], onDelete: Cascade)
+
+  @@index([account_uuid])
+  @@map("voices")
 }
 
 model AccountTheme {
