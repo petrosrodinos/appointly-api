@@ -8,8 +8,9 @@ import { SmsServiceModule } from '@/shared/services/sms/sms-service.module';
 import { AiServiceModule } from '@/shared/services/ai/ai-service.module';
 import { NotificationsServiceModule } from '@/shared/services/notifications/notifications.module';
 import { CreditsUsageModule } from '../credits-usage/credits-usage.module';
+import { CallServiceModule } from '@/shared/services/call/call-service.module';
 @Module({
-  imports: [PrismaModule, DocumentsModule, SmsServiceModule, EmailServiceModule, AiServiceModule, NotificationsServiceModule, CreditsUsageModule],
+  imports: [PrismaModule, DocumentsModule, SmsServiceModule, EmailServiceModule, AiServiceModule, NotificationsServiceModule, CreditsUsageModule, CallServiceModule],
   controllers: [ChatsController],
   providers: [ChatsService],
   exports: [ChatsService],

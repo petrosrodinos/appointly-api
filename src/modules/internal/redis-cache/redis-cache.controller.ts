@@ -18,23 +18,14 @@ export class RedisCacheController {
     return this.redisCacheService.create(createRedisCacheDto);
   }
 
-  @Get()
-  findAll() {
-    return this.redisCacheService.findAll();
+  @Get(':key')
+  findOne(@Param('key') key: string) {
+    return this.redisCacheService.findOne(key);
   }
 
-  @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.redisCacheService.findOne(id);
-  }
 
-  @Patch(':id')
-  update(@Param('id') id: string, @Body() updateRedisCacheDto: UpdateRedisCacheDto) {
-    return this.redisCacheService.update(+id, updateRedisCacheDto);
-  }
-
-  @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.redisCacheService.remove(+id);
+  @Delete(':key')
+  remove(@Param('key') key: string) {
+    return this.redisCacheService.remove(key);
   }
 }

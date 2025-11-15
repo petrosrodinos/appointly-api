@@ -4,11 +4,16 @@ import { UpdateVoiceDto } from './dto/update-voice.dto';
 import { VoicesService as ElevenLabsVoicesService } from '@/integrations/elevenlabs/services/voices.service';
 import { PrismaService } from '@/core/databases/prisma/prisma.service';
 import { VoiceSearchType } from './dto/voice-search.schema';
+import { CacheService } from '@/shared/services/cache/cache.service';
 
 @Injectable()
 export class VoicesService {
 
-  constructor(private readonly elevenlabsService: ElevenLabsVoicesService, private readonly prisma: PrismaService) { }
+  constructor(
+    private readonly elevenlabsService: ElevenLabsVoicesService,
+    private readonly prisma: PrismaService,
+    private cacheService: CacheService
+  ) { }
 
   async create(account_uuid: string, createVoiceDto: CreateVoiceDto) {
     try {
@@ -135,6 +140,19 @@ export class VoicesService {
 
       return await this.elevenlabsService.textToSpeech(playVoiceDto.text, voice.voice_id);
 
+    } catch (error) {
+      throw error;
+    }
+  }
+
+  async serveAudio(token: string) {
+
+    try {
+      const audio = await this.cacheService.get<Buffer>(token);
+      if (!audio) {
+        throw new NotFoundException('Audio not found');
+      }
+      return audio;
     } catch (error) {
       throw error;
     }

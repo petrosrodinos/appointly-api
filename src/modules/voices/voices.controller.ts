@@ -33,6 +33,16 @@ export class VoicesController {
     return this.voicesService.findAll(account_uuid);
   }
 
+  @Get('audio/:token')
+  async serveAudio(@Param('token') token: string, @Res() res) {
+    const audioBuffer = await this.voicesService.serveAudio(token);
+    res.set({
+      'Content-Type': 'audio/mpeg',
+      'Content-Length': audioBuffer.length.toString(),
+    });
+    res.send(audioBuffer);
+  }
+
   @Get(':uuid')
   findOne(@Param('uuid') uuid: string, @CurrentUser('account_uuid') account_uuid: string) {
     return this.voicesService.findOne(account_uuid, uuid);
@@ -51,7 +61,10 @@ export class VoicesController {
   @Post(':uuid/play')
   async textToSpeech(@Param('uuid') uuid: string, @CurrentUser('account_uuid') account_uuid: string, @Body() playVoiceDto: PlayVoiceDto, @Res() res) {
     const audioBuffer = await this.voicesService.textToSpeech(account_uuid, uuid, playVoiceDto);
-    res.setHeader('Content-Type', 'audio/mpeg');
+    res.set({
+      'Content-Type': 'audio/mpeg',
+      'Content-Length': audioBuffer.length,
+    });
     res.send(audioBuffer);
   }
 

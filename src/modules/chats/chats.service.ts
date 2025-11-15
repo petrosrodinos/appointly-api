@@ -11,6 +11,7 @@ import { AiChatService } from '@/shared/services/ai/services/chat.service';
 import { BookingNotificationsService } from '@/shared/services/notifications/services/booking-notifications.service';
 import { CreditsUsageService } from '../credits-usage/credits-usage.service';
 import { CreditsCosts, CreditsEstimationCosts } from '@/shared/config/credits';
+import { ChatMessageCallService } from '@/shared/services/call/services/chat-message.service';
 
 @Injectable()
 export class ChatsService {
@@ -22,6 +23,7 @@ export class ChatsService {
     private readonly aiChatService: AiChatService,
     private readonly bookingNotificationsService: BookingNotificationsService,
     private readonly creditsUsageService: CreditsUsageService,
+    private readonly chatMessageCallService: ChatMessageCallService,
   ) { }
 
   async create(createChatDto: CreateChatDto, account_uuid: string) {
@@ -431,7 +433,7 @@ export class ChatsService {
       }
 
 
-      if (messageData.type === ChatMessageType.EMAIL || messageData.type === ChatMessageType.SMS) {
+      if (messageData.type === ChatMessageType.EMAIL || messageData.type === ChatMessageType.SMS || messageData.type === ChatMessageType.CALL) {
 
         const participants = await this.prisma.chatParticipant.findMany({
           where: {
@@ -445,9 +447,15 @@ export class ChatsService {
         const providerAccount = participants.find((p) => p.account_uuid === chat.provider_uuid);
         const recipients = participants.filter((p) => p.account_uuid !== account_uuid).map((p) => p.account);
 
+        const usageTypes = {
+          [MessageChannel.EMAIL]: CreditsUsageType.EMAIL,
+          [MessageChannel.SMS]: CreditsUsageType.SMS,
+          [MessageChannel.CALL]: CreditsUsageType.CALL,
+        }
+
         await this.creditsUsageService.useCredits(account_uuid, {
           amount: CreditsCosts[messageData.type] * recipients.length,
-          type: messageData.type === ChatMessageType.EMAIL ? CreditsUsageType.EMAIL : CreditsUsageType.SMS,
+          type: usageTypes[messageData.type],
           context: CreditsUsageContext.CHAT,
         });
 
@@ -461,6 +469,21 @@ export class ChatsService {
 
           await this.chatMessageSmsService.sendBulkChatSmsMessages({ chat_type: chat.type, message: messageData.content, provider: providerAccount.account, recipients });
 
+        }
+
+        if (messageData.type === ChatMessageType.CALL) {
+
+          const voice = await this.prisma.voices.findFirst({
+            where: {
+              account_uuid: chat.provider_uuid
+            }
+          });
+
+          console.log(providerAccount.uuid, voice?.voice_id);
+
+          await this.chatMessageCallService.sendChatMessage(
+            { voice_id: voice.voice_id, chat_type: chat.type, message: messageData.content, provider: providerAccount.account, recipients }
+          );
         }
       }
 

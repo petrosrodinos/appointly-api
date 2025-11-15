@@ -15,7 +15,7 @@ export class VoicesService {
         this.elevenLabsClient = this.elevenLabsConfig.getElevenLabsClient();
     }
 
-    async textToSpeech(text: string, voiceId: string = 't5ztDJA7pj9EyW9QIcJ2'): Promise<any> {
+    async textToSpeech(text: string, voiceId: string = 't5ztDJA7pj9EyW9QIcJ2'): Promise<Buffer> {
         try {
 
             const response = await this.elevenLabsClient.textToSpeech.convert(voiceId, {

@@ -558,11 +558,13 @@ model Voices {
   name String? @default("")
   voice_id String?
   custom Boolean @default(false)
+  default Boolean @default(false)
   created_at DateTime @default(now())
   updated_at DateTime @updatedAt
   account Account @relation(fields: [account_uuid], references: [uuid], onDelete: Cascade)
 
   @@index([account_uuid])
+  @@unique([account_uuid, default], name: "unique_account_default_voice")
   @@map("voices")
 }
 
@@ -764,6 +766,7 @@ enum ChatMessageType {
   SMS
   WHATSAPP
   AUTO_RESPONSE
+  CALL
 }
 
 enum ChatMessageStatus {
@@ -789,6 +792,7 @@ enum MessageChannel {
   PUSH_NOTIFICATION
   IN_APP_NOTIFICATION
   WHATSAPP
+  CALL
 }
 
 enum CampaignStatus {
@@ -825,6 +829,7 @@ enum CreditsUsageType {
   AI
   SMS
   EMAIL
+  CALL
 }
 
 

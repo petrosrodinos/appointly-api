@@ -6,6 +6,7 @@ export const CreditsCosts = {
   [MessageChannel.WHATSAPP]: 0.03,
   [MessageChannel.PUSH_NOTIFICATION]: 0.001,
   [MessageChannel.IN_APP_NOTIFICATION]: 0.0001,
+  [MessageChannel.CALL]: 0.03,
 } as const;
 
 export const CreditsEstimationCosts = {

@@ -1,6 +1,5 @@
 import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import { CreateRedisCacheDto } from './dto/create-redis-cache.dto';
-import { UpdateRedisCacheDto } from './dto/update-redis-cache.dto';
 import { CacheService } from '@/shared/services/cache/cache.service';
 
 @Injectable()
@@ -14,7 +13,7 @@ export class RedisCacheService {
 
     try {
 
-      await this.cacheService.setCache(createRedisCacheDto.key, createRedisCacheDto.value, 60 * 60);
+      await this.cacheService.set(createRedisCacheDto.key, createRedisCacheDto.value, 60 * 60);
 
     } catch (error) {
       throw new InternalServerErrorException('Failed to create redis cache');
@@ -23,15 +22,12 @@ export class RedisCacheService {
     return createRedisCacheDto;
   }
 
-  findAll() {
-    return `This action returns all redisCache`;
-  }
 
   async findOne(key: string) {
 
     try {
 
-      const foundKey = await this.cacheService.getCache(key);
+      const foundKey = await this.cacheService.get(key);
 
       if (!foundKey) {
         return "{}";
@@ -44,11 +40,11 @@ export class RedisCacheService {
     }
   }
 
-  update(id: number, updateRedisCacheDto: UpdateRedisCacheDto) {
-    return `This action updates a #${id} redisCache`;
-  }
-
-  remove(id: number) {
-    return `This action removes a #${id} redisCache`;
+  async remove(key: string) {
+    try {
+      await this.cacheService.delete(key);
+    } catch (error) {
+      throw new InternalServerErrorException('Failed to remove redis cache');
+    }
   }
 }
