@@ -555,8 +555,9 @@ model Voices {
   id Int  @id @default(autoincrement())
   uuid         String   @unique @default(uuid())
   account_uuid String
-  title String
-  voice_id String  
+  name String? @default("")
+  voice_id String?
+  custom Boolean @default(false)
   created_at DateTime @default(now())
   updated_at DateTime @updatedAt
   account Account @relation(fields: [account_uuid], references: [uuid], onDelete: Cascade)

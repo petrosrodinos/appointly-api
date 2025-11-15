@@ -1,9 +1,13 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Query, StreamableFile, Res, UseInterceptors, UploadedFiles, BadRequestException } from '@nestjs/common';
+import { FilesInterceptor } from '@nestjs/platform-express';
+import { memoryStorage } from 'multer';
 import { VoicesService } from './voices.service';
-import { CreateVoiceDto, PlayVoiceDto } from './dto/create-voice.dto';
+import { CreateVoiceDto, PlayVoiceDto, CloneVoiceDto } from './dto/create-voice.dto';
 import { UpdateVoiceDto } from './dto/update-voice.dto';
 import { CurrentUser } from '@/shared/decorators/current-user.decorator';
 import { JwtGuard } from '@/shared/guards/jwt.guard';
+import { ZodValidationPipe } from '@/shared/pipes/zod.validation.pipe';
+import { VoiceSearchSchema, VoiceSearchType } from './dto/voice-search.schema';
 
 @Controller('voices')
 @UseGuards(JwtGuard)
@@ -15,14 +19,23 @@ export class VoicesController {
     return this.voicesService.create(account_uuid, createVoiceDto);
   }
 
-  @Get(':uuid')
-  findOne(@Param('uuid') uuid: string, @CurrentUser('account_uuid') account_uuid: string) {
-    return this.voicesService.findOne(account_uuid, uuid);
+  @Get('search')
+  searchVoices(@Query(new ZodValidationPipe(VoiceSearchSchema)) query: VoiceSearchType) {
+    try {
+      return this.voicesService.searchVoices(query);
+    } catch (error) {
+      throw error;
+    }
   }
 
   @Get()
   findAll(@CurrentUser('account_uuid') account_uuid: string) {
     return this.voicesService.findAll(account_uuid);
+  }
+
+  @Get(':uuid')
+  findOne(@Param('uuid') uuid: string, @CurrentUser('account_uuid') account_uuid: string) {
+    return this.voicesService.findOne(account_uuid, uuid);
   }
 
   @Patch(':uuid')
@@ -36,7 +49,36 @@ export class VoicesController {
   }
 
   @Post(':uuid/play')
-  playVoice(@Param('uuid') uuid: string, @CurrentUser('account_uuid') account_uuid: string, @Body() playVoiceDto: PlayVoiceDto) {
-    return this.voicesService.playVoice(account_uuid, uuid, playVoiceDto);
+  async textToSpeech(@Param('uuid') uuid: string, @CurrentUser('account_uuid') account_uuid: string, @Body() playVoiceDto: PlayVoiceDto, @Res() res) {
+    const audioBuffer = await this.voicesService.textToSpeech(account_uuid, uuid, playVoiceDto);
+    res.setHeader('Content-Type', 'audio/mpeg');
+    res.send(audioBuffer);
+  }
+
+  @Post('clone')
+  @UseInterceptors(FilesInterceptor('files', 1, {
+    storage: memoryStorage(),
+    fileFilter: (req, file, cb) => {
+      const validMimeTypes = ['audio/mpeg', 'audio/mp3', 'audio/wav', 'audio/mpeg3', 'audio/x-mpeg-3'];
+      if (validMimeTypes.includes(file.mimetype)) {
+        cb(null, true);
+      } else {
+        cb(new BadRequestException('Invalid file type. Only MP3 and WAV files are allowed'), false);
+      }
+    },
+    limits: {
+      fileSize: 25 * 1024 * 1024,
+    },
+  }))
+  async cloneVoice(
+    @CurrentUser('account_uuid') account_uuid: string,
+    @UploadedFiles() files: Express.Multer.File[],
+    @Body() cloneVoiceDto: CloneVoiceDto,
+  ) {
+    try {
+      return await this.voicesService.cloneVoice(account_uuid, files, cloneVoiceDto);
+    } catch (error) {
+      throw error;
+    }
   }
 }
