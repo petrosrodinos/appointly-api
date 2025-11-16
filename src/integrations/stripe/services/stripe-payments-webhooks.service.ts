@@ -8,6 +8,8 @@ import { BookingStatus, MessageChannel, PaymentContext, PaymentStatus } from 'ge
 import { StripePaymentsService } from './stripe-payments.service';
 import { StripePaymentContext } from '../interfaces/stripe-payments.interface';
 import { BookingNotificationsService } from '@/shared/services/notifications/services/booking-notifications.service';
+import { CreditsCosts } from '@/shared/config/credits';
+import { BookingFees } from '@/shared/config/booking-fees';
 
 @Injectable()
 export class StripePaymentsWebhooksService {
@@ -155,13 +157,14 @@ export class StripePaymentsWebhooksService {
                         if (charge.customer && charge.payment_method) {
                             const amount = charge.amount_captured;
                             try {
+                                const netAmount = (amount) - (amount * CreditsCosts.CreditsPurchaseFee);
                                 await this.prisma.account.update({
                                     where: {
                                         uuid: account_uuid,
                                     },
                                     data: {
                                         credits: {
-                                            increment: amount / 100,
+                                            increment: netAmount / 100,
                                         },
                                         stripe_payment_method_id: charge.payment_method as string,
                                     },
@@ -169,7 +172,7 @@ export class StripePaymentsWebhooksService {
 
                                 await this.prisma.payment.create({
                                     data: {
-                                        amount: amount,
+                                        amount: netAmount,
                                         payout_amount: amount,
                                         platform_fee_amount: charge.application_fee_amount,
                                         currency: charge.currency,

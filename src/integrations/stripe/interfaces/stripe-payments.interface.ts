@@ -78,8 +78,8 @@ export interface StripeFee {
 }
 
 export const StripePaymentContext = {
-  PROVIDER_PAYMENT: 'provider_payment',
-  BOOKING_PAYMENT: 'booking_payment',
+  PROVIDER_PAYMENT: 'PROVIDER_PAYMENT',
+  BOOKING_PAYMENT: 'BOOKING_PAYMENT',
 } as const;
 
 export type StripePaymentContext = typeof StripePaymentContext[keyof typeof StripePaymentContext];
