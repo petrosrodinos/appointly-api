@@ -181,12 +181,14 @@ export class CreditsUsageService {
       const emailCount = amount / CreditsCosts.EMAIL;
       const wordsCount = estimateWordsFromPrice(amount);
       const callCount = Math.floor(amount / CreditsCosts.CALL);
+      const netAmount = amount - (amount * CreditsCosts.CreditsPurchaseFee);
 
       return {
         smsCount,
         emailCount,
         wordsCount,
         callCount,
+        netAmount,
       }
 
     } catch (error) {
