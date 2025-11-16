@@ -29,4 +29,8 @@ export class ElevenLabsConfig {
     getElevenLabsClient(): ElevenLabsClient {
         return this.elevenLabsClient;
     }
+
+    getApiKey(): string {
+        return this.configService.get('ELEVENLABS_API_KEY');
+    }
 }

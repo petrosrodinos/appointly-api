@@ -34,6 +34,7 @@ export class ElevenLabsUtils {
         return voices.map(voice => this.mapSharedVoiceToSummary(voice));
     }
 
+
     static mapVoiceToSummary(voice: any): SharedVoice {
 
         return {

@@ -1,6 +1,6 @@
 
 export interface VoiceSearchResponse {
-    voices: SharedVoice[];
+    data: SharedVoice[];
     has_more: boolean;
 }
 
@@ -22,11 +22,6 @@ export interface SharedVoice {
     samples?: any[];
 }
 
-export interface SharedVoiceSample {
-    sampleId: string;
-    fileName: string;
-    mimeType: string;
-}
 
 export interface SharedVoiceVerifiedLanguage {
     language: string;
@@ -35,11 +30,3 @@ export interface SharedVoiceVerifiedLanguage {
     locale?: string;
     previewUrl: string;
 }
-
-
-
-
-
-
-
-

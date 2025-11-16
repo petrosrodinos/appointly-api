@@ -5,14 +5,27 @@ import { ElevenLabsClient } from '@elevenlabs/elevenlabs-js';
 import { ElevenLabsUtils } from '../utils/elevenlabs.utils';
 import { VoiceSearchResponse } from '../interfaces/voices.interface';
 import { Readable } from 'stream';
+import { HttpService } from '@nestjs/axios';
+import { map } from 'rxjs';
 @Injectable()
 export class VoicesService {
     private elevenLabsClient: ElevenLabsClient;
 
+
     constructor(
         private readonly elevenLabsConfig: ElevenLabsConfig,
+        private httpService: HttpService,
     ) {
         this.elevenLabsClient = this.elevenLabsConfig.getElevenLabsClient();
+    }
+
+    async getCustomVoice(voiceId: string) {
+        try {
+            const response = await this.elevenLabsClient.voices.get(voiceId);
+            return ElevenLabsUtils.mapVoiceToSummary(response);
+        } catch (error) {
+            return null;
+        }
     }
 
     async textToSpeech(text: string, voiceId: string = 't5ztDJA7pj9EyW9QIcJ2'): Promise<Buffer> {
@@ -40,12 +53,23 @@ export class VoicesService {
         }
     }
 
-    async getVoice(voiceId: string) {
+    async getSharedVoice(voiceId: string, filters: VoiceSearchType) {
         try {
-            const response = await this.elevenLabsClient.voices.get(voiceId);
-            return ElevenLabsUtils.mapVoiceToSummary(response);
+
+            const response = await this.searchVoices({
+                ...filters,
+                limit: 100,
+            });
+
+            const voice = response.data?.find(voice => voice.voice_id === voiceId);
+
+            if (!voice) {
+                return null;
+            }
+
+            return voice;
         } catch (error) {
-            throw new BadRequestException(error.message || 'An unexpected error occurred');
+            return null;
         }
     }
 
@@ -90,17 +114,18 @@ export class VoicesService {
                 request.sort = filters.sort;
             }
 
-            if (filters.page_size) {
-                request.pageSize = filters.page_size;
+            if (filters.limit) {
+                request.pageSize = filters.limit;
             }
 
             if (filters.page) {
                 request.page = filters.page;
             }
 
+
             const response = await this.elevenLabsClient.voices.getShared(request);
             const formattedResponse: VoiceSearchResponse = {
-                voices: ElevenLabsUtils.mapSharedVoicesToSummary(response.voices),
+                data: ElevenLabsUtils.mapSharedVoicesToSummary(response.voices),
                 has_more: response.hasMore,
             };
             return formattedResponse;

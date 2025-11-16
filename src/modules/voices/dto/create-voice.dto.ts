@@ -1,4 +1,5 @@
-import { IsNotEmpty, IsOptional, IsString } from "class-validator";
+import { IsNotEmpty, IsObject, IsOptional, IsString } from "class-validator";
+import { VoiceSearchType } from "./voice-search.schema";
 
 
 export class CreateVoiceDto {
@@ -10,6 +11,10 @@ export class CreateVoiceDto {
     @IsString()
     @IsNotEmpty()
     voice_id: string;
+
+    @IsOptional()
+    @IsObject()
+    metadata?: VoiceSearchType;
 }
 
 export class CloneVoiceDto {

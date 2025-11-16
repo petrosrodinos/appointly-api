@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Query, StreamableFile, Res, UseInterceptors, UploadedFiles, BadRequestException } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Query, StreamableFile, Res, UseInterceptors, UploadedFiles, BadRequestException, UploadedFile } from '@nestjs/common';
 import { FilesInterceptor } from '@nestjs/platform-express';
 import { memoryStorage } from 'multer';
 import { VoicesService } from './voices.service';
@@ -63,7 +63,7 @@ export class VoicesController {
     return this.voicesService.remove(account_uuid, uuid);
   }
 
-  @Post(':uuid/play')
+  @Post(':uuid/text-to-speech')
   @UseGuards(JwtGuard)
   async textToSpeech(@Param('uuid') uuid: string, @CurrentUser('account_uuid') account_uuid: string, @Body() playVoiceDto: PlayVoiceDto, @Res() res) {
     const audioBuffer = await this.voicesService.textToSpeech(account_uuid, uuid, playVoiceDto);
@@ -76,7 +76,7 @@ export class VoicesController {
 
   @Post('clone')
   @UseGuards(JwtGuard)
-  @UseInterceptors(FilesInterceptor('files', 1, {
+  @UseInterceptors(FilesInterceptor('file', 1, {
     storage: memoryStorage(),
     fileFilter: (req, file, cb) => {
       const validMimeTypes = ['audio/mpeg', 'audio/mp3', 'audio/wav', 'audio/mpeg3', 'audio/x-mpeg-3'];
@@ -92,11 +92,11 @@ export class VoicesController {
   }))
   async cloneVoice(
     @CurrentUser('account_uuid') account_uuid: string,
-    @UploadedFiles() files: Express.Multer.File[],
+    @UploadedFile() file: Express.Multer.File,
     @Body() cloneVoiceDto: CloneVoiceDto,
   ) {
     try {
-      return await this.voicesService.cloneVoice(account_uuid, files, cloneVoiceDto);
+      return await this.voicesService.cloneVoice(account_uuid, file, cloneVoiceDto);
     } catch (error) {
       throw error;
     }

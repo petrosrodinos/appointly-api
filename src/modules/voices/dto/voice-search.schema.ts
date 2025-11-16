@@ -7,7 +7,7 @@ export const VoiceSearchSchema = z.object({
     age: z.string().optional(),
     language: z.string().optional(),
     search: z.string().optional(),
-    page_size: z.string().optional().transform((val) => val ? parseInt(val, 10) : 30),
+    limit: z.string().optional().transform((val) => val ? parseInt(val, 10) : 30),
     page: z.string().optional().transform((val) => val ? parseInt(val, 10) : 1),
     sort: z.string().optional(),
 });

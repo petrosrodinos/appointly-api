@@ -18,11 +18,30 @@ export class VoicesService {
   async create(account_uuid: string, createVoiceDto: CreateVoiceDto) {
     try {
 
+      const [voices, voiceExists] = await Promise.all([
+        this.prisma.voices.findMany({
+          where: {
+            account_uuid,
+          },
+        }),
+        this.prisma.voices.findFirst({
+          where: { account_uuid, voice_id: createVoiceDto.voice_id },
+        }),
+      ]);
+
+      if (voiceExists) {
+        throw new BadRequestException('Voice already exists');
+      }
+
+      const isFirstVoice = voices.length === 0;
+
       const voice = await this.prisma.voices.create({
         data: {
           name: createVoiceDto.name,
           voice_id: createVoiceDto.voice_id,
           account_uuid: account_uuid,
+          is_default: isFirstVoice,
+          metadata: createVoiceDto.metadata,
         },
       });
 
@@ -39,7 +58,7 @@ export class VoicesService {
         where: { account_uuid },
       });
 
-      const elevenlabsVoices = await Promise.all(voices.map(voice => this.elevenlabsService.getVoice(voice.voice_id)));
+      const elevenlabsVoices = await Promise.all(voices.map(voice => this.elevenlabsService.getCustomVoice(voice.voice_id)));
 
       return voices.map((voice, index) => ({
         ...voice,
@@ -62,10 +81,12 @@ export class VoicesService {
         throw new NotFoundException('Voice not found');
       }
 
-      const elevenlabsVoice = await this.elevenlabsService.getVoice(voice.voice_id);
+      let elevenlabsVoice;
 
-      if (!elevenlabsVoice) {
-        throw new NotFoundException('Voice not found');
+      if (voice.custom) {
+        elevenlabsVoice = await this.elevenlabsService.getCustomVoice(voice.voice_id);
+      } else {
+        elevenlabsVoice = await this.elevenlabsService.getSharedVoice(voice.voice_id, voice.metadata as VoiceSearchType);
       }
 
       return {
@@ -90,12 +111,21 @@ export class VoicesService {
         throw new NotFoundException('Voice not found');
       }
 
-      const voice = await this.prisma.voices.update({
-        where: { uuid, account_uuid },
-        data: updateVoiceDto,
-      });
+      await this.prisma.$transaction([
+        this.prisma.voices.updateMany({
+          where: { account_uuid },
+          data: { is_default: false }
+        }),
+        this.prisma.voices.update({
+          where: { uuid },
+          data: {
+            name: updateVoiceDto.name,
+            is_default: updateVoiceDto.is_default,
+          }
+        })
+      ]);
 
-      return voice;
+      return { message: 'Voice updated successfully' };
 
     } catch (error) {
       throw error;
@@ -113,7 +143,9 @@ export class VoicesService {
         throw new NotFoundException('Voice not found');
       }
 
-      await this.elevenlabsService.removeVoice(existingVoice.voice_id);
+      if (existingVoice.custom) {
+        await this.elevenlabsService.removeVoice(existingVoice.voice_id);
+      }
 
       await this.prisma.voices.delete({
         where: { uuid, account_uuid },
@@ -166,31 +198,45 @@ export class VoicesService {
     }
   }
 
-  async cloneVoice(account_uuid: string, files: Express.Multer.File[], cloneVoiceDto: CloneVoiceDto) {
+  async cloneVoice(account_uuid: string, file: Express.Multer.File, cloneVoiceDto: CloneVoiceDto) {
+
     try {
-      if (!files || files.length === 0) {
-        throw new BadRequestException('At least one audio file is required');
+
+      const [customVoice, existingVoices] = await Promise.all([
+        this.prisma.voices.findFirst({
+          where: {
+            account_uuid,
+            custom: true,
+          },
+        }),
+        this.prisma.voices.findMany({
+          where: {
+            account_uuid,
+          },
+        }),
+      ]);
+
+      if (customVoice) {
+        throw new BadRequestException('You can only have one cloned voice');
       }
 
-      const validFiles = files.filter(file => {
-        const validMimeTypes = ['audio/mpeg', 'audio/mp3', 'audio/wav', 'audio/mpeg3', 'audio/x-mpeg-3'];
-        return file && file.buffer && validMimeTypes.includes(file.mimetype);
-      });
-
-      if (validFiles.length === 0) {
-        throw new BadRequestException('No valid audio files provided. Supported formats: MP3, WAV');
+      if (!file || !file.buffer) {
+        throw new BadRequestException('At least one audio file is required');
       }
 
       const elevenLabsResponse = await this.elevenlabsService.cloneVoice(
         cloneVoiceDto.name,
-        validFiles,
+        [file],
       );
 
-      const voiceId = elevenLabsResponse.voiceId || (elevenLabsResponse as any).voice_id;
+      const voiceId = elevenLabsResponse.voiceId;
 
       if (!voiceId) {
         throw new BadRequestException('Failed to create voice: voice ID not returned from ElevenLabs');
       }
+
+
+      const isFirstVoice = existingVoices.length === 0;
 
       const voice = await this.prisma.voices.create({
         data: {
@@ -198,6 +244,7 @@ export class VoicesService {
           voice_id: voiceId,
           account_uuid: account_uuid,
           custom: true,
+          is_default: isFirstVoice,
         },
       });
 

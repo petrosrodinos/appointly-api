@@ -559,12 +559,12 @@ model Voices {
   voice_id String?
   custom Boolean @default(false)
   is_default Boolean @default(false)
+  metadata Json?
   created_at DateTime @default(now())
   updated_at DateTime @updatedAt
   account Account @relation(fields: [account_uuid], references: [uuid], onDelete: Cascade)
 
   @@index([account_uuid])
-  @@unique([account_uuid, is_default], name: "unique_account_default_voice")
   @@map("voices")
 }
 
