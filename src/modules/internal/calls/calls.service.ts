@@ -17,5 +17,13 @@ export class TestCallsService {
     }
   }
 
+  getCall(call_sid: string) {
+    try {
+      return this.callsService.getCall(call_sid);
+    } catch (error) {
+      throw new Error(error);
+    }
+  }
+
 
 }

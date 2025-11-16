@@ -61,7 +61,10 @@ export class CustomersService {
           provider_uuid: account_uuid,
           client_uuid: clientAccount.uuid,
           tag: tag,
-        }
+        },
+        include: {
+          client: true,
+        },
       });
 
       return customer;

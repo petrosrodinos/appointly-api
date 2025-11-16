@@ -97,7 +97,7 @@ export class StripeCustomersService {
             const customer = await this.getCustomer(data.customer_id);
 
             const paymentIntent = await this.stripe.paymentIntents.create({
-                amount: Math.round(data.amount * 100),
+                amount: data.amount * 100,
                 currency: data.currency || 'eur',
                 customer: data.customer_id,
                 payment_method: customer.default_payment_method,

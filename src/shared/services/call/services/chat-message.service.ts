@@ -18,27 +18,27 @@ export class ChatMessageCallService {
         private readonly cacheService: CacheService,
     ) { }
 
-    async sendChatMessage(chatMessageData: SendBulkChatCallMessagesDto): Promise<void> {
+
+    async sendBulkChatCallMessages(chatMessageData: SendBulkChatCallMessagesDto): Promise<void> {
 
         try {
 
-            const { voice_id, chat_type, message, provider, recipients } = chatMessageData;
+            const { voice_id, message, recipients } = chatMessageData;
 
             const textToSpeech = await this.elevenlabsService.textToSpeech(message, voice_id);
 
             const token = uuidv4();
             await this.cacheService.set(token, textToSpeech, 2 * 60 * 1000);
 
-            const call = await this.callsService.makeCall({
-                to: `+30${chatMessageData.recipients[0].phone}`,
-                url: ApiUrls.voices_audio_url(token),
-            });
-
-            console.log(call);
-            return call;
+            await Promise.all(recipients.map(async (recipient) => {
+                return this.callsService.makeCall({
+                    to: `+30${recipient.phone}`,
+                    url: ApiUrls.voices_audio_url(token),
+                });;
+            }));
 
         } catch (error) {
-            this.logger.error(`Failed to send chat message:`, error);
+            this.logger.error(`Failed to send bulk chat call messages:`, error);
             throw error;
         }
     }

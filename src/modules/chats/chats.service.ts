@@ -475,13 +475,14 @@ export class ChatsService {
 
           const voice = await this.prisma.voices.findFirst({
             where: {
-              account_uuid: chat.provider_uuid
+              account_uuid: chat.provider_uuid,
+              is_default: true,
             }
           });
 
           console.log(providerAccount.uuid, voice?.voice_id);
 
-          await this.chatMessageCallService.sendChatMessage(
+          await this.chatMessageCallService.sendBulkChatCallMessages(
             { voice_id: voice.voice_id, chat_type: chat.type, message: messageData.content, provider: providerAccount.account, recipients }
           );
         }

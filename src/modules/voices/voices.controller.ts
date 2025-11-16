@@ -10,16 +10,17 @@ import { ZodValidationPipe } from '@/shared/pipes/zod.validation.pipe';
 import { VoiceSearchSchema, VoiceSearchType } from './dto/voice-search.schema';
 
 @Controller('voices')
-@UseGuards(JwtGuard)
 export class VoicesController {
   constructor(private readonly voicesService: VoicesService) { }
 
   @Post()
+  @UseGuards(JwtGuard)
   create(@CurrentUser('account_uuid') account_uuid: string, @Body() createVoiceDto: CreateVoiceDto) {
     return this.voicesService.create(account_uuid, createVoiceDto);
   }
 
   @Get('search')
+  @UseGuards(JwtGuard)
   searchVoices(@Query(new ZodValidationPipe(VoiceSearchSchema)) query: VoiceSearchType) {
     try {
       return this.voicesService.searchVoices(query);
@@ -29,11 +30,12 @@ export class VoicesController {
   }
 
   @Get()
+  @UseGuards(JwtGuard)
   findAll(@CurrentUser('account_uuid') account_uuid: string) {
     return this.voicesService.findAll(account_uuid);
   }
 
-  @Get('audio/:token')
+  @Post('audio/:token')
   async serveAudio(@Param('token') token: string, @Res() res) {
     const audioBuffer = await this.voicesService.serveAudio(token);
     res.set({
@@ -44,21 +46,25 @@ export class VoicesController {
   }
 
   @Get(':uuid')
+  @UseGuards(JwtGuard)
   findOne(@Param('uuid') uuid: string, @CurrentUser('account_uuid') account_uuid: string) {
     return this.voicesService.findOne(account_uuid, uuid);
   }
 
   @Patch(':uuid')
+  @UseGuards(JwtGuard)
   update(@Param('uuid') uuid: string, @CurrentUser('account_uuid') account_uuid: string, @Body() updateVoiceDto: UpdateVoiceDto) {
     return this.voicesService.update(account_uuid, uuid, updateVoiceDto);
   }
 
   @Delete(':uuid')
+  @UseGuards(JwtGuard)
   remove(@Param('uuid') uuid: string, @CurrentUser('account_uuid') account_uuid: string) {
     return this.voicesService.remove(account_uuid, uuid);
   }
 
   @Post(':uuid/play')
+  @UseGuards(JwtGuard)
   async textToSpeech(@Param('uuid') uuid: string, @CurrentUser('account_uuid') account_uuid: string, @Body() playVoiceDto: PlayVoiceDto, @Res() res) {
     const audioBuffer = await this.voicesService.textToSpeech(account_uuid, uuid, playVoiceDto);
     res.set({
@@ -69,6 +75,7 @@ export class VoicesController {
   }
 
   @Post('clone')
+  @UseGuards(JwtGuard)
   @UseInterceptors(FilesInterceptor('files', 1, {
     storage: memoryStorage(),
     fileFilter: (req, file, cb) => {

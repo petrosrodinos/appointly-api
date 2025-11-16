@@ -32,5 +32,15 @@ export class CallsService {
         }
     }
 
+    async getCall(call_sid: string) {
+        try {
+            const call = await this.twillioClient.calls(call_sid).fetch();
+            return call;
+        } catch (error) {
+            this.logger.error(`Error getting call: ${error.message}`);
+            throw error
+        }
+    }
+
 
 }

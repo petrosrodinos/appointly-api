@@ -1,4 +1,4 @@
-import { Controller, Post, Body, UseGuards } from '@nestjs/common';
+import { Controller, Post, Body, UseGuards, Param, Get } from '@nestjs/common';
 import { JwtGuard } from 'src/shared/guards/jwt.guard';
 import { Roles } from 'src/shared/decorators/roles.decorator';
 import { RolesGuard } from 'src/shared/guards/roles.guard';
@@ -15,6 +15,11 @@ export class CallsController {
   @Post()
   create(@Body() createCallDto: CreateCallDto) {
     return this.callsService.create(createCallDto);
+  }
+
+  @Get(':call_sid')
+  getCall(@Param('call_sid') call_sid: string) {
+    return this.callsService.getCall(call_sid);
   }
 
 }
