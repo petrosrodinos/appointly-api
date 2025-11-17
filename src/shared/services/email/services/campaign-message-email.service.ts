@@ -36,7 +36,7 @@ export class CampaignMessageEmailService {
             return await this.mailService.sendEmail(emailPayload);
 
         } catch (error) {
-            this.logger.error(`Failed to send chat message:`, error);
+            this.logger.error(`Failed to send chat message:`, error.message);
             throw error;
         }
     }
@@ -66,7 +66,7 @@ export class CampaignMessageEmailService {
 
             return;
         } catch (error) {
-            this.logger.error(`Failed to send bulk campaign messages:`, error);
+            this.logger.error(`Failed to send bulk campaign messages:`, error.message);
             throw error;
         }
     }

@@ -35,7 +35,7 @@ export class BookingEmailService {
             return await this.mailService.sendEmail(emailPayload);
 
         } catch (error) {
-            this.logger.error(`Failed to send booking confirmation email to ${clientEmail}:`, error);
+            this.logger.error(`Failed to send booking confirmation email to ${clientEmail}:`, error.message);
             throw error;
         }
     }
@@ -57,7 +57,7 @@ export class BookingEmailService {
 
             return await this.mailService.sendEmail(emailPayload);
         } catch (error) {
-            this.logger.error(`Failed to send booking update email to ${clientEmail}:`, error);
+            this.logger.error(`Failed to send booking update email to ${clientEmail}:`, error.message);
             throw error;
         }
     }
@@ -79,7 +79,7 @@ export class BookingEmailService {
 
             return await this.mailService.sendEmail(emailPayload);
         } catch (error) {
-            this.logger.error(`Failed to send booking cancellation email to ${clientEmail}:`, error);
+            this.logger.error(`Failed to send booking cancellation email to ${clientEmail}:`, error.message);
             throw error;
         }
     }
@@ -102,7 +102,7 @@ export class BookingEmailService {
 
             return await this.mailService.sendEmail(emailPayload);
         } catch (error) {
-            this.logger.error(`Failed to send booking completion email to ${clientEmail}:`, error);
+            this.logger.error(`Failed to send booking completion email to ${clientEmail}:`, error.message);
             throw error;
         }
     }
@@ -127,7 +127,7 @@ export class BookingEmailService {
             return await this.mailService.sendEmail(emailPayload);
 
         } catch (error) {
-            this.logger.error(`Failed to send booking confirmation email to ${clientEmail}:`, error);
+            this.logger.error(`Failed to send booking confirmation email to ${clientEmail}:`, error.message);
             throw error;
         }
     }
@@ -149,7 +149,7 @@ export class BookingEmailService {
 
             return await this.mailService.sendEmail(emailPayload);
         } catch (error) {
-            this.logger.error(`Failed to send booking cancellation email to ${clientEmail}:`, error);
+            this.logger.error(`Failed to send booking cancellation email to ${clientEmail}:`, error.message);
             throw error;
         }
     }

@@ -42,7 +42,7 @@ export class ChatMessageEmailService {
             return await this.mailService.sendEmail(emailPayload);
 
         } catch (error) {
-            this.logger.error(`Failed to send chat message:`, error);
+            this.logger.error(`Failed to send chat message:`, error.message);
             throw error;
         }
     }
@@ -63,7 +63,7 @@ export class ChatMessageEmailService {
             return await this.mailService.sendEmail(emailPayload);
         }
         catch (error) {
-            this.logger.error(`Failed to send chat message landing page:`, error);
+            this.logger.error(`Failed to send chat message landing page:`, error.message);
             throw error;
         }
     }
@@ -84,7 +84,7 @@ export class ChatMessageEmailService {
             return;
 
         } catch (error) {
-            this.logger.error(`Failed to send bulk chat messages:`, error);
+            this.logger.error(`Failed to send bulk chat messages:`, error.message);
             throw error;
         }
     }
