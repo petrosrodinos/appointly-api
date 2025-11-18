@@ -11,7 +11,7 @@ import { AiChatService } from '@/shared/services/ai/services/chat.service';
 import { BookingNotificationsService } from '@/shared/services/notifications/services/booking-notifications.service';
 import { CreditsUsageService } from '../credits-usage/credits-usage.service';
 import { CreditsCosts, CreditsEstimationCosts } from '@/shared/config/credits';
-import { ChatMessageCallService } from '@/shared/services/call/services/chat-message.service';
+import { ChatMessageCallService } from '@/shared/services/call/services/chat-message-call.service';
 
 @Injectable()
 export class ChatsService {
@@ -480,10 +480,13 @@ export class ChatsService {
             }
           });
 
-          console.log(providerAccount.uuid, voice?.voice_id);
+          if (!voice) {
+            throw new BadRequestException('Default voice not found');
+          }
+
 
           await this.chatMessageCallService.sendBulkChatCallMessages(
-            { voice_id: voice.voice_id, chat_type: chat.type, message: messageData.content, provider: providerAccount.account, recipients }
+            { voice_id: voice.voice_id, chat_type: chat.type, content: messageData.content, provider: providerAccount.account, recipients }
           );
         }
       }

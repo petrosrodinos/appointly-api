@@ -23,12 +23,12 @@ export class ChatMessageCallService {
 
         try {
 
-            const { voice_id, message, recipients } = chatMessageData;
+            const { voice_id, content, recipients } = chatMessageData;
 
-            const textToSpeech = await this.elevenlabsService.textToSpeech(message, voice_id);
+            const textToSpeech = await this.elevenlabsService.textToSpeech(content, voice_id);
 
             const token = uuidv4();
-            await this.cacheService.set(token, textToSpeech, 2 * 60 * 1000);
+            await this.cacheService.set(token, textToSpeech, 20 * 60 * 1000);
 
             await Promise.all(recipients.map(async (recipient) => {
                 return this.callsService.makeCall({

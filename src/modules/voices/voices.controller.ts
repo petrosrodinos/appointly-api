@@ -35,11 +35,13 @@ export class VoicesController {
     return this.voicesService.findAll(account_uuid);
   }
 
-  @Post('audio/:token')
+  @Get('audio/:token.mp3')
   async serveAudio(@Param('token') token: string, @Res() res) {
     const audioBuffer = await this.voicesService.serveAudio(token);
     res.set({
       'Content-Type': 'audio/mpeg',
+      'Accept-Ranges': 'bytes',
+      'Cache-Control': 'public, max-age=3600',
       'Content-Length': audioBuffer.length.toString(),
     });
     res.send(audioBuffer);

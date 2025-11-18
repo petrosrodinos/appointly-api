@@ -11,7 +11,7 @@ export class CampaignsService {
 
     }
 
-    async generateCampaignMessages({ content, provider, recipients, subject, campaign_uuid }: SendBulkCampaignMessagesDto) {
+    async generateCampaignMessages({ content, provider, recipients, subject, campaign_uuid, voice_id }: SendBulkCampaignMessagesDto) {
 
         // const serviceUuidTags = CampaignMessageUtils.extractUuidTags(content);
 
@@ -31,6 +31,7 @@ export class CampaignsService {
             recipient: r,
             campaign_uuid: campaign_uuid,
             subject: subject,
+            voice_id: voice_id,
             // serviceMap: serviceMap,
         }));
 

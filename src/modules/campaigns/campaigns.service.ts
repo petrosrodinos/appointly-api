@@ -13,6 +13,7 @@ import { CampaignMessageSmsService } from '@/shared/services/sms/services/campai
 import { AiCampaignsService } from '@/shared/services/ai/services/campaigns.service';
 import { CreditsCosts, CreditsEstimationCosts } from '@/shared/config/credits';
 import { CreditsUsageService } from '../credits-usage/credits-usage.service';
+import { CampaignMessageCallService } from '@/shared/services/call/services/campaign-message-call.service';
 
 @Injectable()
 export class CampaignsService {
@@ -22,6 +23,7 @@ export class CampaignsService {
     private readonly campaignMessageEmailService: CampaignMessageEmailService,
     private readonly campaignMessageSmsService: CampaignMessageSmsService,
     private readonly aiCampaignsService: AiCampaignsService,
+    private readonly campaignMessageCallService: CampaignMessageCallService,
     private readonly creditsUsageService: CreditsUsageService,
   ) { }
 
@@ -386,9 +388,15 @@ export class CampaignsService {
         throw new NotFoundException('Campaign not found or already completed');
       }
 
+      const creditsUsageType = {
+        [MessageChannel.EMAIL]: CreditsUsageType.EMAIL,
+        [MessageChannel.SMS]: CreditsUsageType.SMS,
+        [MessageChannel.CALL]: CreditsUsageType.CALL,
+      }
+
       await this.creditsUsageService.useCredits(account_uuid, {
         amount: campaign.cost.toNumber(),
-        type: campaign.channel === MessageChannel.EMAIL ? CreditsUsageType.EMAIL : CreditsUsageType.SMS,
+        type: creditsUsageType[campaign.channel],
         context: CreditsUsageContext.CAMPAIGN,
       });
 
@@ -466,6 +474,23 @@ export class CampaignsService {
 
       if (channel === MessageChannel.SMS) {
         await this.campaignMessageSmsService.sendBulkCampaignSmsMessages(campaignData);
+      }
+
+      if (channel === MessageChannel.CALL) {
+
+        const voice = await this.prisma.voices.findFirst({
+          where: {
+            account_uuid,
+            is_default: true,
+          }
+        });
+
+        if (!voice) {
+          throw new BadRequestException('Default voice not found');
+        }
+
+        await this.campaignMessageCallService.sendBulkCampaignCallMessages({ ...campaignData, voice_id: voice.voice_id });
+
       }
 
       const updatedCampaign = await this.prisma.campaign.update({

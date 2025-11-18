@@ -3,9 +3,9 @@ import { BuildCampaignMessageDataProps, CampaignMessageData } from "../interface
 import { validate } from 'uuid';
 export class CampaignMessageUtils {
 
-    static buildCampaignMessageData({ content, provider, recipient, campaign_uuid, subject }: BuildCampaignMessageDataProps): CampaignMessageData {
+    static buildCampaignMessageData({ content, provider, recipient, campaign_uuid, subject, voice_id }: BuildCampaignMessageDataProps): CampaignMessageData {
 
-        const data = this.buildMessageData({ content, provider, recipient, campaign_uuid, subject });
+        const data = this.buildMessageData({ content, provider, recipient, campaign_uuid, subject, voice_id });
 
         // if (serviceMap) {
         //     replacedContent = this.replaceServiceTags(replacedContent, serviceMap);
@@ -18,7 +18,7 @@ export class CampaignMessageUtils {
 
     }
 
-    static buildMessageData({ content, provider, recipient, campaign_uuid, subject }: BuildCampaignMessageDataProps): CampaignMessageData {
+    static buildMessageData({ content, provider, recipient, campaign_uuid, subject, voice_id }: BuildCampaignMessageDataProps): CampaignMessageData {
         const provider_page = `${AppUrls.provider_page(provider.slug)}?utm_source=campaign&utm_campaign=${campaign_uuid}`;
         const analytics_url = ApiUrls.campaign_email_open(campaign_uuid);
         return {
@@ -44,6 +44,8 @@ export class CampaignMessageUtils {
             subject: subject,
             provider_page: provider_page,
             analytics_url: analytics_url,
+            campaign_uuid: campaign_uuid,
+            voice_id: voice_id,
         };
     }
 
@@ -69,7 +71,7 @@ export class CampaignMessageUtils {
             },
             {
                 tag: "{{review_link}}",
-                replacement: `${process.env.APP_URL}/bookings?client=${recipient.uuid}&provider=${provider.uuid}`,
+                replacement: AppUrls.review_url(provider.uuid, recipient.uuid),
             },
         ]
 
@@ -78,6 +80,10 @@ export class CampaignMessageUtils {
             replacedContent = replacedContent.replaceAll(tag.tag, tag.replacement);
         });
         return replacedContent;
+    }
+
+    static containsPersonalizationTags(content: string): boolean {
+        return content.includes('{{') && content.includes('}}');
     }
 
     static replaceServiceTags(content: string, serviceMap: Map<string, any>): string {

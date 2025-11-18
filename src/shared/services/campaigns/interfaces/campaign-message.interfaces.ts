@@ -3,6 +3,7 @@ import { Account } from "generated/prisma";
 export interface SendBulkCampaignMessagesDto {
     campaign_uuid: string;
     subject?: string;
+    voice_id?: string;
     content: string;
     provider: Account;
     recipients: Account[];
@@ -11,6 +12,7 @@ export interface SendBulkCampaignMessagesDto {
 export interface BuildCampaignMessageDataProps {
     campaign_uuid: string;
     subject?: string;
+    voice_id?: string;
     content: string;
     recipient: Account;
     provider?: Account;
@@ -41,4 +43,6 @@ export interface CampaignMessageData {
     provider_page: string;
     analytics_url: string;
     subject?: string;
+    campaign_uuid: string;
+    voice_id?: string;
 }

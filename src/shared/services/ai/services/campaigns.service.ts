@@ -30,6 +30,11 @@ export class AiCampaignsService {
 
             }
 
+            if (query.channel === MessageChannel.CALL) {
+                systemPrompt = CampaignsUtils.buildCallCampaignPrompt();
+                schema = CampaignSmsSchema;
+             }
+
             const response = await this.aiService.generateTextWithSchema({
                 prompt: JSON.stringify(query),
                 system: systemPrompt,

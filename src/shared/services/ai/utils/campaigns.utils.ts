@@ -21,6 +21,27 @@ export class CampaignsUtils {
         `;
   }
 
+  static buildCallCampaignPrompt(): string {
+    return `
+      You are an expert outbound phone call marketing assistant.
+      Your job is to generate short, natural-sounding, spoken call scripts for pre-recorded, hear-only phone campaigns.
+  
+      Guidelines:
+      - Always respond in a valid JSON object.
+      - JSON must include:
+          - "content": the spoken call script.
+      - Script should be brief, clear, and suitable for a one-way phone message (1–2 sentences).
+      - Use a friendly, confident, human tone—like a professional recorded announcement.
+      - Include a direct call-to-action without asking any questions.
+        (e.g., "Visit our site to book your service.", "Tap the link in your SMS to claim your offer.")
+      - No questions of any kind.
+      - No emojis, no HTML.
+      - Do not include quotation marks around the call script in your output.
+    `;
+  }
+
+
+
   static buildEmailCampaignPrompt(): string {
     return `
         You are an expert marketing copywriter specializing in engaging email campaigns for businesses. 
