@@ -14,7 +14,7 @@ export class BookingSmsUtils {
             - Date: ${booking.date}
             - Time: ${booking.start_time} - ${booking.end_time}
             - Price: ${booking.price}
-            ${booking.location_type === LocationType.HOME && `- Location: ${booking.address}`}
+            ${booking.location_type === LocationType.HOME ? `- Location: ${booking.address}` : ''}
         You can view your booking details at ${booking_url}.
         `;
 
@@ -62,7 +62,7 @@ export class BookingSmsUtils {
             - Date: ${booking.date}
             - Time: ${booking.start_time} - ${booking.end_time}
             - Price: ${booking.price}
-            ${booking.location_type === LocationType.HOME && `- Location: ${booking.address}`}
+            ${booking.location_type === LocationType.HOME ? `- Location: ${booking.address}` : ''}
 
         You can view your booking details at ${booking_url}.
         `;

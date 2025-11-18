@@ -29,14 +29,16 @@ export class BookingNotificationsService {
                 client,
             );
 
-            if (!booking.confirmation_message_channel || booking.confirmation_message_channel === MessageChannel.EMAIL) {
+            if (booking.confirmation_message_channel === MessageChannel.EMAIL && client.email) {
 
                 await this.bookingEmailService.sendClientBookingConfirmation(
                     bookingData,
                     client.email,
                     `Booking Created - ${service.name}`
                 );
-            } else {
+            }
+
+            if (booking.confirmation_message_channel === MessageChannel.SMS && client.phone) {
                 await this.bookingSmsService.sendClientBookingConfirmation(
                     bookingData,
                     client.phone,
@@ -104,22 +106,29 @@ export class BookingNotificationsService {
 
             const { booking, service, provider, client, subject } = payload;
 
-            if (client.email) {
+            const bookingData = BookingEmailUtils.buildBookingConfirmationData(
+                booking,
+                service,
+                provider,
+                client,
+            );
 
-                const bookingData = BookingEmailUtils.buildBookingConfirmationData(
-                    booking,
-                    service,
-                    provider,
-                    client,
-                );
+            if (booking.confirmation_message_channel === MessageChannel.EMAIL && client.email) {
 
                 await this.bookingEmailService.sendClientBookingCancellation(
                     bookingData,
                     client.email,
                     subject || `Booking Cancelled - ${service.name}`
                 );
-
             }
+
+            if (booking.confirmation_message_channel === MessageChannel.SMS && client.phone) {
+                await this.bookingSmsService.sendClientBookingCancellation(
+                    bookingData,
+                    client.phone,
+                );
+            }
+
         } catch (error) {
             throw new BadRequestException('Failed to send booking cancellation to client', error);
         }
@@ -159,19 +168,21 @@ export class BookingNotificationsService {
                 client,
             );
 
-            if (!booking.confirmation_message_channel || booking?.confirmation_message_channel === MessageChannel.EMAIL && client.email) {
+            if (booking?.confirmation_message_channel === MessageChannel.EMAIL && client.email) {
                 await this.bookingEmailService.sendClientBookingCompletion(
                     bookingData,
                     client.email,
                     `Booking Completed - ${service.name}`
                 );
             }
+
             if (booking.confirmation_message_channel === MessageChannel.SMS && client.phone) {
                 await this.bookingSmsService.sendClientBookingCompletion(
                     bookingData,
                     client.phone,
                 );
             }
+
         } catch (error) {
             throw new BadRequestException('Failed to send booking completion to client', error);
         }
@@ -191,9 +202,10 @@ export class BookingNotificationsService {
                 }
             );
 
-            if (confirmation_message_channel === MessageChannel.EMAIL) {
+            if (confirmation_message_channel === MessageChannel.EMAIL && recipient.email) {
                 await this.chatMessageEmailService.sendClientMessageConfirmation(chatMessageData);
-            } else {
+            }
+            if (confirmation_message_channel === MessageChannel.SMS && recipient.phone) {
                 await this.chatMessageSmsService.sendClientMessageConfirmation(chatMessageData);
             }
 
