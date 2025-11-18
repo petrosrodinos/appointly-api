@@ -198,7 +198,7 @@ export class VoicesService {
     }
   }
 
-  async cloneVoice(account_uuid: string, file: Express.Multer.File, cloneVoiceDto: CloneVoiceDto) {
+  async cloneVoice(account_uuid: string, files: Express.Multer.File[], cloneVoiceDto: CloneVoiceDto) {
 
     try {
 
@@ -220,13 +220,19 @@ export class VoicesService {
         throw new BadRequestException('You can only have one cloned voice');
       }
 
-      if (!file || !file.buffer) {
+      if (!files || files.length === 0) {
         throw new BadRequestException('At least one audio file is required');
+      }
+
+      for (const file of files) {
+        if (!file.buffer || file.buffer.length === 0) {
+          throw new BadRequestException('One or more audio files are empty or invalid');
+        }
       }
 
       const elevenLabsResponse = await this.elevenlabsService.cloneVoice(
         cloneVoiceDto.name,
-        [file],
+        files,
       );
 
       const voiceId = elevenLabsResponse.voiceId;
@@ -255,6 +261,28 @@ export class VoicesService {
     } catch (error) {
       throw error;
     }
+  }
+
+  async playSample(account_uuid: string, uuid: string) {
+
+    try {
+
+      const voice = await this.findOne(account_uuid, uuid);
+
+      if (!voice) {
+        throw new NotFoundException('Voice not found');
+      }
+
+      const firstSample = voice.elevenlabs_voice.samples[0];
+
+      const audio = await this.elevenlabsService.getAudioFromSample(voice.voice_id, firstSample.sample_id);
+
+      return audio;
+
+    } catch (error) {
+      throw error;
+    }
+
   }
 
   private async removeAllVoices(account_uuid: string) {

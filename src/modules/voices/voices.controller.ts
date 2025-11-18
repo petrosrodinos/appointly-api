@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Query, StreamableFile, Res, UseInterceptors, UploadedFiles, BadRequestException, UploadedFile } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Query, StreamableFile, Res, UseInterceptors, UploadedFiles, BadRequestException } from '@nestjs/common';
 import { FilesInterceptor } from '@nestjs/platform-express';
 import { memoryStorage } from 'multer';
 import { VoicesService } from './voices.service';
@@ -45,6 +45,17 @@ export class VoicesController {
     res.send(audioBuffer);
   }
 
+  @Get(':uuid/sample')
+  @UseGuards(JwtGuard)
+  async playSample(@Param('uuid') uuid: string, @CurrentUser('account_uuid') account_uuid: string, @Res() res) {
+    const audioBuffer = await this.voicesService.playSample(account_uuid, uuid);
+    res.set({
+      'Content-Type': 'audio/mpeg',
+      'Content-Length': audioBuffer.length,
+    });
+    res.send(audioBuffer);
+  }
+
   @Get(':uuid')
   @UseGuards(JwtGuard)
   findOne(@Param('uuid') uuid: string, @CurrentUser('account_uuid') account_uuid: string) {
@@ -76,14 +87,14 @@ export class VoicesController {
 
   @Post('clone')
   @UseGuards(JwtGuard)
-  @UseInterceptors(FilesInterceptor('file', 1, {
+  @UseInterceptors(FilesInterceptor('file', 10, {
     storage: memoryStorage(),
     fileFilter: (req, file, cb) => {
-      const validMimeTypes = ['audio/mpeg', 'audio/mp3', 'audio/wav', 'audio/mpeg3', 'audio/x-mpeg-3'];
+      const validMimeTypes = ['audio/mpeg', 'audio/mp3', 'audio/wav', 'audio/mpeg3', 'audio/x-mpeg-3', 'audio/wave'];
       if (validMimeTypes.includes(file.mimetype)) {
         cb(null, true);
       } else {
-        cb(new BadRequestException('Invalid file type. Only MP3 and WAV files are allowed'), false);
+        cb(new Error('Invalid file type. Only MP3 and WAV files are allowed'), false);
       }
     },
     limits: {
@@ -92,13 +103,19 @@ export class VoicesController {
   }))
   async cloneVoice(
     @CurrentUser('account_uuid') account_uuid: string,
-    @UploadedFile() file: Express.Multer.File,
+    @UploadedFiles() files: Express.Multer.File[],
     @Body() cloneVoiceDto: CloneVoiceDto,
   ) {
     try {
-      return await this.voicesService.cloneVoice(account_uuid, file, cloneVoiceDto);
+      if (!files || files.length === 0) {
+        throw new BadRequestException('At least one audio file is required');
+      }
+      return await this.voicesService.cloneVoice(account_uuid, files, cloneVoiceDto);
     } catch (error) {
       throw error;
     }
   }
+
+
+
 }

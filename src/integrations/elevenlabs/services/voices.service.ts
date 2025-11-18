@@ -135,10 +135,10 @@ export class VoicesService {
         }
     }
 
-    async getAudioFromSample(voiceId: string, sampleId: string) {
+    async getAudioFromSample(voiceId: string, sampleId: string): Promise<Buffer> {
         try {
             const response = await this.elevenLabsClient.voices.samples.audio.get(voiceId, sampleId);
-            return response;
+            return ElevenLabsUtils.readableStreamToBuffer(response);
         } catch (error) {
             throw new BadRequestException(error.message || 'An unexpected error occurred');
         }
