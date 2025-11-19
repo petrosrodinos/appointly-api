@@ -244,6 +244,37 @@ export class StripePaymentsWebhooksService {
                     break;
                 }
 
+                case "charge.failed": {
+                    const charge = event.data.object as Stripe.Charge;
+
+                    if (!charge.payment_intent) break;
+
+                    const context = charge.metadata?.context;
+
+                    const amount = charge.amount ?? 0;
+                    const netAmount = (amount) - (amount * CreditsCosts.CreditsPurchaseFee);
+
+                    if (context === StripePaymentContext.PROVIDER_PAYMENT) {
+                        const account_uuid = charge.metadata?.account_uuid;
+                        if (!account_uuid) break;
+                        await this.prisma.payment.create({
+                            data: {
+                                amount: netAmount,
+                                payout_amount: amount,
+                                platform_fee_amount: charge.application_fee_amount,
+                                currency: charge.currency,
+                                provider_uuid: account_uuid,
+                                payment_context: PaymentContext.CREDITS,
+                                stripe_charge_id: charge.id,
+                                stripe_payment_intent: charge.payment_intent as string,
+                                status: PaymentStatus.FAILED,
+                                message: charge.failure_message as string,
+                            },
+                        });
+                        break;
+                    }
+                }
+
                 case "charge.updated":
 
                     const updatedCharge = event.data.object as Stripe.Charge;
@@ -288,10 +319,17 @@ export class StripePaymentsWebhooksService {
 
                 case "payment_intent.payment_failed": {
                     const pi = event.data.object as Stripe.PaymentIntent;
-                    await this.prisma.payment.updateMany({
-                        where: { stripe_payment_intent: pi.id },
-                        data: { status: PaymentStatus.FAILED },
-                    });
+                    const context = pi.metadata?.context;
+
+                    if (context === StripePaymentContext.BOOKING_PAYMENT) {
+                        const booking_uuid = pi.metadata?.booking_uuid;
+                        if (!booking_uuid) break;
+
+                        await this.prisma.payment.updateMany({
+                            where: { booking_uuid: booking_uuid },
+                            data: { status: PaymentStatus.FAILED },
+                        });
+                    }
                     break;
                 }
 

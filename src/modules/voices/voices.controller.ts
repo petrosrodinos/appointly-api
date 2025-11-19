@@ -7,7 +7,7 @@ import { UpdateVoiceDto } from './dto/update-voice.dto';
 import { CurrentUser } from '@/shared/decorators/current-user.decorator';
 import { JwtGuard } from '@/shared/guards/jwt.guard';
 import { ZodValidationPipe } from '@/shared/pipes/zod.validation.pipe';
-import { VoiceSearchSchema, VoiceSearchType } from './dto/voice-search.schema';
+import { UsersVoicesSearchSchema, UsersVoicesSearchType, VoiceSearchSchema, VoiceSearchType } from './dto/voice-search.schema';
 
 @Controller('voices')
 export class VoicesController {
@@ -31,8 +31,8 @@ export class VoicesController {
 
   @Get()
   @UseGuards(JwtGuard)
-  findAll(@CurrentUser('account_uuid') account_uuid: string) {
-    return this.voicesService.findAll(account_uuid);
+  findAll(@CurrentUser('account_uuid') account_uuid: string, @Query(new ZodValidationPipe(UsersVoicesSearchSchema)) query: UsersVoicesSearchType) {
+    return this.voicesService.findAll(account_uuid, query);
   }
 
   @Get('audio/:token.mp3')

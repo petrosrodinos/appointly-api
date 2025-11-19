@@ -12,5 +12,10 @@ export const VoiceSearchSchema = z.object({
     sort: z.string().optional(),
 });
 
-export type VoiceSearchType = z.infer<typeof VoiceSearchSchema>;
+export const UsersVoicesSearchSchema = z.object({
+    is_default: z.string().optional().transform((val) => val === 'true'),
+});
 
+
+export type UsersVoicesSearchType = z.infer<typeof UsersVoicesSearchSchema>;
+export type VoiceSearchType = z.infer<typeof VoiceSearchSchema>;

@@ -84,6 +84,7 @@ model Account {
   chat_messages      ChatMessage[]
   campaigns          Campaign[]
   message_templates  MessageTemplate[]
+  automated_messages AutomatedMessage[]
   helper_documents HelperDocument[]
   faqs             Faq[]
   provider_analytics ProviderAnalytics? @relation("provider_analytics")
@@ -265,6 +266,7 @@ model Payment {
   net_amount            Int?      @default(0)
   status                PaymentStatus @default(REQUIRES_PAYMENT)
   payment_method        PaymentType   @default(ONLINE_PAYMENT)
+  message               String?       @default("")
   stripe_session_id     String?       @unique
   stripe_payment_intent String?       @unique
   stripe_charge_id      String?       @unique
@@ -465,11 +467,32 @@ model MessageTemplate {
   updated_at        DateTime    @updatedAt
   account           Account     @relation(fields: [account_uuid], references: [uuid], onDelete: Cascade)
   campaign          Campaign?   @relation(fields: [campaign_uuid], references: [uuid], onDelete: Cascade) 
+  automated_messages AutomatedMessage[]
 
   @@index([uuid])
   @@index([account_uuid])
   @@index([campaign_uuid])
   @@map("message_templates")
+}
+
+model AutomatedMessage {
+  id            Int      @id @default(autoincrement())
+  uuid          String   @unique @default(uuid())
+  account_uuid  String
+  message_template_uuid String @unique
+  channel MessageChannel
+  context AutomatedMessageContext
+  send_at AutomatedMessageSendAt?
+  enabled Boolean @default(true)
+  metadata Json?
+  created_at    DateTime @default(now())
+  updated_at    DateTime @updatedAt
+  account       Account  @relation(fields: [account_uuid], references: [uuid], onDelete: Cascade)
+  message_template MessageTemplate @relation(fields: [message_template_uuid], references: [uuid], onDelete: Cascade)
+  
+  @@index([uuid])
+  @@index([account_uuid])
+  @@map("automated_messages")
 }
 
 
@@ -776,15 +799,6 @@ enum ChatMessageStatus {
   DELETED
 }
 
-enum CampaignType {
-  CUSTOM
-  OFFER
-  HOLIDAY
-  REENGAGEMENT
-  FEEDBACK_REQUEST
-  SYSTEM_ANNOUNCEMENT
-}
-
 
 enum MessageChannel {
   EMAIL
@@ -793,6 +807,15 @@ enum MessageChannel {
   IN_APP_NOTIFICATION
   WHATSAPP
   CALL
+}
+
+enum CampaignType {
+  CUSTOM
+  OFFER
+  HOLIDAY
+  REENGAGEMENT
+  FEEDBACK_REQUEST
+  SYSTEM_ANNOUNCEMENT
 }
 
 enum CampaignStatus {
@@ -817,6 +840,25 @@ enum SegmentType {
   CHURN_RISK
 }
 
+enum AutomatedMessageContext {
+  BOOKING_CONFIRMATION
+  BOOKING_REMINDER
+  BOOKING_COMPLETED
+  BOOKING_CANCELLED
+  BOOKING_NO_SHOW
+  BOOKING_PENDING
+  BOOKING_REJECTED
+  BOOKING_PENDING_PAYMENT
+  BOOKING_PENDING_APPROVAL
+  CUSTOMER_BIRTHDAY
+  CUSTOMER_ANNIVERSARY
+}
+
+enum AutomatedMessageSendAt {
+  IMMEDIATELY
+  
+}
+
 enum PaymentContext {
   BOOKING
   PLATFORM_FEE
@@ -839,4 +881,5 @@ enum CreditsUsageContext {
   RATING
   FAQ
   CHAT
+  AUTOMATED_MESSAGE
 }

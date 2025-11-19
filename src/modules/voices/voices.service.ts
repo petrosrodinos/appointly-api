@@ -3,7 +3,7 @@ import { CloneVoiceDto, CreateVoiceDto, PlayVoiceDto } from './dto/create-voice.
 import { UpdateVoiceDto } from './dto/update-voice.dto';
 import { VoicesService as ElevenLabsVoicesService } from '@/integrations/elevenlabs/services/voices.service';
 import { PrismaService } from '@/core/databases/prisma/prisma.service';
-import { VoiceSearchType } from './dto/voice-search.schema';
+import { UsersVoicesSearchType, VoiceSearchType } from './dto/voice-search.schema';
 import { CacheService } from '@/shared/services/cache/cache.service';
 
 @Injectable()
@@ -52,10 +52,19 @@ export class VoicesService {
     }
   }
 
-  async findAll(account_uuid: string) {
+  async findAll(account_uuid: string, query: UsersVoicesSearchType) {
     try {
+
+      let where: any = {
+        account_uuid,
+      }
+
+      if (query.is_default) {
+        where.is_default = true;
+      }
+
       const voices = await this.prisma.voices.findMany({
-        where: { account_uuid },
+        where,
       });
 
       const elevenlabsVoices = await Promise.all(voices.map(voice => this.elevenlabsService.getCustomVoice(voice.voice_id)));

@@ -31,7 +31,7 @@ export class CreditsUsageService {
       });
 
       if (!account || !account.stripe_customer_id || !account.stripe_payment_method_id) {
-        throw new NotFoundException('Account or Stripe customer or payment method not found');
+        throw new NotFoundException('Payment method not found, please add a default payment method');
       }
 
       const paymentIntent = await this.stripeCustomersService.createPaymentIntent({
@@ -43,7 +43,13 @@ export class CreditsUsageService {
 
       return paymentIntent;
     } catch (error) {
-      throw new BadRequestException('Failed to add credits');
+      console.log(error);
+      if (error.code === 'authentication_required') {
+        const clientSecret = error.raw.payment_intent.client_secret;
+
+        return { requiresAuth: true, clientSecret };
+      }
+      throw new BadRequestException(error?.message ?? 'Failed to add credits');
     }
 
   }

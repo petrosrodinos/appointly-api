@@ -111,10 +111,8 @@ export class StripeCustomersService {
             });
 
             return paymentIntent;
-        } catch (error) {
-            throw new BadRequestException(
-                `Failed to create payment intent: ${error.message}`,
-            );
+        } catch (error: any) {
+            throw new BadRequestException(error?.message ?? 'Failed to create payment intent');
         }
     }
 
