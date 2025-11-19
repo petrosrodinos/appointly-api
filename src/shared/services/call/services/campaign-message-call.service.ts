@@ -2,10 +2,9 @@ import { Injectable, Logger } from "@nestjs/common";
 import { CallsService } from "@/integrations/notifications/twillio/services/calls.service";
 import { CacheService } from "../../cache/cache.service";
 import { VoicesService } from "@/integrations/elevenlabs/services/voices.service";
-import pLimit from "p-limit";
+import * as pLimit from "p-limit";
 import { CampaignMessageData, SendBulkCampaignMessagesDto } from "../../campaigns/interfaces/campaign-message.interfaces";
 import { CampaignsService } from "../../campaigns/services/campaigns.service";
-import { CampaignMessageSmsUtils } from "../../sms/utils/campaign-message.utils";
 import { v4 as uuidv4 } from 'uuid';
 import { ApiUrls } from "@/shared/config/app-urls";
 import { CampaignMessageUtils } from "../../campaigns/utils/campaign-message.utils";
@@ -63,7 +62,6 @@ export class CampaignMessageCallService {
             })
 
 
-
         }
         catch (error) {
             this.logger.error(`Failed to send campaign message:`, error);
@@ -84,7 +82,7 @@ export class CampaignMessageCallService {
 
             const limit = pLimit(5);
 
-            const uniqueContent = !CampaignMessageUtils.containsPersonalizationTags(content);
+            const uniqueContent = CampaignMessageUtils.containsPersonalizationTags(content);
 
             const callPromises = campaignMessageData.map((data) =>
                 limit(async () => {
