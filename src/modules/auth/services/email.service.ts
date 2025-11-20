@@ -9,6 +9,7 @@ import { WaitlistDto } from '../dto/waitlist.dto';
 import { MailService } from '@/integrations/notifications/sendgrid/services/mail.service';
 import { EmailConfig } from '@/shared/config/email';
 import { ListService } from '@/integrations/notifications/sendgrid/services/list.service';
+import { AccountType } from 'generated/prisma';
 
 @Injectable()
 export class EmailAuthService {
@@ -22,15 +23,18 @@ export class EmailAuthService {
     async registerWithEmail(dto: RegisterEmailDto) {
 
         try {
-            const existingUser = await this.prisma.user.findUnique({
+
+            const existingAccount = await this.prisma.account.findFirst({
                 where: {
                     email: dto.email,
+                    account_type: AccountType.PROVIDER,
                 },
             });
 
-            if (existingUser) {
-                throw new ConflictException('User with this email already exists');
+            if (existingAccount) {
+                throw new ConflictException('Account with this email already exists');
             }
+
 
             const hashedPassword = await bcrypt.hash(dto.password, 10);
 

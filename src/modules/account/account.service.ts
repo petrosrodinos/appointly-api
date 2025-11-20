@@ -7,7 +7,7 @@ import { AuthResponse } from '../auth/entities/auth-response.entity';
 import { CreateJwtService } from '@/shared/utils/jwt/jwt.service';
 import { DocumentsService } from '../documents/documents.service';
 import { groupBy } from 'lodash';
-import { DocumentType, OpeningHour } from 'generated/prisma';
+import { AccountType, DocumentType, OpeningHour } from 'generated/prisma';
 import { SeoResponse } from './interfaces/account.interface';
 import { getBusinessType } from '@/shared/config/account/account-categories';
 import { ProviderdAnalytics } from '../provider-analytics/interfaces/provider-analytics.service';
@@ -23,7 +23,12 @@ export class AccountService {
   ) { }
 
   async create(user_uuid: string, createAccountDto: CreateAccountDto): Promise<AuthResponse> {
+
     try {
+
+      if (createAccountDto.account_type !== AccountType.PROVIDER) {
+        throw new BadRequestException('Invalid account type');
+      }
 
       const existingAccount = await this.prisma.account.findFirst({
         where: {
@@ -45,7 +50,17 @@ export class AccountService {
 
       const userWithAccounts = await this.prisma.user.findUnique({
         where: { uuid: user_uuid },
-        include: { accounts: true },
+        include: {
+          accounts: {
+            where: {
+              account_type: {
+                not: {
+                  in: [AccountType.CUSTOMER],
+                }
+              },
+            },
+          }
+        },
       });
 
       const token = await this.jwtService.signToken({
@@ -178,7 +193,6 @@ export class AccountService {
 
       return account;
     } catch (error) {
-      console.log("error", error);
       if (error instanceof NotFoundException) {
         throw error;
       }
@@ -390,7 +404,11 @@ export class AccountService {
   }
 
   async deleteImage(account_uuid: string, uuid: string): Promise<void> {
-    await this.documentsService.remove(uuid, account_uuid);
+    try {
+      await this.documentsService.remove(uuid, account_uuid);
+    } catch (error) {
+      throw new BadRequestException(`Failed to delete image: ${error.message}`);
+    }
   }
 
 
@@ -536,11 +554,17 @@ export class AccountService {
     const metatags = {
       title: account.title,
       description: account.description,
-      keywords: `${account.category}, ${account.city}, ${account.country}, appointment booking, ${account.first_name}, ${account.last_name}, ${account.title}, ${account.slug} ${servicesTitles ? `, ${servicesTitles}` : ""} ${serviceDescriptions ? `, ${serviceDescriptions}` : ""}`,
+      keywords: `${getBusinessType(account.category)}, ${account.city}, ${account.country}, appointment booking, ${account.first_name}, ${account.last_name}, ${account.title}, ${account.slug} ${servicesTitles ? `, ${servicesTitles}` : ""} ${serviceDescriptions ? `, ${serviceDescriptions}` : ""}`,
       authors: [{ name: account.title }, { name: `${account.first_name} ${account.last_name}` }],
       icons: {
         icon: [
-          { url: account.logo?.url, type: "image/png" },
+          { url: `${account.logo?.url}?v=${Date.now()}`, type: "image/jpg" },
+        ],
+        apple: [
+          { url: `${account.logo?.url}?v=${Date.now()}`, type: "image/jpg" },
+        ],
+        shortcut: [
+          { url: `${account.logo?.url}?v=${Date.now()}`, type: "image/jpg" },
         ],
       },
       openGraph: {
@@ -578,6 +602,8 @@ export class AccountService {
         "business:contact_data:phone_number": account.phone,
       },
     };
+
+    console.log("metatags", metatags.icons);
 
 
     const jsonLd = {

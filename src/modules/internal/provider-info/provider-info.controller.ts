@@ -12,8 +12,9 @@ export class ProviderInfoController {
   constructor(private readonly providerInfoService: ProviderInfoService) { }
 
   @Post('pinecone')
-  upsertProvidersInfo() {
-    return this.providerInfoService.upsertProvidersInfo();
+  async upsertProvidersInfo() {
+    await this.providerInfoService.upsertProvidersInfo();
+    return { message: 'Providers info upserted successfully' };
   }
 
 }

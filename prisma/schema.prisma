@@ -669,7 +669,6 @@ enum AuthRole {
   USER
   ADMIN
   SUPER_ADMIN
-  SUPPORT
 }
 
 enum AccountType {
@@ -678,6 +677,8 @@ enum AccountType {
   EMPLOYEE
   SUB_PROVIDER
   CUSTOMER
+  SUPPORT
+
 }
 
 enum LocationType {
