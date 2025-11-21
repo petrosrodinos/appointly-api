@@ -45,7 +45,7 @@ export class CampaignsService {
         ...(createCampaignDto.filters as any),
       }
 
-      const { total_customers, cost } = await this.getCustomersByFilters(account_uuid, query);
+      const { segmentCount, cost } = await this.getCustomersByFilters(account_uuid, query);
 
       const campaign = await this.prisma.campaign.create({
         data: {
@@ -56,7 +56,7 @@ export class CampaignsService {
           type: createCampaignDto.type,
           channel: createCampaignDto.channel,
           segment_type: createCampaignDto.segment_type,
-          to_sent_count: total_customers,
+          to_sent_count: segmentCount,
           cost: cost,
           filters: createCampaignDto.filters,
           send_at: createCampaignDto.send_at ? new Date(createCampaignDto.send_at) : new Date(),

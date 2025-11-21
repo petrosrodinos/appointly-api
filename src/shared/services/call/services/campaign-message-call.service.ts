@@ -14,7 +14,6 @@ export class CampaignMessageCallService {
 
     private readonly logger = new Logger(CampaignMessageCallService.name);
 
-
     constructor(
         private readonly callsService: CallsService,
         private readonly elevenlabsService: VoicesService,
@@ -39,7 +38,7 @@ export class CampaignMessageCallService {
 
                 token = uuidv4();
 
-                await this.cacheService.set(token, textToSpeech, 20 * 60 * 1000);
+                await this.cacheService.set(token, textToSpeech, 10 * 60 * 1000);
 
             } else {
 
@@ -51,7 +50,7 @@ export class CampaignMessageCallService {
 
                     const textToSpeech = await this.elevenlabsService.textToSpeech(content, voice_id);
 
-                    await this.cacheService.set(token, textToSpeech, 20 * 60 * 1000);
+                    await this.cacheService.set(token, textToSpeech, 10 * 60 * 1000);
                 }
 
             }

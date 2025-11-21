@@ -28,13 +28,13 @@ export class ChatMessageCallService {
             const textToSpeech = await this.elevenlabsService.textToSpeech(content, voice_id);
 
             const token = uuidv4();
-            await this.cacheService.set(token, textToSpeech, 20 * 60 * 1000);
+            await this.cacheService.set(token, textToSpeech, 10 * 60 * 1000);
 
             await Promise.all(recipients.map(async (recipient) => {
                 return this.callsService.makeCall({
                     to: `+30${recipient.phone}`,
                     url: ApiUrls.voices_audio_url(token),
-                });;
+                });
             }));
 
         } catch (error) {
