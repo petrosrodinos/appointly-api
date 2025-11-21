@@ -78,7 +78,6 @@ export class AccountService {
       return { user: userWithAccounts, access_token: token, expires_in: expires_in };
 
     } catch (error) {
-      console.log("error", error);
       if (error.code === 'P2002' && error.meta?.target?.includes('slug')) {
         throw new ConflictException('This slug is already taken. Please choose a different one');
       }
