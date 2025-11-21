@@ -30,10 +30,12 @@ export class AccountService {
         throw new BadRequestException('Invalid account type');
       }
 
-      const existingAccount = await this.prisma.account.findFirst({
+      const existingAccount = await this.prisma.account.findUnique({
         where: {
-          user_uuid: user_uuid,
-          account_type: createAccountDto.account_type
+          unique_account: {
+            user_uuid: user_uuid,
+            account_type: createAccountDto.account_type
+          }
         }
       });
 
@@ -76,6 +78,7 @@ export class AccountService {
       return { user: userWithAccounts, access_token: token, expires_in: expires_in };
 
     } catch (error) {
+      console.log("error", error);
       if (error.code === 'P2002' && error.meta?.target?.includes('slug')) {
         throw new ConflictException('This slug is already taken. Please choose a different one');
       }

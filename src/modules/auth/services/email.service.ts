@@ -35,16 +35,32 @@ export class EmailAuthService {
                 throw new ConflictException('Account with this email already exists');
             }
 
+            let user = await this.prisma.user.findUnique({
+                where: {
+                    email: dto.email,
+                },
+            });
 
             const hashedPassword = await bcrypt.hash(dto.password, 10);
 
-            const user = await this.prisma.user.create({
-                data: {
-                    email: dto.email,
-                    password: hashedPassword,
-                    role: AuthRoles.USER,
-                },
-            });
+            if (!user) {
+                user = await this.prisma.user.create({
+                    data: {
+                        email: dto.email,
+                        password: hashedPassword,
+                        role: AuthRoles.USER,
+                    },
+                });
+            } else {
+                user = await this.prisma.user.update({
+                    where: {
+                        uuid: user.uuid,
+                    },
+                    data: {
+                        password: hashedPassword,
+                    },
+                });
+            }
 
             const token = await this.jwtService.signToken({
                 uuid: user.uuid,
