@@ -8,5 +8,6 @@ import { PineconeModule } from '@/integrations/storage/pinecone/pinecone.module'
   imports: [PrismaModule, DocumentsModule, PineconeModule],
   controllers: [HelperDocumentsController],
   providers: [HelperDocumentsService],
+  exports: [HelperDocumentsService],
 })
 export class HelperDocumentsModule { }

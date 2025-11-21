@@ -200,4 +200,23 @@ export class DocumentsService {
       throw new BadRequestException('Failed to delete documents');
     }
   }
+
+  async removeAllByAccount(account_uuid: string) {
+    try {
+
+      const documents = await this.prisma.document.findMany({
+        where: { account_uuid },
+      });
+
+      await Promise.all(documents.map((document) => this.gcsService.deleteImage({
+        filename: document.filename,
+        folder: document.path,
+      })));
+
+      return documents;
+
+    } catch (error) {
+      throw new BadRequestException('Failed to delete documents');
+    }
+  }
 }

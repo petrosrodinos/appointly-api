@@ -222,4 +222,24 @@ export class HelperDocumentsService {
       throw new BadRequestException(error.message);
     }
   }
+
+
+  async removeAllHelperDocuments(account_uuid: string) {
+
+    try {
+
+      const helperDocuments = await this.prisma.helperDocument.findMany({
+        where: {
+          account_uuid,
+        },
+      });
+
+      await Promise.all(helperDocuments.map(async (helperDocument) => {
+        await this.remove(helperDocument.uuid, account_uuid);
+      }));
+
+    } catch (error) {
+      throw new BadRequestException(error.message);
+    }
+  }
 }

@@ -372,4 +372,20 @@ export class ServicesService {
   async deleteImage(account_uuid: string, uuid: string): Promise<void> {
     await this.documentsService.remove(uuid, account_uuid);
   }
+
+  async removeAllByAccount(account_uuid: string) {
+    try {
+      const services = await this.prisma.service.findMany({
+        where: { account_uuid },
+      });
+
+      await Promise.all(services.map(async (service) => {
+        await this.remove(service.uuid, account_uuid);
+      }));
+
+      return services;
+    } catch (error) {
+      throw new BadRequestException('Failed to delete services');
+    }
+  }
 }

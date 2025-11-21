@@ -1,4 +1,4 @@
-import { BadRequestException, Body, Controller, Post } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Param, Post } from '@nestjs/common';
 import { EmailAuthService } from '../services/email.service';
 import { RegisterEmailDto } from '../dto/register-email.dto';
 import { LoginEmailDto } from '../dto/login-email.dto';
@@ -41,6 +41,11 @@ export class EmailAuthController {
     })
     async loginWithEmail(@Body() dto: LoginEmailDto) {
         return this.authService.loginWithEmail(dto);
+    }
+
+    @Post(':account_uuid/admin-login')
+    async adminLoginToAccount(@Param('account_uuid') account_uuid: string) {
+        return this.authService.adminLoginToAccount(account_uuid);
     }
 
     @Post('/waitlist')

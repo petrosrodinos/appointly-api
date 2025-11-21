@@ -1,9 +1,18 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Query } from '@nestjs/common';
 import { UsersService } from './users.service';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
+import { AuthGuard } from '@nestjs/passport';
+import { AuthRoles } from 'src/modules/auth/interfaces/auth.interface';
+import { RolesGuard } from '@/shared/guards/roles.guard';
+import { Roles } from '@/shared/decorators/roles.decorator';
+import { JwtGuard } from '@/shared/guards/jwt.guard';
+import { ZodValidationPipe } from '@/shared/pipes/zod.validation.pipe';
+import { UserQuerySchema, UserQueryType, UserRemoveManyType, UserRemoveManySchema } from './dto/user-query.schema';
 
 @Controller('users')
+@UseGuards(JwtGuard, RolesGuard)
+@Roles(AuthRoles.ADMIN)
 export class UsersController {
   constructor(private readonly usersService: UsersService) { }
 
@@ -13,27 +22,27 @@ export class UsersController {
   }
 
   @Get()
-  findAll() {
-    return this.usersService.findAll();
+  findAll(@Query(new ZodValidationPipe(UserQuerySchema)) query: UserQueryType) {
+    return this.usersService.findAll(query);
   }
 
-  @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.usersService.findOne(+id);
+  @Get(':uuid')
+  findOne(@Param('uuid') uuid: string) {
+    return this.usersService.findOne(uuid);
   }
 
-  @Patch(':id')
-  update(@Param('id') id: string, @Body() updateUserDto: UpdateUserDto) {
-    return this.usersService.update(+id, updateUserDto);
+  @Patch(':uuid')
+  update(@Param('uuid') uuid: string, @Body() updateUserDto: UpdateUserDto) {
+    return this.usersService.update(uuid, updateUserDto);
   }
 
-  @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.usersService.remove(+id);
+  @Delete(':uuid')
+  remove(@Param('uuid') uuid: string) {
+    return this.usersService.remove(uuid);
   }
 
   @Delete()
-  removeAll() {
-    return this.usersService.removeAll();
+  removeMany(@Body(new ZodValidationPipe(UserRemoveManySchema)) body: UserRemoveManyType) {
+    return this.usersService.removeMany(body);
   }
 }

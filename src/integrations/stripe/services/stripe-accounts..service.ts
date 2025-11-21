@@ -143,6 +143,10 @@ export class StripeAccountsService {
     }
 
     async deleteConnectAccount(stripe_account_id: string): Promise<void> {
+
+        if (!stripe_account_id) {
+            return;
+        }
         try {
             await this.stripe.accounts.del(stripe_account_id);
         } catch (error) {

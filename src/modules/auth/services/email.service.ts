@@ -1,4 +1,4 @@
-import { Injectable, UnauthorizedException, ConflictException, BadRequestException } from '@nestjs/common';
+import { Injectable, UnauthorizedException, ConflictException, BadRequestException, NotFoundException } from '@nestjs/common';
 import { RegisterEmailDto } from '../dto/register-email.dto';
 import { LoginEmailDto } from '../dto/login-email.dto';
 import { PrismaService } from '@/core/databases/prisma/prisma.service';
@@ -9,7 +9,7 @@ import { WaitlistDto } from '../dto/waitlist.dto';
 import { MailService } from '@/integrations/notifications/sendgrid/services/mail.service';
 import { EmailConfig } from '@/shared/config/email';
 import { ListService } from '@/integrations/notifications/sendgrid/services/list.service';
-import { AccountType } from 'generated/prisma';
+import { AccountType, AuthRole } from 'generated/prisma';
 
 @Injectable()
 export class EmailAuthService {
@@ -120,6 +120,53 @@ export class EmailAuthService {
             throw new BadRequestException(error.message);
         }
 
+    }
+
+    async adminLoginToAccount(account_uuid: string) {
+        try {
+
+            const account = await this.prisma.account.findUnique({
+                where: {
+                    uuid: account_uuid,
+                    account_type: {
+                        in: [AccountType.PROVIDER],
+                    }
+                },
+            });
+
+            if (!account) {
+                throw new NotFoundException('Account not found');
+            }
+
+            const user = await this.prisma.user.findFirst({
+                where: {
+                    accounts: {
+                        some: {
+                            uuid: account_uuid,
+                        }
+                    },
+                },
+            });
+
+            if (!user) {
+                throw new UnauthorizedException('Invalid credentials');
+            }
+
+            const token = await this.jwtService.signToken({
+                uuid: user.uuid,
+                role: AuthRole.ADMIN,
+                account_uuid: account_uuid,
+            });
+
+            const expires_in = this.jwtService.getExpirationTime(token);
+
+            delete user.password;
+
+            return { access_token: token, expires_in: expires_in, user: user };
+
+        } catch (error) {
+            throw new BadRequestException('Failed to login to account', error.message);
+        }
     }
 
     async waitlist(dto: WaitlistDto) {
