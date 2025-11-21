@@ -52,7 +52,7 @@ export class AccountThemesService {
     try {
       await this.prisma.accountTheme.delete({ where: { account_uuid } });
     } catch (error) {
-      throw new BadRequestException('Failed to delete account theme');
+      throw new BadRequestException('Account theme is already resetted');
     }
   }
 
