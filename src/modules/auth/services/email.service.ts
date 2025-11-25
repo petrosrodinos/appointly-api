@@ -123,34 +123,29 @@ export class EmailAuthService {
     }
 
     async adminLoginToAccount(account_uuid: string) {
+
         try {
-
-            const account = await this.prisma.account.findUnique({
-                where: {
-                    uuid: account_uuid,
-                    account_type: {
-                        in: [AccountType.PROVIDER],
-                    }
-                },
-            });
-
-            if (!account) {
-                throw new NotFoundException('Account not found');
-            }
 
             const user = await this.prisma.user.findFirst({
                 where: {
                     accounts: {
                         some: {
                             uuid: account_uuid,
+                            account_type: {
+                                in: [AccountType.PROVIDER]
+                            },
                         }
                     },
+                },
+                include: {
+                    accounts: true,
                 },
             });
 
             if (!user) {
                 throw new UnauthorizedException('Invalid credentials');
             }
+
 
             const token = await this.jwtService.signToken({
                 uuid: user.uuid,
@@ -161,6 +156,7 @@ export class EmailAuthService {
             const expires_in = this.jwtService.getExpirationTime(token);
 
             delete user.password;
+            user.role = AuthRole.ADMIN;
 
             return { access_token: token, expires_in: expires_in, user: user };
 

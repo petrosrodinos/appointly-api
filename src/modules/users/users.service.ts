@@ -8,6 +8,7 @@ import { ServicesService } from '../services/services.service';
 import { StripeAccountsService } from '@/integrations/stripe/services/stripe-accounts..service';
 import { StripeCouponsService } from '@/integrations/stripe/services/stripe-coupons.service';
 import { UserQueryType, UserRemoveManyType } from './dto/user-query.schema';
+import { AuthRole } from 'generated/prisma';
 
 @Injectable()
 export class UsersService {
@@ -150,6 +151,7 @@ export class UsersService {
           accounts: {
             include: {
               services: true,
+              logo: true,
               _count: {
                 select: {
                   provider_customers: true,
@@ -198,6 +200,10 @@ export class UsersService {
 
       if (!user) {
         throw new NotFoundException('User not found');
+      }
+
+      if (user.role === AuthRole.ADMIN || user.role === AuthRole.SUPER_ADMIN) {
+        throw new BadRequestException('Cannot delete admin user');
       }
 
       await Promise.all(user.accounts.map(async (account) => {
