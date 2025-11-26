@@ -47,4 +47,5 @@ export interface GcsConfig {
     bucket_name: string;
     credentials_path?: string;
     credentials?: object;
+    folder_name?: string;
 }

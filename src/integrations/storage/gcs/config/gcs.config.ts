@@ -19,6 +19,7 @@ export class GcsConfig {
             const bucketName = this.configService.get('GCS_BUCKET_NAME');
             const credentialsPath = this.configService.get('GCS_CREDENTIALS_PATH');
             const credentials = this.configService.get('GCS_CREDENTIALS');
+            const folderName = this.configService.get('GCS_FOLDER_NAME');
 
             if (!projectId || !bucketName) {
                 this.logger.error('GCS_PROJECT_ID and GCS_BUCKET_NAME are required');
@@ -29,7 +30,8 @@ export class GcsConfig {
                 project_id: projectId,
                 bucket_name: bucketName,
                 credentials_path: credentialsPath,
-                credentials: credentials ? JSON.parse(credentials) : undefined
+                credentials: credentials ? JSON.parse(credentials) : undefined,
+                folder_name: folderName || 'documents'
             };
 
             const storageOptions: any = {

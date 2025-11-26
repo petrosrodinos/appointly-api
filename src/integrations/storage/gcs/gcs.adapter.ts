@@ -12,11 +12,13 @@ import { GcsConfig } from './config/gcs.config';
 @Injectable()
 export class GcsAdapter {
     private readonly logger = new Logger(GcsAdapter.name);
-    private readonly folder = 'documents';
+    private folder: string;
 
     constructor(
         private gcsConfig: GcsConfig,
-    ) { }
+    ) {
+        this.folder = this.gcsConfig.getConfig().folder_name;
+    }
 
     public async uploadImage(request: UploadImageRequest): Promise<UploadImageResponse> {
         try {
