@@ -102,6 +102,10 @@ export class CreateBookingFromClientDto {
     phone?: string;
 
     @IsString()
+    @IsOptional()
+    phone_country_code?: string;
+
+    @IsString()
     email?: string;
 
     @IsString()

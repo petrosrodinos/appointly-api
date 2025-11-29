@@ -47,6 +47,7 @@ export class CustomersService {
               create: {
                 ...accountData,
                 account_type: AccountType.CUSTOMER,
+                phone_country_code: accountData.phone_country_code,
               }
             }
           },

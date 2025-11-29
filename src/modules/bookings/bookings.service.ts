@@ -195,6 +195,7 @@ export class BookingsService {
           data: {
             email: createBookingDto.email,
             phone: createBookingDto.phone,
+            phone_country_code: createBookingDto.phone_country_code || "",
             password: "",
             role: AuthRoles.USER,
             accounts: {
@@ -204,6 +205,7 @@ export class BookingsService {
                 last_name: createBookingDto.last_name,
                 email: createBookingDto.email,
                 phone: createBookingDto.phone,
+                phone_country_code: createBookingDto.phone_country_code || "",
                 address: createBookingDto.address,
                 city: createBookingDto.city,
                 area: createBookingDto.area,
@@ -321,6 +323,7 @@ export class BookingsService {
       };
 
     } catch (error) {
+      console.error(error);
       if (error instanceof Prisma.PrismaClientKnownRequestError) {
         throw new BadRequestException('Could not create booking');
       }

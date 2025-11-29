@@ -536,7 +536,7 @@ export class ChatsService {
   async createLandingPageMessage(createLandingPageMessageDto: CreateLandingPageMessageDto) {
     try {
 
-      const { first_name, last_name, email, phone, content, provider_uuid, client_uuid, human_chat, confirmation_message_channel } = createLandingPageMessageDto;
+      const { first_name, last_name, email, phone, phone_country_code, content, provider_uuid, client_uuid, human_chat, confirmation_message_channel } = createLandingPageMessageDto;
 
       if (!client_uuid && (!first_name || !last_name || !email || !phone)) {
         throw new BadRequestException('Client UUID or name and email are required');
@@ -571,12 +571,14 @@ export class ChatsService {
               email,
               phone,
               password: '',
+              phone_country_code,
               accounts: {
                 create: {
                   first_name,
                   last_name,
                   email,
                   phone,
+                  phone_country_code,
                   account_type: AccountType.CUSTOMER,
                 },
               }

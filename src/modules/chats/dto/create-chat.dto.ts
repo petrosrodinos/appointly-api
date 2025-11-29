@@ -73,6 +73,10 @@ export class CreateLandingPageMessageDto {
 
     @IsOptional()
     @IsString()
+    phone_country_code: string;
+
+    @IsOptional()
+    @IsString()
     content: string;
 
     @IsString()

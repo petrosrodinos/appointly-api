@@ -50,6 +50,13 @@ export class AccountService {
         },
       });
 
+      await this.prisma.user.update({
+        where: { uuid: user_uuid },
+        data: {
+          phone_country_code: createAccountDto.phone_country_code,
+        },
+      });
+
       const userWithAccounts = await this.prisma.user.findUnique({
         where: { uuid: user_uuid },
         include: {
@@ -141,7 +148,6 @@ export class AccountService {
 
       return account;
     } catch (error) {
-      console.log("error", error);
       if (error instanceof NotFoundException) {
         throw error;
       }
@@ -604,9 +610,6 @@ export class AccountService {
         "business:contact_data:phone_number": account.phone,
       },
     };
-
-    console.log("metatags", metatags.icons);
-
 
     const jsonLd = {
       "@context": "https://schema.org" as const,

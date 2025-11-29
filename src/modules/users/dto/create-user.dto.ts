@@ -18,5 +18,8 @@ export class CreateUserDto {
     @IsNotEmpty()
     phone: string;
 
+    @IsString()
+    @IsNotEmpty()
+    phone_country_code: string;
 
 }

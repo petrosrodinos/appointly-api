@@ -1,24 +1,27 @@
-import { IsString, IsOptional, IsEnum, IsBoolean, IsObject, IsEmail, IsPhoneNumber, IsNumber, IsPositive } from 'class-validator';
+import { IsString, IsOptional, IsEnum, IsBoolean, IsObject, IsEmail, IsPhoneNumber, IsNumber, IsPositive, IsNotEmpty } from 'class-validator';
 import { AccountType } from 'generated/prisma';
 import { MinLength } from 'class-validator';
 
 export class CreateAccountDto {
-    @IsOptional()
+    @IsNotEmpty()
     @IsString()
     first_name?: string;
 
-    @IsOptional()
+    @IsNotEmpty()
     @IsString()
     last_name?: string;
 
-    @IsOptional()
+    @IsNotEmpty()
     @IsEmail()
-    email?: string;
+    email: string;
 
-    @IsOptional()
+    @IsNotEmpty()
     @IsString()
-    @MinLength(10)
-    phone?: string;
+    phone: string;
+
+    @IsString()
+    @IsNotEmpty()
+    phone_country_code: string;
 
     @IsOptional()
     @IsString()
@@ -28,7 +31,7 @@ export class CreateAccountDto {
     @IsString()
     gender?: string;
 
-    @IsOptional()
+    @IsNotEmpty()
     @IsString()
     slug: string;
 

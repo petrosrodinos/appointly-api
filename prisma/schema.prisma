@@ -13,6 +13,7 @@ model User {
   uuid           String   @unique @default(uuid())
   email          String   @unique
   phone          String?  @unique
+  phone_country_code String? @default("")
   password       String
   role           AuthRole @default(USER)
   email_verified Boolean  @default(false)
@@ -36,6 +37,7 @@ model Account {
   last_name          String?
   email              String?
   phone              String?
+  phone_country_code String
   account_type       AccountType
   date_of_birth      String?
   gender             String?
@@ -45,6 +47,7 @@ model Account {
   description        String?
   logo_uuid          String?          @unique
   banner_uuid        String?          @unique
+  // address            Json             // { street, zip_code, city, country, timezone, timezone_label, coordinates, google_place_id }
   country            String?
   city               String?
   address            String?
