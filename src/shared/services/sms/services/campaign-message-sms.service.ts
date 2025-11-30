@@ -24,7 +24,7 @@ export class CampaignMessageSmsService {
             const body = CampaignMessageSmsUtils.buildCampaignMessageSms(campaignMessageData);
 
             const smsPayload: CreateSms = {
-                to: `+30${campaignMessageData.recipient.phone}`,
+                to: `${campaignMessageData.recipient.phone}`,
                 from: campaignMessageData.provider.slug.toUpperCase(),
                 body: body,
             };

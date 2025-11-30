@@ -31,7 +31,7 @@ export class ChatMessageSmsService {
             }
 
             const smsPayload: CreateSms = {
-                to: `+30${chatMessageData.recipient.phone}`,
+                to: `${chatMessageData.recipient.phone}`,
                 from: chatMessageData.provider.slug.toUpperCase(),
                 body: body,
             };
@@ -54,7 +54,7 @@ export class ChatMessageSmsService {
             const body = ChatMessageSmsUtils.buildClientMessageConfirmationSms(chatMessageData);
 
             const smsPayload: CreateSms = {
-                to: `+30${chatMessageData.recipient.phone}`,
+                to: `${chatMessageData.recipient.phone}`,
                 from: chatMessageData.provider.slug.toUpperCase(),
                 body: body
             };

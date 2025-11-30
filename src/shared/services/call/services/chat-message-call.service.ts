@@ -32,7 +32,7 @@ export class ChatMessageCallService {
 
             await Promise.all(recipients.map(async (recipient) => {
                 return this.callsService.makeCall({
-                    to: `+30${recipient.phone}`,
+                    to: `${recipient.phone_country_code}${recipient.phone}`,
                     url: ApiUrls.voices_audio_url(token),
                 });
             }));

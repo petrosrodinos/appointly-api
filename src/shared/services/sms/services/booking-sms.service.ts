@@ -76,7 +76,7 @@ export class BookingSmsService {
 
         try {
             const smsPayload: CreateSms = {
-                to: `+30${clientPhone}`,
+                to: `${clientPhone}`,
                 from: providerSlug.toUpperCase(),
                 body: body,
             };

@@ -56,7 +56,7 @@ export class CampaignMessageCallService {
             }
 
             await this.callsService.makeCall({
-                to: `+30${recipient.phone}`,
+                to: `${recipient.phone}`,
                 url: ApiUrls.voices_audio_url(token),
             })
 
