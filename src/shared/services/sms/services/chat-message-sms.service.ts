@@ -86,7 +86,7 @@ export class ChatMessageSmsService {
         }
 
         catch (error) {
-            this.logger.error(`Failed to send bulk chat messages:`, error);
+            this.logger.error(`Failed to send bulk chat messages:`, error.message);
             throw error;
         }
     }

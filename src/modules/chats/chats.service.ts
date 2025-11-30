@@ -12,6 +12,7 @@ import { BookingNotificationsService } from '@/shared/services/notifications/ser
 import { CreditsUsageService } from '../credits-usage/credits-usage.service';
 import { CreditsCosts, CreditsEstimationCosts } from '@/shared/config/credits';
 import { ChatMessageCallService } from '@/shared/services/call/services/chat-message-call.service';
+import { ChatNotificationsService } from '@/shared/services/notifications/services/chat-notifications.service';
 
 @Injectable()
 export class ChatsService {
@@ -21,7 +22,7 @@ export class ChatsService {
     private readonly chatMessageSmsService: ChatMessageSmsService,
     private readonly chatMessageEmailService: ChatMessageEmailService,
     private readonly aiChatService: AiChatService,
-    private readonly bookingNotificationsService: BookingNotificationsService,
+    private readonly chatNotificationsService: ChatNotificationsService,
     private readonly creditsUsageService: CreditsUsageService,
     private readonly chatMessageCallService: ChatMessageCallService,
   ) { }
@@ -610,7 +611,7 @@ export class ChatsService {
       if (human_chat && confirmation_message_channel) {
 
         setImmediate(async () => {
-          await this.bookingNotificationsService.sendClientChatMessageConfirmation({
+          await this.chatNotificationsService.sendClientChatMessageConfirmation({
             content,
             provider: providerAccount,
             recipient: clientAccount,

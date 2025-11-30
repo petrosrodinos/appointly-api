@@ -1,4 +1,4 @@
-import { IsString, IsOptional, IsEnum, IsObject, IsNumber } from 'class-validator';
+import { IsString, IsOptional, IsEnum, IsObject, IsNumber, IsBoolean } from 'class-validator';
 import { BookingStatus, BookingStatuses } from '../interfaces/booking.interface';
 import { LocationType, PaymentType } from 'generated/prisma/client';
 
@@ -45,6 +45,14 @@ export class CreateBookingFromProviderDto {
     @IsOptional()
     @IsEnum(BookingStatuses)
     status?: BookingStatus;
+
+    @IsString()
+    @IsOptional()
+    confirmation_message_channel?: 'EMAIL' | 'SMS';
+
+    @IsOptional()
+    @IsBoolean()
+    check_availability?: boolean = true;
 
     @IsOptional()
     @IsString()

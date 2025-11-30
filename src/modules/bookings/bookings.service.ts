@@ -22,7 +22,7 @@ export class BookingsService {
 
   async createFromProvider(createBookingDto: CreateBookingFromProviderDto, account_uuid: string) {
     try {
-      const { service_uuid, client_uuid, date, start_time, ...bookingData } = createBookingDto;
+      const { service_uuid, client_uuid, date, start_time, check_availability, confirmation_message_channel, ...bookingData } = createBookingDto;
 
       const service = await this.prisma.service.findUnique({
         where: { uuid: service_uuid, account_uuid: account_uuid },
@@ -41,13 +41,16 @@ export class BookingsService {
 
       const { timeOverlapQuery, slotCountQuery, end_time } = bookingOverlapQuery(createBookingDto, service, date);
 
-      const [overlappingBooking, existingBookingsCount] = await Promise.all([
-        this.prisma.booking.findFirst(timeOverlapQuery),
-        slotCountQuery ? this.prisma.booking.count(slotCountQuery) : Promise.resolve(0)
-      ]);
+      if (check_availability) {
 
-      if (overlappingBooking && existingBookingsCount >= service.slots) {
-        throw new ConflictException(ErrorCodes.Bookings.BOOKING_ALREADY_EXISTS);
+        const [overlappingBooking, existingBookingsCount] = await Promise.all([
+          this.prisma.booking.findFirst(timeOverlapQuery),
+          slotCountQuery ? this.prisma.booking.count(slotCountQuery) : Promise.resolve(0)
+        ]);
+
+        if (overlappingBooking && existingBookingsCount >= service.slots) {
+          throw new ConflictException(ErrorCodes.Bookings.BOOKING_ALREADY_EXISTS);
+        }
       }
 
       const account = await this.prisma.account.findUnique({
@@ -106,6 +109,7 @@ export class BookingsService {
           price: service.price,
           duration: service.duration,
           status: bookingData.status || BookingStatuses.CONFIRMED,
+          confirmation_message_channel: confirmation_message_channel || MessageChannel.EMAIL,
           creator_type: AccountType.PROVIDER,
         }
       });

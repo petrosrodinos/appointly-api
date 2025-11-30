@@ -1,20 +1,15 @@
 import { BadRequestException, Injectable } from "@nestjs/common";
 import { BookingEmailService } from "../../email/services/booking-email.service";
 import { BookingSmsService } from "../../sms/services/booking-sms.service";
-import { BookingNotificationsData, ClientChatMessageNotificationsData } from "../interfaces/booking-notifications.interfaces";
+import { BookingNotificationsData } from "../interfaces/booking-notifications.interfaces";
 import { MessageChannel } from "generated/prisma";
 import { BookingEmailUtils } from "../../email/utils/booking-email.utils";
-import { ChatMessageUtils } from "../../email/utils/chat-message.utils";
-import { ChatMessageSmsService } from "../../sms/services/chat-message-sms.service";
-import { ChatMessageEmailService } from "../../email/services/chat-message-email.service";
 
 @Injectable()
 export class BookingNotificationsService {
     constructor(
         private readonly bookingEmailService: BookingEmailService,
         private readonly bookingSmsService: BookingSmsService,
-        private readonly chatMessageEmailService: ChatMessageEmailService,
-        private readonly chatMessageSmsService: ChatMessageSmsService,
     ) { }
 
     async sendClientBookingConfirmation(payload: BookingNotificationsData): Promise<void> {
@@ -41,7 +36,7 @@ export class BookingNotificationsService {
             if (booking.confirmation_message_channel === MessageChannel.SMS && client.phone) {
                 await this.bookingSmsService.sendClientBookingConfirmation(
                     bookingData,
-                    client.phone,
+                    bookingData.client.phone,
                 );
             }
         } catch (error) {
@@ -93,7 +88,7 @@ export class BookingNotificationsService {
             if (booking.confirmation_message_channel === MessageChannel.SMS && client.phone) {
                 await this.bookingSmsService.sendClientBookingUpdate(
                     bookingData,
-                    client.phone,
+                    bookingData.client.phone,
                 );
             }
         } catch (error) {
@@ -125,7 +120,7 @@ export class BookingNotificationsService {
             if (booking.confirmation_message_channel === MessageChannel.SMS && client.phone) {
                 await this.bookingSmsService.sendClientBookingCancellation(
                     bookingData,
-                    client.phone,
+                    bookingData.client.phone,
                 );
             }
 
@@ -179,7 +174,7 @@ export class BookingNotificationsService {
             if (booking.confirmation_message_channel === MessageChannel.SMS && client.phone) {
                 await this.bookingSmsService.sendClientBookingCompletion(
                     bookingData,
-                    client.phone,
+                    bookingData.client.phone,
                 );
             }
 
@@ -188,29 +183,4 @@ export class BookingNotificationsService {
         }
     }
 
-    async sendClientChatMessageConfirmation(payload: ClientChatMessageNotificationsData): Promise<void> {
-
-        try {
-
-            const { content, provider, recipient, confirmation_message_channel } = payload;
-
-            const chatMessageData = ChatMessageUtils.buildChatMessageData(
-                {
-                    content,
-                    provider,
-                    recipient,
-                }
-            );
-
-            if (confirmation_message_channel === MessageChannel.EMAIL && recipient.email) {
-                await this.chatMessageEmailService.sendClientMessageConfirmation(chatMessageData);
-            }
-            if (confirmation_message_channel === MessageChannel.SMS && recipient.phone) {
-                await this.chatMessageSmsService.sendClientMessageConfirmation(chatMessageData);
-            }
-
-        } catch (error) {
-            throw new BadRequestException('Failed to send chat message confirmation to client', error.message);
-        }
-    }
 }   
