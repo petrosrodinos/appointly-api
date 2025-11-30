@@ -45,7 +45,7 @@ export class BookingNotificationsService {
                 );
             }
         } catch (error) {
-            throw new BadRequestException('Failed to send booking confirmation to client', error);
+            throw new BadRequestException('Failed to send booking confirmation to client', error.message);
         }
     }
 
@@ -66,7 +66,7 @@ export class BookingNotificationsService {
                 `Booking Created - ${service.name}`
             );
         } catch (error) {
-            throw new BadRequestException('Failed to send booking creation to provider', error);
+            throw new BadRequestException('Failed to send booking creation to provider', error.message);
         }
     }
 
@@ -97,7 +97,7 @@ export class BookingNotificationsService {
                 );
             }
         } catch (error) {
-            throw new BadRequestException('Failed to send booking update to client', error);
+            throw new BadRequestException('Failed to send booking update to client', error.message);
         }
     }
 
@@ -130,7 +130,7 @@ export class BookingNotificationsService {
             }
 
         } catch (error) {
-            throw new BadRequestException('Failed to send booking cancellation to client', error);
+            throw new BadRequestException('Failed to send booking cancellation to client', error.message);
         }
     }
 
@@ -153,7 +153,7 @@ export class BookingNotificationsService {
             );
 
         } catch (error) {
-            throw new BadRequestException('Failed to send booking cancellation to provider', error);
+            throw new BadRequestException('Failed to send booking cancellation to provider', error.message);
         }
     }
 
@@ -184,7 +184,7 @@ export class BookingNotificationsService {
             }
 
         } catch (error) {
-            throw new BadRequestException('Failed to send booking completion to client', error);
+            throw new BadRequestException('Failed to send booking completion to client', error.message);
         }
     }
 
@@ -210,7 +210,7 @@ export class BookingNotificationsService {
             }
 
         } catch (error) {
-            throw new BadRequestException('Failed to send chat message confirmation to client', error);
+            throw new BadRequestException('Failed to send chat message confirmation to client', error.message);
         }
     }
 }   

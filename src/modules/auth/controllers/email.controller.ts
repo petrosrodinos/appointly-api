@@ -1,10 +1,12 @@
-import { BadRequestException, Body, Controller, Param, Post } from '@nestjs/common';
+import { Body, Controller, Param, Post, UseGuards } from '@nestjs/common';
 import { EmailAuthService } from '../services/email.service';
 import { RegisterEmailDto } from '../dto/register-email.dto';
 import { LoginEmailDto } from '../dto/login-email.dto';
 import { ApiTags, ApiOperation, ApiResponse, ApiBody } from '@nestjs/swagger';
 import { AuthResponse } from '../entities/auth-response.entity';
 import { WaitlistDto } from '../dto/waitlist.dto';
+import { CurrentUser } from '@/shared/decorators/current-user.decorator';
+import { JwtGuard } from '@/shared/guards/jwt.guard';
 
 @ApiTags('Email Authentication')
 @Controller('auth/email')
@@ -41,6 +43,12 @@ export class EmailAuthController {
     })
     async loginWithEmail(@Body() dto: LoginEmailDto) {
         return this.authService.loginWithEmail(dto);
+    }
+
+    @Post('refresh-token')
+    @UseGuards(JwtGuard)
+    async refreshAccountToken(@CurrentUser('account_uuid') account_uuid: string) {
+        return this.authService.refreshAccountToken(account_uuid);
     }
 
     @Post(':account_uuid/admin-login')

@@ -122,6 +122,45 @@ export class EmailAuthService {
 
     }
 
+    async refreshAccountToken(account_uuid: string) {
+
+        try {
+
+            const user = await this.prisma.user.findFirst({
+                where: {
+                    accounts: {
+                        some: {
+                            uuid: account_uuid
+                        }
+                    },
+                },
+                include: {
+                    accounts: true,
+                },
+            });
+
+            if (!user) {
+                throw new UnauthorizedException('Invalid credentials');
+            }
+
+
+            const token = await this.jwtService.signToken({
+                uuid: user.uuid,
+                role: user.role,
+                account_uuid: account_uuid,
+            });
+
+            const expires_in = this.jwtService.getExpirationTime(token);
+
+            delete user.password;
+
+            return { access_token: token, expires_in: expires_in, user: user };
+
+        } catch (error) {
+            throw new BadRequestException('Failed to login to account', error.message);
+        }
+    }
+
     async adminLoginToAccount(account_uuid: string) {
 
         try {

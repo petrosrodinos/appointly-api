@@ -39,6 +39,21 @@ export class CampaignsService {
         }
       }
 
+      if (createCampaignDto.channel === MessageChannel.CALL) {
+        const voice = await this.prisma.voices.findFirst({
+          where: {
+            account_uuid,
+            is_default: true,
+          }
+        });
+
+        if (!voice) {
+          throw new BadRequestException('Default voice not found');
+        }
+      }
+
+
+
       const query: CustomerSegmentQueryType = {
         channel: createCampaignDto.channel,
         segment_type: createCampaignDto.segment_type,
@@ -56,6 +71,7 @@ export class CampaignsService {
           type: createCampaignDto.type,
           channel: createCampaignDto.channel,
           segment_type: createCampaignDto.segment_type,
+          status: createCampaignDto.status,
           to_sent_count: segmentCount,
           cost: cost,
           filters: createCampaignDto.filters,

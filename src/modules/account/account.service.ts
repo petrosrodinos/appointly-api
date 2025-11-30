@@ -54,6 +54,7 @@ export class AccountService {
         where: { uuid: user_uuid },
         data: {
           phone_country_code: createAccountDto.phone_country_code,
+          phone: createAccountDto.phone,
         },
       });
 
