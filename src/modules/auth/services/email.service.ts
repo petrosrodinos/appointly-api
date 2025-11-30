@@ -89,7 +89,6 @@ export class EmailAuthService {
                     accounts: {
                         include: {
                             logo: true,
-                            banner: true,
                         },
                     },
                 }
@@ -135,7 +134,11 @@ export class EmailAuthService {
                     },
                 },
                 include: {
-                    accounts: true,
+                    accounts: {
+                        include: {
+                            logo: true,
+                        },
+                    },
                 },
             });
 
@@ -177,7 +180,11 @@ export class EmailAuthService {
                     },
                 },
                 include: {
-                    accounts: true,
+                    accounts: {
+                        include: {
+                            logo: true,
+                        },
+                    },
                 },
             });
 
