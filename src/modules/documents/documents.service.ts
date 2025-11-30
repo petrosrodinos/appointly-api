@@ -219,4 +219,23 @@ export class DocumentsService {
       throw new BadRequestException('Failed to delete documents');
     }
   }
+
+  async reorder(images: { uuid: string, order: number }[], account_uuid: string) {
+    try {
+
+      const documents = await this.prisma.document.findMany({
+        where: { account_uuid, uuid: { in: images.map((image) => image.uuid) } },
+      });
+
+      await Promise.all(documents.map((document) => this.prisma.document.update({
+        where: { uuid: document.uuid },
+        data: { order: images.find((image) => image.uuid === document.uuid)?.order || 0 },
+      })));
+
+      return documents;
+
+    } catch (error) {
+      throw new BadRequestException(`Failed to reorder documents: ${error.message}`);
+    }
+  }
 }

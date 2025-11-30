@@ -138,6 +138,12 @@ export class AccountController {
     return this.accountService.deleteImage(account_uuid, image_uuid);
   }
 
+  @Patch('images/reorder')
+  @UseGuards(JwtGuard)
+  reorderImages(@CurrentUser('account_uuid') account_uuid: string, @Body() images: { uuid: string, order: number }[]) {
+    return this.accountService.reorderImages(account_uuid, images);
+  }
+
   @Patch(':uuid/archive')
   @UseGuards(JwtGuard)
   @Roles(AuthRoles.ADMIN)
@@ -152,10 +158,10 @@ export class AccountController {
     return this.accountService.verify(uuid);
   }
 
-  // @Delete(':uuid')
-  // @UseGuards(JwtGuard)
-  // @Roles(AuthRoles.ADMIN)
-  // remove(@Param('uuid') uuid: string) {
-  //   return this.accountService.remove(uuid);
-  // }
+  @Delete(':uuid')
+  @UseGuards(JwtGuard)
+  @Roles(AuthRoles.ADMIN)
+  remove(@Param('uuid') uuid: string) {
+    return this.accountService.remove(uuid);
+  }
 }

@@ -138,7 +138,10 @@ export class AccountService {
           images: {
             where: {
               type: DocumentType.ACCOUNT_IMAGE
-            }
+            },
+            orderBy: {
+              order: 'asc'
+            },
           }
         },
       });
@@ -161,7 +164,7 @@ export class AccountService {
     try {
 
       const account = await this.prisma.account.findFirst({
-        where: { OR: [{ uuid: uuid_or_slug }, { slug: uuid_or_slug }] },
+        where: { OR: [{ uuid: uuid_or_slug }, { slug: uuid_or_slug }], archived: false },
         include: {
           services: {
             where: {
@@ -183,7 +186,10 @@ export class AccountService {
           images: {
             where: {
               type: DocumentType.ACCOUNT_IMAGE
-            }
+            },
+            orderBy: {
+              order: 'asc'
+            },
           },
         },
       });
@@ -420,6 +426,14 @@ export class AccountService {
     }
   }
 
+  async reorderImages(account_uuid: string, images: { uuid: string, order: number }[]): Promise<void> {
+    try {
+      await this.documentsService.reorder(images, account_uuid);
+    } catch (error) {
+      throw new BadRequestException(`Failed to reorder images: ${error.message}`);
+    }
+  }
+
 
   async getAnalytics(account_uuid: string): Promise<ProviderdAnalytics> {
     try {
@@ -478,10 +492,6 @@ export class AccountService {
       if (!existingAccount) {
         throw new NotFoundException('Account not found');
       }
-
-      await this.prisma.account.delete({
-        where: { uuid }
-      });
 
       return { message: 'Account deleted successfully' };
     } catch (error) {

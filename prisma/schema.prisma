@@ -652,6 +652,7 @@ model Document {
   url                String
   path               String
   type               DocumentType  @default(ACCOUNT_IMAGE)
+  order              Int      @default(0)
   created_at         DateTime      @default(now())
   customer_note_uuid String?
   chat_message_uuid  String?
