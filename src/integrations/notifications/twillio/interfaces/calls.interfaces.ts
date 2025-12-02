@@ -3,4 +3,7 @@ export interface CreateCall {
     to: string;
     url?: string;
     message?: string;
+    statusCallback?: string;
+    statusCallbackMethod?: string;
+    statusCallbackEvent?: string[];
 }

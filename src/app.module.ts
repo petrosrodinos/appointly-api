@@ -32,8 +32,8 @@ import { ProviderInfoModule } from './modules/internal/provider-info/provider-in
 import { ProviderAnalyticsModule } from './modules/provider-analytics/provider-analytics.module';
 import { CouponsModule } from './modules/coupons/coupons.module';
 import { CreditsUsageModule } from './modules/credits-usage/credits-usage.module';
-import { CallsModule } from './modules/internal/calls/calls.module';
 import { VoicesModule } from './modules/voices/voices.module';
+import { CallsModule } from './modules/calls/calls.module';
 
 @Module({
   imports: [

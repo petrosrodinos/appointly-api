@@ -58,6 +58,9 @@ export class CampaignMessageCallService {
             await this.callsService.makeCall({
                 to: `${recipient.phone}`,
                 url: ApiUrls.voices_audio_url(token),
+                statusCallback: ApiUrls.campaign_call_webhook(campaign_uuid),
+                statusCallbackEvent: ['initiated', 'ringing', 'answered', 'completed'],
+                statusCallbackMethod: 'POST'
             })
 
 

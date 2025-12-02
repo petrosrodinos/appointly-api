@@ -24,6 +24,9 @@ export class CallsService {
             const callParams: any = {
                 to: create_call.to,
                 from: create_call.from || this.twillioNumbers['US'],
+                statusCallback: create_call.statusCallback,
+                statusCallbackMethod: create_call.statusCallbackMethod,
+                statusCallbackEvent: create_call.statusCallbackEvent,
             };
 
             let twiml = '';
@@ -45,14 +48,6 @@ export class CallsService {
         }
     }
 
-    private escapeXml(text: string): string {
-        return text
-            .replace(/&/g, '&amp;')
-            .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;')
-            .replace(/'/g, '&apos;');
-    }
 
     async getCall(call_sid: string) {
         try {
@@ -64,5 +59,27 @@ export class CallsService {
         }
     }
 
+    async handleWebhook(webhookData: any) {
+        try {
+            const callSid = webhookData.CallSid;
+            const callStatus = webhookData.CallStatus;
+            const callDirection = webhookData.Direction;
+            const recordingStatus = webhookData.RecordingStatus;
+
+            const webhookEvent = {
+                call_sid: callSid,
+                call_status: callStatus,
+                direction: callDirection,
+                recording_status: recordingStatus,
+            };
+
+            console.log(webhookEvent);
+
+            return webhookEvent;
+        } catch (error) {
+            this.logger.error(`Error handling Twilio webhook: ${error.message}`);
+            throw error;
+        }
+    }
 
 }
