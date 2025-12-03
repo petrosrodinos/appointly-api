@@ -9,29 +9,37 @@ export class CallsService {
   ) { }
 
   async handleCampaignCallWebhook(webhookData: any, campaign_uuid: string) {
+
     try {
 
-      const campaign = await this.prisma.campaign.findUnique({
-        where: { uuid: campaign_uuid },
-      });
+      const callStatus = webhookData.CallStatus;
 
-      if (!campaign) {
-        return false;
+      if (callStatus === 'in-progress') {
+
+        await this.prisma.campaign.updateMany({
+          where: { uuid: campaign_uuid },
+          data: {
+            opened_count: {
+              increment: 1
+            }
+          }
+        });
+
       }
 
-      const callSid = webhookData.CallSid;
-      const callStatus = webhookData.CallStatus;
-      const callDirection = webhookData.Direction;
-      const recordingStatus = webhookData.RecordingStatus;
+      if (callStatus === 'ringing') {
 
-      const webhookEvent = {
-        call_sid: callSid,
-        call_status: callStatus,
-        direction: callDirection,
-        recording_status: recordingStatus,
-      };
+        await this.prisma.campaign.updateMany({
+          where: { uuid: campaign_uuid },
+          data: {
+            delivered_count: {
+              increment: 1
+            }
+          }
+        });
 
-      console.log(webhookEvent);
+      }
+
 
       return true;
 
