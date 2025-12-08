@@ -16,10 +16,6 @@ async function bootstrap() {
   const document = SwaggerModule.createDocument(app, config);
   SwaggerModule.setup('api', app, document);
 
-  // 'http://localhost:5173', 'http://localhost:3000'
-  // const enabledCors = process.env.NODE_ENV !== 'local' && process.env.NODE_ENV !== 'development' ? [process.env.APP_URL, process.env.LANDING_URL] : ['*'];
-
-
   const isLocal = process.env.NODE_ENV === 'local' || process.env.NODE_ENV === 'development';
 
   const enabledCors = isLocal

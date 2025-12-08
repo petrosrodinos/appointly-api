@@ -502,6 +502,7 @@ export class BookingsService {
   async update(uuid: string, updateBookingDto: UpdateBookingDto, account_uuid: string) {
 
     try {
+
       const booking = await this.prisma.booking.findUnique({
         where: {
           uuid,
@@ -525,8 +526,10 @@ export class BookingsService {
       const endTime = startTime.plus({ minutes: booking.service.duration });
       const end_time = endTime.toFormat('HH:mm');
 
+      const { check_availability, ...bookingUpdateData } = updateBookingDto;
 
-      if (updateBookingDto.date && updateBookingDto.start_time && (updateBookingDto.date !== booking.date || updateBookingDto.start_time !== booking.start_time)) {
+
+      if (check_availability && ((updateBookingDto.date && updateBookingDto.date !== booking.date) || (updateBookingDto.start_time && updateBookingDto.start_time !== booking.start_time))) {
 
         const service = booking.service;
 
@@ -611,10 +614,11 @@ export class BookingsService {
 
       }
 
+
       const updatedBooking = await this.prisma.booking.update({
         where: { uuid },
         data: {
-          ...updateBookingDto,
+          ...bookingUpdateData,
           end_time: end_time,
         }
       });
