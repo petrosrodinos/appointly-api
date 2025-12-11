@@ -5,7 +5,9 @@ import {
     DeleteImageRequest,
     DeleteImageResponse,
     ListImagesRequest,
-    ListImagesResponse
+    ListImagesResponse,
+    DownloadImageRequest,
+    DownloadImageResponse
 } from './interfaces/gcs.interfaces';
 import { GcsConfig } from './config/gcs.config';
 
@@ -154,6 +156,33 @@ export class GcsAdapter {
         } catch (error) {
             this.logger.error('Get signed URL error:', error);
             throw new Error(`Failed to get signed URL: ${error.message}`);
+        }
+    }
+
+    public async downloadImage(request: DownloadImageRequest): Promise<DownloadImageResponse> {
+        try {
+            const storage = this.gcsConfig.getStorageClient();
+            const bucketName = this.gcsConfig.getBucketName();
+            const bucket = storage.bucket(bucketName);
+
+            const filePath = request.folder ? `${request.folder}/${request.filename}` : request.filename;
+            const file = bucket.file(filePath);
+
+            const [exists] = await file.exists();
+            if (!exists) {
+                throw new Error(`File not found: ${filePath}`);
+            }
+
+            const [buffer] = await file.download();
+            const [metadata] = await file.getMetadata();
+
+            return {
+                buffer: Buffer.from(buffer),
+                contentType: metadata.contentType || 'application/octet-stream'
+            };
+        } catch (error) {
+            this.logger.error('Download image error:', error);
+            throw new Error(`Failed to download image: ${error.message}`);
         }
     }
 }

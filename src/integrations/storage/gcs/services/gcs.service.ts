@@ -6,7 +6,9 @@ import {
     DeleteImageRequest,
     DeleteImageResponse,
     ListImagesRequest,
-    ListImagesResponse
+    ListImagesResponse,
+    DownloadImageRequest,
+    DownloadImageResponse
 } from '../interfaces/gcs.interfaces';
 
 @Injectable()
@@ -97,6 +99,15 @@ export class GcsService {
         } catch (error) {
             this.logger.error('Upload multiple images error:', error.message);
             throw new Error(`Failed to upload multiple images: ${error.message}`);
+        }
+    }
+
+    public async downloadImage(request: DownloadImageRequest): Promise<DownloadImageResponse> {
+        try {
+            return await this.gcsAdapter.downloadImage(request);
+        } catch (error) {
+            this.logger.error('Download image error:', error);
+            throw new Error(`Failed to download image: ${error.message}`);
         }
     }
 

@@ -42,6 +42,16 @@ export interface ListImagesResponse {
     nextPageToken?: string;
 }
 
+export interface DownloadImageRequest {
+    filename: string;
+    folder?: string;
+}
+
+export interface DownloadImageResponse {
+    buffer: Buffer;
+    contentType: string;
+}
+
 export interface GcsConfig {
     project_id: string;
     bucket_name: string;

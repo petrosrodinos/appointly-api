@@ -4,6 +4,7 @@ import { GcsService } from '@/integrations/storage/gcs/services/gcs.service';
 import { PrismaService } from '@/core/databases/prisma/prisma.service';
 import { UploadImageRequest } from '@/integrations/storage/gcs/interfaces/gcs.interfaces';
 import { Document } from 'generated/prisma';
+import { bufferToBase64 } from '@/shared/utils/images/image-base64.utils';
 
 @Injectable()
 export class DocumentsService {
@@ -236,6 +237,28 @@ export class DocumentsService {
 
     } catch (error) {
       throw new BadRequestException(`Failed to reorder documents: ${error.message}`);
+    }
+  }
+
+  async getBase64(account_uuid: string, uuid: string): Promise<string> {
+    try {
+      const document = await this.prisma.document.findFirst({
+        where: { uuid, account_uuid },
+      });
+
+      if (!document) {
+        throw new BadRequestException('Document not found');
+      }
+
+      const downloadResponse = await this.gcsService.downloadImage({
+        filename: document.path,
+      });
+
+      const base64 = bufferToBase64(downloadResponse.buffer, downloadResponse.contentType);
+
+      return base64;
+    } catch (error) {
+      throw new BadRequestException(`Failed to get document base64: ${error.message}`);
     }
   }
 }
