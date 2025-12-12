@@ -477,7 +477,11 @@ export class BookingsService {
       },
       include: {
         service: true,
-        provider: true,
+        provider: {
+          include: {
+            logo: true,
+          },
+        },
         payment: true,
         client: {
           include: {
