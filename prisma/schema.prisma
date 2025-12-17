@@ -226,6 +226,7 @@ model Booking {
   date                               String
   start_time                         String
   end_time                           String
+  timezone                           String? @default("UTC")
   status                             BookingStatus    @default(PENDING)
   client_notes                       String?
   provider_notes                     String?

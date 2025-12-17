@@ -2,7 +2,7 @@ import { Controller, Get, Post, Body, Patch, Param, Delete, Query, UseGuards, Pu
 import { BookingsService } from './bookings.service';
 import { CreateBookingFromClientDto, CreateBookingFromProviderDto, UpdateBookingClientDto, UpdateBookingStatusDto } from './dto/create-booking.dto';
 import { UpdateBookingDto } from './dto/update-booking.dto';
-import { BookingQuerySchema, BookingQueryType, BookingsChartQuerySchema, BookingsChartQueryType, ClientBookingsQuerySchema, ClientBookingsQueryType } from './dto/booking-query.dto';
+import { BookingQuerySchema, BookingQueryType, BookingsChartQuerySchema, BookingsChartQueryType, ClientBookingsQuerySchema, ClientBookingsQueryType, ServiceAvailabilityQuerySchema, ServiceAvailabilityQueryType } from './dto/booking-query.dto';
 import { CurrentUser } from '../../shared/decorators/current-user.decorator';
 import { ZodValidationPipe } from '../../shared/pipes/zod.validation.pipe';
 import { JwtGuard } from '@/shared/guards/jwt.guard';
@@ -48,6 +48,11 @@ export class BookingsController {
     return this.bookingsService.getClientBookings(query);
   }
 
+  @Get('availability')
+  serviceAvailability(@Query(new ZodValidationPipe(ServiceAvailabilityQuerySchema)) query: ServiceAvailabilityQueryType) {
+    return this.bookingsService.serviceAvailability(query);
+  }
+
   @Get(':uuid')
   findOne(@Param('uuid') uuid: string, @Query('account_uuid') account_uuid: string) {
     return this.bookingsService.findOne(uuid, account_uuid);
@@ -68,12 +73,6 @@ export class BookingsController {
   @Put(':uuid/client')
   updateBookingClient(@Param('uuid') uuid: string, @Body() updateBookingClientDto: UpdateBookingClientDto) {
     return this.bookingsService.updateBookingClient(uuid, updateBookingClientDto);
-  }
-
-
-  @Get('availability/:service_uuid')
-  serviceAvailability(@Param('service_uuid') service_uuid: string, @Query('date') date: string) {
-    return this.bookingsService.serviceAvailability(service_uuid, date);
   }
 
 
