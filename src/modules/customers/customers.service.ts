@@ -334,6 +334,9 @@ export class CustomersService {
           client: {
             include: {
               client_bookings: {
+                where: {
+                  provider_uuid: account_uuid,
+                },
                 include: { service: true },
                 orderBy: { created_at: 'desc' },
               },
