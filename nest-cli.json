@@ -8,6 +8,10 @@
       {
         "include": "integrations/notifications/sendgrid/templates/**/*",
         "outDir": "dist"
+      },
+      {
+        "include": "generated/**/*",
+        "outDir": "dist"
       }
     ]
   }
