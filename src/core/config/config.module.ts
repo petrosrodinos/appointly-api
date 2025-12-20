@@ -7,7 +7,7 @@ import { ConfigModule as NestConfigModule } from '@nestjs/config';
         NestConfigModule.forRoot({
             isGlobal: true,
             envFilePath: [`.env.${process.env.NODE_ENV || 'local'}`],
-            ignoreEnvFile: process.env.NODE_ENV === 'production' || process.env.NODE_ENV === 'staging',
+            ignoreEnvFile: process.env.NODE_ENV === 'production',
         }),
 
     ],
