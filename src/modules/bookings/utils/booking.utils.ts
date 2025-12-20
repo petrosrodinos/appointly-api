@@ -97,6 +97,9 @@ export const bookingFeesUtils = (price: number, plan: string): BookingFees => {
 }
 
 
-export const isPastBooking = (date: string, startTime: string) => {
-    return DateTime.fromISO(date).startOf('day') < DateTime.now().startOf('day') && DateTime.fromISO(startTime) < DateTime.now();
+export const isPastBooking = (date: string, startTime: string, timezone: string = 'UTC') => {
+    const bookingDateTime = DateTime.fromFormat(`${date} ${startTime}`, 'yyyy-MM-dd HH:mm', { zone: timezone });
+    const now = DateTime.now().setZone(timezone);
+
+    return bookingDateTime < now;
 }

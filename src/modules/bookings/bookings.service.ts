@@ -136,7 +136,7 @@ export class BookingsService {
       setImmediate(async () => {
         try {
 
-          const isPast = isPastBooking(booking.date, booking.start_time);
+          const isPast = isPastBooking(booking.date, booking.start_time, booking.provider_timezone || providerTimezone);
 
           if (!isPast) {
 
@@ -621,10 +621,7 @@ export class BookingsService {
       const booking = await this.prisma.booking.findUnique({
         where: {
           uuid,
-          OR: [
-            { provider_uuid: account_uuid },
-            { client_uuid: account_uuid },
-          ],
+          provider_uuid: account_uuid,
         },
         include: {
           service: true,
@@ -637,7 +634,7 @@ export class BookingsService {
         throw new NotFoundException('Booking not found');
       }
 
-      const providerTimezone = booking.provider?.timezone || booking.provider_timezone || 'UTC';
+      const providerTimezone = booking.provider_timezone || booking.provider?.timezone || 'UTC';
       const updateDate = updateBookingDto.date || booking.date;
       const updateStartTime = updateBookingDto.start_time || booking.start_time;
 
@@ -758,7 +755,7 @@ export class BookingsService {
 
       setImmediate(async () => {
         try {
-          const isPast = isPastBooking(updateBookingDto.date, updateBookingDto.start_time);
+          const isPast = isPastBooking(updatedBooking.date, updatedBooking.start_time, providerTimezone);
 
           if (!isPast) {
 
@@ -813,7 +810,7 @@ export class BookingsService {
       setImmediate(async () => {
         try {
 
-          const isPast = isPastBooking(updatedBooking.date, updatedBooking.start_time);
+          const isPast = isPastBooking(updatedBooking.date, updatedBooking.start_time, updatedBooking.provider_timezone || updatedBooking.provider?.timezone || 'UTC');
 
           if (!isPast) {
 
@@ -879,7 +876,7 @@ export class BookingsService {
         throw new NotFoundException('Booking not found');
       }
 
-      const isPast = isPastBooking(booking.date, booking.start_time);
+      const isPast = isPastBooking(booking.date, booking.start_time, booking.provider_timezone || 'UTC');
 
 
       if (updateBookingClientDto.status != BookingStatuses.CANCELLED || isPast) {

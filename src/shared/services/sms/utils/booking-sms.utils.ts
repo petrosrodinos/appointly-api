@@ -12,7 +12,7 @@ export class BookingSmsUtils {
             Your booking at ${provider.title} for ${service.name} has been confirmed.
             Booking details:
             - Date: ${booking.date}
-            - Time: ${booking.start_time} - ${booking.end_time}
+            - Time: ${booking.start_time_client} - ${booking.end_time_client}
             - Price: ${booking.price}
             ${booking.location_type === LocationType.HOME ? `- Location: ${booking.address}` : ''}
         You can view your booking details at ${booking_url}.
@@ -30,7 +30,7 @@ export class BookingSmsUtils {
             Your booking at ${provider.title} for ${service.name} has been cancelled.
             Booking details:
             - Date: ${booking.date}
-            - Time: ${booking.start_time} - ${booking.end_time}
+            - Time: ${booking.start_time_client} - ${booking.end_time_client}
             - Price: ${booking.price}
         You can view your booking details at ${booking_url}.
         `;
@@ -60,7 +60,7 @@ export class BookingSmsUtils {
             Your booking at ${provider.title} for ${service.name} has been updated.
             Booking details:
             - Date: ${booking.date}
-            - Time: ${booking.start_time} - ${booking.end_time}
+            - Time: ${booking.start_time_client} - ${booking.end_time_client}
             - Price: ${booking.price}
             ${booking.location_type === LocationType.HOME ? `- Location: ${booking.address}` : ''}
 

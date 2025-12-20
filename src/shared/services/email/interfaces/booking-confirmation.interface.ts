@@ -4,6 +4,10 @@ export interface BookingConfirmationData {
         date: string;
         start_time: string;
         end_time: string;
+        start_time_provider: string;
+        end_time_provider: string;
+        start_time_client: string;
+        end_time_client: string;
         status: string;
         status_description: string;
         duration: number;

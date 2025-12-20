@@ -10,6 +10,10 @@ export class Booking {
     date: string;
     start_time: string;
     end_time: string;
+    start_at: Date;
+    end_at: Date;
+    client_timezone: string;
+    provider_timezone: string;
     status: BookingStatus;
     client_notes?: string;
     provider_notes?: string;

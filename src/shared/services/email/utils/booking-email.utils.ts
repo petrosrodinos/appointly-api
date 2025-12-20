@@ -3,6 +3,7 @@ import { Booking } from '@/modules/bookings/entities/booking.entity';
 import { Service } from '@/modules/services/entities/service.entity';
 import { ApiUrls, AppUrls } from '@/shared/config/app-urls';
 import { Account, BookingStatus, LocationType, PaymentType } from 'generated/prisma';
+import { DateTime } from 'luxon';
 
 export class BookingEmailUtils {
     static buildBookingConfirmationData(
@@ -12,12 +13,28 @@ export class BookingEmailUtils {
         client: Account,
     ): BookingConfirmationData {
         const { label, description } = this.getStatusLabelAndDescription(booking.status);
+
+        const providerTimezone = booking.provider_timezone;
+        const clientTimezone = booking.client_timezone;
+
+        const startAt = DateTime.fromJSDate(booking.start_at)
+        const endAt = DateTime.fromJSDate(booking.end_at);
+
+        const start_time_provider = startAt ? startAt.setZone(providerTimezone).toFormat('HH:mm') : booking.start_time;
+        const end_time_provider = endAt ? endAt.setZone(providerTimezone).toFormat('HH:mm') : booking.end_time;
+        const start_time_client = startAt ? startAt.setZone(clientTimezone).toFormat('HH:mm') : booking.start_time;
+        const end_time_client = endAt ? endAt.setZone(clientTimezone).toFormat('HH:mm') : booking.end_time;
+
         return {
             booking: {
                 uuid: `${booking.uuid.slice(0, 4)}...${booking.uuid.slice(-4)}`,
                 date: booking.date,
                 start_time: booking.start_time,
                 end_time: booking.end_time,
+                start_time_provider,
+                end_time_provider,
+                start_time_client,
+                end_time_client,
                 status: label,
                 status_description: description,
                 duration: booking.duration,
