@@ -98,8 +98,8 @@ model Account {
 
   @@unique([user_uuid, account_type], name: "unique_account")
   @@index([uuid])
-  @@index([user_uuid])
-  @@index([slug])
+  @@index([email])
+  @@index([phone])
   @@map("accounts")
 }
 
@@ -227,6 +227,10 @@ model Booking {
   start_time                         String
   end_time                           String
   timezone                           String? @default("UTC")
+  start_at                           DateTime
+  end_at                             DateTime
+  client_timezone                    String @default("UTC")
+  provider_timezone                  String @default("UTC")
   status                             BookingStatus    @default(PENDING)
   client_notes                       String?
   provider_notes                     String?

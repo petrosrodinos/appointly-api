@@ -39,7 +39,16 @@ export class BookingsService {
         throw new NotFoundException('Service not found');
       }
 
-      const { timeOverlapQuery, slotCountQuery, end_time } = bookingOverlapQuery(createBookingDto, service, date);
+      const account = await this.prisma.account.findUnique({
+        where: { uuid: client_uuid },
+      });
+
+      if (!account) {
+        throw new NotFoundException('Account not found');
+      }
+
+      const providerTimezone = service.account?.timezone || 'UTC';
+      const { timeOverlapQuery, slotCountQuery, end_time } = bookingOverlapQuery(createBookingDto, service, providerTimezone);
 
       if (check_availability) {
 
@@ -51,14 +60,6 @@ export class BookingsService {
         if (overlappingBooking && existingBookingsCount >= service.slots) {
           throw new ConflictException(ErrorCodes.Bookings.BOOKING_ALREADY_EXISTS);
         }
-      }
-
-      const account = await this.prisma.account.findUnique({
-        where: { uuid: client_uuid },
-      });
-
-      if (!account) {
-        throw new NotFoundException('Account not found');
       }
 
       if (!account.city && createBookingDto.city) {
@@ -76,6 +77,7 @@ export class BookingsService {
       if (!account.zip_code && createBookingDto.zip_code) {
         account.zip_code = createBookingDto.zip_code;
       }
+
 
       await this.prisma.account.update({
         where: { uuid: client_uuid },
@@ -96,23 +98,39 @@ export class BookingsService {
         update: {}
       });
 
+      const startAtUTC = DateTime.fromFormat(`${date} ${start_time}`, 'yyyy-MM-dd HH:mm', { zone: providerTimezone }).toUTC().toJSDate();
+      const endAtUTC = DateTime.fromFormat(`${date} ${end_time}`, 'yyyy-MM-dd HH:mm', { zone: providerTimezone }).toUTC().toJSDate();
+
+      const bookingDataInput: any = {
+        ...bookingData,
+        date,
+        start_time,
+        end_time: end_time,
+        start_at: startAtUTC,
+        end_at: endAtUTC,
+        client_timezone: providerTimezone,
+        provider_timezone: providerTimezone,
+        provider: {
+          connect: { uuid: account_uuid }
+        },
+        client: {
+          connect: { uuid: client_uuid }
+        },
+        price: service.price,
+        duration: service.duration,
+        status: bookingData.status || BookingStatuses.CONFIRMED,
+        confirmation_message_channel: confirmation_message_channel || MessageChannel.EMAIL,
+        creator_type: AccountType.PROVIDER,
+      };
+
+      if (service_uuid) {
+        bookingDataInput.service = {
+          connect: { uuid: service_uuid }
+        };
+      }
 
       const booking = await this.prisma.booking.create({
-        data: {
-          ...bookingData,
-          date,
-          start_time,
-          end_time: end_time,
-          timezone: account.timezone,
-          service_uuid,
-          provider_uuid: account_uuid,
-          client_uuid,
-          price: service.price,
-          duration: service.duration,
-          status: bookingData.status || BookingStatuses.CONFIRMED,
-          confirmation_message_channel: confirmation_message_channel || MessageChannel.EMAIL,
-          creator_type: AccountType.PROVIDER,
-        }
+        data: bookingDataInput
       });
 
       setImmediate(async () => {
@@ -146,7 +164,7 @@ export class BookingsService {
 
   async createFromClient(createBookingDto: CreateBookingFromClientDto) {
     try {
-      const { service_uuid, date, start_time, timezone } = createBookingDto;
+      const { service_uuid, date, start_time, client_timezone } = createBookingDto;
 
       const service = await this.prisma.service.findUnique({
         where: { uuid: service_uuid },
@@ -160,7 +178,7 @@ export class BookingsService {
         throw new NotFoundException('Service not found');
       }
 
-      const accountTimezone = createBookingDto.timezone || service?.account?.timezone || 'UTC';
+      const accountTimezone = client_timezone || service?.account?.timezone || 'UTC';
       const bookingDateTime = DateTime.fromFormat(
         `${date} ${start_time}`,
         'yyyy-MM-dd HH:mm',
@@ -172,7 +190,7 @@ export class BookingsService {
         throw new BadRequestException('Cannot create booking for past date and time');
       }
 
-      const { timeOverlapQuery, slotCountQuery, end_time } = bookingOverlapQuery(createBookingDto, service, date);
+      const { timeOverlapQuery, slotCountQuery, end_time } = bookingOverlapQuery(createBookingDto, service, accountTimezone);
 
       const [overlappingBooking, existingBookingsCount] = await Promise.all([
         this.prisma.booking.findFirst(timeOverlapQuery),
@@ -215,7 +233,7 @@ export class BookingsService {
                 city: createBookingDto.city,
                 area: createBookingDto.area,
                 zip_code: createBookingDto.zip_code,
-                timezone: timezone || 'UTC',
+                timezone: client_timezone,
               }
             }
           },
@@ -242,13 +260,19 @@ export class BookingsService {
         update: {}
       });
 
+      const startAtUTC = DateTime.fromFormat(`${date} ${start_time}`, 'yyyy-MM-dd HH:mm', { zone: client_timezone }).toUTC().toJSDate();
+      const endAtUTC = DateTime.fromFormat(`${date} ${end_time}`, 'yyyy-MM-dd HH:mm', { zone: client_timezone }).toUTC().toJSDate();
+
 
       const booking = await this.prisma.booking.create({
         data: {
           date,
           start_time,
           end_time: end_time,
-          timezone: timezone,
+          start_at: startAtUTC,
+          end_at: endAtUTC,
+          client_timezone: client_timezone,
+          provider_timezone: service.account.timezone,
           service_uuid,
           provider_uuid: service.account_uuid,
           client_uuid: clientAccount.uuid,
@@ -356,6 +380,13 @@ export class BookingsService {
         search,
       } = query;
 
+      const account = await this.prisma.account.findUnique({
+        where: { uuid: account_uuid },
+        select: { timezone: true },
+      });
+
+      const accountTimezone = account?.timezone || 'UTC';
+
       const where: any = {};
 
       if (status) {
@@ -370,31 +401,103 @@ export class BookingsService {
         where.service_uuid = service_uuid;
       }
 
+      const dateTimeFilters: any[] = [];
+
       if (date) {
-        where.date = date;
-      }
+        const dateStart = DateTime.fromISO(date, { zone: accountTimezone }).startOf('day');
+        const dateEnd = DateTime.fromISO(date, { zone: accountTimezone }).endOf('day');
 
-      if (start_time) {
-        where.start_time = start_time;
-      }
+        if (start_time) {
+          const dateTime = DateTime.fromFormat(`${date} ${start_time}`, 'yyyy-MM-dd HH:mm', { zone: accountTimezone });
+          if (dateTime.isValid) {
+            const exactStartUTC = dateTime.toUTC().toJSDate();
+            const exactEndUTC = dateTime.plus({ minutes: 60 }).toUTC().toJSDate();
+            dateTimeFilters.push({
+              AND: [
+                { start_at: { gte: exactStartUTC } },
+                { start_at: { lt: exactEndUTC } },
+              ],
+            });
+          }
+        } else {
+          const dateStartUTC = dateStart.toUTC().toJSDate();
+          const dateEndUTC = dateEnd.toUTC().toJSDate();
+          dateTimeFilters.push({
+            AND: [
+              { start_at: { gte: dateStartUTC } },
+              { start_at: { lte: dateEndUTC } },
+            ],
+          });
+        }
+      } else {
+        if (date_from || date_to) {
+          let rangeStart: DateTime | null = null;
+          let rangeEnd: DateTime | null = null;
 
-      if (date_from && date_to) {
-        where.date = {
-          gte: date_from,
-          lte: date_to,
-        };
-      } else if (date_from) {
-        where.date = { gte: date_from };
-      } else if (date_to) {
-        where.date = { lte: date_to };
-      }
+          if (date_from) {
+            rangeStart = DateTime.fromISO(date_from, { zone: accountTimezone }).startOf('day');
+          }
+          if (date_to) {
+            rangeEnd = DateTime.fromISO(date_to, { zone: accountTimezone }).endOf('day');
+          }
 
-      if (time_from && time_to) {
-        where.time = { gte: time_from, lte: time_to };
-      } else if (time_from) {
-        where.time = { gte: time_from };
-      } else if (time_to) {
-        where.time = { lte: time_to };
+          if (time_from || time_to) {
+            if (date_from && time_from) {
+              const fromDateTime = DateTime.fromFormat(`${date_from} ${time_from}`, 'yyyy-MM-dd HH:mm', { zone: accountTimezone });
+              if (fromDateTime.isValid) {
+                rangeStart = fromDateTime;
+              }
+            }
+            if (date_to && time_to) {
+              const toDateTime = DateTime.fromFormat(`${date_to} ${time_to}`, 'yyyy-MM-dd HH:mm', { zone: accountTimezone });
+              if (toDateTime.isValid) {
+                rangeEnd = toDateTime;
+              }
+            } else if (date_to && time_from) {
+              const fromDateTime = DateTime.fromFormat(`${date_to} ${time_from}`, 'yyyy-MM-dd HH:mm', { zone: accountTimezone });
+              if (fromDateTime.isValid) {
+                rangeStart = fromDateTime;
+              }
+            }
+          }
+
+          const rangeFilter: any = {};
+          if (rangeStart) {
+            rangeFilter.start_at = { gte: rangeStart.toUTC().toJSDate() };
+          }
+          if (rangeEnd) {
+            rangeFilter.end_at = { lte: rangeEnd.toUTC().toJSDate() };
+          }
+          if (Object.keys(rangeFilter).length > 0) {
+            dateTimeFilters.push(rangeFilter);
+          }
+        } else if (time_from || time_to) {
+          const today = DateTime.now().setZone(accountTimezone).startOf('day');
+          let timeStart: DateTime | null = null;
+          let timeEnd: DateTime | null = null;
+
+          if (time_from) {
+            const [hours, minutes] = time_from.split(':').map(Number);
+            timeStart = today.set({ hour: hours, minute: minutes, second: 0, millisecond: 0 });
+          }
+          if (time_to) {
+            const [hours, minutes] = time_to.split(':').map(Number);
+            timeEnd = today.set({ hour: hours, minute: minutes, second: 0, millisecond: 0 });
+          }
+
+          const timeFilter: any = {};
+          if (timeStart) {
+            timeFilter.start_at = { gte: timeStart.toUTC().toJSDate() };
+          }
+          if (timeEnd) {
+            timeFilter.start_at = timeFilter.start_at
+              ? { ...timeFilter.start_at, lte: timeEnd.toUTC().toJSDate() }
+              : { lte: timeEnd.toUTC().toJSDate() };
+          }
+          if (Object.keys(timeFilter).length > 0) {
+            dateTimeFilters.push(timeFilter);
+          }
+        }
       }
 
       const userAccessCondition = {
@@ -403,6 +506,16 @@ export class BookingsService {
           { client_uuid: account_uuid }
         ]
       };
+
+      const andConditions: any[] = [userAccessCondition];
+
+      if (dateTimeFilters.length > 0) {
+        if (dateTimeFilters.length === 1) {
+          andConditions.push(dateTimeFilters[0]);
+        } else {
+          andConditions.push(...dateTimeFilters);
+        }
+      }
 
       if (search) {
         const searchCondition = {
@@ -416,24 +529,19 @@ export class BookingsService {
             { uuid: { contains: search, mode: 'insensitive' } },
           ]
         };
+        andConditions.push(searchCondition);
+      }
 
-        where.AND = [
-          userAccessCondition,
-          searchCondition
-        ];
-      } else {
-        where.AND = [userAccessCondition];
+      if (andConditions.length > 0) {
+        where.AND = andConditions;
       }
 
       const orderBy = query.order_direction === 'asc' ? 'asc' : 'desc';
       let orderByField = query.order_by ? query.order_by : 'created_at';
       let orderByClause: any;
 
-      if (orderByField === 'date_time') {
-        orderByClause = [
-          { date: orderBy },
-          { start_time: orderBy }
-        ];
+      if (orderByField === 'date_time' || orderByField === 'date' || orderByField === 'start_time') {
+        orderByClause = { start_at: orderBy };
       } else {
         orderByClause = { [orderByField]: orderBy };
       }
@@ -529,9 +637,25 @@ export class BookingsService {
         throw new NotFoundException('Booking not found');
       }
 
-      const startTime = DateTime.fromFormat(updateBookingDto.start_time, 'HH:mm');
-      const endTime = startTime.plus({ minutes: booking.service.duration });
-      const end_time = endTime.toFormat('HH:mm');
+      const providerTimezone = booking.provider?.timezone || booking.provider_timezone || 'UTC';
+      const updateDate = updateBookingDto.date || booking.date;
+      const updateStartTime = updateBookingDto.start_time || booking.start_time;
+
+      const bookingStartDateTime = DateTime.fromFormat(
+        `${updateDate} ${updateStartTime}`,
+        'yyyy-MM-dd HH:mm',
+        { zone: providerTimezone }
+      );
+
+      if (!bookingStartDateTime.isValid) {
+        throw new BadRequestException(`Invalid date/time: ${updateDate} ${updateStartTime} in timezone ${providerTimezone}`);
+      }
+
+      const bookingEndDateTime = bookingStartDateTime.plus({ minutes: booking.service.duration });
+      const end_time = bookingEndDateTime.setZone(providerTimezone).toFormat('HH:mm');
+
+      const startAtUTC = bookingStartDateTime.toUTC().toJSDate();
+      const endAtUTC = bookingEndDateTime.toUTC().toJSDate();
 
       const { check_availability, ...bookingUpdateData } = updateBookingDto;
 
@@ -550,25 +674,24 @@ export class BookingsService {
                   { client_uuid: account_uuid },
                 ]
               },
-              { date: updateBookingDto.date },
               {
                 OR: [
                   {
                     AND: [
-                      { start_time: { lte: updateBookingDto.start_time } },
-                      { end_time: { gt: updateBookingDto.start_time } }
+                      { start_at: { lte: startAtUTC } },
+                      { end_at: { gt: startAtUTC } }
                     ]
                   },
                   {
                     AND: [
-                      { start_time: { lt: end_time } },
-                      { end_time: { gte: end_time } }
+                      { start_at: { lt: endAtUTC } },
+                      { end_at: { gte: endAtUTC } }
                     ]
                   },
                   {
                     AND: [
-                      { start_time: { gte: updateBookingDto.start_time } },
-                      { end_time: { lte: end_time } }
+                      { start_at: { gte: startAtUTC } },
+                      { end_at: { lte: endAtUTC } }
                     ]
                   }
                 ]
@@ -581,25 +704,24 @@ export class BookingsService {
           where: {
             uuid: { not: uuid },
             provider_uuid: account_uuid,
-            date: updateBookingDto.date,
             service_uuid: booking.service_uuid,
             OR: [
               {
                 AND: [
-                  { start_time: { lte: updateBookingDto.start_time } },
-                  { end_time: { gt: updateBookingDto.start_time } }
+                  { start_at: { lte: startAtUTC } },
+                  { end_at: { gt: startAtUTC } }
                 ]
               },
               {
                 AND: [
-                  { start_time: { lt: end_time } },
-                  { end_time: { gte: end_time } }
+                  { start_at: { lt: endAtUTC } },
+                  { end_at: { gte: endAtUTC } }
                 ]
               },
               {
                 AND: [
-                  { start_time: { gte: updateBookingDto.start_time } },
-                  { end_time: { lte: end_time } }
+                  { start_at: { gte: startAtUTC } },
+                  { end_at: { lte: endAtUTC } }
                 ]
               }
             ]
@@ -622,12 +744,16 @@ export class BookingsService {
       }
 
 
+      const updateData: any = {
+        ...bookingUpdateData,
+        end_time: end_time,
+        start_at: startAtUTC,
+        end_at: endAtUTC,
+      };
+
       const updatedBooking = await this.prisma.booking.update({
         where: { uuid },
-        data: {
-          ...bookingUpdateData,
-          end_time: end_time,
-        }
+        data: updateData
       });
 
       setImmediate(async () => {
@@ -812,7 +938,7 @@ export class BookingsService {
 
   async serviceAvailability(query: ServiceAvailabilityQueryType) {
     try {
-      const { service_uuid, date, timezone: clientTimezone } = query;
+      const { service_uuid, date, client_timezone: clientTimezone } = query;
 
       const service = await this.prisma.service.findUnique({
         where: { uuid: service_uuid },
@@ -880,16 +1006,20 @@ export class BookingsService {
         while (currentInProviderTz.plus({ minutes: serviceDuration }) <= rangeEndInProviderTz) {
           const currentInClientTz = currentInProviderTz.setZone(clientTz);
           allTimeSlotsSet.add(currentInClientTz.toFormat('HH:mm'));
-          currentInProviderTz = currentInProviderTz.plus({ minutes: slotStep });
+          currentInProviderTz = currentInProviderTz.plus({ minutes: serviceDuration });
         }
       }
 
       const allTimeSlots = Array.from(allTimeSlotsSet);
 
+      const dayStartInProviderTz = selectedDateInProviderTz.startOf('day');
+      const dayEndInProviderTz = selectedDateInProviderTz.endOf('day');
+      const dayStartUTC = dayStartInProviderTz.toUTC().toJSDate();
+      const dayEndUTC = dayEndInProviderTz.toUTC().toJSDate();
+
       const existingBookings = await this.prisma.booking.findMany({
         where: {
           provider_uuid: service.account_uuid,
-          date,
           status: {
             in: [
               BookingStatuses.PENDING,
@@ -898,10 +1028,22 @@ export class BookingsService {
               BookingStatuses.PENDING_APPROVAL,
             ],
           },
+          AND: [
+            {
+              start_at: {
+                lt: dayEndUTC,
+              },
+            },
+            {
+              end_at: {
+                gt: dayStartUTC,
+              },
+            },
+          ],
         },
         select: {
-          start_time: true,
-          end_time: true,
+          start_at: true,
+          end_at: true,
           service_uuid: true,
         },
       });
@@ -910,23 +1052,18 @@ export class BookingsService {
       for (const slot of allTimeSlots) slotBookingCounts.set(slot, 0);
 
       for (const booking of existingBookings) {
-        const [startH, startM] = booking.start_time.split(':').map(Number);
-        const [endH, endM] = booking.end_time.split(':').map(Number);
-
-        const bookingStartInProviderTz = selectedDateInProviderTz.set({ hour: startH, minute: startM, second: 0, millisecond: 0 });
-        const bookingEndInProviderTz = selectedDateInProviderTz.set({ hour: endH, minute: endM, second: 0, millisecond: 0 });
-
-        const bEnd = bookingEndInProviderTz > bookingStartInProviderTz ? bookingEndInProviderTz : bookingStartInProviderTz.plus({ minutes: serviceDuration });
+        const bookingStartUTC = DateTime.fromJSDate(booking.start_at);
+        const bookingEndUTC = DateTime.fromJSDate(booking.end_at);
 
         for (const slot of allTimeSlots) {
           const [slotH, slotM] = slot.split(':').map(Number);
           const slotStartInClientTz = selectedDateInClientTz.set({ hour: slotH, minute: slotM, second: 0, millisecond: 0 });
           const slotEndInClientTz = slotStartInClientTz.plus({ minutes: serviceDuration });
 
-          const slotStartInProviderTz = slotStartInClientTz.setZone(providerTimezone);
-          const slotEndInProviderTz = slotEndInClientTz.setZone(providerTimezone);
+          const slotStartUTC = slotStartInClientTz.toUTC();
+          const slotEndUTC = slotEndInClientTz.toUTC();
 
-          if (slotStartInProviderTz.toMillis() < bEnd.toMillis() && slotEndInProviderTz.toMillis() > bookingStartInProviderTz.toMillis()) {
+          if (slotStartUTC.toMillis() < bookingEndUTC.toMillis() && slotEndUTC.toMillis() > bookingStartUTC.toMillis()) {
             slotBookingCounts.set(slot, (slotBookingCounts.get(slot) || 0) + 1);
           }
         }
