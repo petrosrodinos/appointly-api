@@ -757,7 +757,7 @@ export class BookingsService {
         try {
           const isPast = isPastBooking(updatedBooking.date, updatedBooking.start_time, providerTimezone);
 
-          if (!isPast) {
+          if (!isPast && (updateBookingDto.status !== booking.status || (updateBookingDto.date && updateBookingDto.date !== booking.date) || (updateBookingDto.start_time && updateBookingDto.start_time !== booking.start_time))) {
 
             await this.bookingNotificationsService.sendClientBookingUpdate({
               booking: updatedBooking,
@@ -810,9 +810,9 @@ export class BookingsService {
       setImmediate(async () => {
         try {
 
-          const isPast = isPastBooking(updatedBooking.date, updatedBooking.start_time, updatedBooking.provider_timezone || updatedBooking.provider?.timezone || 'UTC');
+          const isPast = isPastBooking(updatedBooking.date, updatedBooking.start_time, updatedBooking.provider_timezone);
 
-          if (!isPast) {
+          if (!isPast || updateBookingStatusDto.status === BookingStatuses.COMPLETED) {
 
             switch (updateBookingStatusDto.status) {
               case BookingStatuses.CONFIRMED:
@@ -1201,6 +1201,7 @@ export class BookingsService {
   }
 
   async remove(uuid: string, account_uuid: string) {
+
     const booking = await this.prisma.booking.findUnique({
       where: { uuid, provider_uuid: account_uuid },
     });
@@ -1209,7 +1210,6 @@ export class BookingsService {
       throw new NotFoundException('Booking not found');
     }
 
-
     await this.prisma.booking.delete({
       where: { uuid },
     });
@@ -1217,8 +1217,19 @@ export class BookingsService {
     return { message: 'Booking deleted successfully' };
   }
 
-  async deleteAllBookings() {
-    await this.prisma.booking.deleteMany();
+  async deleteAllBookings(account_uuid: string) {
+
+    try {
+
+      await this.prisma.booking.deleteMany({
+        where: { provider_uuid: account_uuid },
+      });
+
+      return { message: 'All bookings deleted successfully' };
+
+    } catch (error) {
+      throw new BadRequestException(error.message);
+    }
   }
 
 

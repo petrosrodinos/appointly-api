@@ -86,7 +86,7 @@ export class BookingsController {
   @Delete()
   @UseGuards(JwtGuard, RolesGuard)
   @Roles(AuthRoles.ADMIN)
-  removeAll() {
-    return this.bookingsService.deleteAllBookings();
+  removeAll(@CurrentUser('account_uuid') account_uuid: string) {
+    return this.bookingsService.deleteAllBookings(account_uuid);
   }
 }
