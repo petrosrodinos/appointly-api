@@ -1172,18 +1172,21 @@ export class BookingsService {
   async getPeakBookings(account_uuid: string, interval: 'hours' | 'days' = 'hours'): Promise<PeakData[]> {
     const bookings = await this.prisma.booking.findMany({
       where: { provider_uuid: account_uuid, status: BookingStatus.COMPLETED },
-      select: { start_time: true, date: true },
+      select: { start_at: true, provider_timezone: true },
     });
 
     const counts: Record<string, number> = {};
 
     bookings.forEach(b => {
+      const providerTimezone = b.provider_timezone;
+      const startAtInProviderTz = DateTime.fromJSDate(b.start_at).setZone(providerTimezone);
+
       if (interval === 'hours') {
-        const hour = Number(b.start_time.split(':')[0]);
+        const hour = startAtInProviderTz.hour;
         const label = `${hour.toString().padStart(2, '0')}:00`;
         counts[label] = (counts[label] || 0) + 1;
       } else if (interval === 'days') {
-        const weekday = DateTime.fromISO(b.date).toFormat('cccc');
+        const weekday = startAtInProviderTz.toFormat('cccc');
         counts[weekday] = (counts[weekday] || 0) + 1;
       }
     });
