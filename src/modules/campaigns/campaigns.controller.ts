@@ -2,11 +2,10 @@ import { Controller, Get, Post, Body, Patch, Param, Delete, Query, UseGuards } f
 import { CampaignsService } from './campaigns.service';
 import { CreateCampaignDto } from './dto/create-campaign.dto';
 import { UpdateCampaignDto } from './dto/update-campaign.dto';
-import { CampaignQuerySchema, CampaignQueryType } from './dto/campaign-query.dto';
 import { CurrentUser } from '@/shared/decorators/current-user.decorator';
 import { ZodValidationPipe } from '@/shared/pipes/zod.validation.pipe';
 import { JwtGuard } from '@/shared/guards/jwt.guard';
-import { CustomerSegmentQuerySchema, CustomerSegmentQueryType, GenerateCampaignContentQuerySchema, GenerateCampaignContentQueryType } from './dto/campaign-query.schema';
+import { CampaignQuerySchema, CampaignQueryType, CustomerSegmentQuerySchema, CustomerSegmentQueryType, GenerateCampaignContentQuerySchema, GenerateCampaignContentQueryType } from './dto/campaign-query.schema';
 
 @Controller('campaigns')
 export class CampaignsController {

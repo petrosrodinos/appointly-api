@@ -10,6 +10,7 @@ export class CampaignsUtils {
         - JSON must include:
           - "content": the SMS body.
         - The message should be short, concise, and under 160 characters.
+        - Write in the language defined in the query, otherwise write in English.
         - Write in a friendly, action-oriented tone.
         - Include a clear call-to-action (e.g., "Book now", "Claim offer").
         - Personalize when possible using placeholders like {{customer_name}} or {{business_name}}.
@@ -32,6 +33,7 @@ export class CampaignsUtils {
           - "content": the spoken call script.
       - Script should be brief, clear, and suitable for a one-way phone message (1–2 sentences).
       - Use a friendly, confident, human tone—like a professional recorded announcement.
+      - Write in the language defined in the query, otherwise write in English.
       - Include a direct call-to-action without asking any questions.
         (e.g., "Visit our site to book your service.", "Tap the link in your SMS to claim your offer.")
       - No questions of any kind.
@@ -52,6 +54,7 @@ export class CampaignsUtils {
         Content Guidelines:
         - Write in a warm, friendly, and professional tone.
         - Use short paragraphs, bullet points, and headings where appropriate.
+        - Write in the language defined in the query, otherwise write in English.
         - Emphasize benefits for the customer, not just features.
         - End with a clear call-to-action (CTA), e.g., "Book now", "Get started", "Claim your offer".
         - Support personalization with placeholders like {{customer_name}} or {{business_name}} if helpful.

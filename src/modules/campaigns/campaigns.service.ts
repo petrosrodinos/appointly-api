@@ -2,11 +2,10 @@ import { Injectable, BadRequestException, NotFoundException } from '@nestjs/comm
 import { PrismaService } from '@/core/databases/prisma/prisma.service';
 import { CreateCampaignDto } from './dto/create-campaign.dto';
 import { UpdateCampaignDto } from './dto/update-campaign.dto';
-import { CampaignQueryType } from './dto/campaign-query.dto';
 import { PaginatedCampaignsResponse, CampaignAnalyticsResponse, CustomerSegment, CustomerSegmentResponse } from './interfaces/campaign.interface';
 import { Campaign, CampaignStatus, SegmentType, CustomerTag, MessageChannel, Account, MessageTemplate, BookingStatus, CreditsUsageType, CreditsUsageContext } from 'generated/prisma';
 import { DateTime } from 'luxon';
-import { CustomerSegmentQueryType, GenerateCampaignContentQueryType } from './dto/campaign-query.schema';
+import { CampaignQueryType, CustomerSegmentQueryType, GenerateCampaignContentQueryType } from './dto/campaign-query.schema';
 import { RatingsService } from '../ratings/ratings.service';
 import { CampaignMessageEmailService } from '@/shared/services/email/services/campaign-message-email.service';
 import { CampaignMessageSmsService } from '@/shared/services/sms/services/campaign-message-sms.service';
