@@ -9,7 +9,7 @@ import { StripeAccountsService } from '@/integrations/stripe/services/stripe-acc
 import { StripeCouponsService } from '@/integrations/stripe/services/stripe-coupons.service';
 import { UserQueryType, UserRemoveManyType } from './dto/user-query.schema';
 import { AuthRole } from 'generated/prisma';
-import { ProviderInfoService } from '@/shared/services/provider-info/provider-info.service';
+import { ProviderIndexingService } from '@/shared/services/provider-indexing/provider-indexing.service';
 
 @Injectable()
 export class UsersService {
@@ -21,7 +21,7 @@ export class UsersService {
     private readonly servicesService: ServicesService,
     private readonly stripeAccountsService: StripeAccountsService,
     private readonly stripeCouponsService: StripeCouponsService,
-    private readonly providerInfoService: ProviderInfoService,
+    private readonly providerIndexingService: ProviderIndexingService,
   ) { }
 
   create(createUserDto: CreateUserDto) {
@@ -210,7 +210,7 @@ export class UsersService {
 
       await Promise.all(user.accounts.map(async (account) => {
         await this.helperDocumentsService.removeAllHelperDocuments(account.uuid);
-        await this.providerInfoService.removeProviderInfo(account.uuid);
+        await this.providerIndexingService.removeProviderIndexing(account.uuid);
       }));
 
       await Promise.all(user.accounts.map(async (account) => {

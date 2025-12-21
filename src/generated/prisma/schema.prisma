@@ -545,6 +545,7 @@ model ProviderAnalytics {
   average_booking_price     Int?
   average_booking_duration  Int?
   profile_views             Int?
+  booking_page_views        Int?
   conversion_rate           Int?
   no_show_rate              Int?
   cancellation_rate         Int?

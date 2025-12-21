@@ -31324,6 +31324,7 @@ export namespace Prisma {
     average_booking_price: number | null
     average_booking_duration: number | null
     profile_views: number | null
+    booking_page_views: number | null
     conversion_rate: number | null
     no_show_rate: number | null
     cancellation_rate: number | null
@@ -31334,6 +31335,7 @@ export namespace Prisma {
     average_booking_price: number | null
     average_booking_duration: number | null
     profile_views: number | null
+    booking_page_views: number | null
     conversion_rate: number | null
     no_show_rate: number | null
     cancellation_rate: number | null
@@ -31346,6 +31348,7 @@ export namespace Prisma {
     average_booking_price: number | null
     average_booking_duration: number | null
     profile_views: number | null
+    booking_page_views: number | null
     conversion_rate: number | null
     no_show_rate: number | null
     cancellation_rate: number | null
@@ -31365,6 +31368,7 @@ export namespace Prisma {
     average_booking_price: number | null
     average_booking_duration: number | null
     profile_views: number | null
+    booking_page_views: number | null
     conversion_rate: number | null
     no_show_rate: number | null
     cancellation_rate: number | null
@@ -31387,6 +31391,7 @@ export namespace Prisma {
     average_booking_price: number
     average_booking_duration: number
     profile_views: number
+    booking_page_views: number
     conversion_rate: number
     no_show_rate: number
     cancellation_rate: number
@@ -31407,6 +31412,7 @@ export namespace Prisma {
     average_booking_price?: true
     average_booking_duration?: true
     profile_views?: true
+    booking_page_views?: true
     conversion_rate?: true
     no_show_rate?: true
     cancellation_rate?: true
@@ -31417,6 +31423,7 @@ export namespace Prisma {
     average_booking_price?: true
     average_booking_duration?: true
     profile_views?: true
+    booking_page_views?: true
     conversion_rate?: true
     no_show_rate?: true
     cancellation_rate?: true
@@ -31429,6 +31436,7 @@ export namespace Prisma {
     average_booking_price?: true
     average_booking_duration?: true
     profile_views?: true
+    booking_page_views?: true
     conversion_rate?: true
     no_show_rate?: true
     cancellation_rate?: true
@@ -31448,6 +31456,7 @@ export namespace Prisma {
     average_booking_price?: true
     average_booking_duration?: true
     profile_views?: true
+    booking_page_views?: true
     conversion_rate?: true
     no_show_rate?: true
     cancellation_rate?: true
@@ -31470,6 +31479,7 @@ export namespace Prisma {
     average_booking_price?: true
     average_booking_duration?: true
     profile_views?: true
+    booking_page_views?: true
     conversion_rate?: true
     no_show_rate?: true
     cancellation_rate?: true
@@ -31580,6 +31590,7 @@ export namespace Prisma {
     average_booking_price: number | null
     average_booking_duration: number | null
     profile_views: number | null
+    booking_page_views: number | null
     conversion_rate: number | null
     no_show_rate: number | null
     cancellation_rate: number | null
@@ -31622,6 +31633,7 @@ export namespace Prisma {
     average_booking_price?: boolean
     average_booking_duration?: boolean
     profile_views?: boolean
+    booking_page_views?: boolean
     conversion_rate?: boolean
     no_show_rate?: boolean
     cancellation_rate?: boolean
@@ -31646,6 +31658,7 @@ export namespace Prisma {
     average_booking_price?: boolean
     average_booking_duration?: boolean
     profile_views?: boolean
+    booking_page_views?: boolean
     conversion_rate?: boolean
     no_show_rate?: boolean
     cancellation_rate?: boolean
@@ -31670,6 +31683,7 @@ export namespace Prisma {
     average_booking_price?: boolean
     average_booking_duration?: boolean
     profile_views?: boolean
+    booking_page_views?: boolean
     conversion_rate?: boolean
     no_show_rate?: boolean
     cancellation_rate?: boolean
@@ -31694,6 +31708,7 @@ export namespace Prisma {
     average_booking_price?: boolean
     average_booking_duration?: boolean
     profile_views?: boolean
+    booking_page_views?: boolean
     conversion_rate?: boolean
     no_show_rate?: boolean
     cancellation_rate?: boolean
@@ -31707,7 +31722,7 @@ export namespace Prisma {
     updated_at?: boolean
   }
 
-  export type ProviderAnalyticsOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "uuid" | "account_uuid" | "total_bookings" | "total_customers" | "total_revenue" | "average_booking_price" | "average_booking_duration" | "profile_views" | "conversion_rate" | "no_show_rate" | "cancellation_rate" | "most_booked_services" | "ratings_sentiment" | "ratings_landing_sentiment" | "analytics_sentiment" | "last_ratings_updated" | "last_analytics_updated" | "created_at" | "updated_at", ExtArgs["result"]["providerAnalytics"]>
+  export type ProviderAnalyticsOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "uuid" | "account_uuid" | "total_bookings" | "total_customers" | "total_revenue" | "average_booking_price" | "average_booking_duration" | "profile_views" | "booking_page_views" | "conversion_rate" | "no_show_rate" | "cancellation_rate" | "most_booked_services" | "ratings_sentiment" | "ratings_landing_sentiment" | "analytics_sentiment" | "last_ratings_updated" | "last_analytics_updated" | "created_at" | "updated_at", ExtArgs["result"]["providerAnalytics"]>
   export type ProviderAnalyticsInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     account?: boolean | AccountDefaultArgs<ExtArgs>
   }
@@ -31733,6 +31748,7 @@ export namespace Prisma {
       average_booking_price: number | null
       average_booking_duration: number | null
       profile_views: number | null
+      booking_page_views: number | null
       conversion_rate: number | null
       no_show_rate: number | null
       cancellation_rate: number | null
@@ -32177,6 +32193,7 @@ export namespace Prisma {
     readonly average_booking_price: FieldRef<"ProviderAnalytics", 'Int'>
     readonly average_booking_duration: FieldRef<"ProviderAnalytics", 'Int'>
     readonly profile_views: FieldRef<"ProviderAnalytics", 'Int'>
+    readonly booking_page_views: FieldRef<"ProviderAnalytics", 'Int'>
     readonly conversion_rate: FieldRef<"ProviderAnalytics", 'Int'>
     readonly no_show_rate: FieldRef<"ProviderAnalytics", 'Int'>
     readonly cancellation_rate: FieldRef<"ProviderAnalytics", 'Int'>
@@ -39172,6 +39189,7 @@ export namespace Prisma {
     average_booking_price: 'average_booking_price',
     average_booking_duration: 'average_booking_duration',
     profile_views: 'profile_views',
+    booking_page_views: 'booking_page_views',
     conversion_rate: 'conversion_rate',
     no_show_rate: 'no_show_rate',
     cancellation_rate: 'cancellation_rate',
@@ -42047,6 +42065,7 @@ export namespace Prisma {
     average_booking_price?: IntNullableFilter<"ProviderAnalytics"> | number | null
     average_booking_duration?: IntNullableFilter<"ProviderAnalytics"> | number | null
     profile_views?: IntNullableFilter<"ProviderAnalytics"> | number | null
+    booking_page_views?: IntNullableFilter<"ProviderAnalytics"> | number | null
     conversion_rate?: IntNullableFilter<"ProviderAnalytics"> | number | null
     no_show_rate?: IntNullableFilter<"ProviderAnalytics"> | number | null
     cancellation_rate?: IntNullableFilter<"ProviderAnalytics"> | number | null
@@ -42071,6 +42090,7 @@ export namespace Prisma {
     average_booking_price?: SortOrderInput | SortOrder
     average_booking_duration?: SortOrderInput | SortOrder
     profile_views?: SortOrderInput | SortOrder
+    booking_page_views?: SortOrderInput | SortOrder
     conversion_rate?: SortOrderInput | SortOrder
     no_show_rate?: SortOrderInput | SortOrder
     cancellation_rate?: SortOrderInput | SortOrder
@@ -42098,6 +42118,7 @@ export namespace Prisma {
     average_booking_price?: IntNullableFilter<"ProviderAnalytics"> | number | null
     average_booking_duration?: IntNullableFilter<"ProviderAnalytics"> | number | null
     profile_views?: IntNullableFilter<"ProviderAnalytics"> | number | null
+    booking_page_views?: IntNullableFilter<"ProviderAnalytics"> | number | null
     conversion_rate?: IntNullableFilter<"ProviderAnalytics"> | number | null
     no_show_rate?: IntNullableFilter<"ProviderAnalytics"> | number | null
     cancellation_rate?: IntNullableFilter<"ProviderAnalytics"> | number | null
@@ -42122,6 +42143,7 @@ export namespace Prisma {
     average_booking_price?: SortOrderInput | SortOrder
     average_booking_duration?: SortOrderInput | SortOrder
     profile_views?: SortOrderInput | SortOrder
+    booking_page_views?: SortOrderInput | SortOrder
     conversion_rate?: SortOrderInput | SortOrder
     no_show_rate?: SortOrderInput | SortOrder
     cancellation_rate?: SortOrderInput | SortOrder
@@ -42153,6 +42175,7 @@ export namespace Prisma {
     average_booking_price?: IntNullableWithAggregatesFilter<"ProviderAnalytics"> | number | null
     average_booking_duration?: IntNullableWithAggregatesFilter<"ProviderAnalytics"> | number | null
     profile_views?: IntNullableWithAggregatesFilter<"ProviderAnalytics"> | number | null
+    booking_page_views?: IntNullableWithAggregatesFilter<"ProviderAnalytics"> | number | null
     conversion_rate?: IntNullableWithAggregatesFilter<"ProviderAnalytics"> | number | null
     no_show_rate?: IntNullableWithAggregatesFilter<"ProviderAnalytics"> | number | null
     cancellation_rate?: IntNullableWithAggregatesFilter<"ProviderAnalytics"> | number | null
@@ -45146,6 +45169,7 @@ export namespace Prisma {
     average_booking_price?: number | null
     average_booking_duration?: number | null
     profile_views?: number | null
+    booking_page_views?: number | null
     conversion_rate?: number | null
     no_show_rate?: number | null
     cancellation_rate?: number | null
@@ -45170,6 +45194,7 @@ export namespace Prisma {
     average_booking_price?: number | null
     average_booking_duration?: number | null
     profile_views?: number | null
+    booking_page_views?: number | null
     conversion_rate?: number | null
     no_show_rate?: number | null
     cancellation_rate?: number | null
@@ -45191,6 +45216,7 @@ export namespace Prisma {
     average_booking_price?: NullableIntFieldUpdateOperationsInput | number | null
     average_booking_duration?: NullableIntFieldUpdateOperationsInput | number | null
     profile_views?: NullableIntFieldUpdateOperationsInput | number | null
+    booking_page_views?: NullableIntFieldUpdateOperationsInput | number | null
     conversion_rate?: NullableIntFieldUpdateOperationsInput | number | null
     no_show_rate?: NullableIntFieldUpdateOperationsInput | number | null
     cancellation_rate?: NullableIntFieldUpdateOperationsInput | number | null
@@ -45215,6 +45241,7 @@ export namespace Prisma {
     average_booking_price?: NullableIntFieldUpdateOperationsInput | number | null
     average_booking_duration?: NullableIntFieldUpdateOperationsInput | number | null
     profile_views?: NullableIntFieldUpdateOperationsInput | number | null
+    booking_page_views?: NullableIntFieldUpdateOperationsInput | number | null
     conversion_rate?: NullableIntFieldUpdateOperationsInput | number | null
     no_show_rate?: NullableIntFieldUpdateOperationsInput | number | null
     cancellation_rate?: NullableIntFieldUpdateOperationsInput | number | null
@@ -45238,6 +45265,7 @@ export namespace Prisma {
     average_booking_price?: number | null
     average_booking_duration?: number | null
     profile_views?: number | null
+    booking_page_views?: number | null
     conversion_rate?: number | null
     no_show_rate?: number | null
     cancellation_rate?: number | null
@@ -45259,6 +45287,7 @@ export namespace Prisma {
     average_booking_price?: NullableIntFieldUpdateOperationsInput | number | null
     average_booking_duration?: NullableIntFieldUpdateOperationsInput | number | null
     profile_views?: NullableIntFieldUpdateOperationsInput | number | null
+    booking_page_views?: NullableIntFieldUpdateOperationsInput | number | null
     conversion_rate?: NullableIntFieldUpdateOperationsInput | number | null
     no_show_rate?: NullableIntFieldUpdateOperationsInput | number | null
     cancellation_rate?: NullableIntFieldUpdateOperationsInput | number | null
@@ -45282,6 +45311,7 @@ export namespace Prisma {
     average_booking_price?: NullableIntFieldUpdateOperationsInput | number | null
     average_booking_duration?: NullableIntFieldUpdateOperationsInput | number | null
     profile_views?: NullableIntFieldUpdateOperationsInput | number | null
+    booking_page_views?: NullableIntFieldUpdateOperationsInput | number | null
     conversion_rate?: NullableIntFieldUpdateOperationsInput | number | null
     no_show_rate?: NullableIntFieldUpdateOperationsInput | number | null
     cancellation_rate?: NullableIntFieldUpdateOperationsInput | number | null
@@ -48006,6 +48036,7 @@ export namespace Prisma {
     average_booking_price?: SortOrder
     average_booking_duration?: SortOrder
     profile_views?: SortOrder
+    booking_page_views?: SortOrder
     conversion_rate?: SortOrder
     no_show_rate?: SortOrder
     cancellation_rate?: SortOrder
@@ -48024,6 +48055,7 @@ export namespace Prisma {
     average_booking_price?: SortOrder
     average_booking_duration?: SortOrder
     profile_views?: SortOrder
+    booking_page_views?: SortOrder
     conversion_rate?: SortOrder
     no_show_rate?: SortOrder
     cancellation_rate?: SortOrder
@@ -48036,6 +48068,7 @@ export namespace Prisma {
     average_booking_price?: SortOrder
     average_booking_duration?: SortOrder
     profile_views?: SortOrder
+    booking_page_views?: SortOrder
     conversion_rate?: SortOrder
     no_show_rate?: SortOrder
     cancellation_rate?: SortOrder
@@ -48055,6 +48088,7 @@ export namespace Prisma {
     average_booking_price?: SortOrder
     average_booking_duration?: SortOrder
     profile_views?: SortOrder
+    booking_page_views?: SortOrder
     conversion_rate?: SortOrder
     no_show_rate?: SortOrder
     cancellation_rate?: SortOrder
@@ -48072,6 +48106,7 @@ export namespace Prisma {
     average_booking_price?: SortOrder
     average_booking_duration?: SortOrder
     profile_views?: SortOrder
+    booking_page_views?: SortOrder
     conversion_rate?: SortOrder
     no_show_rate?: SortOrder
     cancellation_rate?: SortOrder
@@ -53566,6 +53601,7 @@ export namespace Prisma {
     average_booking_price?: number | null
     average_booking_duration?: number | null
     profile_views?: number | null
+    booking_page_views?: number | null
     conversion_rate?: number | null
     no_show_rate?: number | null
     cancellation_rate?: number | null
@@ -53588,6 +53624,7 @@ export namespace Prisma {
     average_booking_price?: number | null
     average_booking_duration?: number | null
     profile_views?: number | null
+    booking_page_views?: number | null
     conversion_rate?: number | null
     no_show_rate?: number | null
     cancellation_rate?: number | null
@@ -54601,6 +54638,7 @@ export namespace Prisma {
     average_booking_price?: NullableIntFieldUpdateOperationsInput | number | null
     average_booking_duration?: NullableIntFieldUpdateOperationsInput | number | null
     profile_views?: NullableIntFieldUpdateOperationsInput | number | null
+    booking_page_views?: NullableIntFieldUpdateOperationsInput | number | null
     conversion_rate?: NullableIntFieldUpdateOperationsInput | number | null
     no_show_rate?: NullableIntFieldUpdateOperationsInput | number | null
     cancellation_rate?: NullableIntFieldUpdateOperationsInput | number | null
@@ -54623,6 +54661,7 @@ export namespace Prisma {
     average_booking_price?: NullableIntFieldUpdateOperationsInput | number | null
     average_booking_duration?: NullableIntFieldUpdateOperationsInput | number | null
     profile_views?: NullableIntFieldUpdateOperationsInput | number | null
+    booking_page_views?: NullableIntFieldUpdateOperationsInput | number | null
     conversion_rate?: NullableIntFieldUpdateOperationsInput | number | null
     no_show_rate?: NullableIntFieldUpdateOperationsInput | number | null
     cancellation_rate?: NullableIntFieldUpdateOperationsInput | number | null

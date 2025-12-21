@@ -5,7 +5,7 @@ import { BadRequestException, Injectable } from "@nestjs/common";
 import { AccountType } from "generated/prisma/client";
 
 @Injectable()
-export class ProviderInfoService {
+export class ProviderIndexingService {
     constructor(
         private readonly prisma: PrismaService,
         private readonly pineconeService: PineconeService
@@ -65,7 +65,7 @@ export class ProviderInfoService {
         }
     }
 
-    async removeProviderInfo(account_uuid: string) {
+    async removeProviderIndexing(account_uuid: string) {
 
         try {
 

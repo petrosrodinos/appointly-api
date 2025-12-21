@@ -28,12 +28,14 @@ import { ChatsModule } from './modules/chats/chats.module';
 import { CampaignsModule } from './modules/campaigns/campaigns.module';
 import { HelperDocumentsModule } from './modules/helper-documents/helper-documents.module';
 import { FaqModule } from './modules/faq/faq.module';
-import { ProviderInfoModule } from './modules/internal/provider-info/provider-info.module';
+import { ProviderIndexingModule } from './modules/internal/provider-info/provider-indexing.module';
 import { ProviderAnalyticsModule } from './modules/provider-analytics/provider-analytics.module';
 import { CouponsModule } from './modules/coupons/coupons.module';
 import { CreditsUsageModule } from './modules/credits-usage/credits-usage.module';
 import { VoicesModule } from './modules/voices/voices.module';
 import { CallsModule } from './modules/calls/calls.module';
+import { ProviderIndexingBackgroundModule } from './background/provider-indexing/provider-indexing.module';
+import { ProviderAnalyticsBackgroundModule } from './background/provider-analytics/provider-analytics.module';
 
 @Module({
   imports: [
@@ -65,12 +67,14 @@ import { CallsModule } from './modules/calls/calls.module';
     CampaignsModule,
     HelperDocumentsModule,
     FaqModule,
-    ProviderInfoModule,
+    ProviderIndexingModule,
     ProviderAnalyticsModule,
     CouponsModule,
     CreditsUsageModule,
     CallsModule,
-    VoicesModule
+    VoicesModule,
+    ProviderIndexingBackgroundModule,
+    ProviderAnalyticsBackgroundModule
   ],
   controllers: [AppController],
   providers: [AppService],

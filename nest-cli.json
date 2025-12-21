@@ -7,11 +7,11 @@
     "assets": [
       {
         "include": "integrations/notifications/sendgrid/templates/**/*",
-        "outDir": "dist"
+        "outDir": "dist/src"
       },
       {
         "include": "generated/**/*",
-        "outDir": "dist"
+        "outDir": "dist/src"
       }
     ]
   }

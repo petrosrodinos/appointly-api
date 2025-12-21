@@ -14,6 +14,7 @@ export interface ProviderdAnalytics {
     average_booking_price: number;
     average_booking_duration: number;
     profile_views: number;
+    booking_page_views: number;
     conversion_rate: number;
     no_show_rate: number;
     cancellation_rate: number;

@@ -472,6 +472,7 @@ exports.Prisma.ProviderAnalyticsScalarFieldEnum = {
   average_booking_price: 'average_booking_price',
   average_booking_duration: 'average_booking_duration',
   profile_views: 'profile_views',
+  booking_page_views: 'booking_page_views',
   conversion_rate: 'conversion_rate',
   no_show_rate: 'no_show_rate',
   cancellation_rate: 'cancellation_rate',

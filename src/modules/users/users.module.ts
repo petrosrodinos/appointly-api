@@ -6,9 +6,9 @@ import { HelperDocumentsModule } from '../helper-documents/helper-documents.modu
 import { DocumentsModule } from '../documents/documents.module';
 import { ServicesModule } from '../services/services.module';
 import { StripeIntegrationModule } from '@/integrations/stripe/stripe.module';
-import { ProviderInfoModule } from '@/shared/services/provider-info/provider-info.module';
+import { ProviderIndexingModule } from '@/shared/services/provider-indexing/provider-indexing.module';
 @Module({
-  imports: [PrismaModule, HelperDocumentsModule, ProviderInfoModule, DocumentsModule, ServicesModule, StripeIntegrationModule],
+  imports: [PrismaModule, HelperDocumentsModule, ProviderIndexingModule, DocumentsModule, ServicesModule, StripeIntegrationModule],
   controllers: [UsersController],
   providers: [UsersService],
 })

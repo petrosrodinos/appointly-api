@@ -1,11 +1,11 @@
 import { PrismaModule } from "@/core/databases/prisma/prisma.module";
 import { Module } from "@nestjs/common";
-import { ProviderInfoService } from "./provider-info.service";
+import { ProviderIndexingService } from "./provider-indexing.service";
 import { PineconeModule } from '@/integrations/storage/pinecone/pinecone.module';
 
 @Module({
     imports: [PrismaModule, PineconeModule],
-    providers: [ProviderInfoService],
-    exports: [ProviderInfoService],
+    providers: [ProviderIndexingService],
+    exports: [ProviderIndexingService],
 })
-export class ProviderInfoModule { }
+export class ProviderIndexingModule { }

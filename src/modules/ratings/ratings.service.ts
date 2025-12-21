@@ -293,11 +293,11 @@ export class RatingsService {
         }
       });
 
-      const ratingsAverage = ratings.reduce<Record<string, number>>((acc, rating) => {
+      const ratingsAverage = ratings.reduce((acc, rating) => {
         const average = (Math.round((rating.total ?? 0) * 10) / 10).toString();
         acc[average] = (acc[average] ?? 0) + 1;
         return acc;
-      }, {});
+      }, {} as Record<string, number>);
 
       return {
         average_rating: Math.round((sum.total / count) * 10) / 10,

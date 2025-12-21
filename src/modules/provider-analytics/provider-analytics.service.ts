@@ -24,6 +24,7 @@ export class ProviderAnalyticsService {
         },
         include: {
           provider_ratings: true,
+          provider_analytics: true,
         },
       });
 
@@ -33,27 +34,60 @@ export class ProviderAnalyticsService {
 
           const analytics = await this.getAnalytics(account.uuid);
 
+          const now = DateTime.now();
+          const oneWeekAgo = now.minus({ weeks: 4 });
+
+          const existingAnalytics = account.provider_analytics;
+
+          const shouldUpdateRatings = !existingAnalytics?.ratings_sentiment || !existingAnalytics?.ratings_landing_sentiment || DateTime.fromJSDate(existingAnalytics.last_ratings_updated) >= oneWeekAgo;
+          const shouldUpdateAnalytics = !existingAnalytics?.analytics_sentiment || DateTime.fromJSDate(existingAnalytics.last_analytics_updated) >= oneWeekAgo;
+
           const [
             ratingsSentiment,
             landingRatingsSentiment,
             analyticsSentiment,
-          ] = await Promise.all([
-            this.aiProviderAnalyticsService.generateProviderRatingsSentiment(account.provider_ratings),
-            this.aiProviderAnalyticsService.generateLandingRatingsSentiment(account.provider_ratings),
-            this.aiProviderAnalyticsService.generateProviderAnalyticsSentiment(analytics),
+          ] = await Promise.all<string | null>([
+            new Promise<string | null>(async (resolve) => {
+              if (shouldUpdateRatings) {
+                return resolve(await this.aiProviderAnalyticsService.generateProviderRatingsSentiment(account.provider_ratings))
+              }
+              return resolve(null);
+            }),
+            new Promise<string | null>(async (resolve) => {
+              if (shouldUpdateRatings) {
+                return resolve(await this.aiProviderAnalyticsService.generateLandingRatingsSentiment(account.provider_ratings))
+              }
+              return resolve(null);
+            }),
+            new Promise<string | null>(async (resolve) => {
+              if (shouldUpdateAnalytics) {
+                return resolve(await this.aiProviderAnalyticsService.generateProviderAnalyticsSentiment(analytics))
+              }
+              return resolve(null);
+            }),
           ]);
 
-          return this.prisma.providerAnalytics.upsert({
+          const updateData: any = {
+            ...analytics,
+          };
+
+          if (shouldUpdateRatings) {
+            updateData.ratings_sentiment = ratingsSentiment;
+            updateData.ratings_landing_sentiment = landingRatingsSentiment;
+            updateData.last_ratings_updated = now.toJSDate();
+          }
+
+          if (shouldUpdateAnalytics) {
+            updateData.analytics_sentiment = analyticsSentiment;
+            updateData.last_analytics_updated = now.toJSDate();
+          }
+
+          return await this.prisma.providerAnalytics.upsert({
             where: { account_uuid: account.uuid },
-            update: {
-              ...analytics,
-              analytics_sentiment: analyticsSentiment,
-              ratings_sentiment: ratingsSentiment,
-              ratings_landing_sentiment: landingRatingsSentiment,
-            },
+            update: updateData,
             create: {
               account: { connect: { uuid: account.uuid } },
-              ...analytics,
+              ...updateData,
               ratings_landing_sentiment: landingRatingsSentiment,
               analytics_sentiment: analyticsSentiment,
               ratings_sentiment: ratingsSentiment,
@@ -74,9 +108,17 @@ export class ProviderAnalyticsService {
   async findOne(account_uuid: string) {
 
     try {
-      return this.prisma.providerAnalytics.findUnique({
+
+      const analytics = await this.prisma.providerAnalytics.findUnique({
         where: { account_uuid },
       });
+
+      if (!analytics) {
+        return null;
+      }
+
+      return analytics;
+
     } catch (error) {
       throw new BadRequestException('Failed to fetch provider analytics');
     }
@@ -193,6 +235,7 @@ export class ProviderAnalyticsService {
           month: revenueMonth._sum.price ?? 0,
         },
         profile_views: profileViews,
+        booking_page_views: bookingPageViews,
         conversion_rate: conversionRate,
         average_booking_price,
         average_booking_duration,
