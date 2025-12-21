@@ -9,6 +9,7 @@ import { StripeAccountsService } from '@/integrations/stripe/services/stripe-acc
 import { StripeCouponsService } from '@/integrations/stripe/services/stripe-coupons.service';
 import { UserQueryType, UserRemoveManyType } from './dto/user-query.schema';
 import { AuthRole } from 'generated/prisma';
+import { ProviderInfoService } from '@/shared/services/provider-info/provider-info.service';
 
 @Injectable()
 export class UsersService {
@@ -20,6 +21,7 @@ export class UsersService {
     private readonly servicesService: ServicesService,
     private readonly stripeAccountsService: StripeAccountsService,
     private readonly stripeCouponsService: StripeCouponsService,
+    private readonly providerInfoService: ProviderInfoService,
   ) { }
 
   create(createUserDto: CreateUserDto) {
@@ -208,6 +210,7 @@ export class UsersService {
 
       await Promise.all(user.accounts.map(async (account) => {
         await this.helperDocumentsService.removeAllHelperDocuments(account.uuid);
+        await this.providerInfoService.removeProviderInfo(account.uuid);
       }));
 
       await Promise.all(user.accounts.map(async (account) => {
@@ -218,6 +221,14 @@ export class UsersService {
         await Promise.all(account.coupons.map(async (coupon) => {
           await this.stripeCouponsService.deleteCoupon(coupon.stripe_coupon_id, undefined);
         }));
+      }));
+
+      await Promise.all(user.accounts.map(async (account) => {
+        await this.prisma.booking.deleteMany({
+          where: {
+            provider_uuid: account.uuid,
+          },
+        });
       }));
 
       await Promise.all(user.accounts.map(async (account) => {

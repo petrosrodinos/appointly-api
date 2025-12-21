@@ -191,7 +191,9 @@ export class HelperDocumentsService {
   }
 
   async remove(uuid: string, account_uuid: string): Promise<{ message: string }> {
+
     try {
+
       const existingHelperDocument = await this.prisma.helperDocument.findFirst({
         where: {
           uuid,
@@ -203,7 +205,7 @@ export class HelperDocumentsService {
         throw new NotFoundException('Helper document not found');
       }
 
-      await this.documentsService.removeAllByHelperDocument(existingHelperDocument.uuid, account_uuid);
+      await this.documentsService.removeHelperDocument(existingHelperDocument.uuid, account_uuid);
 
       await this.pineconeService.deleteDocument({
         index_name: PineconeIndexes.UPLOADED_DOCUMENTS,
@@ -215,6 +217,7 @@ export class HelperDocumentsService {
       });
 
       return { message: 'Helper document deleted successfully' };
+
     } catch (error) {
       if (error instanceof NotFoundException) {
         throw error;

@@ -6,7 +6,7 @@ import { Service, PaginatedServicesResponse } from './entities/service.entity';
 import { ServicesQueryType } from './dto/services-query.schema';
 import { DocumentsService } from '../documents/documents.service';
 import { StripeProductsService } from '@/integrations/stripe/services/stripe-products.service';
-import { DocumentType, PaymentType } from 'generated/prisma';
+import { BookingStatus, DocumentType, PaymentType } from 'generated/prisma';
 
 @Injectable()
 export class ServicesService {
@@ -263,7 +263,13 @@ export class ServicesService {
         include: {
           _count: {
             select: {
-              bookings: true,
+              bookings: {
+                where: {
+                  status: {
+                    in: [BookingStatus.PENDING, BookingStatus.CONFIRMED],
+                  },
+                },
+              },
             }
           }
         },
@@ -274,7 +280,7 @@ export class ServicesService {
       }
 
       if (existingService?._count?.bookings > 0) {
-        throw new BadRequestException(`Cannot delete service with bookings`);
+        throw new BadRequestException(`Cannot delete service with pending bookings`);
       }
 
 

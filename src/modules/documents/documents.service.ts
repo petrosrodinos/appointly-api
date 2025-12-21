@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { CreateDocumentDto, CreateDocumentsDto } from './dto/create-document.dto';
 import { GcsService } from '@/integrations/storage/gcs/services/gcs.service';
 import { PrismaService } from '@/core/databases/prisma/prisma.service';
@@ -185,22 +185,34 @@ export class DocumentsService {
     }
   }
 
-  async removeAllByHelperDocument(helper_document_uuid: string, account_uuid: string) {
+
+  async removeHelperDocument(helper_document_uuid: string, account_uuid: string) {
     try {
-      const documents = await this.prisma.document.findMany({
+
+      const document = await this.prisma.document.findUnique({
         where: { helper_document_uuid, account_uuid },
       });
 
-      await Promise.all(documents.map((document) => this.gcsService.deleteImage({
+      if (!document) {
+        throw new NotFoundException('Document not found');
+      }
+
+      const deletedDocument = await this.gcsService.deleteImage({
         filename: document.filename,
         folder: document.path,
-      })));
+      })
 
-      return documents;
+      await this.prisma.document.delete({
+        where: { uuid: document.uuid },
+      });
+
+      return deletedDocument;
+
     } catch (error) {
-      throw new BadRequestException('Failed to delete documents');
+      throw new BadRequestException('Failed to delete document');
     }
   }
+
 
   async removeAllByAccount(account_uuid: string) {
     try {
