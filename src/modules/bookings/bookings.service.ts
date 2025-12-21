@@ -1135,23 +1135,36 @@ export class BookingsService {
 
       const bookings = await this.prisma.booking.findMany({
         where,
-        select: { created_at: true, price: true },
+        select: { start_at: true, price: true, provider_timezone: true },
       });
 
-      const truncateDate = (date: Date) => {
-        const dt = DateTime.fromJSDate(date);
-        switch (interval) {
-          case 'day': return dt.startOf('day');
-          case 'week': return dt.startOf('week');
-          case 'month': return dt.startOf('month');
-          case 'year': return dt.startOf('year');
-          default: return dt.startOf('day');
-        }
-      };
-
       const map = new Map<string, { count: number; total_income: number }>();
+
       bookings.forEach(b => {
-        const key = truncateDate(new Date(b.created_at)).toISODate();
+        const providerTimezone = b.provider_timezone || 'UTC';
+        const startAtInProviderTz = DateTime.fromJSDate(b.start_at).setZone(providerTimezone);
+
+        let truncatedDate: DateTime;
+        switch (interval) {
+          case 'day':
+            truncatedDate = startAtInProviderTz.startOf('day');
+            break;
+          case 'week':
+            truncatedDate = startAtInProviderTz.startOf('week');
+            break;
+          case 'month':
+            truncatedDate = startAtInProviderTz.startOf('month');
+            break;
+          case 'year':
+            truncatedDate = startAtInProviderTz.startOf('year');
+            break;
+          default:
+            truncatedDate = startAtInProviderTz.startOf('day');
+        }
+
+        const key = truncatedDate.toISODate();
+        if (!key) return;
+
         const prev = map.get(key) || { count: 0, total_income: 0 };
         map.set(key, { count: prev.count + 1, total_income: prev.total_income + b.price });
       });
