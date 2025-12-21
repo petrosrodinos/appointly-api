@@ -972,6 +972,8 @@ export class BookingsService {
         });
       }
 
+      const relevantClosurePeriods: Array<{ time_from?: string; time_to?: string }> = [];
+
       for (const closurePeriod of closurePeriods) {
         const closureStartDate = DateTime.fromISO(closurePeriod.date_from, { zone: providerTimezone }).startOf('day');
         const closureEndDate = closurePeriod.date_to
@@ -979,14 +981,19 @@ export class BookingsService {
           : closureStartDate.endOf('day');
 
         if (selectedDateInProviderTz.startOf('day') >= closureStartDate && selectedDateInProviderTz.startOf('day') <= closureEndDate) {
-          return [];
+          if (!closurePeriod.time_from || !closurePeriod.time_to) {
+            return [];
+          }
+          relevantClosurePeriods.push({
+            time_from: closurePeriod.time_from,
+            time_to: closurePeriod.time_to,
+          });
         }
       }
 
       if (!openingHours.length) return [];
 
       const serviceDuration = service.duration;
-      const slotStep = 30;
 
       const allTimeSlotsSet = new Set<string>();
 
@@ -1007,7 +1014,32 @@ export class BookingsService {
         }
       }
 
-      const allTimeSlots = Array.from(allTimeSlotsSet);
+      let allTimeSlots = Array.from(allTimeSlotsSet);
+
+      if (relevantClosurePeriods.length > 0) {
+        allTimeSlots = allTimeSlots.filter(slot => {
+          const [slotH, slotM] = slot.split(':').map(Number);
+          const slotStartInClientTz = selectedDateInClientTz.set({ hour: slotH, minute: slotM, second: 0, millisecond: 0 });
+          const slotEndInClientTz = slotStartInClientTz.plus({ minutes: serviceDuration });
+
+          for (const closurePeriod of relevantClosurePeriods) {
+            if (closurePeriod.time_from && closurePeriod.time_to) {
+              const [closureFromH, closureFromM] = closurePeriod.time_from.split(':').map(Number);
+              const [closureToH, closureToM] = closurePeriod.time_to.split(':').map(Number);
+
+              const closureStartInProviderTz = selectedDateInProviderTz.set({ hour: closureFromH, minute: closureFromM, second: 0, millisecond: 0 });
+              const closureEndInProviderTz = selectedDateInProviderTz.set({ hour: closureToH, minute: closureToM, second: 0, millisecond: 0 });
+              const closureStartInClientTz = closureStartInProviderTz.setZone(clientTz);
+              const closureEndInClientTz = closureEndInProviderTz.setZone(clientTz);
+
+              if (slotStartInClientTz.toMillis() < closureEndInClientTz.toMillis() && slotEndInClientTz.toMillis() > closureStartInClientTz.toMillis()) {
+                return false;
+              }
+            }
+          }
+          return true;
+        });
+      }
 
       const dayStartInProviderTz = selectedDateInProviderTz.startOf('day');
       const dayEndInProviderTz = selectedDateInProviderTz.endOf('day');
