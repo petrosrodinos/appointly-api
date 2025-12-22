@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, Query, UseGuards, Put } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, Query, UseGuards, Put, Res } from '@nestjs/common';
 import { BookingsService } from './bookings.service';
 import { CreateBookingFromClientDto, CreateBookingFromProviderDto, UpdateBookingClientDto, UpdateBookingStatusDto } from './dto/create-booking.dto';
 import { UpdateBookingDto } from './dto/update-booking.dto';
@@ -9,6 +9,7 @@ import { JwtGuard } from '@/shared/guards/jwt.guard';
 import { RolesGuard } from '@/shared/guards/roles.guard';
 import { Roles } from '@/shared/decorators/roles.decorator';
 import { AuthRoles } from '../auth/interfaces/auth.interface';
+import { Response } from 'express';
 
 @Controller('bookings')
 export class BookingsController {
@@ -29,6 +30,24 @@ export class BookingsController {
   @UseGuards(JwtGuard)
   findAll(@Query(new ZodValidationPipe(BookingQuerySchema)) query: BookingQueryType, @CurrentUser('account_uuid') account_uuid: string) {
     return this.bookingsService.findAll(query, account_uuid);
+  }
+
+  @Get('export/excel')
+  @UseGuards(JwtGuard)
+  async exportToExcel(
+    @Query(new ZodValidationPipe(BookingQuerySchema)) query: BookingQueryType,
+    @CurrentUser('account_uuid') account_uuid: string,
+    @Res() res: Response,
+  ) {
+    const { buffer, filename } = await this.bookingsService.exportBookingsToExcel(query, account_uuid);
+
+    res.set({
+      'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      'Content-Disposition': `attachment; filename="${filename}"`,
+      'Content-Length': buffer.length.toString(),
+    });
+
+    res.send(buffer);
   }
 
   @Get('chart')

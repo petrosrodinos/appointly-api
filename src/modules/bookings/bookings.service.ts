@@ -12,6 +12,7 @@ import { AccountType } from 'generated/prisma';
 import { bookingFeesUtils, bookingOverlapQuery, isPastBooking } from './utils/booking.utils';
 import { StripePaymentsService } from '@/integrations/stripe/services/stripe-payments.service';
 import { BookingNotificationsService } from '@/shared/services/notifications/services/booking-notifications.service';
+import * as ExcelJS from 'exceljs';
 @Injectable()
 export class BookingsService {
   constructor(
@@ -368,183 +369,9 @@ export class BookingsService {
       const {
         page = 1,
         limit = 10,
-        status,
-        service_uuid,
-        client_uuid,
-        date,
-        start_time,
-        date_from,
-        date_to,
-        time_from,
-        time_to,
-        search,
       } = query;
 
-      const account = await this.prisma.account.findUnique({
-        where: { uuid: account_uuid },
-        select: { timezone: true },
-      });
-
-      const accountTimezone = account?.timezone || 'UTC';
-
-      const where: any = {};
-
-      if (status) {
-        where.status = status;
-      }
-
-      if (client_uuid) {
-        where.client_uuid = client_uuid;
-      }
-
-      if (service_uuid) {
-        where.service_uuid = service_uuid;
-      }
-
-      const dateTimeFilters: any[] = [];
-
-      if (date) {
-        const dateStart = DateTime.fromISO(date, { zone: accountTimezone }).startOf('day');
-        const dateEnd = DateTime.fromISO(date, { zone: accountTimezone }).endOf('day');
-
-        if (start_time) {
-          const dateTime = DateTime.fromFormat(`${date} ${start_time}`, 'yyyy-MM-dd HH:mm', { zone: accountTimezone });
-          if (dateTime.isValid) {
-            const exactStartUTC = dateTime.toUTC().toJSDate();
-            const exactEndUTC = dateTime.plus({ minutes: 60 }).toUTC().toJSDate();
-            dateTimeFilters.push({
-              AND: [
-                { start_at: { gte: exactStartUTC } },
-                { start_at: { lt: exactEndUTC } },
-              ],
-            });
-          }
-        } else {
-          const dateStartUTC = dateStart.toUTC().toJSDate();
-          const dateEndUTC = dateEnd.toUTC().toJSDate();
-          dateTimeFilters.push({
-            AND: [
-              { start_at: { gte: dateStartUTC } },
-              { start_at: { lte: dateEndUTC } },
-            ],
-          });
-        }
-      } else {
-        if (date_from || date_to) {
-          let rangeStart: DateTime | null = null;
-          let rangeEnd: DateTime | null = null;
-
-          if (date_from) {
-            rangeStart = DateTime.fromISO(date_from, { zone: accountTimezone }).startOf('day');
-          }
-          if (date_to) {
-            rangeEnd = DateTime.fromISO(date_to, { zone: accountTimezone }).endOf('day');
-          }
-
-          if (time_from || time_to) {
-            if (date_from && time_from) {
-              const fromDateTime = DateTime.fromFormat(`${date_from} ${time_from}`, 'yyyy-MM-dd HH:mm', { zone: accountTimezone });
-              if (fromDateTime.isValid) {
-                rangeStart = fromDateTime;
-              }
-            }
-            if (date_to && time_to) {
-              const toDateTime = DateTime.fromFormat(`${date_to} ${time_to}`, 'yyyy-MM-dd HH:mm', { zone: accountTimezone });
-              if (toDateTime.isValid) {
-                rangeEnd = toDateTime;
-              }
-            } else if (date_to && time_from) {
-              const fromDateTime = DateTime.fromFormat(`${date_to} ${time_from}`, 'yyyy-MM-dd HH:mm', { zone: accountTimezone });
-              if (fromDateTime.isValid) {
-                rangeStart = fromDateTime;
-              }
-            }
-          }
-
-          const rangeFilter: any = {};
-          if (rangeStart) {
-            rangeFilter.start_at = { gte: rangeStart.toUTC().toJSDate() };
-          }
-          if (rangeEnd) {
-            rangeFilter.end_at = { lte: rangeEnd.toUTC().toJSDate() };
-          }
-          if (Object.keys(rangeFilter).length > 0) {
-            dateTimeFilters.push(rangeFilter);
-          }
-        } else if (time_from || time_to) {
-          const today = DateTime.now().setZone(accountTimezone).startOf('day');
-          let timeStart: DateTime | null = null;
-          let timeEnd: DateTime | null = null;
-
-          if (time_from) {
-            const [hours, minutes] = time_from.split(':').map(Number);
-            timeStart = today.set({ hour: hours, minute: minutes, second: 0, millisecond: 0 });
-          }
-          if (time_to) {
-            const [hours, minutes] = time_to.split(':').map(Number);
-            timeEnd = today.set({ hour: hours, minute: minutes, second: 0, millisecond: 0 });
-          }
-
-          const timeFilter: any = {};
-          if (timeStart) {
-            timeFilter.start_at = { gte: timeStart.toUTC().toJSDate() };
-          }
-          if (timeEnd) {
-            timeFilter.start_at = timeFilter.start_at
-              ? { ...timeFilter.start_at, lte: timeEnd.toUTC().toJSDate() }
-              : { lte: timeEnd.toUTC().toJSDate() };
-          }
-          if (Object.keys(timeFilter).length > 0) {
-            dateTimeFilters.push(timeFilter);
-          }
-        }
-      }
-
-      const userAccessCondition = {
-        OR: [
-          { provider_uuid: account_uuid },
-          { client_uuid: account_uuid }
-        ]
-      };
-
-      const andConditions: any[] = [userAccessCondition];
-
-      if (dateTimeFilters.length > 0) {
-        if (dateTimeFilters.length === 1) {
-          andConditions.push(dateTimeFilters[0]);
-        } else {
-          andConditions.push(...dateTimeFilters);
-        }
-      }
-
-      if (search) {
-        const searchCondition = {
-          OR: [
-            { client_notes: { contains: search, mode: 'insensitive' } },
-            { provider_notes: { contains: search, mode: 'insensitive' } },
-            { client: { first_name: { contains: search, mode: 'insensitive' } } },
-            { client: { last_name: { contains: search, mode: 'insensitive' } } },
-            { client: { email: { contains: search, mode: 'insensitive' } } },
-            { client: { phone: { contains: search, mode: 'insensitive' } } },
-            { uuid: { contains: search, mode: 'insensitive' } },
-          ]
-        };
-        andConditions.push(searchCondition);
-      }
-
-      if (andConditions.length > 0) {
-        where.AND = andConditions;
-      }
-
-      const orderBy = query.order_direction === 'asc' ? 'asc' : 'desc';
-      let orderByField = query.order_by ? query.order_by : 'created_at';
-      let orderByClause: any;
-
-      if (orderByField === 'date_time' || orderByField === 'date' || orderByField === 'start_time') {
-        orderByClause = { start_at: orderBy };
-      } else {
-        orderByClause = { [orderByField]: orderBy };
-      }
+      const { where, orderBy } = await this.buildBookingsSearchQuery(query, account_uuid);
 
       const [bookings, total] = await Promise.all([
         this.prisma.booking.findMany({
@@ -554,7 +381,7 @@ export class BookingsService {
             client: true,
             provider: true,
           },
-          orderBy: orderByClause,
+          orderBy,
           skip: (page - 1) * limit,
           take: limit,
         }),
@@ -1280,6 +1107,272 @@ export class BookingsService {
     }
   }
 
+  async exportBookingsToExcel(query: BookingQueryType, account_uuid: string): Promise<{ buffer: Buffer; filename: string }> {
+    try {
+      const { where, orderBy } = await this.buildBookingsSearchQuery(query, account_uuid);
+
+      const bookings = await this.prisma.booking.findMany({
+        where,
+        include: {
+          service: true,
+          client: true,
+          provider: true,
+        },
+        orderBy,
+      });
+
+      if (bookings.length === 0) {
+        throw new BadRequestException('No bookings found');
+      }
+
+      const workbook = new ExcelJS.Workbook();
+      const worksheet = workbook.addWorksheet('Bookings');
+
+      worksheet.columns = [
+        { header: 'UUID', key: 'uuid', width: 36 },
+        { header: 'Date', key: 'date', width: 12 },
+        { header: 'Start Time', key: 'start_time', width: 12 },
+        { header: 'End Time', key: 'end_time', width: 12 },
+        { header: 'Service', key: 'service_name', width: 30 },
+        { header: 'Client Name', key: 'client_name', width: 25 },
+        { header: 'Client Email', key: 'client_email', width: 30 },
+        { header: 'Client Phone', key: 'client_phone', width: 15 },
+        { header: 'Status', key: 'status', width: 15 },
+        { header: 'Price', key: 'price', width: 12 },
+        { header: 'Duration', key: 'duration', width: 12 },
+        { header: 'Client Notes', key: 'client_notes', width: 40 },
+        { header: 'Provider Notes', key: 'provider_notes', width: 40 },
+        { header: 'Created At', key: 'created_at', width: 20 },
+      ];
+
+      worksheet.getRow(1).font = { bold: true };
+      worksheet.getRow(1).fill = {
+        type: 'pattern',
+        pattern: 'solid',
+        fgColor: { argb: 'FFE0E0E0' },
+      };
+
+      const provider_timezone = bookings[0].provider.timezone || 'UTC';
+
+      bookings.forEach((booking) => {
+        const clientName = booking.client
+          ? `${booking.client.first_name || ''} ${booking.client.last_name || ''}`.trim()
+          : '';
+        const serviceName = booking.service?.name || '';
+        const providerTimezone = booking.provider_timezone || 'UTC';
+
+        const startAtInProviderTz = DateTime.fromJSDate(booking.start_at).setZone(providerTimezone);
+        const endAtInProviderTz = DateTime.fromJSDate(booking.end_at).setZone(providerTimezone);
+
+        worksheet.addRow({
+          uuid: booking.uuid,
+          date: startAtInProviderTz.toFormat('yyyy-MM-dd'),
+          start_time: startAtInProviderTz.toFormat('HH:mm'),
+          end_time: endAtInProviderTz.toFormat('HH:mm'),
+          service_name: serviceName,
+          client_name: clientName,
+          client_email: booking.client?.email || '',
+          client_phone: booking.client?.phone || '',
+          status: booking.status,
+          price: booking.price,
+          duration: booking.duration,
+          client_notes: booking.client_notes || '',
+          provider_notes: booking.provider_notes || '',
+          created_at: DateTime.fromJSDate(booking.created_at).toISO(),
+        });
+      });
+
+      const buffer = await workbook.xlsx.writeBuffer();
+      const filename = `bookings_${DateTime.now().setZone(provider_timezone).toFormat('yyyy-MM-dd_HH-mm-ss')}.xlsx`;
+
+      return { buffer: Buffer.from(buffer), filename };
+    } catch (error) {
+      throw new BadRequestException(`Failed to export bookings: ${error.message}`);
+    }
+  }
+
+  private async buildBookingsSearchQuery(query: BookingQueryType, account_uuid: string) {
+    const {
+      status,
+      service_uuid,
+      client_uuid,
+      date,
+      start_time,
+      date_from,
+      date_to,
+      time_from,
+      time_to,
+      search,
+    } = query;
+
+    const account = await this.prisma.account.findUnique({
+      where: { uuid: account_uuid },
+      select: { timezone: true },
+    });
+
+    const accountTimezone = account?.timezone || 'UTC';
+
+    const where: any = {};
+
+    if (status) {
+      where.status = status;
+    }
+
+    if (client_uuid) {
+      where.client_uuid = client_uuid;
+    }
+
+    if (service_uuid) {
+      where.service_uuid = service_uuid;
+    }
+
+    const dateTimeFilters: any[] = [];
+
+    if (date) {
+      const dateStart = DateTime.fromISO(date, { zone: accountTimezone }).startOf('day');
+      const dateEnd = DateTime.fromISO(date, { zone: accountTimezone }).endOf('day');
+
+      if (start_time) {
+        const dateTime = DateTime.fromFormat(`${date} ${start_time}`, 'yyyy-MM-dd HH:mm', { zone: accountTimezone });
+        if (dateTime.isValid) {
+          const exactStartUTC = dateTime.toUTC().toJSDate();
+          const exactEndUTC = dateTime.plus({ minutes: 60 }).toUTC().toJSDate();
+          dateTimeFilters.push({
+            AND: [
+              { start_at: { gte: exactStartUTC } },
+              { start_at: { lt: exactEndUTC } },
+            ],
+          });
+        }
+      } else {
+        const dateStartUTC = dateStart.toUTC().toJSDate();
+        const dateEndUTC = dateEnd.toUTC().toJSDate();
+        dateTimeFilters.push({
+          AND: [
+            { start_at: { gte: dateStartUTC } },
+            { start_at: { lte: dateEndUTC } },
+          ],
+        });
+      }
+    } else {
+      if (date_from || date_to) {
+        let rangeStart: DateTime | null = null;
+        let rangeEnd: DateTime | null = null;
+
+        if (date_from) {
+          rangeStart = DateTime.fromISO(date_from, { zone: accountTimezone }).startOf('day');
+        }
+        if (date_to) {
+          rangeEnd = DateTime.fromISO(date_to, { zone: accountTimezone }).endOf('day');
+        }
+
+        if (time_from || time_to) {
+          if (date_from && time_from) {
+            const fromDateTime = DateTime.fromFormat(`${date_from} ${time_from}`, 'yyyy-MM-dd HH:mm', { zone: accountTimezone });
+            if (fromDateTime.isValid) {
+              rangeStart = fromDateTime;
+            }
+          }
+          if (date_to && time_to) {
+            const toDateTime = DateTime.fromFormat(`${date_to} ${time_to}`, 'yyyy-MM-dd HH:mm', { zone: accountTimezone });
+            if (toDateTime.isValid) {
+              rangeEnd = toDateTime;
+            }
+          } else if (date_to && time_from) {
+            const fromDateTime = DateTime.fromFormat(`${date_to} ${time_from}`, 'yyyy-MM-dd HH:mm', { zone: accountTimezone });
+            if (fromDateTime.isValid) {
+              rangeStart = fromDateTime;
+            }
+          }
+        }
+
+        const rangeFilter: any = {};
+        if (rangeStart) {
+          rangeFilter.start_at = { gte: rangeStart.toUTC().toJSDate() };
+        }
+        if (rangeEnd) {
+          rangeFilter.end_at = { lte: rangeEnd.toUTC().toJSDate() };
+        }
+        if (Object.keys(rangeFilter).length > 0) {
+          dateTimeFilters.push(rangeFilter);
+        }
+      } else if (time_from || time_to) {
+        const today = DateTime.now().setZone(accountTimezone).startOf('day');
+        let timeStart: DateTime | null = null;
+        let timeEnd: DateTime | null = null;
+
+        if (time_from) {
+          const [hours, minutes] = time_from.split(':').map(Number);
+          timeStart = today.set({ hour: hours, minute: minutes, second: 0, millisecond: 0 });
+        }
+        if (time_to) {
+          const [hours, minutes] = time_to.split(':').map(Number);
+          timeEnd = today.set({ hour: hours, minute: minutes, second: 0, millisecond: 0 });
+        }
+
+        const timeFilter: any = {};
+        if (timeStart) {
+          timeFilter.start_at = { gte: timeStart.toUTC().toJSDate() };
+        }
+        if (timeEnd) {
+          timeFilter.start_at = timeFilter.start_at
+            ? { ...timeFilter.start_at, lte: timeEnd.toUTC().toJSDate() }
+            : { lte: timeEnd.toUTC().toJSDate() };
+        }
+        if (Object.keys(timeFilter).length > 0) {
+          dateTimeFilters.push(timeFilter);
+        }
+      }
+    }
+
+    const userAccessCondition = {
+      OR: [
+        { provider_uuid: account_uuid },
+        { client_uuid: account_uuid }
+      ]
+    };
+
+    const andConditions: any[] = [userAccessCondition];
+
+    if (dateTimeFilters.length > 0) {
+      if (dateTimeFilters.length === 1) {
+        andConditions.push(dateTimeFilters[0]);
+      } else {
+        andConditions.push(...dateTimeFilters);
+      }
+    }
+
+    if (search) {
+      const searchCondition = {
+        OR: [
+          { client_notes: { contains: search, mode: 'insensitive' } },
+          { provider_notes: { contains: search, mode: 'insensitive' } },
+          { client: { first_name: { contains: search, mode: 'insensitive' } } },
+          { client: { last_name: { contains: search, mode: 'insensitive' } } },
+          { client: { email: { contains: search, mode: 'insensitive' } } },
+          { client: { phone: { contains: search, mode: 'insensitive' } } },
+          { uuid: { contains: search, mode: 'insensitive' } },
+        ]
+      };
+      andConditions.push(searchCondition);
+    }
+
+    if (andConditions.length > 0) {
+      where.AND = andConditions;
+    }
+
+    const orderBy = query.order_direction === 'asc' ? 'asc' : 'desc';
+    let orderByField = query.order_by ? query.order_by : 'created_at';
+    let orderByClause: any;
+
+    if (orderByField === 'date_time' || orderByField === 'date' || orderByField === 'start_time') {
+      orderByClause = { start_at: orderBy };
+    } else {
+      orderByClause = { [orderByField]: orderBy };
+    }
+
+    return { where, orderBy: orderByClause };
+  }
 
 }
 
