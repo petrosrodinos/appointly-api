@@ -9,7 +9,7 @@ import { Prisma, PaymentType, PaymentStatus, BookingStatus, MessageChannel } fro
 import { DateTime } from 'luxon';
 import { AuthRoles } from '../auth/interfaces/auth.interface';
 import { AccountType } from 'generated/prisma';
-import { bookingFeesUtils, bookingOverlapQuery, isPastBooking } from './utils/booking.utils';
+import { bookingFeesUtils, bookingOverlapQuery, isPastBooking, updateBookingOverlapQuery } from './utils/booking.utils';
 import { StripePaymentsService } from '@/integrations/stripe/services/stripe-payments.service';
 import { BookingNotificationsService } from '@/shared/services/notifications/services/booking-notifications.service';
 import * as ExcelJS from 'exceljs';
@@ -264,6 +264,12 @@ export class BookingsService {
       const startAtUTC = DateTime.fromFormat(`${date} ${start_time}`, 'yyyy-MM-dd HH:mm', { zone: client_timezone }).toUTC().toJSDate();
       const endAtUTC = DateTime.fromFormat(`${date} ${end_time}`, 'yyyy-MM-dd HH:mm', { zone: client_timezone }).toUTC().toJSDate();
 
+      let bookingStatus;
+      if (service.require_confirmation) {
+        bookingStatus = BookingStatus.PENDING_CONFIRMATION;
+      } else {
+        bookingStatus = createBookingDto.payment_type === PaymentType.ONLINE_PAYMENT ? BookingStatus.PENDING_PAYMENT : BookingStatus.CONFIRMED;
+      }
 
       const booking = await this.prisma.booking.create({
         data: {
@@ -279,7 +285,7 @@ export class BookingsService {
           client_uuid: clientAccount.uuid,
           price: service.price,
           duration: service.duration,
-          status: createBookingDto.payment_type === PaymentType.ONLINE_PAYMENT ? BookingStatuses.PENDING_PAYMENT : BookingStatuses.CONFIRMED,
+          status: bookingStatus,
           address: createBookingDto.address,
           city: createBookingDto.city,
           area: createBookingDto.area,
@@ -488,7 +494,16 @@ export class BookingsService {
 
         const service = booking.service;
 
-        const timeOverlapQuery = {
+        if (service.max_booking_date) {
+          const maxBookingDateInProviderTz = DateTime.fromISO(service.max_booking_date, { zone: providerTimezone }).endOf('day');
+          if (bookingStartDateTime.startOf('day') > maxBookingDateInProviderTz) {
+            throw new BadRequestException('Cannot update booking to a date after the service maximum booking date');
+          }
+        }
+
+        const { timeOverlapQuery, slotCountQuery } = updateBookingOverlapQuery(uuid, updateBookingDto, account_uuid, booking, booking.service,);
+
+        const timeOverlapQuery1 = {
           where: {
             uuid: { not: uuid },
             AND: [
@@ -524,7 +539,7 @@ export class BookingsService {
           },
         };
 
-        const slotCountQuery = {
+        const slotCountQuery1 = {
           where: {
             uuid: { not: uuid },
             provider_uuid: account_uuid,
@@ -781,6 +796,13 @@ export class BookingsService {
       const clientTz = clientTimezone || providerTimezone;
 
       const selectedDateInProviderTz = DateTime.fromISO(date, { zone: providerTimezone });
+
+      if (service.max_booking_date) {
+        const maxBookingDateInProviderTz = DateTime.fromISO(service.max_booking_date, { zone: providerTimezone }).endOf('day');
+        if (selectedDateInProviderTz.startOf('day') > maxBookingDateInProviderTz) {
+          return [];
+        }
+      }
       const selectedDateInClientTz = DateTime.fromISO(date, { zone: clientTz });
       const dayOfWeek = selectedDateInProviderTz.toFormat('EEEE').toLowerCase();
 
