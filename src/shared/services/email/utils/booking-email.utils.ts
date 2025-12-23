@@ -80,7 +80,9 @@ export class BookingEmailUtils {
 
         switch (status) {
             case BookingStatus.PENDING:
-                return { label: 'Pending', description: 'Your booking is pending confirmation from the provider.' };
+                return { label: 'Pending', description: 'Your booking is pending confirmation.' };
+            case BookingStatus.PENDING_CONFIRMATION:
+                return { label: 'Pending Confirmation', description: 'Your booking is pending confirmation.' };
             case BookingStatus.CONFIRMED:
                 return { label: 'Confirmed', description: 'Your booking has been confirmed by the provider.' };
             case BookingStatus.CANCELLED:

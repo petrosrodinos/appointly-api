@@ -151,6 +151,9 @@ model Service {
   price             Int              @default(0)
   slots             Int              @default(1)
   duration          Int              @default(60)
+  duration_unit     DurationUnit?    @default(MINUTES)
+  max_booking_date  String?
+  require_confirmation Boolean          @default(false)
   location_types    LocationType[]
   payment_types     PaymentType[]
   visible           Boolean          @default(true)
@@ -427,7 +430,7 @@ model ChatMessage {
 
 
 model Campaign {
- id               Int              @id @default(autoincrement())
+  id               Int              @id @default(autoincrement())
   uuid             String           @unique @default(uuid())
   account_uuid     String
   service_uuid     String?
@@ -705,8 +708,18 @@ enum PaymentType {
   ONLINE_PAYMENT
 }
 
+enum DurationUnit {
+  MINUTES
+  HOURS
+  DAYS
+  WEEKS
+  MONTHS
+  YEARS
+}
+
 enum BookingStatus {
   PENDING
+  PENDING_CONFIRMATION
   CONFIRMED
   COMPLETED
   REJECTED
@@ -868,7 +881,15 @@ enum AutomatedMessageContext {
 
 enum AutomatedMessageSendAt {
   IMMEDIATELY
-  
+  ONE_HOUR_BEFORE
+  TWO_HOURS_BEFORE
+  ONE_DAY_BEFORE
+  TWO_DAYS_BEFORE
+  ONE_WEEK_BEFORE
+  TWO_WEEKS_BEFORE
+  ONE_MONTH_BEFORE
+  TWO_MONTHS_BEFORE
+  ONE_YEAR_BEFORE
 }
 
 enum PaymentContext {

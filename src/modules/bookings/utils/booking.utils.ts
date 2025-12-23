@@ -1,8 +1,9 @@
 import { DateTime } from 'luxon';
 import { CreateBookingFromClientDto, CreateBookingFromProviderDto } from '../dto/create-booking.dto';
-import { Service } from 'generated/prisma';
+import { Booking, Service } from 'generated/prisma';
 import { BookingFees as BookingFeesConfig } from '@/shared/config/booking-fees';
 import { BookingFees } from '../interfaces/booking.interface';
+import { UpdateBookingDto } from '../dto/update-booking.dto';
 
 export const bookingOverlapQuery = (
     createBookingDto: CreateBookingFromProviderDto | CreateBookingFromClientDto,
@@ -19,6 +20,13 @@ export const bookingOverlapQuery = (
 
     if (!bookingStartDateTime.isValid) {
         throw new Error(`Invalid date/time: ${createBookingDto.date} ${createBookingDto.start_time} in timezone ${accountTimezone}`);
+    }
+
+    if (service.max_booking_date) {
+        const maxBookingDateInProviderTz = DateTime.fromISO(service.max_booking_date, { zone: accountTimezone }).endOf('day');
+        if (bookingStartDateTime.startOf('day') > maxBookingDateInProviderTz) {
+            throw new Error('Cannot create booking for a date after the service maximum booking date');
+        }
     }
 
     const bookingEndDateTime = bookingStartDateTime.plus({ minutes: service.duration });
@@ -84,6 +92,107 @@ export const bookingOverlapQuery = (
         timeOverlapQuery,
         slotCountQuery,
         end_time
+    };
+}
+
+export const updateBookingOverlapQuery = (
+    uuid: string,
+    updateBookingDto: UpdateBookingDto,
+    account_uuid: string,
+    booking: Booking,
+    service: Service,
+) => {
+    const accountTimezone = booking.provider_timezone || 'UTC';
+
+    const bookingStartDateTime = DateTime.fromFormat(
+        `${updateBookingDto.date} ${updateBookingDto.start_time}`,
+        'yyyy-MM-dd HH:mm',
+        { zone: accountTimezone }
+    );
+
+    if (!bookingStartDateTime.isValid) {
+        throw new Error(`Invalid date/time: ${updateBookingDto.date} ${updateBookingDto.start_time} in timezone ${accountTimezone}`);
+    }
+
+    if (service.max_booking_date) {
+        const maxBookingDateInProviderTz = DateTime.fromISO(service.max_booking_date, { zone: accountTimezone }).endOf('day');
+        if (bookingStartDateTime.startOf('day') > maxBookingDateInProviderTz) {
+            throw new Error('Cannot create booking for a date after the service maximum booking date');
+        }
+    }
+
+    const bookingEndDateTime = bookingStartDateTime.plus({ minutes: service.duration });
+
+    const startAtUTC = bookingStartDateTime.toUTC().toJSDate();
+    const endAtUTC = bookingEndDateTime.toUTC().toJSDate();
+
+    const timeOverlapQuery = {
+        where: {
+            uuid: { not: uuid },
+            AND: [
+                {
+                    OR: [
+                        { provider_uuid: account_uuid },
+                        { client_uuid: account_uuid },
+                    ]
+                },
+                {
+                    OR: [
+                        {
+                            AND: [
+                                { start_at: { lte: startAtUTC } },
+                                { end_at: { gt: startAtUTC } }
+                            ]
+                        },
+                        {
+                            AND: [
+                                { start_at: { lt: endAtUTC } },
+                                { end_at: { gte: endAtUTC } }
+                            ]
+                        },
+                        {
+                            AND: [
+                                { start_at: { gte: startAtUTC } },
+                                { end_at: { lte: endAtUTC } }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        },
+    };
+
+    const slotCountQuery = {
+        where: {
+            uuid: { not: uuid },
+            provider_uuid: account_uuid,
+            service_uuid: booking.service_uuid,
+            OR: [
+                {
+                    AND: [
+                        { start_at: { lte: startAtUTC } },
+                        { end_at: { gt: startAtUTC } }
+                    ]
+                },
+                {
+                    AND: [
+                        { start_at: { lt: endAtUTC } },
+                        { end_at: { gte: endAtUTC } }
+                    ]
+                },
+                {
+                    AND: [
+                        { start_at: { gte: startAtUTC } },
+                        { end_at: { lte: endAtUTC } }
+                    ]
+                }
+            ]
+        },
+    };
+
+    return {
+        timeOverlapQuery,
+        slotCountQuery,
     };
 }
 

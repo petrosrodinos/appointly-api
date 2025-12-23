@@ -1,4 +1,4 @@
-import { Account, LocationType, PaymentType, Document } from 'generated/prisma';
+import { Account, LocationType, PaymentType, Document, DurationUnit } from 'generated/prisma';
 
 export class Service {
     id: number;
@@ -7,8 +7,11 @@ export class Service {
     name: string;
     description: string;
     price: number;
-    slots?: number;
+    slots: number;
     duration: number;
+    duration_unit?: DurationUnit;
+    max_booking_date?: string;
+    require_confirmation?: boolean;
     location_types: LocationType[];
     payment_types: PaymentType[];
     visible: boolean;

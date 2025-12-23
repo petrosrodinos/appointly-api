@@ -40,6 +40,9 @@ export class ServicesService {
           duration: createServiceDto.duration,
           location_types: createServiceDto.location_types,
           payment_types: createServiceDto.payment_types,
+          duration_unit: createServiceDto.duration_unit,
+          max_booking_date: createServiceDto.max_booking_date,
+          require_confirmation: createServiceDto.require_confirmation,
           visible: createServiceDto.visible ?? true,
           account: {
             connect: {
@@ -215,7 +218,7 @@ export class ServicesService {
       ]);
 
 
-      if (updateServiceDto.price != existingService.price && updateServiceDto.price !== undefined) {
+      if (updateServiceDto.price != existingService.price && updateServiceDto.price) {
 
         const newPriceId = await this.stripeProductsService.changePrice(
           {

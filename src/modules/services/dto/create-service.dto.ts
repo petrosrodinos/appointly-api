@@ -1,5 +1,5 @@
 import { IsString, IsNumber, IsOptional, IsBoolean, IsArray, Min, IsEnum } from 'class-validator';
-import { LocationType, PaymentType } from 'generated/prisma';
+import { LocationType, PaymentType, DurationUnit } from 'generated/prisma';
 
 export class CreateServiceDto {
     @IsString()
@@ -27,6 +27,18 @@ export class CreateServiceDto {
     @IsArray()
     @IsEnum(PaymentType, { each: true })
     payment_types: PaymentType[];
+
+    @IsOptional()
+    @IsEnum(DurationUnit)
+    duration_unit?: DurationUnit;
+
+    @IsOptional()
+    @IsString()
+    max_booking_date?: string;
+
+    @IsOptional()
+    @IsBoolean()
+    require_confirmation?: boolean;
 
     @IsOptional()
     @IsBoolean()

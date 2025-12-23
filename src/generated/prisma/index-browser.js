@@ -208,6 +208,9 @@ exports.Prisma.ServiceScalarFieldEnum = {
   price: 'price',
   slots: 'slots',
   duration: 'duration',
+  duration_unit: 'duration_unit',
+  max_booking_date: 'max_booking_date',
+  require_confirmation: 'require_confirmation',
   location_types: 'location_types',
   payment_types: 'payment_types',
   visible: 'visible',
@@ -600,6 +603,15 @@ exports.AccountType = exports.$Enums.AccountType = {
   SUPPORT: 'SUPPORT'
 };
 
+exports.DurationUnit = exports.$Enums.DurationUnit = {
+  MINUTES: 'MINUTES',
+  HOURS: 'HOURS',
+  DAYS: 'DAYS',
+  WEEKS: 'WEEKS',
+  MONTHS: 'MONTHS',
+  YEARS: 'YEARS'
+};
+
 exports.LocationType = exports.$Enums.LocationType = {
   ONLINE: 'ONLINE',
   OFFICE: 'OFFICE',
@@ -615,6 +627,7 @@ exports.PaymentType = exports.$Enums.PaymentType = {
 
 exports.BookingStatus = exports.$Enums.BookingStatus = {
   PENDING: 'PENDING',
+  PENDING_CONFIRMATION: 'PENDING_CONFIRMATION',
   CONFIRMED: 'CONFIRMED',
   COMPLETED: 'COMPLETED',
   REJECTED: 'REJECTED',
@@ -762,7 +775,16 @@ exports.AutomatedMessageContext = exports.$Enums.AutomatedMessageContext = {
 };
 
 exports.AutomatedMessageSendAt = exports.$Enums.AutomatedMessageSendAt = {
-  IMMEDIATELY: 'IMMEDIATELY'
+  IMMEDIATELY: 'IMMEDIATELY',
+  ONE_HOUR_BEFORE: 'ONE_HOUR_BEFORE',
+  TWO_HOURS_BEFORE: 'TWO_HOURS_BEFORE',
+  ONE_DAY_BEFORE: 'ONE_DAY_BEFORE',
+  TWO_DAYS_BEFORE: 'TWO_DAYS_BEFORE',
+  ONE_WEEK_BEFORE: 'ONE_WEEK_BEFORE',
+  TWO_WEEKS_BEFORE: 'TWO_WEEKS_BEFORE',
+  ONE_MONTH_BEFORE: 'ONE_MONTH_BEFORE',
+  TWO_MONTHS_BEFORE: 'TWO_MONTHS_BEFORE',
+  ONE_YEAR_BEFORE: 'ONE_YEAR_BEFORE'
 };
 
 exports.CreditsUsageType = exports.$Enums.CreditsUsageType = {
