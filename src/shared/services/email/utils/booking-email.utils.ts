@@ -2,7 +2,7 @@ import { BookingConfirmationData } from '../interfaces/booking-confirmation.inte
 import { Booking } from '@/modules/bookings/entities/booking.entity';
 import { Service } from '@/modules/services/entities/service.entity';
 import { ApiUrls, AppUrls } from '@/shared/config/app-urls';
-import { Account, BookingStatus, LocationType, PaymentType } from 'generated/prisma';
+import { Account, BookingStatus, LocationType, PaymentType, DurationUnit } from 'generated/prisma';
 import { DateTime } from 'luxon';
 
 export class BookingEmailUtils {
@@ -37,7 +37,7 @@ export class BookingEmailUtils {
                 end_time_client,
                 status: label,
                 status_description: description,
-                duration: booking.duration,
+                duration: this.formatDuration(booking.duration, service.duration_unit),
                 price: booking.price,
                 payment_type: this.getPaymentTypeLabel(booking.payment_type),
                 location_type: this.getLocationTypeLabel(booking.location_type),
@@ -122,5 +122,22 @@ export class BookingEmailUtils {
             default:
                 return 'Unknown';
         }
+    }
+
+    static formatDuration(duration: number, durationUnit?: DurationUnit | null): string {
+        if (!durationUnit) {
+            return `${duration}m`;
+        }
+
+        const unitMap: Record<DurationUnit, string> = {
+            [DurationUnit.MINUTES]: 'm',
+            [DurationUnit.HOURS]: 'h',
+            [DurationUnit.DAYS]: 'd',
+            [DurationUnit.WEEKS]: 'w',
+            [DurationUnit.MONTHS]: 'mo',
+            [DurationUnit.YEARS]: 'y',
+        };
+
+        return `${duration}${unitMap[durationUnit]}`;
     }
 }

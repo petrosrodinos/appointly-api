@@ -10,7 +10,7 @@ export interface BookingConfirmationData {
         end_time_client: string;
         status: string;
         status_description: string;
-        duration: number;
+        duration: string;
         price: number;
         payment_type: string;
         location_type: string;
