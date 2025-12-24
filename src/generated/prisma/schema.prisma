@@ -429,35 +429,38 @@ model ChatMessage {
 }
 
 model Campaign {
-  id               Int              @id @default(autoincrement())
-  uuid             String           @unique @default(uuid())
-  account_uuid     String
-  service_uuid     String?
-  name             String
-  description      String?
-  cost             Decimal?         @default(0) @db.Decimal(10, 3)
-  enabled          Boolean          @default(true)
-  type             CampaignType     @default(CUSTOM)
-  channel          MessageChannel   @default(EMAIL)
-  status           CampaignStatus   @default(DRAFT)
-  segment_type     SegmentType      @default(ALL)
-  filters          Json?
-  send_at          DateTime?        @default(now())
-  recurring        Boolean          @default(false)
-  recurring_rule   String?
-  to_sent_count    Int              @default(0)
-  sent_count       Int              @default(0)
-  delivered_count  Int              @default(0)
-  opened_count     Int              @default(0)
-  clicked_count    Int              @default(0)
-  failed_count     Int              @default(0)
-  metadata         Json?
-  created_at       DateTime         @default(now())
-  updated_at       DateTime         @updatedAt
-  account          Account          @relation(fields: [account_uuid], references: [uuid], onDelete: Cascade)
-  service          Service?         @relation(fields: [service_uuid], references: [uuid], onDelete: Cascade)
-  analytics_events AnalyticsEvent[]
-  message_template MessageTemplate?
+  id                     Int              @id @default(autoincrement())
+  uuid                   String           @unique @default(uuid())
+  account_uuid           String
+  service_uuid           String?
+  name                   String
+  description            String?
+  subject                String?
+  content                String
+  original_template_uuid String?
+  cost                   Decimal?         @default(0) @db.Decimal(10, 3)
+  enabled                Boolean          @default(true)
+  type                   CampaignType     @default(CUSTOM)
+  channel                MessageChannel   @default(EMAIL)
+  status                 CampaignStatus   @default(DRAFT)
+  segment_type           SegmentType      @default(ALL)
+  filters                Json?
+  send_at                DateTime?        @default(now())
+  recurring              Boolean          @default(false)
+  recurring_rule         String?
+  to_sent_count          Int              @default(0)
+  sent_count             Int              @default(0)
+  delivered_count        Int              @default(0)
+  opened_count           Int              @default(0)
+  clicked_count          Int              @default(0)
+  failed_count           Int              @default(0)
+  metadata               Json?
+  created_at             DateTime         @default(now())
+  updated_at             DateTime         @updatedAt
+  account                Account          @relation(fields: [account_uuid], references: [uuid], onDelete: Cascade)
+  service                Service?         @relation(fields: [service_uuid], references: [uuid], onDelete: Cascade)
+  analytics_events       AnalyticsEvent[]
+  original_template      MessageTemplate? @relation("CampaignTemplate", fields: [original_template_uuid], references: [uuid], onDelete: SetNull)
 
   @@index([uuid])
   @@index([account_uuid])
@@ -468,7 +471,6 @@ model MessageTemplate {
   id                 Int                @id @default(autoincrement())
   uuid               String             @unique @default(uuid())
   account_uuid       String
-  campaign_uuid      String?            @unique
   name               String?
   channel            MessageChannel
   subject            String?
@@ -477,12 +479,11 @@ model MessageTemplate {
   created_at         DateTime           @default(now())
   updated_at         DateTime           @updatedAt
   account            Account            @relation(fields: [account_uuid], references: [uuid], onDelete: Cascade)
-  campaign           Campaign?          @relation(fields: [campaign_uuid], references: [uuid], onDelete: Cascade)
   automated_messages AutomatedMessage[]
+  campaigns          Campaign[]         @relation("CampaignTemplate")
 
   @@index([uuid])
   @@index([account_uuid])
-  @@index([campaign_uuid])
   @@map("message_templates")
 }
 

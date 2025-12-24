@@ -27,7 +27,9 @@ export class CampaignsService {
   ) { }
 
   async create(account_uuid: string, createCampaignDto: CreateCampaignDto): Promise<Campaign> {
+
     try {
+
       if (createCampaignDto.service_uuid) {
         const service = await this.prisma.service.findUnique({
           where: { uuid: createCampaignDto.service_uuid, account_uuid },
@@ -51,8 +53,6 @@ export class CampaignsService {
         }
       }
 
-
-
       const query: CustomerSegmentQueryType = {
         channel: createCampaignDto.channel,
         segment_type: createCampaignDto.segment_type,
@@ -61,11 +61,41 @@ export class CampaignsService {
 
       const { segmentCount, cost } = await this.getCustomersByFilters(account_uuid, query);
 
+      let message_template = null;
+
+      if (createCampaignDto.original_template_uuid) {
+
+        message_template = await this.prisma.messageTemplate.findUnique({
+          where: {
+            account_uuid,
+            uuid: createCampaignDto.original_template_uuid
+          }
+        });
+
+        if (!message_template) {
+          throw new NotFoundException('Template not found');
+        }
+
+      } else {
+
+        message_template = await this.prisma.messageTemplate.create({
+          data: {
+            account_uuid,
+            content: createCampaignDto.content,
+            channel: createCampaignDto.channel,
+            ...(createCampaignDto.subject && createCampaignDto.subject.trim() && { subject: createCampaignDto.subject }),
+            ...(createCampaignDto.name && createCampaignDto.name.trim() && { name: createCampaignDto.name }),
+          }
+        })
+      }
+
       const campaign = await this.prisma.campaign.create({
         data: {
           account_uuid,
           name: createCampaignDto.name,
           description: createCampaignDto.description,
+          subject: createCampaignDto.subject,
+          content: createCampaignDto.content,
           service_uuid: createCampaignDto.service_uuid,
           type: createCampaignDto.type,
           channel: createCampaignDto.channel,
@@ -79,15 +109,7 @@ export class CampaignsService {
           recurring_rule: createCampaignDto.recurring_rule,
           metadata: createCampaignDto.metadata,
           enabled: createCampaignDto.enabled ?? false,
-          message_template: {
-            create: {
-              account_uuid,
-              content: createCampaignDto.content,
-              subject: createCampaignDto.subject,
-              channel: createCampaignDto.channel,
-              name: createCampaignDto.name,
-            }
-          }
+          original_template_uuid: message_template.uuid
         }
       });
 
@@ -192,7 +214,7 @@ export class CampaignsService {
         where: { uuid, account_uuid },
         include: {
           service: true,
-          message_template: true,
+          original_template: true,
         },
       });
 
@@ -207,9 +229,14 @@ export class CampaignsService {
   }
 
   async update(uuid: string, account_uuid: string, updateCampaignDto: UpdateCampaignDto): Promise<Campaign> {
+
     try {
+
       const existingCampaign = await this.prisma.campaign.findUnique({
         where: { uuid, account_uuid },
+        include: {
+          account: true,
+        },
       });
 
       if (!existingCampaign) {
@@ -226,27 +253,21 @@ export class CampaignsService {
         }
       }
 
-      const { subject, content, html_content, channel, name, ...campaignFields } = updateCampaignDto;
+      const { channel, ...campaignFields } = updateCampaignDto;
 
       const updateData: any = { ...campaignFields };
 
       if (updateCampaignDto.send_at) {
-        updateData.send_at = new Date(updateCampaignDto.send_at);
+        updateData.send_at = DateTime
+          .fromISO(updateCampaignDto.send_at, { zone: existingCampaign.account.timezone })
+          .toUTC()
+          .toJSDate();
       }
 
       const updatedCampaign = await this.prisma.campaign.update({
         where: { uuid, account_uuid },
         data: {
           ...updateData,
-          name: name,
-          message_template: {
-            update: {
-              channel: channel,
-              subject: subject,
-              content: content,
-              name: name,
-            }
-          }
         }
       });
 
@@ -257,7 +278,9 @@ export class CampaignsService {
   }
 
   async remove(uuid: string, account_uuid: string): Promise<void> {
+
     try {
+
       const campaign = await this.prisma.campaign.findUnique({
         where: { uuid, account_uuid },
       });
@@ -269,48 +292,38 @@ export class CampaignsService {
       await this.prisma.campaign.delete({
         where: { uuid },
       });
+
     } catch (error) {
       throw new BadRequestException(error.message);
     }
   }
 
   async duplicate(uuid: string, account_uuid: string): Promise<Campaign> {
+
     try {
-      const campaign = await this.prisma.campaign.findUnique({
-        where: { uuid, account_uuid },
-        include: {
-          message_template: true,
-        },
+
+      const campaign: Campaign | null = await this.prisma.campaign.findUnique({
+        where: { uuid, account_uuid }
       });
 
       if (!campaign) {
         throw new NotFoundException('Campaign not found');
       }
 
-      delete campaign.uuid;
       delete campaign.id;
+      delete campaign.uuid;
 
       const duplicatedCampaign = await this.prisma.campaign.create({
         data: {
           ...campaign,
           name: `${campaign.name} (Copy)`,
-          description: campaign.description,
+          enabled: false,
           status: CampaignStatus.DRAFT,
-          clicked_count: 0,
-          opened_count: 0,
           sent_count: 0,
           delivered_count: 0,
-          enabled: false,
-          metadata: {},
-          message_template: {
-            create: {
-              account_uuid: campaign.account_uuid,
-              content: campaign.message_template.content,
-              subject: campaign.message_template.subject,
-              channel: campaign.channel,
-              name: `${campaign.message_template.name} (Copy)`,
-            }
-          }
+          opened_count: 0,
+          clicked_count: 0,
+          failed_count: 0,
         },
       });
 
@@ -395,7 +408,6 @@ export class CampaignsService {
               logo: true,
             },
           },
-          message_template: true,
         },
       });
 
@@ -455,7 +467,7 @@ export class CampaignsService {
   }
 
 
-  private async sendCampaignMessages(campaign: Campaign & { message_template: MessageTemplate; account: Account }): Promise<any> {
+  private async sendCampaignMessages(campaign: Campaign & { account: Account }): Promise<any> {
 
     try {
 
@@ -476,10 +488,10 @@ export class CampaignsService {
       }
 
       const campaignData = {
-        content: campaign.message_template.content,
+        content: campaign.content,
         provider: campaign.account,
         recipients,
-        subject: campaign.message_template.subject,
+        subject: campaign.subject,
         campaign_uuid: uuid,
       }
 

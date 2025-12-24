@@ -4260,10 +4260,12 @@ export namespace Prisma {
 
   export type MessageTemplateCountOutputType = {
     automated_messages: number
+    campaigns: number
   }
 
   export type MessageTemplateCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     automated_messages?: boolean | MessageTemplateCountOutputTypeCountAutomated_messagesArgs
+    campaigns?: boolean | MessageTemplateCountOutputTypeCountCampaignsArgs
   }
 
   // Custom InputTypes
@@ -4282,6 +4284,13 @@ export namespace Prisma {
    */
   export type MessageTemplateCountOutputTypeCountAutomated_messagesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: AutomatedMessageWhereInput
+  }
+
+  /**
+   * MessageTemplateCountOutputType without action
+   */
+  export type MessageTemplateCountOutputTypeCountCampaignsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: CampaignWhereInput
   }
 
 
@@ -25303,6 +25312,9 @@ export namespace Prisma {
     service_uuid: string | null
     name: string | null
     description: string | null
+    subject: string | null
+    content: string | null
+    original_template_uuid: string | null
     cost: Decimal | null
     enabled: boolean | null
     type: $Enums.CampaignType | null
@@ -25329,6 +25341,9 @@ export namespace Prisma {
     service_uuid: string | null
     name: string | null
     description: string | null
+    subject: string | null
+    content: string | null
+    original_template_uuid: string | null
     cost: Decimal | null
     enabled: boolean | null
     type: $Enums.CampaignType | null
@@ -25355,6 +25370,9 @@ export namespace Prisma {
     service_uuid: number
     name: number
     description: number
+    subject: number
+    content: number
+    original_template_uuid: number
     cost: number
     enabled: number
     type: number
@@ -25407,6 +25425,9 @@ export namespace Prisma {
     service_uuid?: true
     name?: true
     description?: true
+    subject?: true
+    content?: true
+    original_template_uuid?: true
     cost?: true
     enabled?: true
     type?: true
@@ -25433,6 +25454,9 @@ export namespace Prisma {
     service_uuid?: true
     name?: true
     description?: true
+    subject?: true
+    content?: true
+    original_template_uuid?: true
     cost?: true
     enabled?: true
     type?: true
@@ -25459,6 +25483,9 @@ export namespace Prisma {
     service_uuid?: true
     name?: true
     description?: true
+    subject?: true
+    content?: true
+    original_template_uuid?: true
     cost?: true
     enabled?: true
     type?: true
@@ -25574,6 +25601,9 @@ export namespace Prisma {
     service_uuid: string | null
     name: string
     description: string | null
+    subject: string | null
+    content: string
+    original_template_uuid: string | null
     cost: Decimal | null
     enabled: boolean
     type: $Enums.CampaignType
@@ -25621,6 +25651,9 @@ export namespace Prisma {
     service_uuid?: boolean
     name?: boolean
     description?: boolean
+    subject?: boolean
+    content?: boolean
+    original_template_uuid?: boolean
     cost?: boolean
     enabled?: boolean
     type?: boolean
@@ -25643,7 +25676,7 @@ export namespace Prisma {
     account?: boolean | AccountDefaultArgs<ExtArgs>
     service?: boolean | Campaign$serviceArgs<ExtArgs>
     analytics_events?: boolean | Campaign$analytics_eventsArgs<ExtArgs>
-    message_template?: boolean | Campaign$message_templateArgs<ExtArgs>
+    original_template?: boolean | Campaign$original_templateArgs<ExtArgs>
     _count?: boolean | CampaignCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["campaign"]>
 
@@ -25654,6 +25687,9 @@ export namespace Prisma {
     service_uuid?: boolean
     name?: boolean
     description?: boolean
+    subject?: boolean
+    content?: boolean
+    original_template_uuid?: boolean
     cost?: boolean
     enabled?: boolean
     type?: boolean
@@ -25675,6 +25711,7 @@ export namespace Prisma {
     updated_at?: boolean
     account?: boolean | AccountDefaultArgs<ExtArgs>
     service?: boolean | Campaign$serviceArgs<ExtArgs>
+    original_template?: boolean | Campaign$original_templateArgs<ExtArgs>
   }, ExtArgs["result"]["campaign"]>
 
   export type CampaignSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -25684,6 +25721,9 @@ export namespace Prisma {
     service_uuid?: boolean
     name?: boolean
     description?: boolean
+    subject?: boolean
+    content?: boolean
+    original_template_uuid?: boolean
     cost?: boolean
     enabled?: boolean
     type?: boolean
@@ -25705,6 +25745,7 @@ export namespace Prisma {
     updated_at?: boolean
     account?: boolean | AccountDefaultArgs<ExtArgs>
     service?: boolean | Campaign$serviceArgs<ExtArgs>
+    original_template?: boolean | Campaign$original_templateArgs<ExtArgs>
   }, ExtArgs["result"]["campaign"]>
 
   export type CampaignSelectScalar = {
@@ -25714,6 +25755,9 @@ export namespace Prisma {
     service_uuid?: boolean
     name?: boolean
     description?: boolean
+    subject?: boolean
+    content?: boolean
+    original_template_uuid?: boolean
     cost?: boolean
     enabled?: boolean
     type?: boolean
@@ -25735,21 +25779,23 @@ export namespace Prisma {
     updated_at?: boolean
   }
 
-  export type CampaignOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "uuid" | "account_uuid" | "service_uuid" | "name" | "description" | "cost" | "enabled" | "type" | "channel" | "status" | "segment_type" | "filters" | "send_at" | "recurring" | "recurring_rule" | "to_sent_count" | "sent_count" | "delivered_count" | "opened_count" | "clicked_count" | "failed_count" | "metadata" | "created_at" | "updated_at", ExtArgs["result"]["campaign"]>
+  export type CampaignOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "uuid" | "account_uuid" | "service_uuid" | "name" | "description" | "subject" | "content" | "original_template_uuid" | "cost" | "enabled" | "type" | "channel" | "status" | "segment_type" | "filters" | "send_at" | "recurring" | "recurring_rule" | "to_sent_count" | "sent_count" | "delivered_count" | "opened_count" | "clicked_count" | "failed_count" | "metadata" | "created_at" | "updated_at", ExtArgs["result"]["campaign"]>
   export type CampaignInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     account?: boolean | AccountDefaultArgs<ExtArgs>
     service?: boolean | Campaign$serviceArgs<ExtArgs>
     analytics_events?: boolean | Campaign$analytics_eventsArgs<ExtArgs>
-    message_template?: boolean | Campaign$message_templateArgs<ExtArgs>
+    original_template?: boolean | Campaign$original_templateArgs<ExtArgs>
     _count?: boolean | CampaignCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type CampaignIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     account?: boolean | AccountDefaultArgs<ExtArgs>
     service?: boolean | Campaign$serviceArgs<ExtArgs>
+    original_template?: boolean | Campaign$original_templateArgs<ExtArgs>
   }
   export type CampaignIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     account?: boolean | AccountDefaultArgs<ExtArgs>
     service?: boolean | Campaign$serviceArgs<ExtArgs>
+    original_template?: boolean | Campaign$original_templateArgs<ExtArgs>
   }
 
   export type $CampaignPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -25758,7 +25804,7 @@ export namespace Prisma {
       account: Prisma.$AccountPayload<ExtArgs>
       service: Prisma.$ServicePayload<ExtArgs> | null
       analytics_events: Prisma.$AnalyticsEventPayload<ExtArgs>[]
-      message_template: Prisma.$MessageTemplatePayload<ExtArgs> | null
+      original_template: Prisma.$MessageTemplatePayload<ExtArgs> | null
     }
     scalars: $Extensions.GetPayloadResult<{
       id: number
@@ -25767,6 +25813,9 @@ export namespace Prisma {
       service_uuid: string | null
       name: string
       description: string | null
+      subject: string | null
+      content: string
+      original_template_uuid: string | null
       cost: Prisma.Decimal | null
       enabled: boolean
       type: $Enums.CampaignType
@@ -26183,7 +26232,7 @@ export namespace Prisma {
     account<T extends AccountDefaultArgs<ExtArgs> = {}>(args?: Subset<T, AccountDefaultArgs<ExtArgs>>): Prisma__AccountClient<$Result.GetResult<Prisma.$AccountPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     service<T extends Campaign$serviceArgs<ExtArgs> = {}>(args?: Subset<T, Campaign$serviceArgs<ExtArgs>>): Prisma__ServiceClient<$Result.GetResult<Prisma.$ServicePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     analytics_events<T extends Campaign$analytics_eventsArgs<ExtArgs> = {}>(args?: Subset<T, Campaign$analytics_eventsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AnalyticsEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-    message_template<T extends Campaign$message_templateArgs<ExtArgs> = {}>(args?: Subset<T, Campaign$message_templateArgs<ExtArgs>>): Prisma__MessageTemplateClient<$Result.GetResult<Prisma.$MessageTemplatePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    original_template<T extends Campaign$original_templateArgs<ExtArgs> = {}>(args?: Subset<T, Campaign$original_templateArgs<ExtArgs>>): Prisma__MessageTemplateClient<$Result.GetResult<Prisma.$MessageTemplatePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -26219,6 +26268,9 @@ export namespace Prisma {
     readonly service_uuid: FieldRef<"Campaign", 'String'>
     readonly name: FieldRef<"Campaign", 'String'>
     readonly description: FieldRef<"Campaign", 'String'>
+    readonly subject: FieldRef<"Campaign", 'String'>
+    readonly content: FieldRef<"Campaign", 'String'>
+    readonly original_template_uuid: FieldRef<"Campaign", 'String'>
     readonly cost: FieldRef<"Campaign", 'Decimal'>
     readonly enabled: FieldRef<"Campaign", 'Boolean'>
     readonly type: FieldRef<"Campaign", 'CampaignType'>
@@ -26677,9 +26729,9 @@ export namespace Prisma {
   }
 
   /**
-   * Campaign.message_template
+   * Campaign.original_template
    */
-  export type Campaign$message_templateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type Campaign$original_templateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the MessageTemplate
      */
@@ -26738,7 +26790,6 @@ export namespace Prisma {
     id: number | null
     uuid: string | null
     account_uuid: string | null
-    campaign_uuid: string | null
     name: string | null
     channel: $Enums.MessageChannel | null
     subject: string | null
@@ -26751,7 +26802,6 @@ export namespace Prisma {
     id: number | null
     uuid: string | null
     account_uuid: string | null
-    campaign_uuid: string | null
     name: string | null
     channel: $Enums.MessageChannel | null
     subject: string | null
@@ -26764,7 +26814,6 @@ export namespace Prisma {
     id: number
     uuid: number
     account_uuid: number
-    campaign_uuid: number
     name: number
     channel: number
     subject: number
@@ -26788,7 +26837,6 @@ export namespace Prisma {
     id?: true
     uuid?: true
     account_uuid?: true
-    campaign_uuid?: true
     name?: true
     channel?: true
     subject?: true
@@ -26801,7 +26849,6 @@ export namespace Prisma {
     id?: true
     uuid?: true
     account_uuid?: true
-    campaign_uuid?: true
     name?: true
     channel?: true
     subject?: true
@@ -26814,7 +26861,6 @@ export namespace Prisma {
     id?: true
     uuid?: true
     account_uuid?: true
-    campaign_uuid?: true
     name?: true
     channel?: true
     subject?: true
@@ -26915,7 +26961,6 @@ export namespace Prisma {
     id: number
     uuid: string
     account_uuid: string
-    campaign_uuid: string | null
     name: string | null
     channel: $Enums.MessageChannel
     subject: string | null
@@ -26948,7 +26993,6 @@ export namespace Prisma {
     id?: boolean
     uuid?: boolean
     account_uuid?: boolean
-    campaign_uuid?: boolean
     name?: boolean
     channel?: boolean
     subject?: boolean
@@ -26957,8 +27001,8 @@ export namespace Prisma {
     created_at?: boolean
     updated_at?: boolean
     account?: boolean | AccountDefaultArgs<ExtArgs>
-    campaign?: boolean | MessageTemplate$campaignArgs<ExtArgs>
     automated_messages?: boolean | MessageTemplate$automated_messagesArgs<ExtArgs>
+    campaigns?: boolean | MessageTemplate$campaignsArgs<ExtArgs>
     _count?: boolean | MessageTemplateCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["messageTemplate"]>
 
@@ -26966,7 +27010,6 @@ export namespace Prisma {
     id?: boolean
     uuid?: boolean
     account_uuid?: boolean
-    campaign_uuid?: boolean
     name?: boolean
     channel?: boolean
     subject?: boolean
@@ -26975,14 +27018,12 @@ export namespace Prisma {
     created_at?: boolean
     updated_at?: boolean
     account?: boolean | AccountDefaultArgs<ExtArgs>
-    campaign?: boolean | MessageTemplate$campaignArgs<ExtArgs>
   }, ExtArgs["result"]["messageTemplate"]>
 
   export type MessageTemplateSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     uuid?: boolean
     account_uuid?: boolean
-    campaign_uuid?: boolean
     name?: boolean
     channel?: boolean
     subject?: boolean
@@ -26991,14 +27032,12 @@ export namespace Prisma {
     created_at?: boolean
     updated_at?: boolean
     account?: boolean | AccountDefaultArgs<ExtArgs>
-    campaign?: boolean | MessageTemplate$campaignArgs<ExtArgs>
   }, ExtArgs["result"]["messageTemplate"]>
 
   export type MessageTemplateSelectScalar = {
     id?: boolean
     uuid?: boolean
     account_uuid?: boolean
-    campaign_uuid?: boolean
     name?: boolean
     channel?: boolean
     subject?: boolean
@@ -27008,34 +27047,31 @@ export namespace Prisma {
     updated_at?: boolean
   }
 
-  export type MessageTemplateOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "uuid" | "account_uuid" | "campaign_uuid" | "name" | "channel" | "subject" | "content" | "metadata" | "created_at" | "updated_at", ExtArgs["result"]["messageTemplate"]>
+  export type MessageTemplateOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "uuid" | "account_uuid" | "name" | "channel" | "subject" | "content" | "metadata" | "created_at" | "updated_at", ExtArgs["result"]["messageTemplate"]>
   export type MessageTemplateInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     account?: boolean | AccountDefaultArgs<ExtArgs>
-    campaign?: boolean | MessageTemplate$campaignArgs<ExtArgs>
     automated_messages?: boolean | MessageTemplate$automated_messagesArgs<ExtArgs>
+    campaigns?: boolean | MessageTemplate$campaignsArgs<ExtArgs>
     _count?: boolean | MessageTemplateCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type MessageTemplateIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     account?: boolean | AccountDefaultArgs<ExtArgs>
-    campaign?: boolean | MessageTemplate$campaignArgs<ExtArgs>
   }
   export type MessageTemplateIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     account?: boolean | AccountDefaultArgs<ExtArgs>
-    campaign?: boolean | MessageTemplate$campaignArgs<ExtArgs>
   }
 
   export type $MessageTemplatePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "MessageTemplate"
     objects: {
       account: Prisma.$AccountPayload<ExtArgs>
-      campaign: Prisma.$CampaignPayload<ExtArgs> | null
       automated_messages: Prisma.$AutomatedMessagePayload<ExtArgs>[]
+      campaigns: Prisma.$CampaignPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: number
       uuid: string
       account_uuid: string
-      campaign_uuid: string | null
       name: string | null
       channel: $Enums.MessageChannel
       subject: string | null
@@ -27438,8 +27474,8 @@ export namespace Prisma {
   export interface Prisma__MessageTemplateClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     account<T extends AccountDefaultArgs<ExtArgs> = {}>(args?: Subset<T, AccountDefaultArgs<ExtArgs>>): Prisma__AccountClient<$Result.GetResult<Prisma.$AccountPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
-    campaign<T extends MessageTemplate$campaignArgs<ExtArgs> = {}>(args?: Subset<T, MessageTemplate$campaignArgs<ExtArgs>>): Prisma__CampaignClient<$Result.GetResult<Prisma.$CampaignPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     automated_messages<T extends MessageTemplate$automated_messagesArgs<ExtArgs> = {}>(args?: Subset<T, MessageTemplate$automated_messagesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AutomatedMessagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    campaigns<T extends MessageTemplate$campaignsArgs<ExtArgs> = {}>(args?: Subset<T, MessageTemplate$campaignsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CampaignPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -27472,7 +27508,6 @@ export namespace Prisma {
     readonly id: FieldRef<"MessageTemplate", 'Int'>
     readonly uuid: FieldRef<"MessageTemplate", 'String'>
     readonly account_uuid: FieldRef<"MessageTemplate", 'String'>
-    readonly campaign_uuid: FieldRef<"MessageTemplate", 'String'>
     readonly name: FieldRef<"MessageTemplate", 'String'>
     readonly channel: FieldRef<"MessageTemplate", 'MessageChannel'>
     readonly subject: FieldRef<"MessageTemplate", 'String'>
@@ -27876,25 +27911,6 @@ export namespace Prisma {
   }
 
   /**
-   * MessageTemplate.campaign
-   */
-  export type MessageTemplate$campaignArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Campaign
-     */
-    select?: CampaignSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the Campaign
-     */
-    omit?: CampaignOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: CampaignInclude<ExtArgs> | null
-    where?: CampaignWhereInput
-  }
-
-  /**
    * MessageTemplate.automated_messages
    */
   export type MessageTemplate$automated_messagesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -27916,6 +27932,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: AutomatedMessageScalarFieldEnum | AutomatedMessageScalarFieldEnum[]
+  }
+
+  /**
+   * MessageTemplate.campaigns
+   */
+  export type MessageTemplate$campaignsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Campaign
+     */
+    select?: CampaignSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Campaign
+     */
+    omit?: CampaignOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CampaignInclude<ExtArgs> | null
+    where?: CampaignWhereInput
+    orderBy?: CampaignOrderByWithRelationInput | CampaignOrderByWithRelationInput[]
+    cursor?: CampaignWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: CampaignScalarFieldEnum | CampaignScalarFieldEnum[]
   }
 
   /**
@@ -39162,6 +39202,9 @@ export namespace Prisma {
     service_uuid: 'service_uuid',
     name: 'name',
     description: 'description',
+    subject: 'subject',
+    content: 'content',
+    original_template_uuid: 'original_template_uuid',
     cost: 'cost',
     enabled: 'enabled',
     type: 'type',
@@ -39190,7 +39233,6 @@ export namespace Prisma {
     id: 'id',
     uuid: 'uuid',
     account_uuid: 'account_uuid',
-    campaign_uuid: 'campaign_uuid',
     name: 'name',
     channel: 'channel',
     subject: 'subject',
@@ -41668,6 +41710,9 @@ export namespace Prisma {
     service_uuid?: StringNullableFilter<"Campaign"> | string | null
     name?: StringFilter<"Campaign"> | string
     description?: StringNullableFilter<"Campaign"> | string | null
+    subject?: StringNullableFilter<"Campaign"> | string | null
+    content?: StringFilter<"Campaign"> | string
+    original_template_uuid?: StringNullableFilter<"Campaign"> | string | null
     cost?: DecimalNullableFilter<"Campaign"> | Decimal | DecimalJsLike | number | string | null
     enabled?: BoolFilter<"Campaign"> | boolean
     type?: EnumCampaignTypeFilter<"Campaign"> | $Enums.CampaignType
@@ -41690,7 +41735,7 @@ export namespace Prisma {
     account?: XOR<AccountScalarRelationFilter, AccountWhereInput>
     service?: XOR<ServiceNullableScalarRelationFilter, ServiceWhereInput> | null
     analytics_events?: AnalyticsEventListRelationFilter
-    message_template?: XOR<MessageTemplateNullableScalarRelationFilter, MessageTemplateWhereInput> | null
+    original_template?: XOR<MessageTemplateNullableScalarRelationFilter, MessageTemplateWhereInput> | null
   }
 
   export type CampaignOrderByWithRelationInput = {
@@ -41700,6 +41745,9 @@ export namespace Prisma {
     service_uuid?: SortOrderInput | SortOrder
     name?: SortOrder
     description?: SortOrderInput | SortOrder
+    subject?: SortOrderInput | SortOrder
+    content?: SortOrder
+    original_template_uuid?: SortOrderInput | SortOrder
     cost?: SortOrderInput | SortOrder
     enabled?: SortOrder
     type?: SortOrder
@@ -41722,7 +41770,7 @@ export namespace Prisma {
     account?: AccountOrderByWithRelationInput
     service?: ServiceOrderByWithRelationInput
     analytics_events?: AnalyticsEventOrderByRelationAggregateInput
-    message_template?: MessageTemplateOrderByWithRelationInput
+    original_template?: MessageTemplateOrderByWithRelationInput
   }
 
   export type CampaignWhereUniqueInput = Prisma.AtLeast<{
@@ -41735,6 +41783,9 @@ export namespace Prisma {
     service_uuid?: StringNullableFilter<"Campaign"> | string | null
     name?: StringFilter<"Campaign"> | string
     description?: StringNullableFilter<"Campaign"> | string | null
+    subject?: StringNullableFilter<"Campaign"> | string | null
+    content?: StringFilter<"Campaign"> | string
+    original_template_uuid?: StringNullableFilter<"Campaign"> | string | null
     cost?: DecimalNullableFilter<"Campaign"> | Decimal | DecimalJsLike | number | string | null
     enabled?: BoolFilter<"Campaign"> | boolean
     type?: EnumCampaignTypeFilter<"Campaign"> | $Enums.CampaignType
@@ -41757,7 +41808,7 @@ export namespace Prisma {
     account?: XOR<AccountScalarRelationFilter, AccountWhereInput>
     service?: XOR<ServiceNullableScalarRelationFilter, ServiceWhereInput> | null
     analytics_events?: AnalyticsEventListRelationFilter
-    message_template?: XOR<MessageTemplateNullableScalarRelationFilter, MessageTemplateWhereInput> | null
+    original_template?: XOR<MessageTemplateNullableScalarRelationFilter, MessageTemplateWhereInput> | null
   }, "id" | "uuid">
 
   export type CampaignOrderByWithAggregationInput = {
@@ -41767,6 +41818,9 @@ export namespace Prisma {
     service_uuid?: SortOrderInput | SortOrder
     name?: SortOrder
     description?: SortOrderInput | SortOrder
+    subject?: SortOrderInput | SortOrder
+    content?: SortOrder
+    original_template_uuid?: SortOrderInput | SortOrder
     cost?: SortOrderInput | SortOrder
     enabled?: SortOrder
     type?: SortOrder
@@ -41803,6 +41857,9 @@ export namespace Prisma {
     service_uuid?: StringNullableWithAggregatesFilter<"Campaign"> | string | null
     name?: StringWithAggregatesFilter<"Campaign"> | string
     description?: StringNullableWithAggregatesFilter<"Campaign"> | string | null
+    subject?: StringNullableWithAggregatesFilter<"Campaign"> | string | null
+    content?: StringWithAggregatesFilter<"Campaign"> | string
+    original_template_uuid?: StringNullableWithAggregatesFilter<"Campaign"> | string | null
     cost?: DecimalNullableWithAggregatesFilter<"Campaign"> | Decimal | DecimalJsLike | number | string | null
     enabled?: BoolWithAggregatesFilter<"Campaign"> | boolean
     type?: EnumCampaignTypeWithAggregatesFilter<"Campaign"> | $Enums.CampaignType
@@ -41831,7 +41888,6 @@ export namespace Prisma {
     id?: IntFilter<"MessageTemplate"> | number
     uuid?: StringFilter<"MessageTemplate"> | string
     account_uuid?: StringFilter<"MessageTemplate"> | string
-    campaign_uuid?: StringNullableFilter<"MessageTemplate"> | string | null
     name?: StringNullableFilter<"MessageTemplate"> | string | null
     channel?: EnumMessageChannelFilter<"MessageTemplate"> | $Enums.MessageChannel
     subject?: StringNullableFilter<"MessageTemplate"> | string | null
@@ -41840,15 +41896,14 @@ export namespace Prisma {
     created_at?: DateTimeFilter<"MessageTemplate"> | Date | string
     updated_at?: DateTimeFilter<"MessageTemplate"> | Date | string
     account?: XOR<AccountScalarRelationFilter, AccountWhereInput>
-    campaign?: XOR<CampaignNullableScalarRelationFilter, CampaignWhereInput> | null
     automated_messages?: AutomatedMessageListRelationFilter
+    campaigns?: CampaignListRelationFilter
   }
 
   export type MessageTemplateOrderByWithRelationInput = {
     id?: SortOrder
     uuid?: SortOrder
     account_uuid?: SortOrder
-    campaign_uuid?: SortOrderInput | SortOrder
     name?: SortOrderInput | SortOrder
     channel?: SortOrder
     subject?: SortOrderInput | SortOrder
@@ -41857,14 +41912,13 @@ export namespace Prisma {
     created_at?: SortOrder
     updated_at?: SortOrder
     account?: AccountOrderByWithRelationInput
-    campaign?: CampaignOrderByWithRelationInput
     automated_messages?: AutomatedMessageOrderByRelationAggregateInput
+    campaigns?: CampaignOrderByRelationAggregateInput
   }
 
   export type MessageTemplateWhereUniqueInput = Prisma.AtLeast<{
     id?: number
     uuid?: string
-    campaign_uuid?: string
     AND?: MessageTemplateWhereInput | MessageTemplateWhereInput[]
     OR?: MessageTemplateWhereInput[]
     NOT?: MessageTemplateWhereInput | MessageTemplateWhereInput[]
@@ -41877,15 +41931,14 @@ export namespace Prisma {
     created_at?: DateTimeFilter<"MessageTemplate"> | Date | string
     updated_at?: DateTimeFilter<"MessageTemplate"> | Date | string
     account?: XOR<AccountScalarRelationFilter, AccountWhereInput>
-    campaign?: XOR<CampaignNullableScalarRelationFilter, CampaignWhereInput> | null
     automated_messages?: AutomatedMessageListRelationFilter
-  }, "id" | "uuid" | "campaign_uuid">
+    campaigns?: CampaignListRelationFilter
+  }, "id" | "uuid">
 
   export type MessageTemplateOrderByWithAggregationInput = {
     id?: SortOrder
     uuid?: SortOrder
     account_uuid?: SortOrder
-    campaign_uuid?: SortOrderInput | SortOrder
     name?: SortOrderInput | SortOrder
     channel?: SortOrder
     subject?: SortOrderInput | SortOrder
@@ -41907,7 +41960,6 @@ export namespace Prisma {
     id?: IntWithAggregatesFilter<"MessageTemplate"> | number
     uuid?: StringWithAggregatesFilter<"MessageTemplate"> | string
     account_uuid?: StringWithAggregatesFilter<"MessageTemplate"> | string
-    campaign_uuid?: StringNullableWithAggregatesFilter<"MessageTemplate"> | string | null
     name?: StringNullableWithAggregatesFilter<"MessageTemplate"> | string | null
     channel?: EnumMessageChannelWithAggregatesFilter<"MessageTemplate"> | $Enums.MessageChannel
     subject?: StringNullableWithAggregatesFilter<"MessageTemplate"> | string | null
@@ -44756,6 +44808,8 @@ export namespace Prisma {
     uuid?: string
     name: string
     description?: string | null
+    subject?: string | null
+    content: string
     cost?: Decimal | DecimalJsLike | number | string | null
     enabled?: boolean
     type?: $Enums.CampaignType
@@ -44778,7 +44832,7 @@ export namespace Prisma {
     account: AccountCreateNestedOneWithoutCampaignsInput
     service?: ServiceCreateNestedOneWithoutCampaignsInput
     analytics_events?: AnalyticsEventCreateNestedManyWithoutCampaignInput
-    message_template?: MessageTemplateCreateNestedOneWithoutCampaignInput
+    original_template?: MessageTemplateCreateNestedOneWithoutCampaignsInput
   }
 
   export type CampaignUncheckedCreateInput = {
@@ -44788,6 +44842,9 @@ export namespace Prisma {
     service_uuid?: string | null
     name: string
     description?: string | null
+    subject?: string | null
+    content: string
+    original_template_uuid?: string | null
     cost?: Decimal | DecimalJsLike | number | string | null
     enabled?: boolean
     type?: $Enums.CampaignType
@@ -44808,13 +44865,14 @@ export namespace Prisma {
     created_at?: Date | string
     updated_at?: Date | string
     analytics_events?: AnalyticsEventUncheckedCreateNestedManyWithoutCampaignInput
-    message_template?: MessageTemplateUncheckedCreateNestedOneWithoutCampaignInput
   }
 
   export type CampaignUpdateInput = {
     uuid?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
+    subject?: NullableStringFieldUpdateOperationsInput | string | null
+    content?: StringFieldUpdateOperationsInput | string
     cost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     enabled?: BoolFieldUpdateOperationsInput | boolean
     type?: EnumCampaignTypeFieldUpdateOperationsInput | $Enums.CampaignType
@@ -44837,7 +44895,7 @@ export namespace Prisma {
     account?: AccountUpdateOneRequiredWithoutCampaignsNestedInput
     service?: ServiceUpdateOneWithoutCampaignsNestedInput
     analytics_events?: AnalyticsEventUpdateManyWithoutCampaignNestedInput
-    message_template?: MessageTemplateUpdateOneWithoutCampaignNestedInput
+    original_template?: MessageTemplateUpdateOneWithoutCampaignsNestedInput
   }
 
   export type CampaignUncheckedUpdateInput = {
@@ -44847,6 +44905,9 @@ export namespace Prisma {
     service_uuid?: NullableStringFieldUpdateOperationsInput | string | null
     name?: StringFieldUpdateOperationsInput | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
+    subject?: NullableStringFieldUpdateOperationsInput | string | null
+    content?: StringFieldUpdateOperationsInput | string
+    original_template_uuid?: NullableStringFieldUpdateOperationsInput | string | null
     cost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     enabled?: BoolFieldUpdateOperationsInput | boolean
     type?: EnumCampaignTypeFieldUpdateOperationsInput | $Enums.CampaignType
@@ -44867,7 +44928,6 @@ export namespace Prisma {
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     analytics_events?: AnalyticsEventUncheckedUpdateManyWithoutCampaignNestedInput
-    message_template?: MessageTemplateUncheckedUpdateOneWithoutCampaignNestedInput
   }
 
   export type CampaignCreateManyInput = {
@@ -44877,6 +44937,9 @@ export namespace Prisma {
     service_uuid?: string | null
     name: string
     description?: string | null
+    subject?: string | null
+    content: string
+    original_template_uuid?: string | null
     cost?: Decimal | DecimalJsLike | number | string | null
     enabled?: boolean
     type?: $Enums.CampaignType
@@ -44902,6 +44965,8 @@ export namespace Prisma {
     uuid?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
+    subject?: NullableStringFieldUpdateOperationsInput | string | null
+    content?: StringFieldUpdateOperationsInput | string
     cost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     enabled?: BoolFieldUpdateOperationsInput | boolean
     type?: EnumCampaignTypeFieldUpdateOperationsInput | $Enums.CampaignType
@@ -44930,6 +44995,9 @@ export namespace Prisma {
     service_uuid?: NullableStringFieldUpdateOperationsInput | string | null
     name?: StringFieldUpdateOperationsInput | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
+    subject?: NullableStringFieldUpdateOperationsInput | string | null
+    content?: StringFieldUpdateOperationsInput | string
+    original_template_uuid?: NullableStringFieldUpdateOperationsInput | string | null
     cost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     enabled?: BoolFieldUpdateOperationsInput | boolean
     type?: EnumCampaignTypeFieldUpdateOperationsInput | $Enums.CampaignType
@@ -44961,15 +45029,14 @@ export namespace Prisma {
     created_at?: Date | string
     updated_at?: Date | string
     account: AccountCreateNestedOneWithoutMessage_templatesInput
-    campaign?: CampaignCreateNestedOneWithoutMessage_templateInput
     automated_messages?: AutomatedMessageCreateNestedManyWithoutMessage_templateInput
+    campaigns?: CampaignCreateNestedManyWithoutOriginal_templateInput
   }
 
   export type MessageTemplateUncheckedCreateInput = {
     id?: number
     uuid?: string
     account_uuid: string
-    campaign_uuid?: string | null
     name?: string | null
     channel: $Enums.MessageChannel
     subject?: string | null
@@ -44978,6 +45045,7 @@ export namespace Prisma {
     created_at?: Date | string
     updated_at?: Date | string
     automated_messages?: AutomatedMessageUncheckedCreateNestedManyWithoutMessage_templateInput
+    campaigns?: CampaignUncheckedCreateNestedManyWithoutOriginal_templateInput
   }
 
   export type MessageTemplateUpdateInput = {
@@ -44990,15 +45058,14 @@ export namespace Prisma {
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     account?: AccountUpdateOneRequiredWithoutMessage_templatesNestedInput
-    campaign?: CampaignUpdateOneWithoutMessage_templateNestedInput
     automated_messages?: AutomatedMessageUpdateManyWithoutMessage_templateNestedInput
+    campaigns?: CampaignUpdateManyWithoutOriginal_templateNestedInput
   }
 
   export type MessageTemplateUncheckedUpdateInput = {
     id?: IntFieldUpdateOperationsInput | number
     uuid?: StringFieldUpdateOperationsInput | string
     account_uuid?: StringFieldUpdateOperationsInput | string
-    campaign_uuid?: NullableStringFieldUpdateOperationsInput | string | null
     name?: NullableStringFieldUpdateOperationsInput | string | null
     channel?: EnumMessageChannelFieldUpdateOperationsInput | $Enums.MessageChannel
     subject?: NullableStringFieldUpdateOperationsInput | string | null
@@ -45007,13 +45074,13 @@ export namespace Prisma {
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     automated_messages?: AutomatedMessageUncheckedUpdateManyWithoutMessage_templateNestedInput
+    campaigns?: CampaignUncheckedUpdateManyWithoutOriginal_templateNestedInput
   }
 
   export type MessageTemplateCreateManyInput = {
     id?: number
     uuid?: string
     account_uuid: string
-    campaign_uuid?: string | null
     name?: string | null
     channel: $Enums.MessageChannel
     subject?: string | null
@@ -45038,7 +45105,6 @@ export namespace Prisma {
     id?: IntFieldUpdateOperationsInput | number
     uuid?: StringFieldUpdateOperationsInput | string
     account_uuid?: StringFieldUpdateOperationsInput | string
-    campaign_uuid?: NullableStringFieldUpdateOperationsInput | string | null
     name?: NullableStringFieldUpdateOperationsInput | string | null
     channel?: EnumMessageChannelFieldUpdateOperationsInput | $Enums.MessageChannel
     subject?: NullableStringFieldUpdateOperationsInput | string | null
@@ -47819,6 +47885,9 @@ export namespace Prisma {
     service_uuid?: SortOrder
     name?: SortOrder
     description?: SortOrder
+    subject?: SortOrder
+    content?: SortOrder
+    original_template_uuid?: SortOrder
     cost?: SortOrder
     enabled?: SortOrder
     type?: SortOrder
@@ -47858,6 +47927,9 @@ export namespace Prisma {
     service_uuid?: SortOrder
     name?: SortOrder
     description?: SortOrder
+    subject?: SortOrder
+    content?: SortOrder
+    original_template_uuid?: SortOrder
     cost?: SortOrder
     enabled?: SortOrder
     type?: SortOrder
@@ -47884,6 +47956,9 @@ export namespace Prisma {
     service_uuid?: SortOrder
     name?: SortOrder
     description?: SortOrder
+    subject?: SortOrder
+    content?: SortOrder
+    original_template_uuid?: SortOrder
     cost?: SortOrder
     enabled?: SortOrder
     type?: SortOrder
@@ -47944,16 +48019,10 @@ export namespace Prisma {
     _max?: NestedEnumSegmentTypeFilter<$PrismaModel>
   }
 
-  export type CampaignNullableScalarRelationFilter = {
-    is?: CampaignWhereInput | null
-    isNot?: CampaignWhereInput | null
-  }
-
   export type MessageTemplateCountOrderByAggregateInput = {
     id?: SortOrder
     uuid?: SortOrder
     account_uuid?: SortOrder
-    campaign_uuid?: SortOrder
     name?: SortOrder
     channel?: SortOrder
     subject?: SortOrder
@@ -47971,7 +48040,6 @@ export namespace Prisma {
     id?: SortOrder
     uuid?: SortOrder
     account_uuid?: SortOrder
-    campaign_uuid?: SortOrder
     name?: SortOrder
     channel?: SortOrder
     subject?: SortOrder
@@ -47984,7 +48052,6 @@ export namespace Prisma {
     id?: SortOrder
     uuid?: SortOrder
     account_uuid?: SortOrder
-    campaign_uuid?: SortOrder
     name?: SortOrder
     channel?: SortOrder
     subject?: SortOrder
@@ -48477,6 +48544,11 @@ export namespace Prisma {
     in?: $Enums.AnalyticsEventType[] | ListEnumAnalyticsEventTypeFieldRefInput<$PrismaModel>
     notIn?: $Enums.AnalyticsEventType[] | ListEnumAnalyticsEventTypeFieldRefInput<$PrismaModel>
     not?: NestedEnumAnalyticsEventTypeFilter<$PrismaModel> | $Enums.AnalyticsEventType
+  }
+
+  export type CampaignNullableScalarRelationFilter = {
+    is?: CampaignWhereInput | null
+    isNot?: CampaignWhereInput | null
   }
 
   export type AnalyticsEventCountOrderByAggregateInput = {
@@ -51181,9 +51253,9 @@ export namespace Prisma {
     connect?: AnalyticsEventWhereUniqueInput | AnalyticsEventWhereUniqueInput[]
   }
 
-  export type MessageTemplateCreateNestedOneWithoutCampaignInput = {
-    create?: XOR<MessageTemplateCreateWithoutCampaignInput, MessageTemplateUncheckedCreateWithoutCampaignInput>
-    connectOrCreate?: MessageTemplateCreateOrConnectWithoutCampaignInput
+  export type MessageTemplateCreateNestedOneWithoutCampaignsInput = {
+    create?: XOR<MessageTemplateCreateWithoutCampaignsInput, MessageTemplateUncheckedCreateWithoutCampaignsInput>
+    connectOrCreate?: MessageTemplateCreateOrConnectWithoutCampaignsInput
     connect?: MessageTemplateWhereUniqueInput
   }
 
@@ -51192,12 +51264,6 @@ export namespace Prisma {
     connectOrCreate?: AnalyticsEventCreateOrConnectWithoutCampaignInput | AnalyticsEventCreateOrConnectWithoutCampaignInput[]
     createMany?: AnalyticsEventCreateManyCampaignInputEnvelope
     connect?: AnalyticsEventWhereUniqueInput | AnalyticsEventWhereUniqueInput[]
-  }
-
-  export type MessageTemplateUncheckedCreateNestedOneWithoutCampaignInput = {
-    create?: XOR<MessageTemplateCreateWithoutCampaignInput, MessageTemplateUncheckedCreateWithoutCampaignInput>
-    connectOrCreate?: MessageTemplateCreateOrConnectWithoutCampaignInput
-    connect?: MessageTemplateWhereUniqueInput
   }
 
   export type EnumCampaignTypeFieldUpdateOperationsInput = {
@@ -51244,14 +51310,14 @@ export namespace Prisma {
     deleteMany?: AnalyticsEventScalarWhereInput | AnalyticsEventScalarWhereInput[]
   }
 
-  export type MessageTemplateUpdateOneWithoutCampaignNestedInput = {
-    create?: XOR<MessageTemplateCreateWithoutCampaignInput, MessageTemplateUncheckedCreateWithoutCampaignInput>
-    connectOrCreate?: MessageTemplateCreateOrConnectWithoutCampaignInput
-    upsert?: MessageTemplateUpsertWithoutCampaignInput
+  export type MessageTemplateUpdateOneWithoutCampaignsNestedInput = {
+    create?: XOR<MessageTemplateCreateWithoutCampaignsInput, MessageTemplateUncheckedCreateWithoutCampaignsInput>
+    connectOrCreate?: MessageTemplateCreateOrConnectWithoutCampaignsInput
+    upsert?: MessageTemplateUpsertWithoutCampaignsInput
     disconnect?: MessageTemplateWhereInput | boolean
     delete?: MessageTemplateWhereInput | boolean
     connect?: MessageTemplateWhereUniqueInput
-    update?: XOR<XOR<MessageTemplateUpdateToOneWithWhereWithoutCampaignInput, MessageTemplateUpdateWithoutCampaignInput>, MessageTemplateUncheckedUpdateWithoutCampaignInput>
+    update?: XOR<XOR<MessageTemplateUpdateToOneWithWhereWithoutCampaignsInput, MessageTemplateUpdateWithoutCampaignsInput>, MessageTemplateUncheckedUpdateWithoutCampaignsInput>
   }
 
   export type AnalyticsEventUncheckedUpdateManyWithoutCampaignNestedInput = {
@@ -51268,26 +51334,10 @@ export namespace Prisma {
     deleteMany?: AnalyticsEventScalarWhereInput | AnalyticsEventScalarWhereInput[]
   }
 
-  export type MessageTemplateUncheckedUpdateOneWithoutCampaignNestedInput = {
-    create?: XOR<MessageTemplateCreateWithoutCampaignInput, MessageTemplateUncheckedCreateWithoutCampaignInput>
-    connectOrCreate?: MessageTemplateCreateOrConnectWithoutCampaignInput
-    upsert?: MessageTemplateUpsertWithoutCampaignInput
-    disconnect?: MessageTemplateWhereInput | boolean
-    delete?: MessageTemplateWhereInput | boolean
-    connect?: MessageTemplateWhereUniqueInput
-    update?: XOR<XOR<MessageTemplateUpdateToOneWithWhereWithoutCampaignInput, MessageTemplateUpdateWithoutCampaignInput>, MessageTemplateUncheckedUpdateWithoutCampaignInput>
-  }
-
   export type AccountCreateNestedOneWithoutMessage_templatesInput = {
     create?: XOR<AccountCreateWithoutMessage_templatesInput, AccountUncheckedCreateWithoutMessage_templatesInput>
     connectOrCreate?: AccountCreateOrConnectWithoutMessage_templatesInput
     connect?: AccountWhereUniqueInput
-  }
-
-  export type CampaignCreateNestedOneWithoutMessage_templateInput = {
-    create?: XOR<CampaignCreateWithoutMessage_templateInput, CampaignUncheckedCreateWithoutMessage_templateInput>
-    connectOrCreate?: CampaignCreateOrConnectWithoutMessage_templateInput
-    connect?: CampaignWhereUniqueInput
   }
 
   export type AutomatedMessageCreateNestedManyWithoutMessage_templateInput = {
@@ -51297,11 +51347,25 @@ export namespace Prisma {
     connect?: AutomatedMessageWhereUniqueInput | AutomatedMessageWhereUniqueInput[]
   }
 
+  export type CampaignCreateNestedManyWithoutOriginal_templateInput = {
+    create?: XOR<CampaignCreateWithoutOriginal_templateInput, CampaignUncheckedCreateWithoutOriginal_templateInput> | CampaignCreateWithoutOriginal_templateInput[] | CampaignUncheckedCreateWithoutOriginal_templateInput[]
+    connectOrCreate?: CampaignCreateOrConnectWithoutOriginal_templateInput | CampaignCreateOrConnectWithoutOriginal_templateInput[]
+    createMany?: CampaignCreateManyOriginal_templateInputEnvelope
+    connect?: CampaignWhereUniqueInput | CampaignWhereUniqueInput[]
+  }
+
   export type AutomatedMessageUncheckedCreateNestedManyWithoutMessage_templateInput = {
     create?: XOR<AutomatedMessageCreateWithoutMessage_templateInput, AutomatedMessageUncheckedCreateWithoutMessage_templateInput> | AutomatedMessageCreateWithoutMessage_templateInput[] | AutomatedMessageUncheckedCreateWithoutMessage_templateInput[]
     connectOrCreate?: AutomatedMessageCreateOrConnectWithoutMessage_templateInput | AutomatedMessageCreateOrConnectWithoutMessage_templateInput[]
     createMany?: AutomatedMessageCreateManyMessage_templateInputEnvelope
     connect?: AutomatedMessageWhereUniqueInput | AutomatedMessageWhereUniqueInput[]
+  }
+
+  export type CampaignUncheckedCreateNestedManyWithoutOriginal_templateInput = {
+    create?: XOR<CampaignCreateWithoutOriginal_templateInput, CampaignUncheckedCreateWithoutOriginal_templateInput> | CampaignCreateWithoutOriginal_templateInput[] | CampaignUncheckedCreateWithoutOriginal_templateInput[]
+    connectOrCreate?: CampaignCreateOrConnectWithoutOriginal_templateInput | CampaignCreateOrConnectWithoutOriginal_templateInput[]
+    createMany?: CampaignCreateManyOriginal_templateInputEnvelope
+    connect?: CampaignWhereUniqueInput | CampaignWhereUniqueInput[]
   }
 
   export type AccountUpdateOneRequiredWithoutMessage_templatesNestedInput = {
@@ -51310,16 +51374,6 @@ export namespace Prisma {
     upsert?: AccountUpsertWithoutMessage_templatesInput
     connect?: AccountWhereUniqueInput
     update?: XOR<XOR<AccountUpdateToOneWithWhereWithoutMessage_templatesInput, AccountUpdateWithoutMessage_templatesInput>, AccountUncheckedUpdateWithoutMessage_templatesInput>
-  }
-
-  export type CampaignUpdateOneWithoutMessage_templateNestedInput = {
-    create?: XOR<CampaignCreateWithoutMessage_templateInput, CampaignUncheckedCreateWithoutMessage_templateInput>
-    connectOrCreate?: CampaignCreateOrConnectWithoutMessage_templateInput
-    upsert?: CampaignUpsertWithoutMessage_templateInput
-    disconnect?: CampaignWhereInput | boolean
-    delete?: CampaignWhereInput | boolean
-    connect?: CampaignWhereUniqueInput
-    update?: XOR<XOR<CampaignUpdateToOneWithWhereWithoutMessage_templateInput, CampaignUpdateWithoutMessage_templateInput>, CampaignUncheckedUpdateWithoutMessage_templateInput>
   }
 
   export type AutomatedMessageUpdateManyWithoutMessage_templateNestedInput = {
@@ -51336,6 +51390,20 @@ export namespace Prisma {
     deleteMany?: AutomatedMessageScalarWhereInput | AutomatedMessageScalarWhereInput[]
   }
 
+  export type CampaignUpdateManyWithoutOriginal_templateNestedInput = {
+    create?: XOR<CampaignCreateWithoutOriginal_templateInput, CampaignUncheckedCreateWithoutOriginal_templateInput> | CampaignCreateWithoutOriginal_templateInput[] | CampaignUncheckedCreateWithoutOriginal_templateInput[]
+    connectOrCreate?: CampaignCreateOrConnectWithoutOriginal_templateInput | CampaignCreateOrConnectWithoutOriginal_templateInput[]
+    upsert?: CampaignUpsertWithWhereUniqueWithoutOriginal_templateInput | CampaignUpsertWithWhereUniqueWithoutOriginal_templateInput[]
+    createMany?: CampaignCreateManyOriginal_templateInputEnvelope
+    set?: CampaignWhereUniqueInput | CampaignWhereUniqueInput[]
+    disconnect?: CampaignWhereUniqueInput | CampaignWhereUniqueInput[]
+    delete?: CampaignWhereUniqueInput | CampaignWhereUniqueInput[]
+    connect?: CampaignWhereUniqueInput | CampaignWhereUniqueInput[]
+    update?: CampaignUpdateWithWhereUniqueWithoutOriginal_templateInput | CampaignUpdateWithWhereUniqueWithoutOriginal_templateInput[]
+    updateMany?: CampaignUpdateManyWithWhereWithoutOriginal_templateInput | CampaignUpdateManyWithWhereWithoutOriginal_templateInput[]
+    deleteMany?: CampaignScalarWhereInput | CampaignScalarWhereInput[]
+  }
+
   export type AutomatedMessageUncheckedUpdateManyWithoutMessage_templateNestedInput = {
     create?: XOR<AutomatedMessageCreateWithoutMessage_templateInput, AutomatedMessageUncheckedCreateWithoutMessage_templateInput> | AutomatedMessageCreateWithoutMessage_templateInput[] | AutomatedMessageUncheckedCreateWithoutMessage_templateInput[]
     connectOrCreate?: AutomatedMessageCreateOrConnectWithoutMessage_templateInput | AutomatedMessageCreateOrConnectWithoutMessage_templateInput[]
@@ -51348,6 +51416,20 @@ export namespace Prisma {
     update?: AutomatedMessageUpdateWithWhereUniqueWithoutMessage_templateInput | AutomatedMessageUpdateWithWhereUniqueWithoutMessage_templateInput[]
     updateMany?: AutomatedMessageUpdateManyWithWhereWithoutMessage_templateInput | AutomatedMessageUpdateManyWithWhereWithoutMessage_templateInput[]
     deleteMany?: AutomatedMessageScalarWhereInput | AutomatedMessageScalarWhereInput[]
+  }
+
+  export type CampaignUncheckedUpdateManyWithoutOriginal_templateNestedInput = {
+    create?: XOR<CampaignCreateWithoutOriginal_templateInput, CampaignUncheckedCreateWithoutOriginal_templateInput> | CampaignCreateWithoutOriginal_templateInput[] | CampaignUncheckedCreateWithoutOriginal_templateInput[]
+    connectOrCreate?: CampaignCreateOrConnectWithoutOriginal_templateInput | CampaignCreateOrConnectWithoutOriginal_templateInput[]
+    upsert?: CampaignUpsertWithWhereUniqueWithoutOriginal_templateInput | CampaignUpsertWithWhereUniqueWithoutOriginal_templateInput[]
+    createMany?: CampaignCreateManyOriginal_templateInputEnvelope
+    set?: CampaignWhereUniqueInput | CampaignWhereUniqueInput[]
+    disconnect?: CampaignWhereUniqueInput | CampaignWhereUniqueInput[]
+    delete?: CampaignWhereUniqueInput | CampaignWhereUniqueInput[]
+    connect?: CampaignWhereUniqueInput | CampaignWhereUniqueInput[]
+    update?: CampaignUpdateWithWhereUniqueWithoutOriginal_templateInput | CampaignUpdateWithWhereUniqueWithoutOriginal_templateInput[]
+    updateMany?: CampaignUpdateManyWithWhereWithoutOriginal_templateInput | CampaignUpdateManyWithWhereWithoutOriginal_templateInput[]
+    deleteMany?: CampaignScalarWhereInput | CampaignScalarWhereInput[]
   }
 
   export type AccountCreateNestedOneWithoutAutomated_messagesInput = {
@@ -53573,6 +53655,8 @@ export namespace Prisma {
     uuid?: string
     name: string
     description?: string | null
+    subject?: string | null
+    content: string
     cost?: Decimal | DecimalJsLike | number | string | null
     enabled?: boolean
     type?: $Enums.CampaignType
@@ -53594,7 +53678,7 @@ export namespace Prisma {
     updated_at?: Date | string
     service?: ServiceCreateNestedOneWithoutCampaignsInput
     analytics_events?: AnalyticsEventCreateNestedManyWithoutCampaignInput
-    message_template?: MessageTemplateCreateNestedOneWithoutCampaignInput
+    original_template?: MessageTemplateCreateNestedOneWithoutCampaignsInput
   }
 
   export type CampaignUncheckedCreateWithoutAccountInput = {
@@ -53603,6 +53687,9 @@ export namespace Prisma {
     service_uuid?: string | null
     name: string
     description?: string | null
+    subject?: string | null
+    content: string
+    original_template_uuid?: string | null
     cost?: Decimal | DecimalJsLike | number | string | null
     enabled?: boolean
     type?: $Enums.CampaignType
@@ -53623,7 +53710,6 @@ export namespace Prisma {
     created_at?: Date | string
     updated_at?: Date | string
     analytics_events?: AnalyticsEventUncheckedCreateNestedManyWithoutCampaignInput
-    message_template?: MessageTemplateUncheckedCreateNestedOneWithoutCampaignInput
   }
 
   export type CampaignCreateOrConnectWithoutAccountInput = {
@@ -53645,14 +53731,13 @@ export namespace Prisma {
     metadata?: NullableJsonNullValueInput | InputJsonValue
     created_at?: Date | string
     updated_at?: Date | string
-    campaign?: CampaignCreateNestedOneWithoutMessage_templateInput
     automated_messages?: AutomatedMessageCreateNestedManyWithoutMessage_templateInput
+    campaigns?: CampaignCreateNestedManyWithoutOriginal_templateInput
   }
 
   export type MessageTemplateUncheckedCreateWithoutAccountInput = {
     id?: number
     uuid?: string
-    campaign_uuid?: string | null
     name?: string | null
     channel: $Enums.MessageChannel
     subject?: string | null
@@ -53661,6 +53746,7 @@ export namespace Prisma {
     created_at?: Date | string
     updated_at?: Date | string
     automated_messages?: AutomatedMessageUncheckedCreateNestedManyWithoutMessage_templateInput
+    campaigns?: CampaignUncheckedCreateNestedManyWithoutOriginal_templateInput
   }
 
   export type MessageTemplateCreateOrConnectWithoutAccountInput = {
@@ -54647,6 +54733,9 @@ export namespace Prisma {
     service_uuid?: StringNullableFilter<"Campaign"> | string | null
     name?: StringFilter<"Campaign"> | string
     description?: StringNullableFilter<"Campaign"> | string | null
+    subject?: StringNullableFilter<"Campaign"> | string | null
+    content?: StringFilter<"Campaign"> | string
+    original_template_uuid?: StringNullableFilter<"Campaign"> | string | null
     cost?: DecimalNullableFilter<"Campaign"> | Decimal | DecimalJsLike | number | string | null
     enabled?: BoolFilter<"Campaign"> | boolean
     type?: EnumCampaignTypeFilter<"Campaign"> | $Enums.CampaignType
@@ -54691,7 +54780,6 @@ export namespace Prisma {
     id?: IntFilter<"MessageTemplate"> | number
     uuid?: StringFilter<"MessageTemplate"> | string
     account_uuid?: StringFilter<"MessageTemplate"> | string
-    campaign_uuid?: StringNullableFilter<"MessageTemplate"> | string | null
     name?: StringNullableFilter<"MessageTemplate"> | string | null
     channel?: EnumMessageChannelFilter<"MessageTemplate"> | $Enums.MessageChannel
     subject?: StringNullableFilter<"MessageTemplate"> | string | null
@@ -56132,6 +56220,8 @@ export namespace Prisma {
     uuid?: string
     name: string
     description?: string | null
+    subject?: string | null
+    content: string
     cost?: Decimal | DecimalJsLike | number | string | null
     enabled?: boolean
     type?: $Enums.CampaignType
@@ -56153,7 +56243,7 @@ export namespace Prisma {
     updated_at?: Date | string
     account: AccountCreateNestedOneWithoutCampaignsInput
     analytics_events?: AnalyticsEventCreateNestedManyWithoutCampaignInput
-    message_template?: MessageTemplateCreateNestedOneWithoutCampaignInput
+    original_template?: MessageTemplateCreateNestedOneWithoutCampaignsInput
   }
 
   export type CampaignUncheckedCreateWithoutServiceInput = {
@@ -56162,6 +56252,9 @@ export namespace Prisma {
     account_uuid: string
     name: string
     description?: string | null
+    subject?: string | null
+    content: string
+    original_template_uuid?: string | null
     cost?: Decimal | DecimalJsLike | number | string | null
     enabled?: boolean
     type?: $Enums.CampaignType
@@ -56182,7 +56275,6 @@ export namespace Prisma {
     created_at?: Date | string
     updated_at?: Date | string
     analytics_events?: AnalyticsEventUncheckedCreateNestedManyWithoutCampaignInput
-    message_template?: MessageTemplateUncheckedCreateNestedOneWithoutCampaignInput
   }
 
   export type CampaignCreateOrConnectWithoutServiceInput = {
@@ -61882,7 +61974,7 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
-  export type MessageTemplateCreateWithoutCampaignInput = {
+  export type MessageTemplateCreateWithoutCampaignsInput = {
     uuid?: string
     name?: string | null
     channel: $Enums.MessageChannel
@@ -61895,7 +61987,7 @@ export namespace Prisma {
     automated_messages?: AutomatedMessageCreateNestedManyWithoutMessage_templateInput
   }
 
-  export type MessageTemplateUncheckedCreateWithoutCampaignInput = {
+  export type MessageTemplateUncheckedCreateWithoutCampaignsInput = {
     id?: number
     uuid?: string
     account_uuid: string
@@ -61909,9 +62001,9 @@ export namespace Prisma {
     automated_messages?: AutomatedMessageUncheckedCreateNestedManyWithoutMessage_templateInput
   }
 
-  export type MessageTemplateCreateOrConnectWithoutCampaignInput = {
+  export type MessageTemplateCreateOrConnectWithoutCampaignsInput = {
     where: MessageTemplateWhereUniqueInput
-    create: XOR<MessageTemplateCreateWithoutCampaignInput, MessageTemplateUncheckedCreateWithoutCampaignInput>
+    create: XOR<MessageTemplateCreateWithoutCampaignsInput, MessageTemplateUncheckedCreateWithoutCampaignsInput>
   }
 
   export type AccountUpsertWithoutCampaignsInput = {
@@ -62132,18 +62224,18 @@ export namespace Prisma {
     data: XOR<AnalyticsEventUpdateManyMutationInput, AnalyticsEventUncheckedUpdateManyWithoutCampaignInput>
   }
 
-  export type MessageTemplateUpsertWithoutCampaignInput = {
-    update: XOR<MessageTemplateUpdateWithoutCampaignInput, MessageTemplateUncheckedUpdateWithoutCampaignInput>
-    create: XOR<MessageTemplateCreateWithoutCampaignInput, MessageTemplateUncheckedCreateWithoutCampaignInput>
+  export type MessageTemplateUpsertWithoutCampaignsInput = {
+    update: XOR<MessageTemplateUpdateWithoutCampaignsInput, MessageTemplateUncheckedUpdateWithoutCampaignsInput>
+    create: XOR<MessageTemplateCreateWithoutCampaignsInput, MessageTemplateUncheckedCreateWithoutCampaignsInput>
     where?: MessageTemplateWhereInput
   }
 
-  export type MessageTemplateUpdateToOneWithWhereWithoutCampaignInput = {
+  export type MessageTemplateUpdateToOneWithWhereWithoutCampaignsInput = {
     where?: MessageTemplateWhereInput
-    data: XOR<MessageTemplateUpdateWithoutCampaignInput, MessageTemplateUncheckedUpdateWithoutCampaignInput>
+    data: XOR<MessageTemplateUpdateWithoutCampaignsInput, MessageTemplateUncheckedUpdateWithoutCampaignsInput>
   }
 
-  export type MessageTemplateUpdateWithoutCampaignInput = {
+  export type MessageTemplateUpdateWithoutCampaignsInput = {
     uuid?: StringFieldUpdateOperationsInput | string
     name?: NullableStringFieldUpdateOperationsInput | string | null
     channel?: EnumMessageChannelFieldUpdateOperationsInput | $Enums.MessageChannel
@@ -62156,7 +62248,7 @@ export namespace Prisma {
     automated_messages?: AutomatedMessageUpdateManyWithoutMessage_templateNestedInput
   }
 
-  export type MessageTemplateUncheckedUpdateWithoutCampaignInput = {
+  export type MessageTemplateUncheckedUpdateWithoutCampaignsInput = {
     id?: IntFieldUpdateOperationsInput | number
     uuid?: StringFieldUpdateOperationsInput | string
     account_uuid?: StringFieldUpdateOperationsInput | string
@@ -62300,68 +62392,6 @@ export namespace Prisma {
     create: XOR<AccountCreateWithoutMessage_templatesInput, AccountUncheckedCreateWithoutMessage_templatesInput>
   }
 
-  export type CampaignCreateWithoutMessage_templateInput = {
-    uuid?: string
-    name: string
-    description?: string | null
-    cost?: Decimal | DecimalJsLike | number | string | null
-    enabled?: boolean
-    type?: $Enums.CampaignType
-    channel?: $Enums.MessageChannel
-    status?: $Enums.CampaignStatus
-    segment_type?: $Enums.SegmentType
-    filters?: NullableJsonNullValueInput | InputJsonValue
-    send_at?: Date | string | null
-    recurring?: boolean
-    recurring_rule?: string | null
-    to_sent_count?: number
-    sent_count?: number
-    delivered_count?: number
-    opened_count?: number
-    clicked_count?: number
-    failed_count?: number
-    metadata?: NullableJsonNullValueInput | InputJsonValue
-    created_at?: Date | string
-    updated_at?: Date | string
-    account: AccountCreateNestedOneWithoutCampaignsInput
-    service?: ServiceCreateNestedOneWithoutCampaignsInput
-    analytics_events?: AnalyticsEventCreateNestedManyWithoutCampaignInput
-  }
-
-  export type CampaignUncheckedCreateWithoutMessage_templateInput = {
-    id?: number
-    uuid?: string
-    account_uuid: string
-    service_uuid?: string | null
-    name: string
-    description?: string | null
-    cost?: Decimal | DecimalJsLike | number | string | null
-    enabled?: boolean
-    type?: $Enums.CampaignType
-    channel?: $Enums.MessageChannel
-    status?: $Enums.CampaignStatus
-    segment_type?: $Enums.SegmentType
-    filters?: NullableJsonNullValueInput | InputJsonValue
-    send_at?: Date | string | null
-    recurring?: boolean
-    recurring_rule?: string | null
-    to_sent_count?: number
-    sent_count?: number
-    delivered_count?: number
-    opened_count?: number
-    clicked_count?: number
-    failed_count?: number
-    metadata?: NullableJsonNullValueInput | InputJsonValue
-    created_at?: Date | string
-    updated_at?: Date | string
-    analytics_events?: AnalyticsEventUncheckedCreateNestedManyWithoutCampaignInput
-  }
-
-  export type CampaignCreateOrConnectWithoutMessage_templateInput = {
-    where: CampaignWhereUniqueInput
-    create: XOR<CampaignCreateWithoutMessage_templateInput, CampaignUncheckedCreateWithoutMessage_templateInput>
-  }
-
   export type AutomatedMessageCreateWithoutMessage_templateInput = {
     uuid?: string
     channel: $Enums.MessageChannel
@@ -62394,6 +62424,77 @@ export namespace Prisma {
 
   export type AutomatedMessageCreateManyMessage_templateInputEnvelope = {
     data: AutomatedMessageCreateManyMessage_templateInput | AutomatedMessageCreateManyMessage_templateInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type CampaignCreateWithoutOriginal_templateInput = {
+    uuid?: string
+    name: string
+    description?: string | null
+    subject?: string | null
+    content: string
+    cost?: Decimal | DecimalJsLike | number | string | null
+    enabled?: boolean
+    type?: $Enums.CampaignType
+    channel?: $Enums.MessageChannel
+    status?: $Enums.CampaignStatus
+    segment_type?: $Enums.SegmentType
+    filters?: NullableJsonNullValueInput | InputJsonValue
+    send_at?: Date | string | null
+    recurring?: boolean
+    recurring_rule?: string | null
+    to_sent_count?: number
+    sent_count?: number
+    delivered_count?: number
+    opened_count?: number
+    clicked_count?: number
+    failed_count?: number
+    metadata?: NullableJsonNullValueInput | InputJsonValue
+    created_at?: Date | string
+    updated_at?: Date | string
+    account: AccountCreateNestedOneWithoutCampaignsInput
+    service?: ServiceCreateNestedOneWithoutCampaignsInput
+    analytics_events?: AnalyticsEventCreateNestedManyWithoutCampaignInput
+  }
+
+  export type CampaignUncheckedCreateWithoutOriginal_templateInput = {
+    id?: number
+    uuid?: string
+    account_uuid: string
+    service_uuid?: string | null
+    name: string
+    description?: string | null
+    subject?: string | null
+    content: string
+    cost?: Decimal | DecimalJsLike | number | string | null
+    enabled?: boolean
+    type?: $Enums.CampaignType
+    channel?: $Enums.MessageChannel
+    status?: $Enums.CampaignStatus
+    segment_type?: $Enums.SegmentType
+    filters?: NullableJsonNullValueInput | InputJsonValue
+    send_at?: Date | string | null
+    recurring?: boolean
+    recurring_rule?: string | null
+    to_sent_count?: number
+    sent_count?: number
+    delivered_count?: number
+    opened_count?: number
+    clicked_count?: number
+    failed_count?: number
+    metadata?: NullableJsonNullValueInput | InputJsonValue
+    created_at?: Date | string
+    updated_at?: Date | string
+    analytics_events?: AnalyticsEventUncheckedCreateNestedManyWithoutCampaignInput
+  }
+
+  export type CampaignCreateOrConnectWithoutOriginal_templateInput = {
+    where: CampaignWhereUniqueInput
+    create: XOR<CampaignCreateWithoutOriginal_templateInput, CampaignUncheckedCreateWithoutOriginal_templateInput>
+  }
+
+  export type CampaignCreateManyOriginal_templateInputEnvelope = {
+    data: CampaignCreateManyOriginal_templateInput | CampaignCreateManyOriginal_templateInput[]
     skipDuplicates?: boolean
   }
 
@@ -62533,74 +62634,6 @@ export namespace Prisma {
     voices?: VoicesUncheckedUpdateManyWithoutAccountNestedInput
   }
 
-  export type CampaignUpsertWithoutMessage_templateInput = {
-    update: XOR<CampaignUpdateWithoutMessage_templateInput, CampaignUncheckedUpdateWithoutMessage_templateInput>
-    create: XOR<CampaignCreateWithoutMessage_templateInput, CampaignUncheckedCreateWithoutMessage_templateInput>
-    where?: CampaignWhereInput
-  }
-
-  export type CampaignUpdateToOneWithWhereWithoutMessage_templateInput = {
-    where?: CampaignWhereInput
-    data: XOR<CampaignUpdateWithoutMessage_templateInput, CampaignUncheckedUpdateWithoutMessage_templateInput>
-  }
-
-  export type CampaignUpdateWithoutMessage_templateInput = {
-    uuid?: StringFieldUpdateOperationsInput | string
-    name?: StringFieldUpdateOperationsInput | string
-    description?: NullableStringFieldUpdateOperationsInput | string | null
-    cost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    enabled?: BoolFieldUpdateOperationsInput | boolean
-    type?: EnumCampaignTypeFieldUpdateOperationsInput | $Enums.CampaignType
-    channel?: EnumMessageChannelFieldUpdateOperationsInput | $Enums.MessageChannel
-    status?: EnumCampaignStatusFieldUpdateOperationsInput | $Enums.CampaignStatus
-    segment_type?: EnumSegmentTypeFieldUpdateOperationsInput | $Enums.SegmentType
-    filters?: NullableJsonNullValueInput | InputJsonValue
-    send_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    recurring?: BoolFieldUpdateOperationsInput | boolean
-    recurring_rule?: NullableStringFieldUpdateOperationsInput | string | null
-    to_sent_count?: IntFieldUpdateOperationsInput | number
-    sent_count?: IntFieldUpdateOperationsInput | number
-    delivered_count?: IntFieldUpdateOperationsInput | number
-    opened_count?: IntFieldUpdateOperationsInput | number
-    clicked_count?: IntFieldUpdateOperationsInput | number
-    failed_count?: IntFieldUpdateOperationsInput | number
-    metadata?: NullableJsonNullValueInput | InputJsonValue
-    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
-    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
-    account?: AccountUpdateOneRequiredWithoutCampaignsNestedInput
-    service?: ServiceUpdateOneWithoutCampaignsNestedInput
-    analytics_events?: AnalyticsEventUpdateManyWithoutCampaignNestedInput
-  }
-
-  export type CampaignUncheckedUpdateWithoutMessage_templateInput = {
-    id?: IntFieldUpdateOperationsInput | number
-    uuid?: StringFieldUpdateOperationsInput | string
-    account_uuid?: StringFieldUpdateOperationsInput | string
-    service_uuid?: NullableStringFieldUpdateOperationsInput | string | null
-    name?: StringFieldUpdateOperationsInput | string
-    description?: NullableStringFieldUpdateOperationsInput | string | null
-    cost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    enabled?: BoolFieldUpdateOperationsInput | boolean
-    type?: EnumCampaignTypeFieldUpdateOperationsInput | $Enums.CampaignType
-    channel?: EnumMessageChannelFieldUpdateOperationsInput | $Enums.MessageChannel
-    status?: EnumCampaignStatusFieldUpdateOperationsInput | $Enums.CampaignStatus
-    segment_type?: EnumSegmentTypeFieldUpdateOperationsInput | $Enums.SegmentType
-    filters?: NullableJsonNullValueInput | InputJsonValue
-    send_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    recurring?: BoolFieldUpdateOperationsInput | boolean
-    recurring_rule?: NullableStringFieldUpdateOperationsInput | string | null
-    to_sent_count?: IntFieldUpdateOperationsInput | number
-    sent_count?: IntFieldUpdateOperationsInput | number
-    delivered_count?: IntFieldUpdateOperationsInput | number
-    opened_count?: IntFieldUpdateOperationsInput | number
-    clicked_count?: IntFieldUpdateOperationsInput | number
-    failed_count?: IntFieldUpdateOperationsInput | number
-    metadata?: NullableJsonNullValueInput | InputJsonValue
-    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
-    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
-    analytics_events?: AnalyticsEventUncheckedUpdateManyWithoutCampaignNestedInput
-  }
-
   export type AutomatedMessageUpsertWithWhereUniqueWithoutMessage_templateInput = {
     where: AutomatedMessageWhereUniqueInput
     update: XOR<AutomatedMessageUpdateWithoutMessage_templateInput, AutomatedMessageUncheckedUpdateWithoutMessage_templateInput>
@@ -62615,6 +62648,22 @@ export namespace Prisma {
   export type AutomatedMessageUpdateManyWithWhereWithoutMessage_templateInput = {
     where: AutomatedMessageScalarWhereInput
     data: XOR<AutomatedMessageUpdateManyMutationInput, AutomatedMessageUncheckedUpdateManyWithoutMessage_templateInput>
+  }
+
+  export type CampaignUpsertWithWhereUniqueWithoutOriginal_templateInput = {
+    where: CampaignWhereUniqueInput
+    update: XOR<CampaignUpdateWithoutOriginal_templateInput, CampaignUncheckedUpdateWithoutOriginal_templateInput>
+    create: XOR<CampaignCreateWithoutOriginal_templateInput, CampaignUncheckedCreateWithoutOriginal_templateInput>
+  }
+
+  export type CampaignUpdateWithWhereUniqueWithoutOriginal_templateInput = {
+    where: CampaignWhereUniqueInput
+    data: XOR<CampaignUpdateWithoutOriginal_templateInput, CampaignUncheckedUpdateWithoutOriginal_templateInput>
+  }
+
+  export type CampaignUpdateManyWithWhereWithoutOriginal_templateInput = {
+    where: CampaignScalarWhereInput
+    data: XOR<CampaignUpdateManyMutationInput, CampaignUncheckedUpdateManyWithoutOriginal_templateInput>
   }
 
   export type AccountCreateWithoutAutomated_messagesInput = {
@@ -62757,14 +62806,13 @@ export namespace Prisma {
     created_at?: Date | string
     updated_at?: Date | string
     account: AccountCreateNestedOneWithoutMessage_templatesInput
-    campaign?: CampaignCreateNestedOneWithoutMessage_templateInput
+    campaigns?: CampaignCreateNestedManyWithoutOriginal_templateInput
   }
 
   export type MessageTemplateUncheckedCreateWithoutAutomated_messagesInput = {
     id?: number
     uuid?: string
     account_uuid: string
-    campaign_uuid?: string | null
     name?: string | null
     channel: $Enums.MessageChannel
     subject?: string | null
@@ -62772,6 +62820,7 @@ export namespace Prisma {
     metadata?: NullableJsonNullValueInput | InputJsonValue
     created_at?: Date | string
     updated_at?: Date | string
+    campaigns?: CampaignUncheckedCreateNestedManyWithoutOriginal_templateInput
   }
 
   export type MessageTemplateCreateOrConnectWithoutAutomated_messagesInput = {
@@ -62936,14 +62985,13 @@ export namespace Prisma {
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     account?: AccountUpdateOneRequiredWithoutMessage_templatesNestedInput
-    campaign?: CampaignUpdateOneWithoutMessage_templateNestedInput
+    campaigns?: CampaignUpdateManyWithoutOriginal_templateNestedInput
   }
 
   export type MessageTemplateUncheckedUpdateWithoutAutomated_messagesInput = {
     id?: IntFieldUpdateOperationsInput | number
     uuid?: StringFieldUpdateOperationsInput | string
     account_uuid?: StringFieldUpdateOperationsInput | string
-    campaign_uuid?: NullableStringFieldUpdateOperationsInput | string | null
     name?: NullableStringFieldUpdateOperationsInput | string | null
     channel?: EnumMessageChannelFieldUpdateOperationsInput | $Enums.MessageChannel
     subject?: NullableStringFieldUpdateOperationsInput | string | null
@@ -62951,6 +62999,7 @@ export namespace Prisma {
     metadata?: NullableJsonNullValueInput | InputJsonValue
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    campaigns?: CampaignUncheckedUpdateManyWithoutOriginal_templateNestedInput
   }
 
   export type AccountCreateWithoutHelper_documentsInput = {
@@ -64909,6 +64958,8 @@ export namespace Prisma {
     uuid?: string
     name: string
     description?: string | null
+    subject?: string | null
+    content: string
     cost?: Decimal | DecimalJsLike | number | string | null
     enabled?: boolean
     type?: $Enums.CampaignType
@@ -64930,7 +64981,7 @@ export namespace Prisma {
     updated_at?: Date | string
     account: AccountCreateNestedOneWithoutCampaignsInput
     service?: ServiceCreateNestedOneWithoutCampaignsInput
-    message_template?: MessageTemplateCreateNestedOneWithoutCampaignInput
+    original_template?: MessageTemplateCreateNestedOneWithoutCampaignsInput
   }
 
   export type CampaignUncheckedCreateWithoutAnalytics_eventsInput = {
@@ -64940,6 +64991,9 @@ export namespace Prisma {
     service_uuid?: string | null
     name: string
     description?: string | null
+    subject?: string | null
+    content: string
+    original_template_uuid?: string | null
     cost?: Decimal | DecimalJsLike | number | string | null
     enabled?: boolean
     type?: $Enums.CampaignType
@@ -64959,7 +65013,6 @@ export namespace Prisma {
     metadata?: NullableJsonNullValueInput | InputJsonValue
     created_at?: Date | string
     updated_at?: Date | string
-    message_template?: MessageTemplateUncheckedCreateNestedOneWithoutCampaignInput
   }
 
   export type CampaignCreateOrConnectWithoutAnalytics_eventsInput = {
@@ -65262,6 +65315,8 @@ export namespace Prisma {
     uuid?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
+    subject?: NullableStringFieldUpdateOperationsInput | string | null
+    content?: StringFieldUpdateOperationsInput | string
     cost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     enabled?: BoolFieldUpdateOperationsInput | boolean
     type?: EnumCampaignTypeFieldUpdateOperationsInput | $Enums.CampaignType
@@ -65283,7 +65338,7 @@ export namespace Prisma {
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     account?: AccountUpdateOneRequiredWithoutCampaignsNestedInput
     service?: ServiceUpdateOneWithoutCampaignsNestedInput
-    message_template?: MessageTemplateUpdateOneWithoutCampaignNestedInput
+    original_template?: MessageTemplateUpdateOneWithoutCampaignsNestedInput
   }
 
   export type CampaignUncheckedUpdateWithoutAnalytics_eventsInput = {
@@ -65293,6 +65348,9 @@ export namespace Prisma {
     service_uuid?: NullableStringFieldUpdateOperationsInput | string | null
     name?: StringFieldUpdateOperationsInput | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
+    subject?: NullableStringFieldUpdateOperationsInput | string | null
+    content?: StringFieldUpdateOperationsInput | string
+    original_template_uuid?: NullableStringFieldUpdateOperationsInput | string | null
     cost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     enabled?: BoolFieldUpdateOperationsInput | boolean
     type?: EnumCampaignTypeFieldUpdateOperationsInput | $Enums.CampaignType
@@ -65312,7 +65370,6 @@ export namespace Prisma {
     metadata?: NullableJsonNullValueInput | InputJsonValue
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
-    message_template?: MessageTemplateUncheckedUpdateOneWithoutCampaignNestedInput
   }
 
   export type AccountCreateWithoutBannerInput = {
@@ -66929,6 +66986,9 @@ export namespace Prisma {
     service_uuid?: string | null
     name: string
     description?: string | null
+    subject?: string | null
+    content: string
+    original_template_uuid?: string | null
     cost?: Decimal | DecimalJsLike | number | string | null
     enabled?: boolean
     type?: $Enums.CampaignType
@@ -66953,7 +67013,6 @@ export namespace Prisma {
   export type MessageTemplateCreateManyAccountInput = {
     id?: number
     uuid?: string
-    campaign_uuid?: string | null
     name?: string | null
     channel: $Enums.MessageChannel
     subject?: string | null
@@ -67942,6 +68001,8 @@ export namespace Prisma {
     uuid?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
+    subject?: NullableStringFieldUpdateOperationsInput | string | null
+    content?: StringFieldUpdateOperationsInput | string
     cost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     enabled?: BoolFieldUpdateOperationsInput | boolean
     type?: EnumCampaignTypeFieldUpdateOperationsInput | $Enums.CampaignType
@@ -67963,7 +68024,7 @@ export namespace Prisma {
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     service?: ServiceUpdateOneWithoutCampaignsNestedInput
     analytics_events?: AnalyticsEventUpdateManyWithoutCampaignNestedInput
-    message_template?: MessageTemplateUpdateOneWithoutCampaignNestedInput
+    original_template?: MessageTemplateUpdateOneWithoutCampaignsNestedInput
   }
 
   export type CampaignUncheckedUpdateWithoutAccountInput = {
@@ -67972,6 +68033,9 @@ export namespace Prisma {
     service_uuid?: NullableStringFieldUpdateOperationsInput | string | null
     name?: StringFieldUpdateOperationsInput | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
+    subject?: NullableStringFieldUpdateOperationsInput | string | null
+    content?: StringFieldUpdateOperationsInput | string
+    original_template_uuid?: NullableStringFieldUpdateOperationsInput | string | null
     cost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     enabled?: BoolFieldUpdateOperationsInput | boolean
     type?: EnumCampaignTypeFieldUpdateOperationsInput | $Enums.CampaignType
@@ -67992,7 +68056,6 @@ export namespace Prisma {
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     analytics_events?: AnalyticsEventUncheckedUpdateManyWithoutCampaignNestedInput
-    message_template?: MessageTemplateUncheckedUpdateOneWithoutCampaignNestedInput
   }
 
   export type CampaignUncheckedUpdateManyWithoutAccountInput = {
@@ -68001,6 +68064,9 @@ export namespace Prisma {
     service_uuid?: NullableStringFieldUpdateOperationsInput | string | null
     name?: StringFieldUpdateOperationsInput | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
+    subject?: NullableStringFieldUpdateOperationsInput | string | null
+    content?: StringFieldUpdateOperationsInput | string
+    original_template_uuid?: NullableStringFieldUpdateOperationsInput | string | null
     cost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     enabled?: BoolFieldUpdateOperationsInput | boolean
     type?: EnumCampaignTypeFieldUpdateOperationsInput | $Enums.CampaignType
@@ -68031,14 +68097,13 @@ export namespace Prisma {
     metadata?: NullableJsonNullValueInput | InputJsonValue
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
-    campaign?: CampaignUpdateOneWithoutMessage_templateNestedInput
     automated_messages?: AutomatedMessageUpdateManyWithoutMessage_templateNestedInput
+    campaigns?: CampaignUpdateManyWithoutOriginal_templateNestedInput
   }
 
   export type MessageTemplateUncheckedUpdateWithoutAccountInput = {
     id?: IntFieldUpdateOperationsInput | number
     uuid?: StringFieldUpdateOperationsInput | string
-    campaign_uuid?: NullableStringFieldUpdateOperationsInput | string | null
     name?: NullableStringFieldUpdateOperationsInput | string | null
     channel?: EnumMessageChannelFieldUpdateOperationsInput | $Enums.MessageChannel
     subject?: NullableStringFieldUpdateOperationsInput | string | null
@@ -68047,12 +68112,12 @@ export namespace Prisma {
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     automated_messages?: AutomatedMessageUncheckedUpdateManyWithoutMessage_templateNestedInput
+    campaigns?: CampaignUncheckedUpdateManyWithoutOriginal_templateNestedInput
   }
 
   export type MessageTemplateUncheckedUpdateManyWithoutAccountInput = {
     id?: IntFieldUpdateOperationsInput | number
     uuid?: StringFieldUpdateOperationsInput | string
-    campaign_uuid?: NullableStringFieldUpdateOperationsInput | string | null
     name?: NullableStringFieldUpdateOperationsInput | string | null
     channel?: EnumMessageChannelFieldUpdateOperationsInput | $Enums.MessageChannel
     subject?: NullableStringFieldUpdateOperationsInput | string | null
@@ -68359,6 +68424,9 @@ export namespace Prisma {
     account_uuid: string
     name: string
     description?: string | null
+    subject?: string | null
+    content: string
+    original_template_uuid?: string | null
     cost?: Decimal | DecimalJsLike | number | string | null
     enabled?: boolean
     type?: $Enums.CampaignType
@@ -68710,6 +68778,8 @@ export namespace Prisma {
     uuid?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
+    subject?: NullableStringFieldUpdateOperationsInput | string | null
+    content?: StringFieldUpdateOperationsInput | string
     cost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     enabled?: BoolFieldUpdateOperationsInput | boolean
     type?: EnumCampaignTypeFieldUpdateOperationsInput | $Enums.CampaignType
@@ -68731,7 +68801,7 @@ export namespace Prisma {
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     account?: AccountUpdateOneRequiredWithoutCampaignsNestedInput
     analytics_events?: AnalyticsEventUpdateManyWithoutCampaignNestedInput
-    message_template?: MessageTemplateUpdateOneWithoutCampaignNestedInput
+    original_template?: MessageTemplateUpdateOneWithoutCampaignsNestedInput
   }
 
   export type CampaignUncheckedUpdateWithoutServiceInput = {
@@ -68740,6 +68810,9 @@ export namespace Prisma {
     account_uuid?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
+    subject?: NullableStringFieldUpdateOperationsInput | string | null
+    content?: StringFieldUpdateOperationsInput | string
+    original_template_uuid?: NullableStringFieldUpdateOperationsInput | string | null
     cost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     enabled?: BoolFieldUpdateOperationsInput | boolean
     type?: EnumCampaignTypeFieldUpdateOperationsInput | $Enums.CampaignType
@@ -68760,7 +68833,6 @@ export namespace Prisma {
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     analytics_events?: AnalyticsEventUncheckedUpdateManyWithoutCampaignNestedInput
-    message_template?: MessageTemplateUncheckedUpdateOneWithoutCampaignNestedInput
   }
 
   export type CampaignUncheckedUpdateManyWithoutServiceInput = {
@@ -68769,6 +68841,9 @@ export namespace Prisma {
     account_uuid?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
+    subject?: NullableStringFieldUpdateOperationsInput | string | null
+    content?: StringFieldUpdateOperationsInput | string
+    original_template_uuid?: NullableStringFieldUpdateOperationsInput | string | null
     cost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     enabled?: BoolFieldUpdateOperationsInput | boolean
     type?: EnumCampaignTypeFieldUpdateOperationsInput | $Enums.CampaignType
@@ -69332,6 +69407,36 @@ export namespace Prisma {
     updated_at?: Date | string
   }
 
+  export type CampaignCreateManyOriginal_templateInput = {
+    id?: number
+    uuid?: string
+    account_uuid: string
+    service_uuid?: string | null
+    name: string
+    description?: string | null
+    subject?: string | null
+    content: string
+    cost?: Decimal | DecimalJsLike | number | string | null
+    enabled?: boolean
+    type?: $Enums.CampaignType
+    channel?: $Enums.MessageChannel
+    status?: $Enums.CampaignStatus
+    segment_type?: $Enums.SegmentType
+    filters?: NullableJsonNullValueInput | InputJsonValue
+    send_at?: Date | string | null
+    recurring?: boolean
+    recurring_rule?: string | null
+    to_sent_count?: number
+    sent_count?: number
+    delivered_count?: number
+    opened_count?: number
+    clicked_count?: number
+    failed_count?: number
+    metadata?: NullableJsonNullValueInput | InputJsonValue
+    created_at?: Date | string
+    updated_at?: Date | string
+  }
+
   export type AutomatedMessageUpdateWithoutMessage_templateInput = {
     uuid?: StringFieldUpdateOperationsInput | string
     channel?: EnumMessageChannelFieldUpdateOperationsInput | $Enums.MessageChannel
@@ -69365,6 +69470,97 @@ export namespace Prisma {
     context?: EnumAutomatedMessageContextFieldUpdateOperationsInput | $Enums.AutomatedMessageContext
     send_at?: NullableEnumAutomatedMessageSendAtFieldUpdateOperationsInput | $Enums.AutomatedMessageSendAt | null
     enabled?: BoolFieldUpdateOperationsInput | boolean
+    metadata?: NullableJsonNullValueInput | InputJsonValue
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CampaignUpdateWithoutOriginal_templateInput = {
+    uuid?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    subject?: NullableStringFieldUpdateOperationsInput | string | null
+    content?: StringFieldUpdateOperationsInput | string
+    cost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    enabled?: BoolFieldUpdateOperationsInput | boolean
+    type?: EnumCampaignTypeFieldUpdateOperationsInput | $Enums.CampaignType
+    channel?: EnumMessageChannelFieldUpdateOperationsInput | $Enums.MessageChannel
+    status?: EnumCampaignStatusFieldUpdateOperationsInput | $Enums.CampaignStatus
+    segment_type?: EnumSegmentTypeFieldUpdateOperationsInput | $Enums.SegmentType
+    filters?: NullableJsonNullValueInput | InputJsonValue
+    send_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    recurring?: BoolFieldUpdateOperationsInput | boolean
+    recurring_rule?: NullableStringFieldUpdateOperationsInput | string | null
+    to_sent_count?: IntFieldUpdateOperationsInput | number
+    sent_count?: IntFieldUpdateOperationsInput | number
+    delivered_count?: IntFieldUpdateOperationsInput | number
+    opened_count?: IntFieldUpdateOperationsInput | number
+    clicked_count?: IntFieldUpdateOperationsInput | number
+    failed_count?: IntFieldUpdateOperationsInput | number
+    metadata?: NullableJsonNullValueInput | InputJsonValue
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    account?: AccountUpdateOneRequiredWithoutCampaignsNestedInput
+    service?: ServiceUpdateOneWithoutCampaignsNestedInput
+    analytics_events?: AnalyticsEventUpdateManyWithoutCampaignNestedInput
+  }
+
+  export type CampaignUncheckedUpdateWithoutOriginal_templateInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    uuid?: StringFieldUpdateOperationsInput | string
+    account_uuid?: StringFieldUpdateOperationsInput | string
+    service_uuid?: NullableStringFieldUpdateOperationsInput | string | null
+    name?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    subject?: NullableStringFieldUpdateOperationsInput | string | null
+    content?: StringFieldUpdateOperationsInput | string
+    cost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    enabled?: BoolFieldUpdateOperationsInput | boolean
+    type?: EnumCampaignTypeFieldUpdateOperationsInput | $Enums.CampaignType
+    channel?: EnumMessageChannelFieldUpdateOperationsInput | $Enums.MessageChannel
+    status?: EnumCampaignStatusFieldUpdateOperationsInput | $Enums.CampaignStatus
+    segment_type?: EnumSegmentTypeFieldUpdateOperationsInput | $Enums.SegmentType
+    filters?: NullableJsonNullValueInput | InputJsonValue
+    send_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    recurring?: BoolFieldUpdateOperationsInput | boolean
+    recurring_rule?: NullableStringFieldUpdateOperationsInput | string | null
+    to_sent_count?: IntFieldUpdateOperationsInput | number
+    sent_count?: IntFieldUpdateOperationsInput | number
+    delivered_count?: IntFieldUpdateOperationsInput | number
+    opened_count?: IntFieldUpdateOperationsInput | number
+    clicked_count?: IntFieldUpdateOperationsInput | number
+    failed_count?: IntFieldUpdateOperationsInput | number
+    metadata?: NullableJsonNullValueInput | InputJsonValue
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    analytics_events?: AnalyticsEventUncheckedUpdateManyWithoutCampaignNestedInput
+  }
+
+  export type CampaignUncheckedUpdateManyWithoutOriginal_templateInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    uuid?: StringFieldUpdateOperationsInput | string
+    account_uuid?: StringFieldUpdateOperationsInput | string
+    service_uuid?: NullableStringFieldUpdateOperationsInput | string | null
+    name?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    subject?: NullableStringFieldUpdateOperationsInput | string | null
+    content?: StringFieldUpdateOperationsInput | string
+    cost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    enabled?: BoolFieldUpdateOperationsInput | boolean
+    type?: EnumCampaignTypeFieldUpdateOperationsInput | $Enums.CampaignType
+    channel?: EnumMessageChannelFieldUpdateOperationsInput | $Enums.MessageChannel
+    status?: EnumCampaignStatusFieldUpdateOperationsInput | $Enums.CampaignStatus
+    segment_type?: EnumSegmentTypeFieldUpdateOperationsInput | $Enums.SegmentType
+    filters?: NullableJsonNullValueInput | InputJsonValue
+    send_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    recurring?: BoolFieldUpdateOperationsInput | boolean
+    recurring_rule?: NullableStringFieldUpdateOperationsInput | string | null
+    to_sent_count?: IntFieldUpdateOperationsInput | number
+    sent_count?: IntFieldUpdateOperationsInput | number
+    delivered_count?: IntFieldUpdateOperationsInput | number
+    opened_count?: IntFieldUpdateOperationsInput | number
+    clicked_count?: IntFieldUpdateOperationsInput | number
+    failed_count?: IntFieldUpdateOperationsInput | number
     metadata?: NullableJsonNullValueInput | InputJsonValue
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string

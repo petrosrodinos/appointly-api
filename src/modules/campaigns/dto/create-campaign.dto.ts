@@ -9,6 +9,16 @@ export class CreateCampaignDto {
     @IsString()
     description?: string;
 
+    @IsString()
+    subject: string;
+
+    @IsString()
+    content: string;
+
+    @IsString()
+    @IsOptional()
+    original_template_uuid: string;
+
     @IsOptional()
     @IsString()
     service_uuid?: string;
@@ -28,14 +38,6 @@ export class CreateCampaignDto {
     @IsOptional()
     @IsObject()
     filters?: any;
-
-    @IsOptional()
-    @IsString()
-    subject?: string;
-
-    @IsOptional()
-    @IsString()
-    content?: string;
 
     @IsOptional()
     @IsString()

@@ -6,7 +6,7 @@ import { BookingQueryType, BookingsChartQueryType, ClientBookingsQueryType, Serv
 import { BookingsChart, BookingStatuses, PeakData } from './interfaces/booking.interface';
 import { ErrorCodes } from '../../shared/config/error-codes';
 import { Prisma, PaymentType, PaymentStatus, BookingStatus, MessageChannel } from 'generated/prisma';
-import { DateTime } from 'luxon';
+import { DateTime, Settings } from 'luxon';
 import { AuthRoles } from '../auth/interfaces/auth.interface';
 import { AccountType } from 'generated/prisma';
 import { bookingFeesUtils, bookingOverlapQuery, isPastBooking, updateBookingOverlapQuery } from './utils/booking.utils';
@@ -947,10 +947,34 @@ export class BookingsService {
         }
       }
 
+      // const fixedTime = DateTime.fromObject(
+      //   { year: 2025, month: 12, day: 24, hour: 14, minute: 0, second: 0 },
+      //   { zone: 'utc' }
+      // );
+
+      // Settings.now = () => fixedTime.toMillis();
+
       const maxSlots = (service.slots && service.slots > 0) ? service.slots : 1;
+
+      const currentTimeInProviderTz = DateTime.now().setZone(providerTimezone);
+      const selectedDateStartInProviderTz = selectedDateInProviderTz.startOf('day');
+      const currentDateStartInProviderTz = currentTimeInProviderTz.startOf('day');
 
       const availableSlots = allTimeSlots
         .filter(slot => (slotBookingCounts.get(slot) || 0) < maxSlots)
+        .filter(slot => {
+          if (selectedDateStartInProviderTz < currentDateStartInProviderTz) {
+            return false;
+          }
+          if (selectedDateStartInProviderTz.equals(currentDateStartInProviderTz)) {
+            const [slotH, slotM] = slot.split(':').map(Number);
+            const slotTimeInClientTz = selectedDateInClientTz.set({ hour: slotH, minute: slotM, second: 0, millisecond: 0 });
+            const slotTimeInProviderTz = slotTimeInClientTz.setZone(providerTimezone);
+            const slotEndTimeInProviderTz = slotTimeInProviderTz.plus({ minutes: serviceDuration });
+            return slotEndTimeInProviderTz > currentTimeInProviderTz;
+          }
+          return true;
+        })
         .sort((a, b) => {
           const [aH, aM] = a.split(':').map(Number);
           const [bH, bM] = b.split(':').map(Number);
