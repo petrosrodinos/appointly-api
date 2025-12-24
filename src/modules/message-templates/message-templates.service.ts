@@ -89,7 +89,7 @@ export class MessageTemplatesService {
     }
   }
 
-  async remove(uuid: string, account_uuid: string): Promise<void> {
+  async remove(uuid: string, account_uuid: string): Promise<{ message: string }> {
     try {
       const existingTemplate = await this.prisma.messageTemplate.findFirst({
         where: { uuid, account_uuid },
@@ -102,6 +102,9 @@ export class MessageTemplatesService {
       await this.prisma.messageTemplate.delete({
         where: { uuid },
       });
+
+      return { message: 'Message template deleted successfully' };
+
     } catch (error) {
       if (error instanceof NotFoundException) {
         throw error;
