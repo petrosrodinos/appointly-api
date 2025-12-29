@@ -1,9 +1,11 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Query } from '@nestjs/common';
 import { MessageTemplatesService } from './message-templates.service';
 import { CreateMessageTemplateDto } from './dto/create-message-template.dto';
 import { UpdateMessageTemplateDto } from './dto/update-message-template.dto';
 import { CurrentUser } from '@/shared/decorators/current-user.decorator';
 import { JwtGuard } from '@/shared/guards/jwt.guard';
+import { ZodValidationPipe } from '@/shared/pipes/zod.validation.pipe';
+import { MessageTemplatesQuerySchema, MessageTemplatesQueryType } from './dto/message-templates-query.schema';
 
 @Controller('message-templates')
 @UseGuards(JwtGuard)
@@ -16,8 +18,11 @@ export class MessageTemplatesController {
   }
 
   @Get()
-  findAll(@CurrentUser('account_uuid') account_uuid: string) {
-    return this.messageTemplatesService.findAll(account_uuid);
+  findAll(
+    @CurrentUser('account_uuid') account_uuid: string,
+    @Query(new ZodValidationPipe(MessageTemplatesQuerySchema)) query: MessageTemplatesQueryType
+  ) {
+    return this.messageTemplatesService.findAll(account_uuid, query);
   }
 
   @Get(':uuid')

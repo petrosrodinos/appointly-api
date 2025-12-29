@@ -7,6 +7,7 @@ export class MessageTemplate {
     name?: string;
     channel: MessageChannel;
     subject?: string;
+    voice_uuid?: string;
     content: string;
     metadata?: any;
     created_at: Date;

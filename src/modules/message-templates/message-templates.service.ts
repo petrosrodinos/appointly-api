@@ -3,6 +3,7 @@ import { CreateMessageTemplateDto } from './dto/create-message-template.dto';
 import { UpdateMessageTemplateDto } from './dto/update-message-template.dto';
 import { PrismaService } from '@/core/databases/prisma/prisma.service';
 import { MessageTemplate } from 'generated/prisma';
+import { MessageTemplatesQueryType } from './dto/message-templates-query.schema';
 
 @Injectable()
 export class MessageTemplatesService {
@@ -27,11 +28,32 @@ export class MessageTemplatesService {
     }
   }
 
-  async findAll(account_uuid: string): Promise<MessageTemplate[]> {
+  async findAll(account_uuid: string, query: MessageTemplatesQueryType): Promise<MessageTemplate[]> {
     try {
+      const { channel, search, order_by, order_direction, page, limit } = query;
+
+      const where: any = { account_uuid };
+
+      if (channel) {
+        where.channel = channel;
+      }
+
+      if (search) {
+        where.OR = [
+          { name: { contains: search, mode: 'insensitive' } },
+          { subject: { contains: search, mode: 'insensitive' } },
+          { content: { contains: search, mode: 'insensitive' } },
+        ];
+      }
+
+      const orderBy = { [order_by]: order_direction };
+      const skip = (page - 1) * limit;
+
       const messageTemplates = await this.prisma.messageTemplate.findMany({
-        where: { account_uuid },
-        orderBy: { created_at: 'desc' },
+        where,
+        orderBy,
+        skip,
+        take: limit,
       });
 
       return messageTemplates;
