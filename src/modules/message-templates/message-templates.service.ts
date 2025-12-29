@@ -30,7 +30,7 @@ export class MessageTemplatesService {
 
   async findAll(account_uuid: string, query: MessageTemplatesQueryType): Promise<MessageTemplate[]> {
     try {
-      const { channel, search, order_by, order_direction, page, limit } = query;
+      const { channel, search, order_by, order_direction } = query;
 
       const where: any = { account_uuid };
 
@@ -47,13 +47,10 @@ export class MessageTemplatesService {
       }
 
       const orderBy = { [order_by]: order_direction };
-      const skip = (page - 1) * limit;
 
       const messageTemplates = await this.prisma.messageTemplate.findMany({
         where,
         orderBy,
-        skip,
-        take: limit,
       });
 
       return messageTemplates;
