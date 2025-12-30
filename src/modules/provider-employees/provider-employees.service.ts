@@ -40,7 +40,7 @@ export class ProviderEmployeesService {
           },
         });
 
-        if (employeeAccount && employeeAccount?.providerEmployees?.length > 0) {
+        if (employeeAccount && employeeAccount?.providers?.length > 0) {
           throw new ConflictException('Employee already exists');
         }
 
@@ -202,6 +202,56 @@ export class ProviderEmployeesService {
       });
 
       return { message: 'Provider employee deleted successfully' };
+    } catch (error) {
+      throw new BadRequestException(error.message);
+    }
+  }
+
+  async assignEmployeeServices(account_uuid: string, employee_uuid: string, service_uuids: string[]) {
+    try {
+      const employee = await this.prisma.providerEmployee.findFirst({
+        where: { uuid: employee_uuid, provider_uuid: account_uuid },
+      });
+
+      if (!employee) {
+        throw new NotFoundException('Provider employee not found');
+      }
+
+      await this.prisma.$transaction(async (tx) => {
+        const existingServices = await tx.employeeService.findMany({
+          where: { employee_uuid },
+          select: { service_uuid: true },
+        });
+
+        const existingServiceUuids = existingServices.map((es) => es.service_uuid);
+        const servicesToDelete = existingServiceUuids.filter(
+          (uuid) => !service_uuids.includes(uuid)
+        );
+        const servicesToCreate = service_uuids.filter(
+          (uuid) => !existingServiceUuids.includes(uuid)
+        );
+
+        if (servicesToDelete.length > 0) {
+          await tx.employeeService.deleteMany({
+            where: {
+              employee_uuid,
+              service_uuid: { in: servicesToDelete },
+            },
+          });
+        }
+
+        if (servicesToCreate.length > 0) {
+          await tx.employeeService.createMany({
+            data: servicesToCreate.map((service_uuid) => ({
+              employee_uuid,
+              service_uuid,
+            })),
+            skipDuplicates: true,
+          });
+        }
+      });
+
+      return { message: 'Employee services assigned successfully' };
     } catch (error) {
       throw new BadRequestException(error.message);
     }

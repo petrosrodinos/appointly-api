@@ -58,4 +58,14 @@ export class ProviderEmployeesController {
       throw error;
     }
   }
+
+  @Post(':uuid/services')
+  @UseGuards(JwtGuard)
+  assignEmployeeServices(@Param('uuid') uuid: string, @CurrentUser('account_uuid') account_uuid: string, @Body() body: { service_uuids: string[] }) {
+    try {
+      return this.providerEmployeesService.assignEmployeeServices(account_uuid, uuid, body.service_uuids);
+    } catch (error) {
+      throw error;
+    }
+  }
 }
