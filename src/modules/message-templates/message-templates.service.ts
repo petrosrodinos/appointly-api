@@ -131,4 +131,35 @@ export class MessageTemplatesService {
       throw new Error(`Failed to delete message template: ${error.message}`);
     }
   }
+
+  async duplicate(uuid: string, account_uuid: string): Promise<MessageTemplate> {
+
+    try {
+
+      const existingTemplate = await this.prisma.messageTemplate.findFirst({
+        where: { uuid, account_uuid },
+      });
+
+      if (!existingTemplate) {
+        throw new NotFoundException(`Message template with UUID ${uuid} not found`);
+      }
+
+      const duplicatedTemplate = await this.prisma.messageTemplate.create({
+        data: {
+          account_uuid,
+          name: `${existingTemplate.name} (Copy)`,
+          channel: existingTemplate.channel,
+          subject: existingTemplate.subject,
+          content: existingTemplate.content,
+          metadata: existingTemplate.metadata,
+        },
+      });
+
+      return duplicatedTemplate;
+
+    } catch (error) {
+      throw new Error(`Failed to duplicate message template: ${error.message}`);
+    }
+  }
+
 }

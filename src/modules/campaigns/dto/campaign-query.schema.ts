@@ -30,8 +30,8 @@ export const GenerateCampaignContentQuerySchema = z.object({
     title: z.string(),
     description: z.string().optional(),
     channel: z.nativeEnum(MessageChannel),
-    type: z.nativeEnum(CampaignType),
-    language: z.string().optional(),
+    type: z.nativeEnum(CampaignType).or(z.literal('')).optional(),
+    language: z.string().optional().default('en'),
 });
 
 

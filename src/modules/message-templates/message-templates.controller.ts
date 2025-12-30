@@ -39,4 +39,10 @@ export class MessageTemplatesController {
   remove(@Param('uuid') uuid: string, @CurrentUser('account_uuid') account_uuid: string) {
     return this.messageTemplatesService.remove(uuid, account_uuid);
   }
+
+  @Post(':uuid/duplicate')
+  @UseGuards(JwtGuard)
+  duplicate(@Param('uuid') uuid: string, @CurrentUser('account_uuid') account_uuid: string) {
+    return this.messageTemplatesService.duplicate(uuid, account_uuid);
+  }
 }
