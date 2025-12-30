@@ -1,9 +1,11 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Query } from '@nestjs/common';
 import { ProviderEmployeesService } from './provider-employees.service';
 import { CreateProviderEmployeeDto } from './dto/create-provider-employee.dto';
 import { UpdateProviderEmployeeDto } from './dto/update-provider-employee.dto';
 import { JwtGuard } from '@/shared/guards/jwt.guard';
 import { CurrentUser } from '@/shared/decorators/current-user.decorator';
+import { ZodValidationPipe } from '@/shared/pipes/zod.validation.pipe';
+import { ProviderEmployeeQuerySchema, ProviderEmployeeQueryType } from './dto/provider-employee-query.schema';
 
 @Controller('provider-employees')
 export class ProviderEmployeesController {
@@ -21,9 +23,9 @@ export class ProviderEmployeesController {
 
   @Get()
   @UseGuards(JwtGuard)
-  findAll(@CurrentUser('account_uuid') account_uuid: string) {
+  findAll(@CurrentUser('account_uuid') account_uuid: string, @Query(new ZodValidationPipe(ProviderEmployeeQuerySchema)) query: ProviderEmployeeQueryType) {
     try {
-      return this.providerEmployeesService.findAll(account_uuid);
+      return this.providerEmployeesService.findAll(account_uuid, query);
     } catch (error) {
       throw error;
     }

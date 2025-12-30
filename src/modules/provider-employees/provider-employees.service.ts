@@ -3,6 +3,7 @@ import { CreateProviderEmployeeDto } from './dto/create-provider-employee.dto';
 import { UpdateProviderEmployeeDto } from './dto/update-provider-employee.dto';
 import { PrismaService } from '@/core/databases/prisma/prisma.service';
 import { AccountType } from 'generated/prisma';
+import { ProviderEmployeeQueryType } from './dto/provider-employee-query.schema';
 
 @Injectable()
 export class ProviderEmployeesService {
@@ -12,7 +13,7 @@ export class ProviderEmployeesService {
 
     try {
 
-      const { role, ...accountData } = createProviderEmployeeDto;
+      const { role, active, ...accountData } = createProviderEmployeeDto;
 
       let employeeAccount;
 
@@ -80,6 +81,7 @@ export class ProviderEmployeesService {
           provider_uuid: account_uuid,
           employee_uuid: employeeAccount.uuid,
           role,
+          active,
         }
       });
 
@@ -90,22 +92,93 @@ export class ProviderEmployeesService {
     }
   }
 
-  async findAll(provider_uuid: string) {
+  async findAll(provider_uuid: string, query: ProviderEmployeeQueryType) {
     try {
-      const employees = await this.prisma.providerEmployee.findMany({
-        where: {
-          provider_uuid,
-        },
-        include: {
-          employee: true,
-          bookings: true
-        },
-        orderBy: {
-          created_at: 'desc',
-        },
-      });
+      const { page, limit, search, order_by, order_direction } = query;
+      const skip = (page - 1) * limit;
 
-      return employees;
+      const where: any = {
+        provider_uuid,
+      };
+
+      if (search) {
+        where.OR = [
+          {
+            employee: {
+              OR: [
+                { first_name: { contains: search, mode: 'insensitive' } },
+                { last_name: { contains: search, mode: 'insensitive' } },
+                { email: { contains: search, mode: 'insensitive' } },
+                { phone: { contains: search, mode: 'insensitive' } },
+              ],
+            },
+          },
+        ];
+      }
+
+      let orderBy: any;
+
+      if (!order_by || !order_direction) {
+        orderBy = { created_at: 'desc' };
+      } else if (order_by === 'created_at') {
+        orderBy = { created_at: order_direction };
+      } else if (['bookings_count', 'bookings_amount'].includes(order_by)) {
+        orderBy = { created_at: 'desc' };
+      } else {
+        orderBy = { employee: { [order_by]: order_direction } };
+      }
+
+      const [employees, total] = await Promise.all([
+        this.prisma.providerEmployee.findMany({
+          where,
+          include: {
+            employee: true,
+            bookings: true,
+          },
+          skip,
+          take: limit,
+          orderBy,
+        }),
+        this.prisma.providerEmployee.count({ where }),
+      ]);
+
+      const employeesWithStats = employees.map(employee => ({
+        ...employee,
+        bookings_count: employee.bookings?.length || 0,
+        bookings_amount: employee.bookings?.reduce((sum, booking) => sum + (booking.price || 0), 0) || 0,
+      }));
+
+      if (order_by === 'bookings_amount' && order_direction) {
+        employeesWithStats.sort((a, b) => {
+          const aAmount = a.bookings_amount || 0;
+          const bAmount = b.bookings_amount || 0;
+          return order_direction === 'asc' ? aAmount - bAmount : bAmount - aAmount;
+        });
+      }
+
+      if (order_by === 'bookings_count' && order_direction) {
+        employeesWithStats.sort((a, b) => {
+          const aCount = a.bookings_count || 0;
+          const bCount = b.bookings_count || 0;
+          return order_direction === 'asc' ? aCount - bCount : bCount - aCount;
+        });
+      }
+
+      const total_pages = Math.ceil(total / limit);
+      const has_next = page < total_pages;
+      const has_prev = page > 1;
+
+      return {
+        data: employeesWithStats,
+        pagination: {
+          total,
+          page,
+          limit,
+          total_pages,
+          has_next,
+          has_prev,
+        },
+      };
     } catch (error) {
       throw new BadRequestException(error.message);
     }
