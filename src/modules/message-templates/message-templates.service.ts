@@ -10,7 +10,11 @@ export class MessageTemplatesService {
   constructor(private readonly prisma: PrismaService) { }
 
   async create(account_uuid: string, createMessageTemplateDto: CreateMessageTemplateDto): Promise<MessageTemplate> {
+
     try {
+
+      createMessageTemplateDto.voice_uuid = createMessageTemplateDto.voice_uuid?.trim() ? createMessageTemplateDto.voice_uuid.trim() : null;
+
       const messageTemplate = await this.prisma.messageTemplate.create({
         data: {
           account_uuid,
@@ -94,6 +98,8 @@ export class MessageTemplatesService {
       if (!existingTemplate) {
         throw new NotFoundException(`Message template with UUID ${uuid} not found`);
       }
+
+      updateMessageTemplateDto.voice_uuid = updateMessageTemplateDto.voice_uuid?.trim() ? updateMessageTemplateDto.voice_uuid.trim() : null;
 
       const messageTemplate = await this.prisma.messageTemplate.update({
         where: { uuid },

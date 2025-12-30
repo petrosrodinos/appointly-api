@@ -40,6 +40,8 @@ export class CampaignsService {
         }
       }
 
+      createCampaignDto.voice_uuid = createCampaignDto.voice_uuid?.trim() ? createCampaignDto.voice_uuid.trim() : null;
+
       if (createCampaignDto.channel === MessageChannel.CALL && !createCampaignDto.voice_uuid) {
         throw new BadRequestException('Voice not found');
       }
@@ -84,10 +86,11 @@ export class CampaignsService {
         message_template = await this.prisma.messageTemplate.create({
           data: {
             account_uuid,
+            name: createCampaignDto.name,
             content: createCampaignDto.content,
             channel: createCampaignDto.channel,
+            voice_uuid: createCampaignDto.voice_uuid,
             ...(createCampaignDto.subject && createCampaignDto.subject.trim() && { subject: createCampaignDto.subject }),
-            ...(createCampaignDto.name && createCampaignDto.name.trim() && { name: createCampaignDto.name }),
           }
         })
       }
@@ -254,6 +257,9 @@ export class CampaignsService {
           throw new NotFoundException('Service not found');
         }
       }
+
+      updateCampaignDto.voice_uuid = updateCampaignDto.voice_uuid?.trim() ? updateCampaignDto.voice_uuid.trim() : null;
+
 
       if (updateCampaignDto.voice_uuid) {
         const voice = await this.prisma.voices.findUnique({
