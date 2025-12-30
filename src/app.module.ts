@@ -37,6 +37,7 @@ import { CallsModule } from './modules/calls/calls.module';
 import { ProviderIndexingBackgroundModule } from './background/provider-indexing/provider-indexing.module';
 import { ProviderAnalyticsBackgroundModule } from './background/provider-analytics/provider-analytics.module';
 import { MessageTemplatesModule } from './modules/message-templates/message-templates.module';
+import { ProviderEmployeesModule } from './modules/provider-employees/provider-employees.module';
 
 @Module({
   imports: [
@@ -76,7 +77,8 @@ import { MessageTemplatesModule } from './modules/message-templates/message-temp
     VoicesModule,
     ProviderIndexingBackgroundModule,
     ProviderAnalyticsBackgroundModule,
-    MessageTemplatesModule
+    MessageTemplatesModule,
+    ProviderEmployeesModule
   ],
   controllers: [AppController],
   providers: [AppService],

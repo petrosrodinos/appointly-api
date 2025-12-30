@@ -252,6 +252,7 @@ exports.Prisma.BookingScalarFieldEnum = {
   uuid: 'uuid',
   service_uuid: 'service_uuid',
   provider_uuid: 'provider_uuid',
+  employee_uuid: 'employee_uuid',
   client_uuid: 'client_uuid',
   date: 'date',
   start_time: 'start_time',
@@ -315,6 +316,26 @@ exports.Prisma.CustomerScalarFieldEnum = {
   created_at: 'created_at',
   updated_at: 'updated_at',
   tag: 'tag'
+};
+
+exports.Prisma.ProviderEmployeeScalarFieldEnum = {
+  id: 'id',
+  uuid: 'uuid',
+  provider_uuid: 'provider_uuid',
+  employee_uuid: 'employee_uuid',
+  role: 'role',
+  active: 'active',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
+};
+
+exports.Prisma.EmployeeServiceScalarFieldEnum = {
+  id: 'id',
+  uuid: 'uuid',
+  employee_uuid: 'employee_uuid',
+  service_uuid: 'service_uuid',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
 };
 
 exports.Prisma.CustomerNoteScalarFieldEnum = {
@@ -595,16 +616,16 @@ exports.Prisma.JsonNullValueFilter = {
 exports.AuthRole = exports.$Enums.AuthRole = {
   USER: 'USER',
   ADMIN: 'ADMIN',
-  SUPER_ADMIN: 'SUPER_ADMIN'
+  SUPER_ADMIN: 'SUPER_ADMIN',
+  SUPPORT: 'SUPPORT'
 };
 
 exports.AccountType = exports.$Enums.AccountType = {
   CLIENT: 'CLIENT',
   PROVIDER: 'PROVIDER',
-  EMPLOYEE: 'EMPLOYEE',
   SUB_PROVIDER: 'SUB_PROVIDER',
   CUSTOMER: 'CUSTOMER',
-  SUPPORT: 'SUPPORT'
+  EMPLOYEE: 'EMPLOYEE'
 };
 
 exports.DurationUnit = exports.$Enums.DurationUnit = {
@@ -675,6 +696,13 @@ exports.CustomerTag = exports.$Enums.CustomerTag = {
   VIP: 'VIP',
   CHURNED: 'CHURNED',
   BLOCKED: 'BLOCKED'
+};
+
+exports.EmployeeRole = exports.$Enums.EmployeeRole = {
+  STAFF: 'STAFF',
+  MANAGER: 'MANAGER',
+  MARKETING: 'MARKETING',
+  ACCOUNTING: 'ACCOUNTING'
 };
 
 exports.NoteType = exports.$Enums.NoteType = {
@@ -839,6 +867,8 @@ exports.Prisma.ModelName = {
   Booking: 'Booking',
   Payment: 'Payment',
   Customer: 'Customer',
+  ProviderEmployee: 'ProviderEmployee',
+  EmployeeService: 'EmployeeService',
   CustomerNote: 'CustomerNote',
   Rating: 'Rating',
   Chat: 'Chat',

@@ -69,6 +69,16 @@ export type Payment = $Result.DefaultSelection<Prisma.$PaymentPayload>
  */
 export type Customer = $Result.DefaultSelection<Prisma.$CustomerPayload>
 /**
+ * Model ProviderEmployee
+ * 
+ */
+export type ProviderEmployee = $Result.DefaultSelection<Prisma.$ProviderEmployeePayload>
+/**
+ * Model EmployeeService
+ * 
+ */
+export type EmployeeService = $Result.DefaultSelection<Prisma.$EmployeeServicePayload>
+/**
  * Model CustomerNote
  * 
  */
@@ -156,7 +166,8 @@ export namespace $Enums {
   export const AuthRole: {
   USER: 'USER',
   ADMIN: 'ADMIN',
-  SUPER_ADMIN: 'SUPER_ADMIN'
+  SUPER_ADMIN: 'SUPER_ADMIN',
+  SUPPORT: 'SUPPORT'
 };
 
 export type AuthRole = (typeof AuthRole)[keyof typeof AuthRole]
@@ -165,10 +176,9 @@ export type AuthRole = (typeof AuthRole)[keyof typeof AuthRole]
 export const AccountType: {
   CLIENT: 'CLIENT',
   PROVIDER: 'PROVIDER',
-  EMPLOYEE: 'EMPLOYEE',
   SUB_PROVIDER: 'SUB_PROVIDER',
   CUSTOMER: 'CUSTOMER',
-  SUPPORT: 'SUPPORT'
+  EMPLOYEE: 'EMPLOYEE'
 };
 
 export type AccountType = (typeof AccountType)[keyof typeof AccountType]
@@ -243,6 +253,16 @@ export const CustomerTag: {
 };
 
 export type CustomerTag = (typeof CustomerTag)[keyof typeof CustomerTag]
+
+
+export const EmployeeRole: {
+  STAFF: 'STAFF',
+  MANAGER: 'MANAGER',
+  MARKETING: 'MARKETING',
+  ACCOUNTING: 'ACCOUNTING'
+};
+
+export type EmployeeRole = (typeof EmployeeRole)[keyof typeof EmployeeRole]
 
 
 export const NoteImportance: {
@@ -495,6 +515,10 @@ export const PaymentStatus: typeof $Enums.PaymentStatus
 export type CustomerTag = $Enums.CustomerTag
 
 export const CustomerTag: typeof $Enums.CustomerTag
+
+export type EmployeeRole = $Enums.EmployeeRole
+
+export const EmployeeRole: typeof $Enums.EmployeeRole
 
 export type NoteImportance = $Enums.NoteImportance
 
@@ -790,6 +814,26 @@ export class PrismaClient<
     * ```
     */
   get customer(): Prisma.CustomerDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.providerEmployee`: Exposes CRUD operations for the **ProviderEmployee** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more ProviderEmployees
+    * const providerEmployees = await prisma.providerEmployee.findMany()
+    * ```
+    */
+  get providerEmployee(): Prisma.ProviderEmployeeDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.employeeService`: Exposes CRUD operations for the **EmployeeService** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more EmployeeServices
+    * const employeeServices = await prisma.employeeService.findMany()
+    * ```
+    */
+  get employeeService(): Prisma.EmployeeServiceDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.customerNote`: Exposes CRUD operations for the **CustomerNote** model.
@@ -1395,6 +1439,8 @@ export namespace Prisma {
     Booking: 'Booking',
     Payment: 'Payment',
     Customer: 'Customer',
+    ProviderEmployee: 'ProviderEmployee',
+    EmployeeService: 'EmployeeService',
     CustomerNote: 'CustomerNote',
     Rating: 'Rating',
     Chat: 'Chat',
@@ -1426,7 +1472,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "account" | "openingHour" | "closurePeriod" | "service" | "coupon" | "serviceCoupon" | "promotionCode" | "booking" | "payment" | "customer" | "customerNote" | "rating" | "chat" | "chatParticipant" | "chatMessage" | "campaign" | "messageTemplate" | "automatedMessage" | "helperDocument" | "faq" | "providerAnalytics" | "creditsUsage" | "voices" | "accountTheme" | "analyticsEvent" | "document"
+      modelProps: "user" | "account" | "openingHour" | "closurePeriod" | "service" | "coupon" | "serviceCoupon" | "promotionCode" | "booking" | "payment" | "customer" | "providerEmployee" | "employeeService" | "customerNote" | "rating" | "chat" | "chatParticipant" | "chatMessage" | "campaign" | "messageTemplate" | "automatedMessage" | "helperDocument" | "faq" | "providerAnalytics" | "creditsUsage" | "voices" | "accountTheme" | "analyticsEvent" | "document"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -2241,6 +2287,154 @@ export namespace Prisma {
           count: {
             args: Prisma.CustomerCountArgs<ExtArgs>
             result: $Utils.Optional<CustomerCountAggregateOutputType> | number
+          }
+        }
+      }
+      ProviderEmployee: {
+        payload: Prisma.$ProviderEmployeePayload<ExtArgs>
+        fields: Prisma.ProviderEmployeeFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.ProviderEmployeeFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ProviderEmployeePayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.ProviderEmployeeFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ProviderEmployeePayload>
+          }
+          findFirst: {
+            args: Prisma.ProviderEmployeeFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ProviderEmployeePayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.ProviderEmployeeFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ProviderEmployeePayload>
+          }
+          findMany: {
+            args: Prisma.ProviderEmployeeFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ProviderEmployeePayload>[]
+          }
+          create: {
+            args: Prisma.ProviderEmployeeCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ProviderEmployeePayload>
+          }
+          createMany: {
+            args: Prisma.ProviderEmployeeCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.ProviderEmployeeCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ProviderEmployeePayload>[]
+          }
+          delete: {
+            args: Prisma.ProviderEmployeeDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ProviderEmployeePayload>
+          }
+          update: {
+            args: Prisma.ProviderEmployeeUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ProviderEmployeePayload>
+          }
+          deleteMany: {
+            args: Prisma.ProviderEmployeeDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.ProviderEmployeeUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.ProviderEmployeeUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ProviderEmployeePayload>[]
+          }
+          upsert: {
+            args: Prisma.ProviderEmployeeUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ProviderEmployeePayload>
+          }
+          aggregate: {
+            args: Prisma.ProviderEmployeeAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateProviderEmployee>
+          }
+          groupBy: {
+            args: Prisma.ProviderEmployeeGroupByArgs<ExtArgs>
+            result: $Utils.Optional<ProviderEmployeeGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.ProviderEmployeeCountArgs<ExtArgs>
+            result: $Utils.Optional<ProviderEmployeeCountAggregateOutputType> | number
+          }
+        }
+      }
+      EmployeeService: {
+        payload: Prisma.$EmployeeServicePayload<ExtArgs>
+        fields: Prisma.EmployeeServiceFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.EmployeeServiceFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EmployeeServicePayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.EmployeeServiceFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EmployeeServicePayload>
+          }
+          findFirst: {
+            args: Prisma.EmployeeServiceFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EmployeeServicePayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.EmployeeServiceFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EmployeeServicePayload>
+          }
+          findMany: {
+            args: Prisma.EmployeeServiceFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EmployeeServicePayload>[]
+          }
+          create: {
+            args: Prisma.EmployeeServiceCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EmployeeServicePayload>
+          }
+          createMany: {
+            args: Prisma.EmployeeServiceCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.EmployeeServiceCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EmployeeServicePayload>[]
+          }
+          delete: {
+            args: Prisma.EmployeeServiceDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EmployeeServicePayload>
+          }
+          update: {
+            args: Prisma.EmployeeServiceUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EmployeeServicePayload>
+          }
+          deleteMany: {
+            args: Prisma.EmployeeServiceDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.EmployeeServiceUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.EmployeeServiceUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EmployeeServicePayload>[]
+          }
+          upsert: {
+            args: Prisma.EmployeeServiceUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EmployeeServicePayload>
+          }
+          aggregate: {
+            args: Prisma.EmployeeServiceAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateEmployeeService>
+          }
+          groupBy: {
+            args: Prisma.EmployeeServiceGroupByArgs<ExtArgs>
+            result: $Utils.Optional<EmployeeServiceGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.EmployeeServiceCountArgs<ExtArgs>
+            result: $Utils.Optional<EmployeeServiceCountAggregateOutputType> | number
           }
         }
       }
@@ -3547,6 +3741,8 @@ export namespace Prisma {
     booking?: BookingOmit
     payment?: PaymentOmit
     customer?: CustomerOmit
+    providerEmployee?: ProviderEmployeeOmit
+    employeeService?: EmployeeServiceOmit
     customerNote?: CustomerNoteOmit
     rating?: RatingOmit
     chat?: ChatOmit
@@ -3699,6 +3895,8 @@ export namespace Prisma {
     coupons: number
     credits_usage: number
     voices: number
+    providers: number
+    employees: number
   }
 
   export type AccountCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -3727,6 +3925,8 @@ export namespace Prisma {
     coupons?: boolean | AccountCountOutputTypeCountCouponsArgs
     credits_usage?: boolean | AccountCountOutputTypeCountCredits_usageArgs
     voices?: boolean | AccountCountOutputTypeCountVoicesArgs
+    providers?: boolean | AccountCountOutputTypeCountProvidersArgs
+    employees?: boolean | AccountCountOutputTypeCountEmployeesArgs
   }
 
   // Custom InputTypes
@@ -3915,6 +4115,20 @@ export namespace Prisma {
     where?: VoicesWhereInput
   }
 
+  /**
+   * AccountCountOutputType without action
+   */
+  export type AccountCountOutputTypeCountProvidersArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: ProviderEmployeeWhereInput
+  }
+
+  /**
+   * AccountCountOutputType without action
+   */
+  export type AccountCountOutputTypeCountEmployeesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: ProviderEmployeeWhereInput
+  }
+
 
   /**
    * Count Type ServiceCountOutputType
@@ -3929,6 +4143,7 @@ export namespace Prisma {
     ratings: number
     campaigns: number
     service_coupons: number
+    employees_services: number
   }
 
   export type ServiceCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -3940,6 +4155,7 @@ export namespace Prisma {
     ratings?: boolean | ServiceCountOutputTypeCountRatingsArgs
     campaigns?: boolean | ServiceCountOutputTypeCountCampaignsArgs
     service_coupons?: boolean | ServiceCountOutputTypeCountService_couponsArgs
+    employees_services?: boolean | ServiceCountOutputTypeCountEmployees_servicesArgs
   }
 
   // Custom InputTypes
@@ -4007,6 +4223,13 @@ export namespace Prisma {
    */
   export type ServiceCountOutputTypeCountService_couponsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: ServiceCouponWhereInput
+  }
+
+  /**
+   * ServiceCountOutputType without action
+   */
+  export type ServiceCountOutputTypeCountEmployees_servicesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: EmployeeServiceWhereInput
   }
 
 
@@ -4118,6 +4341,46 @@ export namespace Prisma {
    */
   export type CustomerCountOutputTypeCountChatsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: ChatParticipantWhereInput
+  }
+
+
+  /**
+   * Count Type ProviderEmployeeCountOutputType
+   */
+
+  export type ProviderEmployeeCountOutputType = {
+    assigned_services: number
+    bookings: number
+  }
+
+  export type ProviderEmployeeCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    assigned_services?: boolean | ProviderEmployeeCountOutputTypeCountAssigned_servicesArgs
+    bookings?: boolean | ProviderEmployeeCountOutputTypeCountBookingsArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * ProviderEmployeeCountOutputType without action
+   */
+  export type ProviderEmployeeCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ProviderEmployeeCountOutputType
+     */
+    select?: ProviderEmployeeCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * ProviderEmployeeCountOutputType without action
+   */
+  export type ProviderEmployeeCountOutputTypeCountAssigned_servicesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: EmployeeServiceWhereInput
+  }
+
+  /**
+   * ProviderEmployeeCountOutputType without action
+   */
+  export type ProviderEmployeeCountOutputTypeCountBookingsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: BookingWhereInput
   }
 
 
@@ -5976,6 +6239,8 @@ export namespace Prisma {
     coupons?: boolean | Account$couponsArgs<ExtArgs>
     credits_usage?: boolean | Account$credits_usageArgs<ExtArgs>
     voices?: boolean | Account$voicesArgs<ExtArgs>
+    providers?: boolean | Account$providersArgs<ExtArgs>
+    employees?: boolean | Account$employeesArgs<ExtArgs>
     _count?: boolean | AccountCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["account"]>
 
@@ -6128,6 +6393,8 @@ export namespace Prisma {
     coupons?: boolean | Account$couponsArgs<ExtArgs>
     credits_usage?: boolean | Account$credits_usageArgs<ExtArgs>
     voices?: boolean | Account$voicesArgs<ExtArgs>
+    providers?: boolean | Account$providersArgs<ExtArgs>
+    employees?: boolean | Account$employeesArgs<ExtArgs>
     _count?: boolean | AccountCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type AccountIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -6174,6 +6441,8 @@ export namespace Prisma {
       coupons: Prisma.$CouponPayload<ExtArgs>[]
       credits_usage: Prisma.$CreditsUsagePayload<ExtArgs>[]
       voices: Prisma.$VoicesPayload<ExtArgs>[]
+      providers: Prisma.$ProviderEmployeePayload<ExtArgs>[]
+      employees: Prisma.$ProviderEmployeePayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: number
@@ -6634,6 +6903,8 @@ export namespace Prisma {
     coupons<T extends Account$couponsArgs<ExtArgs> = {}>(args?: Subset<T, Account$couponsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CouponPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     credits_usage<T extends Account$credits_usageArgs<ExtArgs> = {}>(args?: Subset<T, Account$credits_usageArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CreditsUsagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     voices<T extends Account$voicesArgs<ExtArgs> = {}>(args?: Subset<T, Account$voicesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$VoicesPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    providers<T extends Account$providersArgs<ExtArgs> = {}>(args?: Subset<T, Account$providersArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ProviderEmployeePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    employees<T extends Account$employeesArgs<ExtArgs> = {}>(args?: Subset<T, Account$employeesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ProviderEmployeePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -7766,6 +8037,54 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: VoicesScalarFieldEnum | VoicesScalarFieldEnum[]
+  }
+
+  /**
+   * Account.providers
+   */
+  export type Account$providersArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ProviderEmployee
+     */
+    select?: ProviderEmployeeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ProviderEmployee
+     */
+    omit?: ProviderEmployeeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ProviderEmployeeInclude<ExtArgs> | null
+    where?: ProviderEmployeeWhereInput
+    orderBy?: ProviderEmployeeOrderByWithRelationInput | ProviderEmployeeOrderByWithRelationInput[]
+    cursor?: ProviderEmployeeWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: ProviderEmployeeScalarFieldEnum | ProviderEmployeeScalarFieldEnum[]
+  }
+
+  /**
+   * Account.employees
+   */
+  export type Account$employeesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ProviderEmployee
+     */
+    select?: ProviderEmployeeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ProviderEmployee
+     */
+    omit?: ProviderEmployeeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ProviderEmployeeInclude<ExtArgs> | null
+    where?: ProviderEmployeeWhereInput
+    orderBy?: ProviderEmployeeOrderByWithRelationInput | ProviderEmployeeOrderByWithRelationInput[]
+    cursor?: ProviderEmployeeWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: ProviderEmployeeScalarFieldEnum | ProviderEmployeeScalarFieldEnum[]
   }
 
   /**
@@ -10496,6 +10815,7 @@ export namespace Prisma {
     account?: boolean | AccountDefaultArgs<ExtArgs>
     campaigns?: boolean | Service$campaignsArgs<ExtArgs>
     service_coupons?: boolean | Service$service_couponsArgs<ExtArgs>
+    employees_services?: boolean | Service$employees_servicesArgs<ExtArgs>
     _count?: boolean | ServiceCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["service"]>
 
@@ -10575,6 +10895,7 @@ export namespace Prisma {
     account?: boolean | AccountDefaultArgs<ExtArgs>
     campaigns?: boolean | Service$campaignsArgs<ExtArgs>
     service_coupons?: boolean | Service$service_couponsArgs<ExtArgs>
+    employees_services?: boolean | Service$employees_servicesArgs<ExtArgs>
     _count?: boolean | ServiceCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type ServiceIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -10596,6 +10917,7 @@ export namespace Prisma {
       account: Prisma.$AccountPayload<ExtArgs>
       campaigns: Prisma.$CampaignPayload<ExtArgs>[]
       service_coupons: Prisma.$ServiceCouponPayload<ExtArgs>[]
+      employees_services: Prisma.$EmployeeServicePayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: number
@@ -11019,6 +11341,7 @@ export namespace Prisma {
     account<T extends AccountDefaultArgs<ExtArgs> = {}>(args?: Subset<T, AccountDefaultArgs<ExtArgs>>): Prisma__AccountClient<$Result.GetResult<Prisma.$AccountPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     campaigns<T extends Service$campaignsArgs<ExtArgs> = {}>(args?: Subset<T, Service$campaignsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CampaignPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     service_coupons<T extends Service$service_couponsArgs<ExtArgs> = {}>(args?: Subset<T, Service$service_couponsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ServiceCouponPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    employees_services<T extends Service$employees_servicesArgs<ExtArgs> = {}>(args?: Subset<T, Service$employees_servicesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EmployeeServicePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -11651,6 +11974,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: ServiceCouponScalarFieldEnum | ServiceCouponScalarFieldEnum[]
+  }
+
+  /**
+   * Service.employees_services
+   */
+  export type Service$employees_servicesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmployeeService
+     */
+    select?: EmployeeServiceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EmployeeService
+     */
+    omit?: EmployeeServiceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeServiceInclude<ExtArgs> | null
+    where?: EmployeeServiceWhereInput
+    orderBy?: EmployeeServiceOrderByWithRelationInput | EmployeeServiceOrderByWithRelationInput[]
+    cursor?: EmployeeServiceWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: EmployeeServiceScalarFieldEnum | EmployeeServiceScalarFieldEnum[]
   }
 
   /**
@@ -15082,6 +15429,7 @@ export namespace Prisma {
     uuid: string | null
     service_uuid: string | null
     provider_uuid: string | null
+    employee_uuid: string | null
     client_uuid: string | null
     date: string | null
     start_time: string | null
@@ -15113,6 +15461,7 @@ export namespace Prisma {
     uuid: string | null
     service_uuid: string | null
     provider_uuid: string | null
+    employee_uuid: string | null
     client_uuid: string | null
     date: string | null
     start_time: string | null
@@ -15144,6 +15493,7 @@ export namespace Prisma {
     uuid: number
     service_uuid: number
     provider_uuid: number
+    employee_uuid: number
     client_uuid: number
     date: number
     start_time: number
@@ -15190,6 +15540,7 @@ export namespace Prisma {
     uuid?: true
     service_uuid?: true
     provider_uuid?: true
+    employee_uuid?: true
     client_uuid?: true
     date?: true
     start_time?: true
@@ -15221,6 +15572,7 @@ export namespace Prisma {
     uuid?: true
     service_uuid?: true
     provider_uuid?: true
+    employee_uuid?: true
     client_uuid?: true
     date?: true
     start_time?: true
@@ -15252,6 +15604,7 @@ export namespace Prisma {
     uuid?: true
     service_uuid?: true
     provider_uuid?: true
+    employee_uuid?: true
     client_uuid?: true
     date?: true
     start_time?: true
@@ -15371,6 +15724,7 @@ export namespace Prisma {
     uuid: string
     service_uuid: string | null
     provider_uuid: string
+    employee_uuid: string | null
     client_uuid: string
     date: string
     start_time: string
@@ -15422,6 +15776,7 @@ export namespace Prisma {
     uuid?: boolean
     service_uuid?: boolean
     provider_uuid?: boolean
+    employee_uuid?: boolean
     client_uuid?: boolean
     date?: boolean
     start_time?: boolean
@@ -15453,6 +15808,7 @@ export namespace Prisma {
     service?: boolean | Booking$serviceArgs<ExtArgs>
     payment?: boolean | Booking$paymentArgs<ExtArgs>
     rating?: boolean | Booking$ratingArgs<ExtArgs>
+    employee?: boolean | Booking$employeeArgs<ExtArgs>
     _count?: boolean | BookingCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["booking"]>
 
@@ -15461,6 +15817,7 @@ export namespace Prisma {
     uuid?: boolean
     service_uuid?: boolean
     provider_uuid?: boolean
+    employee_uuid?: boolean
     client_uuid?: boolean
     date?: boolean
     start_time?: boolean
@@ -15489,6 +15846,7 @@ export namespace Prisma {
     client?: boolean | AccountDefaultArgs<ExtArgs>
     provider?: boolean | AccountDefaultArgs<ExtArgs>
     service?: boolean | Booking$serviceArgs<ExtArgs>
+    employee?: boolean | Booking$employeeArgs<ExtArgs>
   }, ExtArgs["result"]["booking"]>
 
   export type BookingSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -15496,6 +15854,7 @@ export namespace Prisma {
     uuid?: boolean
     service_uuid?: boolean
     provider_uuid?: boolean
+    employee_uuid?: boolean
     client_uuid?: boolean
     date?: boolean
     start_time?: boolean
@@ -15524,6 +15883,7 @@ export namespace Prisma {
     client?: boolean | AccountDefaultArgs<ExtArgs>
     provider?: boolean | AccountDefaultArgs<ExtArgs>
     service?: boolean | Booking$serviceArgs<ExtArgs>
+    employee?: boolean | Booking$employeeArgs<ExtArgs>
   }, ExtArgs["result"]["booking"]>
 
   export type BookingSelectScalar = {
@@ -15531,6 +15891,7 @@ export namespace Prisma {
     uuid?: boolean
     service_uuid?: boolean
     provider_uuid?: boolean
+    employee_uuid?: boolean
     client_uuid?: boolean
     date?: boolean
     start_time?: boolean
@@ -15558,7 +15919,7 @@ export namespace Prisma {
     metadata?: boolean
   }
 
-  export type BookingOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "uuid" | "service_uuid" | "provider_uuid" | "client_uuid" | "date" | "start_time" | "end_time" | "start_at" | "end_at" | "client_timezone" | "provider_timezone" | "status" | "client_notes" | "provider_notes" | "price" | "duration" | "location_type" | "payment_type" | "city" | "address" | "area" | "confirmation_message_channel" | "provider_status_change_description" | "client_status_change_description" | "creator_type" | "created_at" | "updated_at" | "metadata", ExtArgs["result"]["booking"]>
+  export type BookingOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "uuid" | "service_uuid" | "provider_uuid" | "employee_uuid" | "client_uuid" | "date" | "start_time" | "end_time" | "start_at" | "end_at" | "client_timezone" | "provider_timezone" | "status" | "client_notes" | "provider_notes" | "price" | "duration" | "location_type" | "payment_type" | "city" | "address" | "area" | "confirmation_message_channel" | "provider_status_change_description" | "client_status_change_description" | "creator_type" | "created_at" | "updated_at" | "metadata", ExtArgs["result"]["booking"]>
   export type BookingInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     analytics_events?: boolean | Booking$analytics_eventsArgs<ExtArgs>
     client?: boolean | AccountDefaultArgs<ExtArgs>
@@ -15566,17 +15927,20 @@ export namespace Prisma {
     service?: boolean | Booking$serviceArgs<ExtArgs>
     payment?: boolean | Booking$paymentArgs<ExtArgs>
     rating?: boolean | Booking$ratingArgs<ExtArgs>
+    employee?: boolean | Booking$employeeArgs<ExtArgs>
     _count?: boolean | BookingCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type BookingIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     client?: boolean | AccountDefaultArgs<ExtArgs>
     provider?: boolean | AccountDefaultArgs<ExtArgs>
     service?: boolean | Booking$serviceArgs<ExtArgs>
+    employee?: boolean | Booking$employeeArgs<ExtArgs>
   }
   export type BookingIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     client?: boolean | AccountDefaultArgs<ExtArgs>
     provider?: boolean | AccountDefaultArgs<ExtArgs>
     service?: boolean | Booking$serviceArgs<ExtArgs>
+    employee?: boolean | Booking$employeeArgs<ExtArgs>
   }
 
   export type $BookingPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -15588,12 +15952,14 @@ export namespace Prisma {
       service: Prisma.$ServicePayload<ExtArgs> | null
       payment: Prisma.$PaymentPayload<ExtArgs> | null
       rating: Prisma.$RatingPayload<ExtArgs> | null
+      employee: Prisma.$ProviderEmployeePayload<ExtArgs> | null
     }
     scalars: $Extensions.GetPayloadResult<{
       id: number
       uuid: string
       service_uuid: string | null
       provider_uuid: string
+      employee_uuid: string | null
       client_uuid: string
       date: string
       start_time: string
@@ -16019,6 +16385,7 @@ export namespace Prisma {
     service<T extends Booking$serviceArgs<ExtArgs> = {}>(args?: Subset<T, Booking$serviceArgs<ExtArgs>>): Prisma__ServiceClient<$Result.GetResult<Prisma.$ServicePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     payment<T extends Booking$paymentArgs<ExtArgs> = {}>(args?: Subset<T, Booking$paymentArgs<ExtArgs>>): Prisma__PaymentClient<$Result.GetResult<Prisma.$PaymentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     rating<T extends Booking$ratingArgs<ExtArgs> = {}>(args?: Subset<T, Booking$ratingArgs<ExtArgs>>): Prisma__RatingClient<$Result.GetResult<Prisma.$RatingPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    employee<T extends Booking$employeeArgs<ExtArgs> = {}>(args?: Subset<T, Booking$employeeArgs<ExtArgs>>): Prisma__ProviderEmployeeClient<$Result.GetResult<Prisma.$ProviderEmployeePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -16052,6 +16419,7 @@ export namespace Prisma {
     readonly uuid: FieldRef<"Booking", 'String'>
     readonly service_uuid: FieldRef<"Booking", 'String'>
     readonly provider_uuid: FieldRef<"Booking", 'String'>
+    readonly employee_uuid: FieldRef<"Booking", 'String'>
     readonly client_uuid: FieldRef<"Booking", 'String'>
     readonly date: FieldRef<"Booking", 'String'>
     readonly start_time: FieldRef<"Booking", 'String'>
@@ -16551,6 +16919,25 @@ export namespace Prisma {
      */
     include?: RatingInclude<ExtArgs> | null
     where?: RatingWhereInput
+  }
+
+  /**
+   * Booking.employee
+   */
+  export type Booking$employeeArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ProviderEmployee
+     */
+    select?: ProviderEmployeeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ProviderEmployee
+     */
+    omit?: ProviderEmployeeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ProviderEmployeeInclude<ExtArgs> | null
+    where?: ProviderEmployeeWhereInput
   }
 
   /**
@@ -19179,6 +19566,2316 @@ export namespace Prisma {
      * Choose, which related nodes to fetch as well
      */
     include?: CustomerInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model ProviderEmployee
+   */
+
+  export type AggregateProviderEmployee = {
+    _count: ProviderEmployeeCountAggregateOutputType | null
+    _avg: ProviderEmployeeAvgAggregateOutputType | null
+    _sum: ProviderEmployeeSumAggregateOutputType | null
+    _min: ProviderEmployeeMinAggregateOutputType | null
+    _max: ProviderEmployeeMaxAggregateOutputType | null
+  }
+
+  export type ProviderEmployeeAvgAggregateOutputType = {
+    id: number | null
+  }
+
+  export type ProviderEmployeeSumAggregateOutputType = {
+    id: number | null
+  }
+
+  export type ProviderEmployeeMinAggregateOutputType = {
+    id: number | null
+    uuid: string | null
+    provider_uuid: string | null
+    employee_uuid: string | null
+    role: $Enums.EmployeeRole | null
+    active: boolean | null
+    created_at: Date | null
+    updated_at: Date | null
+  }
+
+  export type ProviderEmployeeMaxAggregateOutputType = {
+    id: number | null
+    uuid: string | null
+    provider_uuid: string | null
+    employee_uuid: string | null
+    role: $Enums.EmployeeRole | null
+    active: boolean | null
+    created_at: Date | null
+    updated_at: Date | null
+  }
+
+  export type ProviderEmployeeCountAggregateOutputType = {
+    id: number
+    uuid: number
+    provider_uuid: number
+    employee_uuid: number
+    role: number
+    active: number
+    created_at: number
+    updated_at: number
+    _all: number
+  }
+
+
+  export type ProviderEmployeeAvgAggregateInputType = {
+    id?: true
+  }
+
+  export type ProviderEmployeeSumAggregateInputType = {
+    id?: true
+  }
+
+  export type ProviderEmployeeMinAggregateInputType = {
+    id?: true
+    uuid?: true
+    provider_uuid?: true
+    employee_uuid?: true
+    role?: true
+    active?: true
+    created_at?: true
+    updated_at?: true
+  }
+
+  export type ProviderEmployeeMaxAggregateInputType = {
+    id?: true
+    uuid?: true
+    provider_uuid?: true
+    employee_uuid?: true
+    role?: true
+    active?: true
+    created_at?: true
+    updated_at?: true
+  }
+
+  export type ProviderEmployeeCountAggregateInputType = {
+    id?: true
+    uuid?: true
+    provider_uuid?: true
+    employee_uuid?: true
+    role?: true
+    active?: true
+    created_at?: true
+    updated_at?: true
+    _all?: true
+  }
+
+  export type ProviderEmployeeAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which ProviderEmployee to aggregate.
+     */
+    where?: ProviderEmployeeWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ProviderEmployees to fetch.
+     */
+    orderBy?: ProviderEmployeeOrderByWithRelationInput | ProviderEmployeeOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: ProviderEmployeeWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ProviderEmployees from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ProviderEmployees.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned ProviderEmployees
+    **/
+    _count?: true | ProviderEmployeeCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: ProviderEmployeeAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: ProviderEmployeeSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: ProviderEmployeeMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: ProviderEmployeeMaxAggregateInputType
+  }
+
+  export type GetProviderEmployeeAggregateType<T extends ProviderEmployeeAggregateArgs> = {
+        [P in keyof T & keyof AggregateProviderEmployee]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateProviderEmployee[P]>
+      : GetScalarType<T[P], AggregateProviderEmployee[P]>
+  }
+
+
+
+
+  export type ProviderEmployeeGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: ProviderEmployeeWhereInput
+    orderBy?: ProviderEmployeeOrderByWithAggregationInput | ProviderEmployeeOrderByWithAggregationInput[]
+    by: ProviderEmployeeScalarFieldEnum[] | ProviderEmployeeScalarFieldEnum
+    having?: ProviderEmployeeScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: ProviderEmployeeCountAggregateInputType | true
+    _avg?: ProviderEmployeeAvgAggregateInputType
+    _sum?: ProviderEmployeeSumAggregateInputType
+    _min?: ProviderEmployeeMinAggregateInputType
+    _max?: ProviderEmployeeMaxAggregateInputType
+  }
+
+  export type ProviderEmployeeGroupByOutputType = {
+    id: number
+    uuid: string
+    provider_uuid: string
+    employee_uuid: string
+    role: $Enums.EmployeeRole
+    active: boolean
+    created_at: Date
+    updated_at: Date
+    _count: ProviderEmployeeCountAggregateOutputType | null
+    _avg: ProviderEmployeeAvgAggregateOutputType | null
+    _sum: ProviderEmployeeSumAggregateOutputType | null
+    _min: ProviderEmployeeMinAggregateOutputType | null
+    _max: ProviderEmployeeMaxAggregateOutputType | null
+  }
+
+  type GetProviderEmployeeGroupByPayload<T extends ProviderEmployeeGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<ProviderEmployeeGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof ProviderEmployeeGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], ProviderEmployeeGroupByOutputType[P]>
+            : GetScalarType<T[P], ProviderEmployeeGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type ProviderEmployeeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    uuid?: boolean
+    provider_uuid?: boolean
+    employee_uuid?: boolean
+    role?: boolean
+    active?: boolean
+    created_at?: boolean
+    updated_at?: boolean
+    provider?: boolean | AccountDefaultArgs<ExtArgs>
+    employee?: boolean | AccountDefaultArgs<ExtArgs>
+    assigned_services?: boolean | ProviderEmployee$assigned_servicesArgs<ExtArgs>
+    bookings?: boolean | ProviderEmployee$bookingsArgs<ExtArgs>
+    _count?: boolean | ProviderEmployeeCountOutputTypeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["providerEmployee"]>
+
+  export type ProviderEmployeeSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    uuid?: boolean
+    provider_uuid?: boolean
+    employee_uuid?: boolean
+    role?: boolean
+    active?: boolean
+    created_at?: boolean
+    updated_at?: boolean
+    provider?: boolean | AccountDefaultArgs<ExtArgs>
+    employee?: boolean | AccountDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["providerEmployee"]>
+
+  export type ProviderEmployeeSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    uuid?: boolean
+    provider_uuid?: boolean
+    employee_uuid?: boolean
+    role?: boolean
+    active?: boolean
+    created_at?: boolean
+    updated_at?: boolean
+    provider?: boolean | AccountDefaultArgs<ExtArgs>
+    employee?: boolean | AccountDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["providerEmployee"]>
+
+  export type ProviderEmployeeSelectScalar = {
+    id?: boolean
+    uuid?: boolean
+    provider_uuid?: boolean
+    employee_uuid?: boolean
+    role?: boolean
+    active?: boolean
+    created_at?: boolean
+    updated_at?: boolean
+  }
+
+  export type ProviderEmployeeOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "uuid" | "provider_uuid" | "employee_uuid" | "role" | "active" | "created_at" | "updated_at", ExtArgs["result"]["providerEmployee"]>
+  export type ProviderEmployeeInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    provider?: boolean | AccountDefaultArgs<ExtArgs>
+    employee?: boolean | AccountDefaultArgs<ExtArgs>
+    assigned_services?: boolean | ProviderEmployee$assigned_servicesArgs<ExtArgs>
+    bookings?: boolean | ProviderEmployee$bookingsArgs<ExtArgs>
+    _count?: boolean | ProviderEmployeeCountOutputTypeDefaultArgs<ExtArgs>
+  }
+  export type ProviderEmployeeIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    provider?: boolean | AccountDefaultArgs<ExtArgs>
+    employee?: boolean | AccountDefaultArgs<ExtArgs>
+  }
+  export type ProviderEmployeeIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    provider?: boolean | AccountDefaultArgs<ExtArgs>
+    employee?: boolean | AccountDefaultArgs<ExtArgs>
+  }
+
+  export type $ProviderEmployeePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "ProviderEmployee"
+    objects: {
+      provider: Prisma.$AccountPayload<ExtArgs>
+      employee: Prisma.$AccountPayload<ExtArgs>
+      assigned_services: Prisma.$EmployeeServicePayload<ExtArgs>[]
+      bookings: Prisma.$BookingPayload<ExtArgs>[]
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: number
+      uuid: string
+      provider_uuid: string
+      employee_uuid: string
+      role: $Enums.EmployeeRole
+      active: boolean
+      created_at: Date
+      updated_at: Date
+    }, ExtArgs["result"]["providerEmployee"]>
+    composites: {}
+  }
+
+  type ProviderEmployeeGetPayload<S extends boolean | null | undefined | ProviderEmployeeDefaultArgs> = $Result.GetResult<Prisma.$ProviderEmployeePayload, S>
+
+  type ProviderEmployeeCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<ProviderEmployeeFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: ProviderEmployeeCountAggregateInputType | true
+    }
+
+  export interface ProviderEmployeeDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['ProviderEmployee'], meta: { name: 'ProviderEmployee' } }
+    /**
+     * Find zero or one ProviderEmployee that matches the filter.
+     * @param {ProviderEmployeeFindUniqueArgs} args - Arguments to find a ProviderEmployee
+     * @example
+     * // Get one ProviderEmployee
+     * const providerEmployee = await prisma.providerEmployee.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends ProviderEmployeeFindUniqueArgs>(args: SelectSubset<T, ProviderEmployeeFindUniqueArgs<ExtArgs>>): Prisma__ProviderEmployeeClient<$Result.GetResult<Prisma.$ProviderEmployeePayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one ProviderEmployee that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {ProviderEmployeeFindUniqueOrThrowArgs} args - Arguments to find a ProviderEmployee
+     * @example
+     * // Get one ProviderEmployee
+     * const providerEmployee = await prisma.providerEmployee.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends ProviderEmployeeFindUniqueOrThrowArgs>(args: SelectSubset<T, ProviderEmployeeFindUniqueOrThrowArgs<ExtArgs>>): Prisma__ProviderEmployeeClient<$Result.GetResult<Prisma.$ProviderEmployeePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first ProviderEmployee that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ProviderEmployeeFindFirstArgs} args - Arguments to find a ProviderEmployee
+     * @example
+     * // Get one ProviderEmployee
+     * const providerEmployee = await prisma.providerEmployee.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends ProviderEmployeeFindFirstArgs>(args?: SelectSubset<T, ProviderEmployeeFindFirstArgs<ExtArgs>>): Prisma__ProviderEmployeeClient<$Result.GetResult<Prisma.$ProviderEmployeePayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first ProviderEmployee that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ProviderEmployeeFindFirstOrThrowArgs} args - Arguments to find a ProviderEmployee
+     * @example
+     * // Get one ProviderEmployee
+     * const providerEmployee = await prisma.providerEmployee.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends ProviderEmployeeFindFirstOrThrowArgs>(args?: SelectSubset<T, ProviderEmployeeFindFirstOrThrowArgs<ExtArgs>>): Prisma__ProviderEmployeeClient<$Result.GetResult<Prisma.$ProviderEmployeePayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more ProviderEmployees that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ProviderEmployeeFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all ProviderEmployees
+     * const providerEmployees = await prisma.providerEmployee.findMany()
+     * 
+     * // Get first 10 ProviderEmployees
+     * const providerEmployees = await prisma.providerEmployee.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const providerEmployeeWithIdOnly = await prisma.providerEmployee.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends ProviderEmployeeFindManyArgs>(args?: SelectSubset<T, ProviderEmployeeFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ProviderEmployeePayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a ProviderEmployee.
+     * @param {ProviderEmployeeCreateArgs} args - Arguments to create a ProviderEmployee.
+     * @example
+     * // Create one ProviderEmployee
+     * const ProviderEmployee = await prisma.providerEmployee.create({
+     *   data: {
+     *     // ... data to create a ProviderEmployee
+     *   }
+     * })
+     * 
+     */
+    create<T extends ProviderEmployeeCreateArgs>(args: SelectSubset<T, ProviderEmployeeCreateArgs<ExtArgs>>): Prisma__ProviderEmployeeClient<$Result.GetResult<Prisma.$ProviderEmployeePayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many ProviderEmployees.
+     * @param {ProviderEmployeeCreateManyArgs} args - Arguments to create many ProviderEmployees.
+     * @example
+     * // Create many ProviderEmployees
+     * const providerEmployee = await prisma.providerEmployee.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends ProviderEmployeeCreateManyArgs>(args?: SelectSubset<T, ProviderEmployeeCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many ProviderEmployees and returns the data saved in the database.
+     * @param {ProviderEmployeeCreateManyAndReturnArgs} args - Arguments to create many ProviderEmployees.
+     * @example
+     * // Create many ProviderEmployees
+     * const providerEmployee = await prisma.providerEmployee.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many ProviderEmployees and only return the `id`
+     * const providerEmployeeWithIdOnly = await prisma.providerEmployee.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends ProviderEmployeeCreateManyAndReturnArgs>(args?: SelectSubset<T, ProviderEmployeeCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ProviderEmployeePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a ProviderEmployee.
+     * @param {ProviderEmployeeDeleteArgs} args - Arguments to delete one ProviderEmployee.
+     * @example
+     * // Delete one ProviderEmployee
+     * const ProviderEmployee = await prisma.providerEmployee.delete({
+     *   where: {
+     *     // ... filter to delete one ProviderEmployee
+     *   }
+     * })
+     * 
+     */
+    delete<T extends ProviderEmployeeDeleteArgs>(args: SelectSubset<T, ProviderEmployeeDeleteArgs<ExtArgs>>): Prisma__ProviderEmployeeClient<$Result.GetResult<Prisma.$ProviderEmployeePayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one ProviderEmployee.
+     * @param {ProviderEmployeeUpdateArgs} args - Arguments to update one ProviderEmployee.
+     * @example
+     * // Update one ProviderEmployee
+     * const providerEmployee = await prisma.providerEmployee.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends ProviderEmployeeUpdateArgs>(args: SelectSubset<T, ProviderEmployeeUpdateArgs<ExtArgs>>): Prisma__ProviderEmployeeClient<$Result.GetResult<Prisma.$ProviderEmployeePayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more ProviderEmployees.
+     * @param {ProviderEmployeeDeleteManyArgs} args - Arguments to filter ProviderEmployees to delete.
+     * @example
+     * // Delete a few ProviderEmployees
+     * const { count } = await prisma.providerEmployee.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends ProviderEmployeeDeleteManyArgs>(args?: SelectSubset<T, ProviderEmployeeDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more ProviderEmployees.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ProviderEmployeeUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many ProviderEmployees
+     * const providerEmployee = await prisma.providerEmployee.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends ProviderEmployeeUpdateManyArgs>(args: SelectSubset<T, ProviderEmployeeUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more ProviderEmployees and returns the data updated in the database.
+     * @param {ProviderEmployeeUpdateManyAndReturnArgs} args - Arguments to update many ProviderEmployees.
+     * @example
+     * // Update many ProviderEmployees
+     * const providerEmployee = await prisma.providerEmployee.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more ProviderEmployees and only return the `id`
+     * const providerEmployeeWithIdOnly = await prisma.providerEmployee.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends ProviderEmployeeUpdateManyAndReturnArgs>(args: SelectSubset<T, ProviderEmployeeUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ProviderEmployeePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one ProviderEmployee.
+     * @param {ProviderEmployeeUpsertArgs} args - Arguments to update or create a ProviderEmployee.
+     * @example
+     * // Update or create a ProviderEmployee
+     * const providerEmployee = await prisma.providerEmployee.upsert({
+     *   create: {
+     *     // ... data to create a ProviderEmployee
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the ProviderEmployee we want to update
+     *   }
+     * })
+     */
+    upsert<T extends ProviderEmployeeUpsertArgs>(args: SelectSubset<T, ProviderEmployeeUpsertArgs<ExtArgs>>): Prisma__ProviderEmployeeClient<$Result.GetResult<Prisma.$ProviderEmployeePayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of ProviderEmployees.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ProviderEmployeeCountArgs} args - Arguments to filter ProviderEmployees to count.
+     * @example
+     * // Count the number of ProviderEmployees
+     * const count = await prisma.providerEmployee.count({
+     *   where: {
+     *     // ... the filter for the ProviderEmployees we want to count
+     *   }
+     * })
+    **/
+    count<T extends ProviderEmployeeCountArgs>(
+      args?: Subset<T, ProviderEmployeeCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], ProviderEmployeeCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a ProviderEmployee.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ProviderEmployeeAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends ProviderEmployeeAggregateArgs>(args: Subset<T, ProviderEmployeeAggregateArgs>): Prisma.PrismaPromise<GetProviderEmployeeAggregateType<T>>
+
+    /**
+     * Group by ProviderEmployee.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ProviderEmployeeGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends ProviderEmployeeGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: ProviderEmployeeGroupByArgs['orderBy'] }
+        : { orderBy?: ProviderEmployeeGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, ProviderEmployeeGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetProviderEmployeeGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the ProviderEmployee model
+   */
+  readonly fields: ProviderEmployeeFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for ProviderEmployee.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__ProviderEmployeeClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    provider<T extends AccountDefaultArgs<ExtArgs> = {}>(args?: Subset<T, AccountDefaultArgs<ExtArgs>>): Prisma__AccountClient<$Result.GetResult<Prisma.$AccountPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    employee<T extends AccountDefaultArgs<ExtArgs> = {}>(args?: Subset<T, AccountDefaultArgs<ExtArgs>>): Prisma__AccountClient<$Result.GetResult<Prisma.$AccountPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    assigned_services<T extends ProviderEmployee$assigned_servicesArgs<ExtArgs> = {}>(args?: Subset<T, ProviderEmployee$assigned_servicesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EmployeeServicePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    bookings<T extends ProviderEmployee$bookingsArgs<ExtArgs> = {}>(args?: Subset<T, ProviderEmployee$bookingsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$BookingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the ProviderEmployee model
+   */
+  interface ProviderEmployeeFieldRefs {
+    readonly id: FieldRef<"ProviderEmployee", 'Int'>
+    readonly uuid: FieldRef<"ProviderEmployee", 'String'>
+    readonly provider_uuid: FieldRef<"ProviderEmployee", 'String'>
+    readonly employee_uuid: FieldRef<"ProviderEmployee", 'String'>
+    readonly role: FieldRef<"ProviderEmployee", 'EmployeeRole'>
+    readonly active: FieldRef<"ProviderEmployee", 'Boolean'>
+    readonly created_at: FieldRef<"ProviderEmployee", 'DateTime'>
+    readonly updated_at: FieldRef<"ProviderEmployee", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * ProviderEmployee findUnique
+   */
+  export type ProviderEmployeeFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ProviderEmployee
+     */
+    select?: ProviderEmployeeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ProviderEmployee
+     */
+    omit?: ProviderEmployeeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ProviderEmployeeInclude<ExtArgs> | null
+    /**
+     * Filter, which ProviderEmployee to fetch.
+     */
+    where: ProviderEmployeeWhereUniqueInput
+  }
+
+  /**
+   * ProviderEmployee findUniqueOrThrow
+   */
+  export type ProviderEmployeeFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ProviderEmployee
+     */
+    select?: ProviderEmployeeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ProviderEmployee
+     */
+    omit?: ProviderEmployeeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ProviderEmployeeInclude<ExtArgs> | null
+    /**
+     * Filter, which ProviderEmployee to fetch.
+     */
+    where: ProviderEmployeeWhereUniqueInput
+  }
+
+  /**
+   * ProviderEmployee findFirst
+   */
+  export type ProviderEmployeeFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ProviderEmployee
+     */
+    select?: ProviderEmployeeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ProviderEmployee
+     */
+    omit?: ProviderEmployeeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ProviderEmployeeInclude<ExtArgs> | null
+    /**
+     * Filter, which ProviderEmployee to fetch.
+     */
+    where?: ProviderEmployeeWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ProviderEmployees to fetch.
+     */
+    orderBy?: ProviderEmployeeOrderByWithRelationInput | ProviderEmployeeOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for ProviderEmployees.
+     */
+    cursor?: ProviderEmployeeWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ProviderEmployees from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ProviderEmployees.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of ProviderEmployees.
+     */
+    distinct?: ProviderEmployeeScalarFieldEnum | ProviderEmployeeScalarFieldEnum[]
+  }
+
+  /**
+   * ProviderEmployee findFirstOrThrow
+   */
+  export type ProviderEmployeeFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ProviderEmployee
+     */
+    select?: ProviderEmployeeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ProviderEmployee
+     */
+    omit?: ProviderEmployeeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ProviderEmployeeInclude<ExtArgs> | null
+    /**
+     * Filter, which ProviderEmployee to fetch.
+     */
+    where?: ProviderEmployeeWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ProviderEmployees to fetch.
+     */
+    orderBy?: ProviderEmployeeOrderByWithRelationInput | ProviderEmployeeOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for ProviderEmployees.
+     */
+    cursor?: ProviderEmployeeWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ProviderEmployees from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ProviderEmployees.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of ProviderEmployees.
+     */
+    distinct?: ProviderEmployeeScalarFieldEnum | ProviderEmployeeScalarFieldEnum[]
+  }
+
+  /**
+   * ProviderEmployee findMany
+   */
+  export type ProviderEmployeeFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ProviderEmployee
+     */
+    select?: ProviderEmployeeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ProviderEmployee
+     */
+    omit?: ProviderEmployeeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ProviderEmployeeInclude<ExtArgs> | null
+    /**
+     * Filter, which ProviderEmployees to fetch.
+     */
+    where?: ProviderEmployeeWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ProviderEmployees to fetch.
+     */
+    orderBy?: ProviderEmployeeOrderByWithRelationInput | ProviderEmployeeOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing ProviderEmployees.
+     */
+    cursor?: ProviderEmployeeWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ProviderEmployees from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ProviderEmployees.
+     */
+    skip?: number
+    distinct?: ProviderEmployeeScalarFieldEnum | ProviderEmployeeScalarFieldEnum[]
+  }
+
+  /**
+   * ProviderEmployee create
+   */
+  export type ProviderEmployeeCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ProviderEmployee
+     */
+    select?: ProviderEmployeeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ProviderEmployee
+     */
+    omit?: ProviderEmployeeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ProviderEmployeeInclude<ExtArgs> | null
+    /**
+     * The data needed to create a ProviderEmployee.
+     */
+    data: XOR<ProviderEmployeeCreateInput, ProviderEmployeeUncheckedCreateInput>
+  }
+
+  /**
+   * ProviderEmployee createMany
+   */
+  export type ProviderEmployeeCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many ProviderEmployees.
+     */
+    data: ProviderEmployeeCreateManyInput | ProviderEmployeeCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * ProviderEmployee createManyAndReturn
+   */
+  export type ProviderEmployeeCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ProviderEmployee
+     */
+    select?: ProviderEmployeeSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the ProviderEmployee
+     */
+    omit?: ProviderEmployeeOmit<ExtArgs> | null
+    /**
+     * The data used to create many ProviderEmployees.
+     */
+    data: ProviderEmployeeCreateManyInput | ProviderEmployeeCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ProviderEmployeeIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * ProviderEmployee update
+   */
+  export type ProviderEmployeeUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ProviderEmployee
+     */
+    select?: ProviderEmployeeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ProviderEmployee
+     */
+    omit?: ProviderEmployeeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ProviderEmployeeInclude<ExtArgs> | null
+    /**
+     * The data needed to update a ProviderEmployee.
+     */
+    data: XOR<ProviderEmployeeUpdateInput, ProviderEmployeeUncheckedUpdateInput>
+    /**
+     * Choose, which ProviderEmployee to update.
+     */
+    where: ProviderEmployeeWhereUniqueInput
+  }
+
+  /**
+   * ProviderEmployee updateMany
+   */
+  export type ProviderEmployeeUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update ProviderEmployees.
+     */
+    data: XOR<ProviderEmployeeUpdateManyMutationInput, ProviderEmployeeUncheckedUpdateManyInput>
+    /**
+     * Filter which ProviderEmployees to update
+     */
+    where?: ProviderEmployeeWhereInput
+    /**
+     * Limit how many ProviderEmployees to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * ProviderEmployee updateManyAndReturn
+   */
+  export type ProviderEmployeeUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ProviderEmployee
+     */
+    select?: ProviderEmployeeSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the ProviderEmployee
+     */
+    omit?: ProviderEmployeeOmit<ExtArgs> | null
+    /**
+     * The data used to update ProviderEmployees.
+     */
+    data: XOR<ProviderEmployeeUpdateManyMutationInput, ProviderEmployeeUncheckedUpdateManyInput>
+    /**
+     * Filter which ProviderEmployees to update
+     */
+    where?: ProviderEmployeeWhereInput
+    /**
+     * Limit how many ProviderEmployees to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ProviderEmployeeIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * ProviderEmployee upsert
+   */
+  export type ProviderEmployeeUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ProviderEmployee
+     */
+    select?: ProviderEmployeeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ProviderEmployee
+     */
+    omit?: ProviderEmployeeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ProviderEmployeeInclude<ExtArgs> | null
+    /**
+     * The filter to search for the ProviderEmployee to update in case it exists.
+     */
+    where: ProviderEmployeeWhereUniqueInput
+    /**
+     * In case the ProviderEmployee found by the `where` argument doesn't exist, create a new ProviderEmployee with this data.
+     */
+    create: XOR<ProviderEmployeeCreateInput, ProviderEmployeeUncheckedCreateInput>
+    /**
+     * In case the ProviderEmployee was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<ProviderEmployeeUpdateInput, ProviderEmployeeUncheckedUpdateInput>
+  }
+
+  /**
+   * ProviderEmployee delete
+   */
+  export type ProviderEmployeeDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ProviderEmployee
+     */
+    select?: ProviderEmployeeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ProviderEmployee
+     */
+    omit?: ProviderEmployeeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ProviderEmployeeInclude<ExtArgs> | null
+    /**
+     * Filter which ProviderEmployee to delete.
+     */
+    where: ProviderEmployeeWhereUniqueInput
+  }
+
+  /**
+   * ProviderEmployee deleteMany
+   */
+  export type ProviderEmployeeDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which ProviderEmployees to delete
+     */
+    where?: ProviderEmployeeWhereInput
+    /**
+     * Limit how many ProviderEmployees to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * ProviderEmployee.assigned_services
+   */
+  export type ProviderEmployee$assigned_servicesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmployeeService
+     */
+    select?: EmployeeServiceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EmployeeService
+     */
+    omit?: EmployeeServiceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeServiceInclude<ExtArgs> | null
+    where?: EmployeeServiceWhereInput
+    orderBy?: EmployeeServiceOrderByWithRelationInput | EmployeeServiceOrderByWithRelationInput[]
+    cursor?: EmployeeServiceWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: EmployeeServiceScalarFieldEnum | EmployeeServiceScalarFieldEnum[]
+  }
+
+  /**
+   * ProviderEmployee.bookings
+   */
+  export type ProviderEmployee$bookingsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Booking
+     */
+    select?: BookingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Booking
+     */
+    omit?: BookingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BookingInclude<ExtArgs> | null
+    where?: BookingWhereInput
+    orderBy?: BookingOrderByWithRelationInput | BookingOrderByWithRelationInput[]
+    cursor?: BookingWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: BookingScalarFieldEnum | BookingScalarFieldEnum[]
+  }
+
+  /**
+   * ProviderEmployee without action
+   */
+  export type ProviderEmployeeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ProviderEmployee
+     */
+    select?: ProviderEmployeeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ProviderEmployee
+     */
+    omit?: ProviderEmployeeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ProviderEmployeeInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model EmployeeService
+   */
+
+  export type AggregateEmployeeService = {
+    _count: EmployeeServiceCountAggregateOutputType | null
+    _avg: EmployeeServiceAvgAggregateOutputType | null
+    _sum: EmployeeServiceSumAggregateOutputType | null
+    _min: EmployeeServiceMinAggregateOutputType | null
+    _max: EmployeeServiceMaxAggregateOutputType | null
+  }
+
+  export type EmployeeServiceAvgAggregateOutputType = {
+    id: number | null
+  }
+
+  export type EmployeeServiceSumAggregateOutputType = {
+    id: number | null
+  }
+
+  export type EmployeeServiceMinAggregateOutputType = {
+    id: number | null
+    uuid: string | null
+    employee_uuid: string | null
+    service_uuid: string | null
+    created_at: Date | null
+    updated_at: Date | null
+  }
+
+  export type EmployeeServiceMaxAggregateOutputType = {
+    id: number | null
+    uuid: string | null
+    employee_uuid: string | null
+    service_uuid: string | null
+    created_at: Date | null
+    updated_at: Date | null
+  }
+
+  export type EmployeeServiceCountAggregateOutputType = {
+    id: number
+    uuid: number
+    employee_uuid: number
+    service_uuid: number
+    created_at: number
+    updated_at: number
+    _all: number
+  }
+
+
+  export type EmployeeServiceAvgAggregateInputType = {
+    id?: true
+  }
+
+  export type EmployeeServiceSumAggregateInputType = {
+    id?: true
+  }
+
+  export type EmployeeServiceMinAggregateInputType = {
+    id?: true
+    uuid?: true
+    employee_uuid?: true
+    service_uuid?: true
+    created_at?: true
+    updated_at?: true
+  }
+
+  export type EmployeeServiceMaxAggregateInputType = {
+    id?: true
+    uuid?: true
+    employee_uuid?: true
+    service_uuid?: true
+    created_at?: true
+    updated_at?: true
+  }
+
+  export type EmployeeServiceCountAggregateInputType = {
+    id?: true
+    uuid?: true
+    employee_uuid?: true
+    service_uuid?: true
+    created_at?: true
+    updated_at?: true
+    _all?: true
+  }
+
+  export type EmployeeServiceAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which EmployeeService to aggregate.
+     */
+    where?: EmployeeServiceWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of EmployeeServices to fetch.
+     */
+    orderBy?: EmployeeServiceOrderByWithRelationInput | EmployeeServiceOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: EmployeeServiceWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` EmployeeServices from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` EmployeeServices.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned EmployeeServices
+    **/
+    _count?: true | EmployeeServiceCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: EmployeeServiceAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: EmployeeServiceSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: EmployeeServiceMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: EmployeeServiceMaxAggregateInputType
+  }
+
+  export type GetEmployeeServiceAggregateType<T extends EmployeeServiceAggregateArgs> = {
+        [P in keyof T & keyof AggregateEmployeeService]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateEmployeeService[P]>
+      : GetScalarType<T[P], AggregateEmployeeService[P]>
+  }
+
+
+
+
+  export type EmployeeServiceGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: EmployeeServiceWhereInput
+    orderBy?: EmployeeServiceOrderByWithAggregationInput | EmployeeServiceOrderByWithAggregationInput[]
+    by: EmployeeServiceScalarFieldEnum[] | EmployeeServiceScalarFieldEnum
+    having?: EmployeeServiceScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: EmployeeServiceCountAggregateInputType | true
+    _avg?: EmployeeServiceAvgAggregateInputType
+    _sum?: EmployeeServiceSumAggregateInputType
+    _min?: EmployeeServiceMinAggregateInputType
+    _max?: EmployeeServiceMaxAggregateInputType
+  }
+
+  export type EmployeeServiceGroupByOutputType = {
+    id: number
+    uuid: string
+    employee_uuid: string
+    service_uuid: string
+    created_at: Date
+    updated_at: Date
+    _count: EmployeeServiceCountAggregateOutputType | null
+    _avg: EmployeeServiceAvgAggregateOutputType | null
+    _sum: EmployeeServiceSumAggregateOutputType | null
+    _min: EmployeeServiceMinAggregateOutputType | null
+    _max: EmployeeServiceMaxAggregateOutputType | null
+  }
+
+  type GetEmployeeServiceGroupByPayload<T extends EmployeeServiceGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<EmployeeServiceGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof EmployeeServiceGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], EmployeeServiceGroupByOutputType[P]>
+            : GetScalarType<T[P], EmployeeServiceGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type EmployeeServiceSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    uuid?: boolean
+    employee_uuid?: boolean
+    service_uuid?: boolean
+    created_at?: boolean
+    updated_at?: boolean
+    employee?: boolean | ProviderEmployeeDefaultArgs<ExtArgs>
+    service?: boolean | ServiceDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["employeeService"]>
+
+  export type EmployeeServiceSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    uuid?: boolean
+    employee_uuid?: boolean
+    service_uuid?: boolean
+    created_at?: boolean
+    updated_at?: boolean
+    employee?: boolean | ProviderEmployeeDefaultArgs<ExtArgs>
+    service?: boolean | ServiceDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["employeeService"]>
+
+  export type EmployeeServiceSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    uuid?: boolean
+    employee_uuid?: boolean
+    service_uuid?: boolean
+    created_at?: boolean
+    updated_at?: boolean
+    employee?: boolean | ProviderEmployeeDefaultArgs<ExtArgs>
+    service?: boolean | ServiceDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["employeeService"]>
+
+  export type EmployeeServiceSelectScalar = {
+    id?: boolean
+    uuid?: boolean
+    employee_uuid?: boolean
+    service_uuid?: boolean
+    created_at?: boolean
+    updated_at?: boolean
+  }
+
+  export type EmployeeServiceOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "uuid" | "employee_uuid" | "service_uuid" | "created_at" | "updated_at", ExtArgs["result"]["employeeService"]>
+  export type EmployeeServiceInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    employee?: boolean | ProviderEmployeeDefaultArgs<ExtArgs>
+    service?: boolean | ServiceDefaultArgs<ExtArgs>
+  }
+  export type EmployeeServiceIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    employee?: boolean | ProviderEmployeeDefaultArgs<ExtArgs>
+    service?: boolean | ServiceDefaultArgs<ExtArgs>
+  }
+  export type EmployeeServiceIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    employee?: boolean | ProviderEmployeeDefaultArgs<ExtArgs>
+    service?: boolean | ServiceDefaultArgs<ExtArgs>
+  }
+
+  export type $EmployeeServicePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "EmployeeService"
+    objects: {
+      employee: Prisma.$ProviderEmployeePayload<ExtArgs>
+      service: Prisma.$ServicePayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: number
+      uuid: string
+      employee_uuid: string
+      service_uuid: string
+      created_at: Date
+      updated_at: Date
+    }, ExtArgs["result"]["employeeService"]>
+    composites: {}
+  }
+
+  type EmployeeServiceGetPayload<S extends boolean | null | undefined | EmployeeServiceDefaultArgs> = $Result.GetResult<Prisma.$EmployeeServicePayload, S>
+
+  type EmployeeServiceCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<EmployeeServiceFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: EmployeeServiceCountAggregateInputType | true
+    }
+
+  export interface EmployeeServiceDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['EmployeeService'], meta: { name: 'EmployeeService' } }
+    /**
+     * Find zero or one EmployeeService that matches the filter.
+     * @param {EmployeeServiceFindUniqueArgs} args - Arguments to find a EmployeeService
+     * @example
+     * // Get one EmployeeService
+     * const employeeService = await prisma.employeeService.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends EmployeeServiceFindUniqueArgs>(args: SelectSubset<T, EmployeeServiceFindUniqueArgs<ExtArgs>>): Prisma__EmployeeServiceClient<$Result.GetResult<Prisma.$EmployeeServicePayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one EmployeeService that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {EmployeeServiceFindUniqueOrThrowArgs} args - Arguments to find a EmployeeService
+     * @example
+     * // Get one EmployeeService
+     * const employeeService = await prisma.employeeService.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends EmployeeServiceFindUniqueOrThrowArgs>(args: SelectSubset<T, EmployeeServiceFindUniqueOrThrowArgs<ExtArgs>>): Prisma__EmployeeServiceClient<$Result.GetResult<Prisma.$EmployeeServicePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first EmployeeService that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EmployeeServiceFindFirstArgs} args - Arguments to find a EmployeeService
+     * @example
+     * // Get one EmployeeService
+     * const employeeService = await prisma.employeeService.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends EmployeeServiceFindFirstArgs>(args?: SelectSubset<T, EmployeeServiceFindFirstArgs<ExtArgs>>): Prisma__EmployeeServiceClient<$Result.GetResult<Prisma.$EmployeeServicePayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first EmployeeService that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EmployeeServiceFindFirstOrThrowArgs} args - Arguments to find a EmployeeService
+     * @example
+     * // Get one EmployeeService
+     * const employeeService = await prisma.employeeService.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends EmployeeServiceFindFirstOrThrowArgs>(args?: SelectSubset<T, EmployeeServiceFindFirstOrThrowArgs<ExtArgs>>): Prisma__EmployeeServiceClient<$Result.GetResult<Prisma.$EmployeeServicePayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more EmployeeServices that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EmployeeServiceFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all EmployeeServices
+     * const employeeServices = await prisma.employeeService.findMany()
+     * 
+     * // Get first 10 EmployeeServices
+     * const employeeServices = await prisma.employeeService.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const employeeServiceWithIdOnly = await prisma.employeeService.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends EmployeeServiceFindManyArgs>(args?: SelectSubset<T, EmployeeServiceFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EmployeeServicePayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a EmployeeService.
+     * @param {EmployeeServiceCreateArgs} args - Arguments to create a EmployeeService.
+     * @example
+     * // Create one EmployeeService
+     * const EmployeeService = await prisma.employeeService.create({
+     *   data: {
+     *     // ... data to create a EmployeeService
+     *   }
+     * })
+     * 
+     */
+    create<T extends EmployeeServiceCreateArgs>(args: SelectSubset<T, EmployeeServiceCreateArgs<ExtArgs>>): Prisma__EmployeeServiceClient<$Result.GetResult<Prisma.$EmployeeServicePayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many EmployeeServices.
+     * @param {EmployeeServiceCreateManyArgs} args - Arguments to create many EmployeeServices.
+     * @example
+     * // Create many EmployeeServices
+     * const employeeService = await prisma.employeeService.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends EmployeeServiceCreateManyArgs>(args?: SelectSubset<T, EmployeeServiceCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many EmployeeServices and returns the data saved in the database.
+     * @param {EmployeeServiceCreateManyAndReturnArgs} args - Arguments to create many EmployeeServices.
+     * @example
+     * // Create many EmployeeServices
+     * const employeeService = await prisma.employeeService.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many EmployeeServices and only return the `id`
+     * const employeeServiceWithIdOnly = await prisma.employeeService.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends EmployeeServiceCreateManyAndReturnArgs>(args?: SelectSubset<T, EmployeeServiceCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EmployeeServicePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a EmployeeService.
+     * @param {EmployeeServiceDeleteArgs} args - Arguments to delete one EmployeeService.
+     * @example
+     * // Delete one EmployeeService
+     * const EmployeeService = await prisma.employeeService.delete({
+     *   where: {
+     *     // ... filter to delete one EmployeeService
+     *   }
+     * })
+     * 
+     */
+    delete<T extends EmployeeServiceDeleteArgs>(args: SelectSubset<T, EmployeeServiceDeleteArgs<ExtArgs>>): Prisma__EmployeeServiceClient<$Result.GetResult<Prisma.$EmployeeServicePayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one EmployeeService.
+     * @param {EmployeeServiceUpdateArgs} args - Arguments to update one EmployeeService.
+     * @example
+     * // Update one EmployeeService
+     * const employeeService = await prisma.employeeService.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends EmployeeServiceUpdateArgs>(args: SelectSubset<T, EmployeeServiceUpdateArgs<ExtArgs>>): Prisma__EmployeeServiceClient<$Result.GetResult<Prisma.$EmployeeServicePayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more EmployeeServices.
+     * @param {EmployeeServiceDeleteManyArgs} args - Arguments to filter EmployeeServices to delete.
+     * @example
+     * // Delete a few EmployeeServices
+     * const { count } = await prisma.employeeService.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends EmployeeServiceDeleteManyArgs>(args?: SelectSubset<T, EmployeeServiceDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more EmployeeServices.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EmployeeServiceUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many EmployeeServices
+     * const employeeService = await prisma.employeeService.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends EmployeeServiceUpdateManyArgs>(args: SelectSubset<T, EmployeeServiceUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more EmployeeServices and returns the data updated in the database.
+     * @param {EmployeeServiceUpdateManyAndReturnArgs} args - Arguments to update many EmployeeServices.
+     * @example
+     * // Update many EmployeeServices
+     * const employeeService = await prisma.employeeService.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more EmployeeServices and only return the `id`
+     * const employeeServiceWithIdOnly = await prisma.employeeService.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends EmployeeServiceUpdateManyAndReturnArgs>(args: SelectSubset<T, EmployeeServiceUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EmployeeServicePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one EmployeeService.
+     * @param {EmployeeServiceUpsertArgs} args - Arguments to update or create a EmployeeService.
+     * @example
+     * // Update or create a EmployeeService
+     * const employeeService = await prisma.employeeService.upsert({
+     *   create: {
+     *     // ... data to create a EmployeeService
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the EmployeeService we want to update
+     *   }
+     * })
+     */
+    upsert<T extends EmployeeServiceUpsertArgs>(args: SelectSubset<T, EmployeeServiceUpsertArgs<ExtArgs>>): Prisma__EmployeeServiceClient<$Result.GetResult<Prisma.$EmployeeServicePayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of EmployeeServices.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EmployeeServiceCountArgs} args - Arguments to filter EmployeeServices to count.
+     * @example
+     * // Count the number of EmployeeServices
+     * const count = await prisma.employeeService.count({
+     *   where: {
+     *     // ... the filter for the EmployeeServices we want to count
+     *   }
+     * })
+    **/
+    count<T extends EmployeeServiceCountArgs>(
+      args?: Subset<T, EmployeeServiceCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], EmployeeServiceCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a EmployeeService.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EmployeeServiceAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends EmployeeServiceAggregateArgs>(args: Subset<T, EmployeeServiceAggregateArgs>): Prisma.PrismaPromise<GetEmployeeServiceAggregateType<T>>
+
+    /**
+     * Group by EmployeeService.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EmployeeServiceGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends EmployeeServiceGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: EmployeeServiceGroupByArgs['orderBy'] }
+        : { orderBy?: EmployeeServiceGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, EmployeeServiceGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetEmployeeServiceGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the EmployeeService model
+   */
+  readonly fields: EmployeeServiceFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for EmployeeService.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__EmployeeServiceClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    employee<T extends ProviderEmployeeDefaultArgs<ExtArgs> = {}>(args?: Subset<T, ProviderEmployeeDefaultArgs<ExtArgs>>): Prisma__ProviderEmployeeClient<$Result.GetResult<Prisma.$ProviderEmployeePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    service<T extends ServiceDefaultArgs<ExtArgs> = {}>(args?: Subset<T, ServiceDefaultArgs<ExtArgs>>): Prisma__ServiceClient<$Result.GetResult<Prisma.$ServicePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the EmployeeService model
+   */
+  interface EmployeeServiceFieldRefs {
+    readonly id: FieldRef<"EmployeeService", 'Int'>
+    readonly uuid: FieldRef<"EmployeeService", 'String'>
+    readonly employee_uuid: FieldRef<"EmployeeService", 'String'>
+    readonly service_uuid: FieldRef<"EmployeeService", 'String'>
+    readonly created_at: FieldRef<"EmployeeService", 'DateTime'>
+    readonly updated_at: FieldRef<"EmployeeService", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * EmployeeService findUnique
+   */
+  export type EmployeeServiceFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmployeeService
+     */
+    select?: EmployeeServiceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EmployeeService
+     */
+    omit?: EmployeeServiceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeServiceInclude<ExtArgs> | null
+    /**
+     * Filter, which EmployeeService to fetch.
+     */
+    where: EmployeeServiceWhereUniqueInput
+  }
+
+  /**
+   * EmployeeService findUniqueOrThrow
+   */
+  export type EmployeeServiceFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmployeeService
+     */
+    select?: EmployeeServiceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EmployeeService
+     */
+    omit?: EmployeeServiceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeServiceInclude<ExtArgs> | null
+    /**
+     * Filter, which EmployeeService to fetch.
+     */
+    where: EmployeeServiceWhereUniqueInput
+  }
+
+  /**
+   * EmployeeService findFirst
+   */
+  export type EmployeeServiceFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmployeeService
+     */
+    select?: EmployeeServiceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EmployeeService
+     */
+    omit?: EmployeeServiceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeServiceInclude<ExtArgs> | null
+    /**
+     * Filter, which EmployeeService to fetch.
+     */
+    where?: EmployeeServiceWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of EmployeeServices to fetch.
+     */
+    orderBy?: EmployeeServiceOrderByWithRelationInput | EmployeeServiceOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for EmployeeServices.
+     */
+    cursor?: EmployeeServiceWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` EmployeeServices from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` EmployeeServices.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of EmployeeServices.
+     */
+    distinct?: EmployeeServiceScalarFieldEnum | EmployeeServiceScalarFieldEnum[]
+  }
+
+  /**
+   * EmployeeService findFirstOrThrow
+   */
+  export type EmployeeServiceFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmployeeService
+     */
+    select?: EmployeeServiceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EmployeeService
+     */
+    omit?: EmployeeServiceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeServiceInclude<ExtArgs> | null
+    /**
+     * Filter, which EmployeeService to fetch.
+     */
+    where?: EmployeeServiceWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of EmployeeServices to fetch.
+     */
+    orderBy?: EmployeeServiceOrderByWithRelationInput | EmployeeServiceOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for EmployeeServices.
+     */
+    cursor?: EmployeeServiceWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` EmployeeServices from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` EmployeeServices.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of EmployeeServices.
+     */
+    distinct?: EmployeeServiceScalarFieldEnum | EmployeeServiceScalarFieldEnum[]
+  }
+
+  /**
+   * EmployeeService findMany
+   */
+  export type EmployeeServiceFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmployeeService
+     */
+    select?: EmployeeServiceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EmployeeService
+     */
+    omit?: EmployeeServiceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeServiceInclude<ExtArgs> | null
+    /**
+     * Filter, which EmployeeServices to fetch.
+     */
+    where?: EmployeeServiceWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of EmployeeServices to fetch.
+     */
+    orderBy?: EmployeeServiceOrderByWithRelationInput | EmployeeServiceOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing EmployeeServices.
+     */
+    cursor?: EmployeeServiceWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` EmployeeServices from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` EmployeeServices.
+     */
+    skip?: number
+    distinct?: EmployeeServiceScalarFieldEnum | EmployeeServiceScalarFieldEnum[]
+  }
+
+  /**
+   * EmployeeService create
+   */
+  export type EmployeeServiceCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmployeeService
+     */
+    select?: EmployeeServiceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EmployeeService
+     */
+    omit?: EmployeeServiceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeServiceInclude<ExtArgs> | null
+    /**
+     * The data needed to create a EmployeeService.
+     */
+    data: XOR<EmployeeServiceCreateInput, EmployeeServiceUncheckedCreateInput>
+  }
+
+  /**
+   * EmployeeService createMany
+   */
+  export type EmployeeServiceCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many EmployeeServices.
+     */
+    data: EmployeeServiceCreateManyInput | EmployeeServiceCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * EmployeeService createManyAndReturn
+   */
+  export type EmployeeServiceCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmployeeService
+     */
+    select?: EmployeeServiceSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the EmployeeService
+     */
+    omit?: EmployeeServiceOmit<ExtArgs> | null
+    /**
+     * The data used to create many EmployeeServices.
+     */
+    data: EmployeeServiceCreateManyInput | EmployeeServiceCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeServiceIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * EmployeeService update
+   */
+  export type EmployeeServiceUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmployeeService
+     */
+    select?: EmployeeServiceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EmployeeService
+     */
+    omit?: EmployeeServiceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeServiceInclude<ExtArgs> | null
+    /**
+     * The data needed to update a EmployeeService.
+     */
+    data: XOR<EmployeeServiceUpdateInput, EmployeeServiceUncheckedUpdateInput>
+    /**
+     * Choose, which EmployeeService to update.
+     */
+    where: EmployeeServiceWhereUniqueInput
+  }
+
+  /**
+   * EmployeeService updateMany
+   */
+  export type EmployeeServiceUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update EmployeeServices.
+     */
+    data: XOR<EmployeeServiceUpdateManyMutationInput, EmployeeServiceUncheckedUpdateManyInput>
+    /**
+     * Filter which EmployeeServices to update
+     */
+    where?: EmployeeServiceWhereInput
+    /**
+     * Limit how many EmployeeServices to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * EmployeeService updateManyAndReturn
+   */
+  export type EmployeeServiceUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmployeeService
+     */
+    select?: EmployeeServiceSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the EmployeeService
+     */
+    omit?: EmployeeServiceOmit<ExtArgs> | null
+    /**
+     * The data used to update EmployeeServices.
+     */
+    data: XOR<EmployeeServiceUpdateManyMutationInput, EmployeeServiceUncheckedUpdateManyInput>
+    /**
+     * Filter which EmployeeServices to update
+     */
+    where?: EmployeeServiceWhereInput
+    /**
+     * Limit how many EmployeeServices to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeServiceIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * EmployeeService upsert
+   */
+  export type EmployeeServiceUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmployeeService
+     */
+    select?: EmployeeServiceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EmployeeService
+     */
+    omit?: EmployeeServiceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeServiceInclude<ExtArgs> | null
+    /**
+     * The filter to search for the EmployeeService to update in case it exists.
+     */
+    where: EmployeeServiceWhereUniqueInput
+    /**
+     * In case the EmployeeService found by the `where` argument doesn't exist, create a new EmployeeService with this data.
+     */
+    create: XOR<EmployeeServiceCreateInput, EmployeeServiceUncheckedCreateInput>
+    /**
+     * In case the EmployeeService was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<EmployeeServiceUpdateInput, EmployeeServiceUncheckedUpdateInput>
+  }
+
+  /**
+   * EmployeeService delete
+   */
+  export type EmployeeServiceDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmployeeService
+     */
+    select?: EmployeeServiceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EmployeeService
+     */
+    omit?: EmployeeServiceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeServiceInclude<ExtArgs> | null
+    /**
+     * Filter which EmployeeService to delete.
+     */
+    where: EmployeeServiceWhereUniqueInput
+  }
+
+  /**
+   * EmployeeService deleteMany
+   */
+  export type EmployeeServiceDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which EmployeeServices to delete
+     */
+    where?: EmployeeServiceWhereInput
+    /**
+     * Limit how many EmployeeServices to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * EmployeeService without action
+   */
+  export type EmployeeServiceDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmployeeService
+     */
+    select?: EmployeeServiceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EmployeeService
+     */
+    omit?: EmployeeServiceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeServiceInclude<ExtArgs> | null
   }
 
 
@@ -39213,6 +41910,7 @@ export namespace Prisma {
     uuid: 'uuid',
     service_uuid: 'service_uuid',
     provider_uuid: 'provider_uuid',
+    employee_uuid: 'employee_uuid',
     client_uuid: 'client_uuid',
     date: 'date',
     start_time: 'start_time',
@@ -39285,6 +41983,32 @@ export namespace Prisma {
   };
 
   export type CustomerScalarFieldEnum = (typeof CustomerScalarFieldEnum)[keyof typeof CustomerScalarFieldEnum]
+
+
+  export const ProviderEmployeeScalarFieldEnum: {
+    id: 'id',
+    uuid: 'uuid',
+    provider_uuid: 'provider_uuid',
+    employee_uuid: 'employee_uuid',
+    role: 'role',
+    active: 'active',
+    created_at: 'created_at',
+    updated_at: 'updated_at'
+  };
+
+  export type ProviderEmployeeScalarFieldEnum = (typeof ProviderEmployeeScalarFieldEnum)[keyof typeof ProviderEmployeeScalarFieldEnum]
+
+
+  export const EmployeeServiceScalarFieldEnum: {
+    id: 'id',
+    uuid: 'uuid',
+    employee_uuid: 'employee_uuid',
+    service_uuid: 'service_uuid',
+    created_at: 'created_at',
+    updated_at: 'updated_at'
+  };
+
+  export type EmployeeServiceScalarFieldEnum = (typeof EmployeeServiceScalarFieldEnum)[keyof typeof EmployeeServiceScalarFieldEnum]
 
 
   export const CustomerNoteScalarFieldEnum: {
@@ -39849,6 +42573,20 @@ export namespace Prisma {
 
 
   /**
+   * Reference to a field of type 'EmployeeRole'
+   */
+  export type EnumEmployeeRoleFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'EmployeeRole'>
+    
+
+
+  /**
+   * Reference to a field of type 'EmployeeRole[]'
+   */
+  export type ListEnumEmployeeRoleFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'EmployeeRole[]'>
+    
+
+
+  /**
    * Reference to a field of type 'NoteType'
    */
   export type EnumNoteTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'NoteType'>
@@ -40231,6 +42969,8 @@ export namespace Prisma {
     coupons?: CouponListRelationFilter
     credits_usage?: CreditsUsageListRelationFilter
     voices?: VoicesListRelationFilter
+    providers?: ProviderEmployeeListRelationFilter
+    employees?: ProviderEmployeeListRelationFilter
   }
 
   export type AccountOrderByWithRelationInput = {
@@ -40298,6 +43038,8 @@ export namespace Prisma {
     coupons?: CouponOrderByRelationAggregateInput
     credits_usage?: CreditsUsageOrderByRelationAggregateInput
     voices?: VoicesOrderByRelationAggregateInput
+    providers?: ProviderEmployeeOrderByRelationAggregateInput
+    employees?: ProviderEmployeeOrderByRelationAggregateInput
   }
 
   export type AccountWhereUniqueInput = Prisma.AtLeast<{
@@ -40309,7 +43051,6 @@ export namespace Prisma {
     stripe_account_id?: string
     stripe_customer_id?: string
     stripe_payment_method_id?: string
-    unique_account?: AccountUnique_accountCompoundUniqueInput
     AND?: AccountWhereInput | AccountWhereInput[]
     OR?: AccountWhereInput[]
     NOT?: AccountWhereInput | AccountWhereInput[]
@@ -40369,7 +43110,9 @@ export namespace Prisma {
     coupons?: CouponListRelationFilter
     credits_usage?: CreditsUsageListRelationFilter
     voices?: VoicesListRelationFilter
-  }, "id" | "uuid" | "slug" | "logo_uuid" | "banner_uuid" | "stripe_account_id" | "stripe_customer_id" | "stripe_payment_method_id" | "unique_account">
+    providers?: ProviderEmployeeListRelationFilter
+    employees?: ProviderEmployeeListRelationFilter
+  }, "id" | "uuid" | "slug" | "logo_uuid" | "banner_uuid" | "stripe_account_id" | "stripe_customer_id" | "stripe_payment_method_id">
 
   export type AccountOrderByWithAggregationInput = {
     id?: SortOrder
@@ -40664,6 +43407,7 @@ export namespace Prisma {
     account?: XOR<AccountScalarRelationFilter, AccountWhereInput>
     campaigns?: CampaignListRelationFilter
     service_coupons?: ServiceCouponListRelationFilter
+    employees_services?: EmployeeServiceListRelationFilter
   }
 
   export type ServiceOrderByWithRelationInput = {
@@ -40694,6 +43438,7 @@ export namespace Prisma {
     account?: AccountOrderByWithRelationInput
     campaigns?: CampaignOrderByRelationAggregateInput
     service_coupons?: ServiceCouponOrderByRelationAggregateInput
+    employees_services?: EmployeeServiceOrderByRelationAggregateInput
   }
 
   export type ServiceWhereUniqueInput = Prisma.AtLeast<{
@@ -40727,6 +43472,7 @@ export namespace Prisma {
     account?: XOR<AccountScalarRelationFilter, AccountWhereInput>
     campaigns?: CampaignListRelationFilter
     service_coupons?: ServiceCouponListRelationFilter
+    employees_services?: EmployeeServiceListRelationFilter
   }, "id" | "uuid" | "stripe_product_id" | "stripe_price_id">
 
   export type ServiceOrderByWithAggregationInput = {
@@ -40982,6 +43728,7 @@ export namespace Prisma {
     uuid?: StringFilter<"Booking"> | string
     service_uuid?: StringNullableFilter<"Booking"> | string | null
     provider_uuid?: StringFilter<"Booking"> | string
+    employee_uuid?: StringNullableFilter<"Booking"> | string | null
     client_uuid?: StringFilter<"Booking"> | string
     date?: StringFilter<"Booking"> | string
     start_time?: StringFilter<"Booking"> | string
@@ -41013,6 +43760,7 @@ export namespace Prisma {
     service?: XOR<ServiceNullableScalarRelationFilter, ServiceWhereInput> | null
     payment?: XOR<PaymentNullableScalarRelationFilter, PaymentWhereInput> | null
     rating?: XOR<RatingNullableScalarRelationFilter, RatingWhereInput> | null
+    employee?: XOR<ProviderEmployeeNullableScalarRelationFilter, ProviderEmployeeWhereInput> | null
   }
 
   export type BookingOrderByWithRelationInput = {
@@ -41020,6 +43768,7 @@ export namespace Prisma {
     uuid?: SortOrder
     service_uuid?: SortOrderInput | SortOrder
     provider_uuid?: SortOrder
+    employee_uuid?: SortOrderInput | SortOrder
     client_uuid?: SortOrder
     date?: SortOrder
     start_time?: SortOrder
@@ -41051,6 +43800,7 @@ export namespace Prisma {
     service?: ServiceOrderByWithRelationInput
     payment?: PaymentOrderByWithRelationInput
     rating?: RatingOrderByWithRelationInput
+    employee?: ProviderEmployeeOrderByWithRelationInput
   }
 
   export type BookingWhereUniqueInput = Prisma.AtLeast<{
@@ -41061,6 +43811,7 @@ export namespace Prisma {
     NOT?: BookingWhereInput | BookingWhereInput[]
     service_uuid?: StringNullableFilter<"Booking"> | string | null
     provider_uuid?: StringFilter<"Booking"> | string
+    employee_uuid?: StringNullableFilter<"Booking"> | string | null
     client_uuid?: StringFilter<"Booking"> | string
     date?: StringFilter<"Booking"> | string
     start_time?: StringFilter<"Booking"> | string
@@ -41092,6 +43843,7 @@ export namespace Prisma {
     service?: XOR<ServiceNullableScalarRelationFilter, ServiceWhereInput> | null
     payment?: XOR<PaymentNullableScalarRelationFilter, PaymentWhereInput> | null
     rating?: XOR<RatingNullableScalarRelationFilter, RatingWhereInput> | null
+    employee?: XOR<ProviderEmployeeNullableScalarRelationFilter, ProviderEmployeeWhereInput> | null
   }, "id" | "uuid">
 
   export type BookingOrderByWithAggregationInput = {
@@ -41099,6 +43851,7 @@ export namespace Prisma {
     uuid?: SortOrder
     service_uuid?: SortOrderInput | SortOrder
     provider_uuid?: SortOrder
+    employee_uuid?: SortOrderInput | SortOrder
     client_uuid?: SortOrder
     date?: SortOrder
     start_time?: SortOrder
@@ -41139,6 +43892,7 @@ export namespace Prisma {
     uuid?: StringWithAggregatesFilter<"Booking"> | string
     service_uuid?: StringNullableWithAggregatesFilter<"Booking"> | string | null
     provider_uuid?: StringWithAggregatesFilter<"Booking"> | string
+    employee_uuid?: StringNullableWithAggregatesFilter<"Booking"> | string | null
     client_uuid?: StringWithAggregatesFilter<"Booking"> | string
     date?: StringWithAggregatesFilter<"Booking"> | string
     start_time?: StringWithAggregatesFilter<"Booking"> | string
@@ -41404,6 +44158,154 @@ export namespace Prisma {
     created_at?: DateTimeWithAggregatesFilter<"Customer"> | Date | string
     updated_at?: DateTimeWithAggregatesFilter<"Customer"> | Date | string
     tag?: EnumCustomerTagNullableWithAggregatesFilter<"Customer"> | $Enums.CustomerTag | null
+  }
+
+  export type ProviderEmployeeWhereInput = {
+    AND?: ProviderEmployeeWhereInput | ProviderEmployeeWhereInput[]
+    OR?: ProviderEmployeeWhereInput[]
+    NOT?: ProviderEmployeeWhereInput | ProviderEmployeeWhereInput[]
+    id?: IntFilter<"ProviderEmployee"> | number
+    uuid?: StringFilter<"ProviderEmployee"> | string
+    provider_uuid?: StringFilter<"ProviderEmployee"> | string
+    employee_uuid?: StringFilter<"ProviderEmployee"> | string
+    role?: EnumEmployeeRoleFilter<"ProviderEmployee"> | $Enums.EmployeeRole
+    active?: BoolFilter<"ProviderEmployee"> | boolean
+    created_at?: DateTimeFilter<"ProviderEmployee"> | Date | string
+    updated_at?: DateTimeFilter<"ProviderEmployee"> | Date | string
+    provider?: XOR<AccountScalarRelationFilter, AccountWhereInput>
+    employee?: XOR<AccountScalarRelationFilter, AccountWhereInput>
+    assigned_services?: EmployeeServiceListRelationFilter
+    bookings?: BookingListRelationFilter
+  }
+
+  export type ProviderEmployeeOrderByWithRelationInput = {
+    id?: SortOrder
+    uuid?: SortOrder
+    provider_uuid?: SortOrder
+    employee_uuid?: SortOrder
+    role?: SortOrder
+    active?: SortOrder
+    created_at?: SortOrder
+    updated_at?: SortOrder
+    provider?: AccountOrderByWithRelationInput
+    employee?: AccountOrderByWithRelationInput
+    assigned_services?: EmployeeServiceOrderByRelationAggregateInput
+    bookings?: BookingOrderByRelationAggregateInput
+  }
+
+  export type ProviderEmployeeWhereUniqueInput = Prisma.AtLeast<{
+    id?: number
+    uuid?: string
+    provider_uuid_employee_uuid?: ProviderEmployeeProvider_uuidEmployee_uuidCompoundUniqueInput
+    AND?: ProviderEmployeeWhereInput | ProviderEmployeeWhereInput[]
+    OR?: ProviderEmployeeWhereInput[]
+    NOT?: ProviderEmployeeWhereInput | ProviderEmployeeWhereInput[]
+    provider_uuid?: StringFilter<"ProviderEmployee"> | string
+    employee_uuid?: StringFilter<"ProviderEmployee"> | string
+    role?: EnumEmployeeRoleFilter<"ProviderEmployee"> | $Enums.EmployeeRole
+    active?: BoolFilter<"ProviderEmployee"> | boolean
+    created_at?: DateTimeFilter<"ProviderEmployee"> | Date | string
+    updated_at?: DateTimeFilter<"ProviderEmployee"> | Date | string
+    provider?: XOR<AccountScalarRelationFilter, AccountWhereInput>
+    employee?: XOR<AccountScalarRelationFilter, AccountWhereInput>
+    assigned_services?: EmployeeServiceListRelationFilter
+    bookings?: BookingListRelationFilter
+  }, "id" | "uuid" | "provider_uuid_employee_uuid">
+
+  export type ProviderEmployeeOrderByWithAggregationInput = {
+    id?: SortOrder
+    uuid?: SortOrder
+    provider_uuid?: SortOrder
+    employee_uuid?: SortOrder
+    role?: SortOrder
+    active?: SortOrder
+    created_at?: SortOrder
+    updated_at?: SortOrder
+    _count?: ProviderEmployeeCountOrderByAggregateInput
+    _avg?: ProviderEmployeeAvgOrderByAggregateInput
+    _max?: ProviderEmployeeMaxOrderByAggregateInput
+    _min?: ProviderEmployeeMinOrderByAggregateInput
+    _sum?: ProviderEmployeeSumOrderByAggregateInput
+  }
+
+  export type ProviderEmployeeScalarWhereWithAggregatesInput = {
+    AND?: ProviderEmployeeScalarWhereWithAggregatesInput | ProviderEmployeeScalarWhereWithAggregatesInput[]
+    OR?: ProviderEmployeeScalarWhereWithAggregatesInput[]
+    NOT?: ProviderEmployeeScalarWhereWithAggregatesInput | ProviderEmployeeScalarWhereWithAggregatesInput[]
+    id?: IntWithAggregatesFilter<"ProviderEmployee"> | number
+    uuid?: StringWithAggregatesFilter<"ProviderEmployee"> | string
+    provider_uuid?: StringWithAggregatesFilter<"ProviderEmployee"> | string
+    employee_uuid?: StringWithAggregatesFilter<"ProviderEmployee"> | string
+    role?: EnumEmployeeRoleWithAggregatesFilter<"ProviderEmployee"> | $Enums.EmployeeRole
+    active?: BoolWithAggregatesFilter<"ProviderEmployee"> | boolean
+    created_at?: DateTimeWithAggregatesFilter<"ProviderEmployee"> | Date | string
+    updated_at?: DateTimeWithAggregatesFilter<"ProviderEmployee"> | Date | string
+  }
+
+  export type EmployeeServiceWhereInput = {
+    AND?: EmployeeServiceWhereInput | EmployeeServiceWhereInput[]
+    OR?: EmployeeServiceWhereInput[]
+    NOT?: EmployeeServiceWhereInput | EmployeeServiceWhereInput[]
+    id?: IntFilter<"EmployeeService"> | number
+    uuid?: StringFilter<"EmployeeService"> | string
+    employee_uuid?: StringFilter<"EmployeeService"> | string
+    service_uuid?: StringFilter<"EmployeeService"> | string
+    created_at?: DateTimeFilter<"EmployeeService"> | Date | string
+    updated_at?: DateTimeFilter<"EmployeeService"> | Date | string
+    employee?: XOR<ProviderEmployeeScalarRelationFilter, ProviderEmployeeWhereInput>
+    service?: XOR<ServiceScalarRelationFilter, ServiceWhereInput>
+  }
+
+  export type EmployeeServiceOrderByWithRelationInput = {
+    id?: SortOrder
+    uuid?: SortOrder
+    employee_uuid?: SortOrder
+    service_uuid?: SortOrder
+    created_at?: SortOrder
+    updated_at?: SortOrder
+    employee?: ProviderEmployeeOrderByWithRelationInput
+    service?: ServiceOrderByWithRelationInput
+  }
+
+  export type EmployeeServiceWhereUniqueInput = Prisma.AtLeast<{
+    id?: number
+    uuid?: string
+    employee_uuid_service_uuid?: EmployeeServiceEmployee_uuidService_uuidCompoundUniqueInput
+    AND?: EmployeeServiceWhereInput | EmployeeServiceWhereInput[]
+    OR?: EmployeeServiceWhereInput[]
+    NOT?: EmployeeServiceWhereInput | EmployeeServiceWhereInput[]
+    employee_uuid?: StringFilter<"EmployeeService"> | string
+    service_uuid?: StringFilter<"EmployeeService"> | string
+    created_at?: DateTimeFilter<"EmployeeService"> | Date | string
+    updated_at?: DateTimeFilter<"EmployeeService"> | Date | string
+    employee?: XOR<ProviderEmployeeScalarRelationFilter, ProviderEmployeeWhereInput>
+    service?: XOR<ServiceScalarRelationFilter, ServiceWhereInput>
+  }, "id" | "uuid" | "employee_uuid_service_uuid">
+
+  export type EmployeeServiceOrderByWithAggregationInput = {
+    id?: SortOrder
+    uuid?: SortOrder
+    employee_uuid?: SortOrder
+    service_uuid?: SortOrder
+    created_at?: SortOrder
+    updated_at?: SortOrder
+    _count?: EmployeeServiceCountOrderByAggregateInput
+    _avg?: EmployeeServiceAvgOrderByAggregateInput
+    _max?: EmployeeServiceMaxOrderByAggregateInput
+    _min?: EmployeeServiceMinOrderByAggregateInput
+    _sum?: EmployeeServiceSumOrderByAggregateInput
+  }
+
+  export type EmployeeServiceScalarWhereWithAggregatesInput = {
+    AND?: EmployeeServiceScalarWhereWithAggregatesInput | EmployeeServiceScalarWhereWithAggregatesInput[]
+    OR?: EmployeeServiceScalarWhereWithAggregatesInput[]
+    NOT?: EmployeeServiceScalarWhereWithAggregatesInput | EmployeeServiceScalarWhereWithAggregatesInput[]
+    id?: IntWithAggregatesFilter<"EmployeeService"> | number
+    uuid?: StringWithAggregatesFilter<"EmployeeService"> | string
+    employee_uuid?: StringWithAggregatesFilter<"EmployeeService"> | string
+    service_uuid?: StringWithAggregatesFilter<"EmployeeService"> | string
+    created_at?: DateTimeWithAggregatesFilter<"EmployeeService"> | Date | string
+    updated_at?: DateTimeWithAggregatesFilter<"EmployeeService"> | Date | string
   }
 
   export type CustomerNoteWhereInput = {
@@ -43182,6 +46084,8 @@ export namespace Prisma {
     coupons?: CouponCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageCreateNestedManyWithoutAccountInput
     voices?: VoicesCreateNestedManyWithoutAccountInput
+    providers?: ProviderEmployeeCreateNestedManyWithoutEmployeeInput
+    employees?: ProviderEmployeeCreateNestedManyWithoutProviderInput
   }
 
   export type AccountUncheckedCreateInput = {
@@ -43246,6 +46150,8 @@ export namespace Prisma {
     coupons?: CouponUncheckedCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageUncheckedCreateNestedManyWithoutAccountInput
     voices?: VoicesUncheckedCreateNestedManyWithoutAccountInput
+    providers?: ProviderEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
+    employees?: ProviderEmployeeUncheckedCreateNestedManyWithoutProviderInput
   }
 
   export type AccountUpdateInput = {
@@ -43309,6 +46215,8 @@ export namespace Prisma {
     coupons?: CouponUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUpdateManyWithoutAccountNestedInput
     voices?: VoicesUpdateManyWithoutAccountNestedInput
+    providers?: ProviderEmployeeUpdateManyWithoutEmployeeNestedInput
+    employees?: ProviderEmployeeUpdateManyWithoutProviderNestedInput
   }
 
   export type AccountUncheckedUpdateInput = {
@@ -43373,6 +46281,8 @@ export namespace Prisma {
     coupons?: CouponUncheckedUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUncheckedUpdateManyWithoutAccountNestedInput
     voices?: VoicesUncheckedUpdateManyWithoutAccountNestedInput
+    providers?: ProviderEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
+    employees?: ProviderEmployeeUncheckedUpdateManyWithoutProviderNestedInput
   }
 
   export type AccountCreateManyInput = {
@@ -43694,6 +46604,7 @@ export namespace Prisma {
     account: AccountCreateNestedOneWithoutServicesInput
     campaigns?: CampaignCreateNestedManyWithoutServiceInput
     service_coupons?: ServiceCouponCreateNestedManyWithoutServiceInput
+    employees_services?: EmployeeServiceCreateNestedManyWithoutServiceInput
   }
 
   export type ServiceUncheckedCreateInput = {
@@ -43723,6 +46634,7 @@ export namespace Prisma {
     ratings?: RatingUncheckedCreateNestedManyWithoutServiceInput
     campaigns?: CampaignUncheckedCreateNestedManyWithoutServiceInput
     service_coupons?: ServiceCouponUncheckedCreateNestedManyWithoutServiceInput
+    employees_services?: EmployeeServiceUncheckedCreateNestedManyWithoutServiceInput
   }
 
   export type ServiceUpdateInput = {
@@ -43751,6 +46663,7 @@ export namespace Prisma {
     account?: AccountUpdateOneRequiredWithoutServicesNestedInput
     campaigns?: CampaignUpdateManyWithoutServiceNestedInput
     service_coupons?: ServiceCouponUpdateManyWithoutServiceNestedInput
+    employees_services?: EmployeeServiceUpdateManyWithoutServiceNestedInput
   }
 
   export type ServiceUncheckedUpdateInput = {
@@ -43780,6 +46693,7 @@ export namespace Prisma {
     ratings?: RatingUncheckedUpdateManyWithoutServiceNestedInput
     campaigns?: CampaignUncheckedUpdateManyWithoutServiceNestedInput
     service_coupons?: ServiceCouponUncheckedUpdateManyWithoutServiceNestedInput
+    employees_services?: EmployeeServiceUncheckedUpdateManyWithoutServiceNestedInput
   }
 
   export type ServiceCreateManyInput = {
@@ -44059,6 +46973,7 @@ export namespace Prisma {
     service?: ServiceCreateNestedOneWithoutBookingsInput
     payment?: PaymentCreateNestedOneWithoutBookingInput
     rating?: RatingCreateNestedOneWithoutBookingInput
+    employee?: ProviderEmployeeCreateNestedOneWithoutBookingsInput
   }
 
   export type BookingUncheckedCreateInput = {
@@ -44066,6 +46981,7 @@ export namespace Prisma {
     uuid?: string
     service_uuid?: string | null
     provider_uuid: string
+    employee_uuid?: string | null
     client_uuid: string
     date: string
     start_time: string
@@ -44128,6 +47044,7 @@ export namespace Prisma {
     service?: ServiceUpdateOneWithoutBookingsNestedInput
     payment?: PaymentUpdateOneWithoutBookingNestedInput
     rating?: RatingUpdateOneWithoutBookingNestedInput
+    employee?: ProviderEmployeeUpdateOneWithoutBookingsNestedInput
   }
 
   export type BookingUncheckedUpdateInput = {
@@ -44135,6 +47052,7 @@ export namespace Prisma {
     uuid?: StringFieldUpdateOperationsInput | string
     service_uuid?: NullableStringFieldUpdateOperationsInput | string | null
     provider_uuid?: StringFieldUpdateOperationsInput | string
+    employee_uuid?: NullableStringFieldUpdateOperationsInput | string | null
     client_uuid?: StringFieldUpdateOperationsInput | string
     date?: StringFieldUpdateOperationsInput | string
     start_time?: StringFieldUpdateOperationsInput | string
@@ -44170,6 +47088,7 @@ export namespace Prisma {
     uuid?: string
     service_uuid?: string | null
     provider_uuid: string
+    employee_uuid?: string | null
     client_uuid: string
     date: string
     start_time: string
@@ -44230,6 +47149,7 @@ export namespace Prisma {
     uuid?: StringFieldUpdateOperationsInput | string
     service_uuid?: NullableStringFieldUpdateOperationsInput | string | null
     provider_uuid?: StringFieldUpdateOperationsInput | string
+    employee_uuid?: NullableStringFieldUpdateOperationsInput | string | null
     client_uuid?: StringFieldUpdateOperationsInput | string
     date?: StringFieldUpdateOperationsInput | string
     start_time?: StringFieldUpdateOperationsInput | string
@@ -44518,6 +47438,144 @@ export namespace Prisma {
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     tag?: NullableEnumCustomerTagFieldUpdateOperationsInput | $Enums.CustomerTag | null
+  }
+
+  export type ProviderEmployeeCreateInput = {
+    uuid?: string
+    role: $Enums.EmployeeRole
+    active?: boolean
+    created_at?: Date | string
+    updated_at?: Date | string
+    provider: AccountCreateNestedOneWithoutEmployeesInput
+    employee: AccountCreateNestedOneWithoutProvidersInput
+    assigned_services?: EmployeeServiceCreateNestedManyWithoutEmployeeInput
+    bookings?: BookingCreateNestedManyWithoutEmployeeInput
+  }
+
+  export type ProviderEmployeeUncheckedCreateInput = {
+    id?: number
+    uuid?: string
+    provider_uuid: string
+    employee_uuid: string
+    role: $Enums.EmployeeRole
+    active?: boolean
+    created_at?: Date | string
+    updated_at?: Date | string
+    assigned_services?: EmployeeServiceUncheckedCreateNestedManyWithoutEmployeeInput
+    bookings?: BookingUncheckedCreateNestedManyWithoutEmployeeInput
+  }
+
+  export type ProviderEmployeeUpdateInput = {
+    uuid?: StringFieldUpdateOperationsInput | string
+    role?: EnumEmployeeRoleFieldUpdateOperationsInput | $Enums.EmployeeRole
+    active?: BoolFieldUpdateOperationsInput | boolean
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    provider?: AccountUpdateOneRequiredWithoutEmployeesNestedInput
+    employee?: AccountUpdateOneRequiredWithoutProvidersNestedInput
+    assigned_services?: EmployeeServiceUpdateManyWithoutEmployeeNestedInput
+    bookings?: BookingUpdateManyWithoutEmployeeNestedInput
+  }
+
+  export type ProviderEmployeeUncheckedUpdateInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    uuid?: StringFieldUpdateOperationsInput | string
+    provider_uuid?: StringFieldUpdateOperationsInput | string
+    employee_uuid?: StringFieldUpdateOperationsInput | string
+    role?: EnumEmployeeRoleFieldUpdateOperationsInput | $Enums.EmployeeRole
+    active?: BoolFieldUpdateOperationsInput | boolean
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    assigned_services?: EmployeeServiceUncheckedUpdateManyWithoutEmployeeNestedInput
+    bookings?: BookingUncheckedUpdateManyWithoutEmployeeNestedInput
+  }
+
+  export type ProviderEmployeeCreateManyInput = {
+    id?: number
+    uuid?: string
+    provider_uuid: string
+    employee_uuid: string
+    role: $Enums.EmployeeRole
+    active?: boolean
+    created_at?: Date | string
+    updated_at?: Date | string
+  }
+
+  export type ProviderEmployeeUpdateManyMutationInput = {
+    uuid?: StringFieldUpdateOperationsInput | string
+    role?: EnumEmployeeRoleFieldUpdateOperationsInput | $Enums.EmployeeRole
+    active?: BoolFieldUpdateOperationsInput | boolean
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ProviderEmployeeUncheckedUpdateManyInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    uuid?: StringFieldUpdateOperationsInput | string
+    provider_uuid?: StringFieldUpdateOperationsInput | string
+    employee_uuid?: StringFieldUpdateOperationsInput | string
+    role?: EnumEmployeeRoleFieldUpdateOperationsInput | $Enums.EmployeeRole
+    active?: BoolFieldUpdateOperationsInput | boolean
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type EmployeeServiceCreateInput = {
+    uuid?: string
+    created_at?: Date | string
+    updated_at?: Date | string
+    employee: ProviderEmployeeCreateNestedOneWithoutAssigned_servicesInput
+    service: ServiceCreateNestedOneWithoutEmployees_servicesInput
+  }
+
+  export type EmployeeServiceUncheckedCreateInput = {
+    id?: number
+    uuid?: string
+    employee_uuid: string
+    service_uuid: string
+    created_at?: Date | string
+    updated_at?: Date | string
+  }
+
+  export type EmployeeServiceUpdateInput = {
+    uuid?: StringFieldUpdateOperationsInput | string
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    employee?: ProviderEmployeeUpdateOneRequiredWithoutAssigned_servicesNestedInput
+    service?: ServiceUpdateOneRequiredWithoutEmployees_servicesNestedInput
+  }
+
+  export type EmployeeServiceUncheckedUpdateInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    uuid?: StringFieldUpdateOperationsInput | string
+    employee_uuid?: StringFieldUpdateOperationsInput | string
+    service_uuid?: StringFieldUpdateOperationsInput | string
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type EmployeeServiceCreateManyInput = {
+    id?: number
+    uuid?: string
+    employee_uuid: string
+    service_uuid: string
+    created_at?: Date | string
+    updated_at?: Date | string
+  }
+
+  export type EmployeeServiceUpdateManyMutationInput = {
+    uuid?: StringFieldUpdateOperationsInput | string
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type EmployeeServiceUncheckedUpdateManyInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    uuid?: StringFieldUpdateOperationsInput | string
+    employee_uuid?: StringFieldUpdateOperationsInput | string
+    service_uuid?: StringFieldUpdateOperationsInput | string
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type CustomerNoteCreateInput = {
@@ -46640,6 +49698,12 @@ export namespace Prisma {
     none?: VoicesWhereInput
   }
 
+  export type ProviderEmployeeListRelationFilter = {
+    every?: ProviderEmployeeWhereInput
+    some?: ProviderEmployeeWhereInput
+    none?: ProviderEmployeeWhereInput
+  }
+
   export type AnalyticsEventOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
@@ -46724,9 +49788,8 @@ export namespace Prisma {
     _count?: SortOrder
   }
 
-  export type AccountUnique_accountCompoundUniqueInput = {
-    user_uuid: string
-    account_type: $Enums.AccountType
+  export type ProviderEmployeeOrderByRelationAggregateInput = {
+    _count?: SortOrder
   }
 
   export type AccountCountOrderByAggregateInput = {
@@ -47037,7 +50100,17 @@ export namespace Prisma {
     none?: ServiceCouponWhereInput
   }
 
+  export type EmployeeServiceListRelationFilter = {
+    every?: EmployeeServiceWhereInput
+    some?: EmployeeServiceWhereInput
+    none?: EmployeeServiceWhereInput
+  }
+
   export type ServiceCouponOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type EmployeeServiceOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -47298,11 +50371,17 @@ export namespace Prisma {
     isNot?: RatingWhereInput | null
   }
 
+  export type ProviderEmployeeNullableScalarRelationFilter = {
+    is?: ProviderEmployeeWhereInput | null
+    isNot?: ProviderEmployeeWhereInput | null
+  }
+
   export type BookingCountOrderByAggregateInput = {
     id?: SortOrder
     uuid?: SortOrder
     service_uuid?: SortOrder
     provider_uuid?: SortOrder
+    employee_uuid?: SortOrder
     client_uuid?: SortOrder
     date?: SortOrder
     start_time?: SortOrder
@@ -47341,6 +50420,7 @@ export namespace Prisma {
     uuid?: SortOrder
     service_uuid?: SortOrder
     provider_uuid?: SortOrder
+    employee_uuid?: SortOrder
     client_uuid?: SortOrder
     date?: SortOrder
     start_time?: SortOrder
@@ -47372,6 +50452,7 @@ export namespace Prisma {
     uuid?: SortOrder
     service_uuid?: SortOrder
     provider_uuid?: SortOrder
+    employee_uuid?: SortOrder
     client_uuid?: SortOrder
     date?: SortOrder
     start_time?: SortOrder
@@ -47689,6 +50770,114 @@ export namespace Prisma {
     _count?: NestedIntNullableFilter<$PrismaModel>
     _min?: NestedEnumCustomerTagNullableFilter<$PrismaModel>
     _max?: NestedEnumCustomerTagNullableFilter<$PrismaModel>
+  }
+
+  export type EnumEmployeeRoleFilter<$PrismaModel = never> = {
+    equals?: $Enums.EmployeeRole | EnumEmployeeRoleFieldRefInput<$PrismaModel>
+    in?: $Enums.EmployeeRole[] | ListEnumEmployeeRoleFieldRefInput<$PrismaModel>
+    notIn?: $Enums.EmployeeRole[] | ListEnumEmployeeRoleFieldRefInput<$PrismaModel>
+    not?: NestedEnumEmployeeRoleFilter<$PrismaModel> | $Enums.EmployeeRole
+  }
+
+  export type ProviderEmployeeProvider_uuidEmployee_uuidCompoundUniqueInput = {
+    provider_uuid: string
+    employee_uuid: string
+  }
+
+  export type ProviderEmployeeCountOrderByAggregateInput = {
+    id?: SortOrder
+    uuid?: SortOrder
+    provider_uuid?: SortOrder
+    employee_uuid?: SortOrder
+    role?: SortOrder
+    active?: SortOrder
+    created_at?: SortOrder
+    updated_at?: SortOrder
+  }
+
+  export type ProviderEmployeeAvgOrderByAggregateInput = {
+    id?: SortOrder
+  }
+
+  export type ProviderEmployeeMaxOrderByAggregateInput = {
+    id?: SortOrder
+    uuid?: SortOrder
+    provider_uuid?: SortOrder
+    employee_uuid?: SortOrder
+    role?: SortOrder
+    active?: SortOrder
+    created_at?: SortOrder
+    updated_at?: SortOrder
+  }
+
+  export type ProviderEmployeeMinOrderByAggregateInput = {
+    id?: SortOrder
+    uuid?: SortOrder
+    provider_uuid?: SortOrder
+    employee_uuid?: SortOrder
+    role?: SortOrder
+    active?: SortOrder
+    created_at?: SortOrder
+    updated_at?: SortOrder
+  }
+
+  export type ProviderEmployeeSumOrderByAggregateInput = {
+    id?: SortOrder
+  }
+
+  export type EnumEmployeeRoleWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.EmployeeRole | EnumEmployeeRoleFieldRefInput<$PrismaModel>
+    in?: $Enums.EmployeeRole[] | ListEnumEmployeeRoleFieldRefInput<$PrismaModel>
+    notIn?: $Enums.EmployeeRole[] | ListEnumEmployeeRoleFieldRefInput<$PrismaModel>
+    not?: NestedEnumEmployeeRoleWithAggregatesFilter<$PrismaModel> | $Enums.EmployeeRole
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumEmployeeRoleFilter<$PrismaModel>
+    _max?: NestedEnumEmployeeRoleFilter<$PrismaModel>
+  }
+
+  export type ProviderEmployeeScalarRelationFilter = {
+    is?: ProviderEmployeeWhereInput
+    isNot?: ProviderEmployeeWhereInput
+  }
+
+  export type EmployeeServiceEmployee_uuidService_uuidCompoundUniqueInput = {
+    employee_uuid: string
+    service_uuid: string
+  }
+
+  export type EmployeeServiceCountOrderByAggregateInput = {
+    id?: SortOrder
+    uuid?: SortOrder
+    employee_uuid?: SortOrder
+    service_uuid?: SortOrder
+    created_at?: SortOrder
+    updated_at?: SortOrder
+  }
+
+  export type EmployeeServiceAvgOrderByAggregateInput = {
+    id?: SortOrder
+  }
+
+  export type EmployeeServiceMaxOrderByAggregateInput = {
+    id?: SortOrder
+    uuid?: SortOrder
+    employee_uuid?: SortOrder
+    service_uuid?: SortOrder
+    created_at?: SortOrder
+    updated_at?: SortOrder
+  }
+
+  export type EmployeeServiceMinOrderByAggregateInput = {
+    id?: SortOrder
+    uuid?: SortOrder
+    employee_uuid?: SortOrder
+    service_uuid?: SortOrder
+    created_at?: SortOrder
+    updated_at?: SortOrder
+  }
+
+  export type EmployeeServiceSumOrderByAggregateInput = {
+    id?: SortOrder
   }
 
   export type EnumNoteTypeFilter<$PrismaModel = never> = {
@@ -49212,6 +52401,20 @@ export namespace Prisma {
     connect?: VoicesWhereUniqueInput | VoicesWhereUniqueInput[]
   }
 
+  export type ProviderEmployeeCreateNestedManyWithoutEmployeeInput = {
+    create?: XOR<ProviderEmployeeCreateWithoutEmployeeInput, ProviderEmployeeUncheckedCreateWithoutEmployeeInput> | ProviderEmployeeCreateWithoutEmployeeInput[] | ProviderEmployeeUncheckedCreateWithoutEmployeeInput[]
+    connectOrCreate?: ProviderEmployeeCreateOrConnectWithoutEmployeeInput | ProviderEmployeeCreateOrConnectWithoutEmployeeInput[]
+    createMany?: ProviderEmployeeCreateManyEmployeeInputEnvelope
+    connect?: ProviderEmployeeWhereUniqueInput | ProviderEmployeeWhereUniqueInput[]
+  }
+
+  export type ProviderEmployeeCreateNestedManyWithoutProviderInput = {
+    create?: XOR<ProviderEmployeeCreateWithoutProviderInput, ProviderEmployeeUncheckedCreateWithoutProviderInput> | ProviderEmployeeCreateWithoutProviderInput[] | ProviderEmployeeUncheckedCreateWithoutProviderInput[]
+    connectOrCreate?: ProviderEmployeeCreateOrConnectWithoutProviderInput | ProviderEmployeeCreateOrConnectWithoutProviderInput[]
+    createMany?: ProviderEmployeeCreateManyProviderInputEnvelope
+    connect?: ProviderEmployeeWhereUniqueInput | ProviderEmployeeWhereUniqueInput[]
+  }
+
   export type AccountThemeUncheckedCreateNestedOneWithoutAccountInput = {
     create?: XOR<AccountThemeCreateWithoutAccountInput, AccountThemeUncheckedCreateWithoutAccountInput>
     connectOrCreate?: AccountThemeCreateOrConnectWithoutAccountInput
@@ -49397,6 +52600,20 @@ export namespace Prisma {
     connectOrCreate?: VoicesCreateOrConnectWithoutAccountInput | VoicesCreateOrConnectWithoutAccountInput[]
     createMany?: VoicesCreateManyAccountInputEnvelope
     connect?: VoicesWhereUniqueInput | VoicesWhereUniqueInput[]
+  }
+
+  export type ProviderEmployeeUncheckedCreateNestedManyWithoutEmployeeInput = {
+    create?: XOR<ProviderEmployeeCreateWithoutEmployeeInput, ProviderEmployeeUncheckedCreateWithoutEmployeeInput> | ProviderEmployeeCreateWithoutEmployeeInput[] | ProviderEmployeeUncheckedCreateWithoutEmployeeInput[]
+    connectOrCreate?: ProviderEmployeeCreateOrConnectWithoutEmployeeInput | ProviderEmployeeCreateOrConnectWithoutEmployeeInput[]
+    createMany?: ProviderEmployeeCreateManyEmployeeInputEnvelope
+    connect?: ProviderEmployeeWhereUniqueInput | ProviderEmployeeWhereUniqueInput[]
+  }
+
+  export type ProviderEmployeeUncheckedCreateNestedManyWithoutProviderInput = {
+    create?: XOR<ProviderEmployeeCreateWithoutProviderInput, ProviderEmployeeUncheckedCreateWithoutProviderInput> | ProviderEmployeeCreateWithoutProviderInput[] | ProviderEmployeeUncheckedCreateWithoutProviderInput[]
+    connectOrCreate?: ProviderEmployeeCreateOrConnectWithoutProviderInput | ProviderEmployeeCreateOrConnectWithoutProviderInput[]
+    createMany?: ProviderEmployeeCreateManyProviderInputEnvelope
+    connect?: ProviderEmployeeWhereUniqueInput | ProviderEmployeeWhereUniqueInput[]
   }
 
   export type EnumAccountTypeFieldUpdateOperationsInput = {
@@ -49809,6 +53026,34 @@ export namespace Prisma {
     deleteMany?: VoicesScalarWhereInput | VoicesScalarWhereInput[]
   }
 
+  export type ProviderEmployeeUpdateManyWithoutEmployeeNestedInput = {
+    create?: XOR<ProviderEmployeeCreateWithoutEmployeeInput, ProviderEmployeeUncheckedCreateWithoutEmployeeInput> | ProviderEmployeeCreateWithoutEmployeeInput[] | ProviderEmployeeUncheckedCreateWithoutEmployeeInput[]
+    connectOrCreate?: ProviderEmployeeCreateOrConnectWithoutEmployeeInput | ProviderEmployeeCreateOrConnectWithoutEmployeeInput[]
+    upsert?: ProviderEmployeeUpsertWithWhereUniqueWithoutEmployeeInput | ProviderEmployeeUpsertWithWhereUniqueWithoutEmployeeInput[]
+    createMany?: ProviderEmployeeCreateManyEmployeeInputEnvelope
+    set?: ProviderEmployeeWhereUniqueInput | ProviderEmployeeWhereUniqueInput[]
+    disconnect?: ProviderEmployeeWhereUniqueInput | ProviderEmployeeWhereUniqueInput[]
+    delete?: ProviderEmployeeWhereUniqueInput | ProviderEmployeeWhereUniqueInput[]
+    connect?: ProviderEmployeeWhereUniqueInput | ProviderEmployeeWhereUniqueInput[]
+    update?: ProviderEmployeeUpdateWithWhereUniqueWithoutEmployeeInput | ProviderEmployeeUpdateWithWhereUniqueWithoutEmployeeInput[]
+    updateMany?: ProviderEmployeeUpdateManyWithWhereWithoutEmployeeInput | ProviderEmployeeUpdateManyWithWhereWithoutEmployeeInput[]
+    deleteMany?: ProviderEmployeeScalarWhereInput | ProviderEmployeeScalarWhereInput[]
+  }
+
+  export type ProviderEmployeeUpdateManyWithoutProviderNestedInput = {
+    create?: XOR<ProviderEmployeeCreateWithoutProviderInput, ProviderEmployeeUncheckedCreateWithoutProviderInput> | ProviderEmployeeCreateWithoutProviderInput[] | ProviderEmployeeUncheckedCreateWithoutProviderInput[]
+    connectOrCreate?: ProviderEmployeeCreateOrConnectWithoutProviderInput | ProviderEmployeeCreateOrConnectWithoutProviderInput[]
+    upsert?: ProviderEmployeeUpsertWithWhereUniqueWithoutProviderInput | ProviderEmployeeUpsertWithWhereUniqueWithoutProviderInput[]
+    createMany?: ProviderEmployeeCreateManyProviderInputEnvelope
+    set?: ProviderEmployeeWhereUniqueInput | ProviderEmployeeWhereUniqueInput[]
+    disconnect?: ProviderEmployeeWhereUniqueInput | ProviderEmployeeWhereUniqueInput[]
+    delete?: ProviderEmployeeWhereUniqueInput | ProviderEmployeeWhereUniqueInput[]
+    connect?: ProviderEmployeeWhereUniqueInput | ProviderEmployeeWhereUniqueInput[]
+    update?: ProviderEmployeeUpdateWithWhereUniqueWithoutProviderInput | ProviderEmployeeUpdateWithWhereUniqueWithoutProviderInput[]
+    updateMany?: ProviderEmployeeUpdateManyWithWhereWithoutProviderInput | ProviderEmployeeUpdateManyWithWhereWithoutProviderInput[]
+    deleteMany?: ProviderEmployeeScalarWhereInput | ProviderEmployeeScalarWhereInput[]
+  }
+
   export type AccountThemeUncheckedUpdateOneWithoutAccountNestedInput = {
     create?: XOR<AccountThemeCreateWithoutAccountInput, AccountThemeUncheckedCreateWithoutAccountInput>
     connectOrCreate?: AccountThemeCreateOrConnectWithoutAccountInput
@@ -50179,6 +53424,34 @@ export namespace Prisma {
     deleteMany?: VoicesScalarWhereInput | VoicesScalarWhereInput[]
   }
 
+  export type ProviderEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput = {
+    create?: XOR<ProviderEmployeeCreateWithoutEmployeeInput, ProviderEmployeeUncheckedCreateWithoutEmployeeInput> | ProviderEmployeeCreateWithoutEmployeeInput[] | ProviderEmployeeUncheckedCreateWithoutEmployeeInput[]
+    connectOrCreate?: ProviderEmployeeCreateOrConnectWithoutEmployeeInput | ProviderEmployeeCreateOrConnectWithoutEmployeeInput[]
+    upsert?: ProviderEmployeeUpsertWithWhereUniqueWithoutEmployeeInput | ProviderEmployeeUpsertWithWhereUniqueWithoutEmployeeInput[]
+    createMany?: ProviderEmployeeCreateManyEmployeeInputEnvelope
+    set?: ProviderEmployeeWhereUniqueInput | ProviderEmployeeWhereUniqueInput[]
+    disconnect?: ProviderEmployeeWhereUniqueInput | ProviderEmployeeWhereUniqueInput[]
+    delete?: ProviderEmployeeWhereUniqueInput | ProviderEmployeeWhereUniqueInput[]
+    connect?: ProviderEmployeeWhereUniqueInput | ProviderEmployeeWhereUniqueInput[]
+    update?: ProviderEmployeeUpdateWithWhereUniqueWithoutEmployeeInput | ProviderEmployeeUpdateWithWhereUniqueWithoutEmployeeInput[]
+    updateMany?: ProviderEmployeeUpdateManyWithWhereWithoutEmployeeInput | ProviderEmployeeUpdateManyWithWhereWithoutEmployeeInput[]
+    deleteMany?: ProviderEmployeeScalarWhereInput | ProviderEmployeeScalarWhereInput[]
+  }
+
+  export type ProviderEmployeeUncheckedUpdateManyWithoutProviderNestedInput = {
+    create?: XOR<ProviderEmployeeCreateWithoutProviderInput, ProviderEmployeeUncheckedCreateWithoutProviderInput> | ProviderEmployeeCreateWithoutProviderInput[] | ProviderEmployeeUncheckedCreateWithoutProviderInput[]
+    connectOrCreate?: ProviderEmployeeCreateOrConnectWithoutProviderInput | ProviderEmployeeCreateOrConnectWithoutProviderInput[]
+    upsert?: ProviderEmployeeUpsertWithWhereUniqueWithoutProviderInput | ProviderEmployeeUpsertWithWhereUniqueWithoutProviderInput[]
+    createMany?: ProviderEmployeeCreateManyProviderInputEnvelope
+    set?: ProviderEmployeeWhereUniqueInput | ProviderEmployeeWhereUniqueInput[]
+    disconnect?: ProviderEmployeeWhereUniqueInput | ProviderEmployeeWhereUniqueInput[]
+    delete?: ProviderEmployeeWhereUniqueInput | ProviderEmployeeWhereUniqueInput[]
+    connect?: ProviderEmployeeWhereUniqueInput | ProviderEmployeeWhereUniqueInput[]
+    update?: ProviderEmployeeUpdateWithWhereUniqueWithoutProviderInput | ProviderEmployeeUpdateWithWhereUniqueWithoutProviderInput[]
+    updateMany?: ProviderEmployeeUpdateManyWithWhereWithoutProviderInput | ProviderEmployeeUpdateManyWithWhereWithoutProviderInput[]
+    deleteMany?: ProviderEmployeeScalarWhereInput | ProviderEmployeeScalarWhereInput[]
+  }
+
   export type AccountCreateNestedOneWithoutOppening_hoursInput = {
     create?: XOR<AccountCreateWithoutOppening_hoursInput, AccountUncheckedCreateWithoutOppening_hoursInput>
     connectOrCreate?: AccountCreateOrConnectWithoutOppening_hoursInput
@@ -50309,6 +53582,13 @@ export namespace Prisma {
     connect?: ServiceCouponWhereUniqueInput | ServiceCouponWhereUniqueInput[]
   }
 
+  export type EmployeeServiceCreateNestedManyWithoutServiceInput = {
+    create?: XOR<EmployeeServiceCreateWithoutServiceInput, EmployeeServiceUncheckedCreateWithoutServiceInput> | EmployeeServiceCreateWithoutServiceInput[] | EmployeeServiceUncheckedCreateWithoutServiceInput[]
+    connectOrCreate?: EmployeeServiceCreateOrConnectWithoutServiceInput | EmployeeServiceCreateOrConnectWithoutServiceInput[]
+    createMany?: EmployeeServiceCreateManyServiceInputEnvelope
+    connect?: EmployeeServiceWhereUniqueInput | EmployeeServiceWhereUniqueInput[]
+  }
+
   export type AnalyticsEventUncheckedCreateNestedManyWithoutServiceInput = {
     create?: XOR<AnalyticsEventCreateWithoutServiceInput, AnalyticsEventUncheckedCreateWithoutServiceInput> | AnalyticsEventCreateWithoutServiceInput[] | AnalyticsEventUncheckedCreateWithoutServiceInput[]
     connectOrCreate?: AnalyticsEventCreateOrConnectWithoutServiceInput | AnalyticsEventCreateOrConnectWithoutServiceInput[]
@@ -50363,6 +53643,13 @@ export namespace Prisma {
     connectOrCreate?: ServiceCouponCreateOrConnectWithoutServiceInput | ServiceCouponCreateOrConnectWithoutServiceInput[]
     createMany?: ServiceCouponCreateManyServiceInputEnvelope
     connect?: ServiceCouponWhereUniqueInput | ServiceCouponWhereUniqueInput[]
+  }
+
+  export type EmployeeServiceUncheckedCreateNestedManyWithoutServiceInput = {
+    create?: XOR<EmployeeServiceCreateWithoutServiceInput, EmployeeServiceUncheckedCreateWithoutServiceInput> | EmployeeServiceCreateWithoutServiceInput[] | EmployeeServiceUncheckedCreateWithoutServiceInput[]
+    connectOrCreate?: EmployeeServiceCreateOrConnectWithoutServiceInput | EmployeeServiceCreateOrConnectWithoutServiceInput[]
+    createMany?: EmployeeServiceCreateManyServiceInputEnvelope
+    connect?: EmployeeServiceWhereUniqueInput | EmployeeServiceWhereUniqueInput[]
   }
 
   export type NullableEnumDurationUnitFieldUpdateOperationsInput = {
@@ -50499,6 +53786,20 @@ export namespace Prisma {
     deleteMany?: ServiceCouponScalarWhereInput | ServiceCouponScalarWhereInput[]
   }
 
+  export type EmployeeServiceUpdateManyWithoutServiceNestedInput = {
+    create?: XOR<EmployeeServiceCreateWithoutServiceInput, EmployeeServiceUncheckedCreateWithoutServiceInput> | EmployeeServiceCreateWithoutServiceInput[] | EmployeeServiceUncheckedCreateWithoutServiceInput[]
+    connectOrCreate?: EmployeeServiceCreateOrConnectWithoutServiceInput | EmployeeServiceCreateOrConnectWithoutServiceInput[]
+    upsert?: EmployeeServiceUpsertWithWhereUniqueWithoutServiceInput | EmployeeServiceUpsertWithWhereUniqueWithoutServiceInput[]
+    createMany?: EmployeeServiceCreateManyServiceInputEnvelope
+    set?: EmployeeServiceWhereUniqueInput | EmployeeServiceWhereUniqueInput[]
+    disconnect?: EmployeeServiceWhereUniqueInput | EmployeeServiceWhereUniqueInput[]
+    delete?: EmployeeServiceWhereUniqueInput | EmployeeServiceWhereUniqueInput[]
+    connect?: EmployeeServiceWhereUniqueInput | EmployeeServiceWhereUniqueInput[]
+    update?: EmployeeServiceUpdateWithWhereUniqueWithoutServiceInput | EmployeeServiceUpdateWithWhereUniqueWithoutServiceInput[]
+    updateMany?: EmployeeServiceUpdateManyWithWhereWithoutServiceInput | EmployeeServiceUpdateManyWithWhereWithoutServiceInput[]
+    deleteMany?: EmployeeServiceScalarWhereInput | EmployeeServiceScalarWhereInput[]
+  }
+
   export type AnalyticsEventUncheckedUpdateManyWithoutServiceNestedInput = {
     create?: XOR<AnalyticsEventCreateWithoutServiceInput, AnalyticsEventUncheckedCreateWithoutServiceInput> | AnalyticsEventCreateWithoutServiceInput[] | AnalyticsEventUncheckedCreateWithoutServiceInput[]
     connectOrCreate?: AnalyticsEventCreateOrConnectWithoutServiceInput | AnalyticsEventCreateOrConnectWithoutServiceInput[]
@@ -50609,6 +53910,20 @@ export namespace Prisma {
     update?: ServiceCouponUpdateWithWhereUniqueWithoutServiceInput | ServiceCouponUpdateWithWhereUniqueWithoutServiceInput[]
     updateMany?: ServiceCouponUpdateManyWithWhereWithoutServiceInput | ServiceCouponUpdateManyWithWhereWithoutServiceInput[]
     deleteMany?: ServiceCouponScalarWhereInput | ServiceCouponScalarWhereInput[]
+  }
+
+  export type EmployeeServiceUncheckedUpdateManyWithoutServiceNestedInput = {
+    create?: XOR<EmployeeServiceCreateWithoutServiceInput, EmployeeServiceUncheckedCreateWithoutServiceInput> | EmployeeServiceCreateWithoutServiceInput[] | EmployeeServiceUncheckedCreateWithoutServiceInput[]
+    connectOrCreate?: EmployeeServiceCreateOrConnectWithoutServiceInput | EmployeeServiceCreateOrConnectWithoutServiceInput[]
+    upsert?: EmployeeServiceUpsertWithWhereUniqueWithoutServiceInput | EmployeeServiceUpsertWithWhereUniqueWithoutServiceInput[]
+    createMany?: EmployeeServiceCreateManyServiceInputEnvelope
+    set?: EmployeeServiceWhereUniqueInput | EmployeeServiceWhereUniqueInput[]
+    disconnect?: EmployeeServiceWhereUniqueInput | EmployeeServiceWhereUniqueInput[]
+    delete?: EmployeeServiceWhereUniqueInput | EmployeeServiceWhereUniqueInput[]
+    connect?: EmployeeServiceWhereUniqueInput | EmployeeServiceWhereUniqueInput[]
+    update?: EmployeeServiceUpdateWithWhereUniqueWithoutServiceInput | EmployeeServiceUpdateWithWhereUniqueWithoutServiceInput[]
+    updateMany?: EmployeeServiceUpdateManyWithWhereWithoutServiceInput | EmployeeServiceUpdateManyWithWhereWithoutServiceInput[]
+    deleteMany?: EmployeeServiceScalarWhereInput | EmployeeServiceScalarWhereInput[]
   }
 
   export type AccountCreateNestedOneWithoutCouponsInput = {
@@ -50788,6 +54103,12 @@ export namespace Prisma {
     connect?: RatingWhereUniqueInput
   }
 
+  export type ProviderEmployeeCreateNestedOneWithoutBookingsInput = {
+    create?: XOR<ProviderEmployeeCreateWithoutBookingsInput, ProviderEmployeeUncheckedCreateWithoutBookingsInput>
+    connectOrCreate?: ProviderEmployeeCreateOrConnectWithoutBookingsInput
+    connect?: ProviderEmployeeWhereUniqueInput
+  }
+
   export type AnalyticsEventUncheckedCreateNestedManyWithoutBookingInput = {
     create?: XOR<AnalyticsEventCreateWithoutBookingInput, AnalyticsEventUncheckedCreateWithoutBookingInput> | AnalyticsEventCreateWithoutBookingInput[] | AnalyticsEventUncheckedCreateWithoutBookingInput[]
     connectOrCreate?: AnalyticsEventCreateOrConnectWithoutBookingInput | AnalyticsEventCreateOrConnectWithoutBookingInput[]
@@ -50885,6 +54206,16 @@ export namespace Prisma {
     delete?: RatingWhereInput | boolean
     connect?: RatingWhereUniqueInput
     update?: XOR<XOR<RatingUpdateToOneWithWhereWithoutBookingInput, RatingUpdateWithoutBookingInput>, RatingUncheckedUpdateWithoutBookingInput>
+  }
+
+  export type ProviderEmployeeUpdateOneWithoutBookingsNestedInput = {
+    create?: XOR<ProviderEmployeeCreateWithoutBookingsInput, ProviderEmployeeUncheckedCreateWithoutBookingsInput>
+    connectOrCreate?: ProviderEmployeeCreateOrConnectWithoutBookingsInput
+    upsert?: ProviderEmployeeUpsertWithoutBookingsInput
+    disconnect?: ProviderEmployeeWhereInput | boolean
+    delete?: ProviderEmployeeWhereInput | boolean
+    connect?: ProviderEmployeeWhereUniqueInput
+    update?: XOR<XOR<ProviderEmployeeUpdateToOneWithWhereWithoutBookingsInput, ProviderEmployeeUpdateWithoutBookingsInput>, ProviderEmployeeUncheckedUpdateWithoutBookingsInput>
   }
 
   export type AnalyticsEventUncheckedUpdateManyWithoutBookingNestedInput = {
@@ -51097,6 +54428,150 @@ export namespace Prisma {
     update?: ChatParticipantUpdateWithWhereUniqueWithoutCustomerInput | ChatParticipantUpdateWithWhereUniqueWithoutCustomerInput[]
     updateMany?: ChatParticipantUpdateManyWithWhereWithoutCustomerInput | ChatParticipantUpdateManyWithWhereWithoutCustomerInput[]
     deleteMany?: ChatParticipantScalarWhereInput | ChatParticipantScalarWhereInput[]
+  }
+
+  export type AccountCreateNestedOneWithoutEmployeesInput = {
+    create?: XOR<AccountCreateWithoutEmployeesInput, AccountUncheckedCreateWithoutEmployeesInput>
+    connectOrCreate?: AccountCreateOrConnectWithoutEmployeesInput
+    connect?: AccountWhereUniqueInput
+  }
+
+  export type AccountCreateNestedOneWithoutProvidersInput = {
+    create?: XOR<AccountCreateWithoutProvidersInput, AccountUncheckedCreateWithoutProvidersInput>
+    connectOrCreate?: AccountCreateOrConnectWithoutProvidersInput
+    connect?: AccountWhereUniqueInput
+  }
+
+  export type EmployeeServiceCreateNestedManyWithoutEmployeeInput = {
+    create?: XOR<EmployeeServiceCreateWithoutEmployeeInput, EmployeeServiceUncheckedCreateWithoutEmployeeInput> | EmployeeServiceCreateWithoutEmployeeInput[] | EmployeeServiceUncheckedCreateWithoutEmployeeInput[]
+    connectOrCreate?: EmployeeServiceCreateOrConnectWithoutEmployeeInput | EmployeeServiceCreateOrConnectWithoutEmployeeInput[]
+    createMany?: EmployeeServiceCreateManyEmployeeInputEnvelope
+    connect?: EmployeeServiceWhereUniqueInput | EmployeeServiceWhereUniqueInput[]
+  }
+
+  export type BookingCreateNestedManyWithoutEmployeeInput = {
+    create?: XOR<BookingCreateWithoutEmployeeInput, BookingUncheckedCreateWithoutEmployeeInput> | BookingCreateWithoutEmployeeInput[] | BookingUncheckedCreateWithoutEmployeeInput[]
+    connectOrCreate?: BookingCreateOrConnectWithoutEmployeeInput | BookingCreateOrConnectWithoutEmployeeInput[]
+    createMany?: BookingCreateManyEmployeeInputEnvelope
+    connect?: BookingWhereUniqueInput | BookingWhereUniqueInput[]
+  }
+
+  export type EmployeeServiceUncheckedCreateNestedManyWithoutEmployeeInput = {
+    create?: XOR<EmployeeServiceCreateWithoutEmployeeInput, EmployeeServiceUncheckedCreateWithoutEmployeeInput> | EmployeeServiceCreateWithoutEmployeeInput[] | EmployeeServiceUncheckedCreateWithoutEmployeeInput[]
+    connectOrCreate?: EmployeeServiceCreateOrConnectWithoutEmployeeInput | EmployeeServiceCreateOrConnectWithoutEmployeeInput[]
+    createMany?: EmployeeServiceCreateManyEmployeeInputEnvelope
+    connect?: EmployeeServiceWhereUniqueInput | EmployeeServiceWhereUniqueInput[]
+  }
+
+  export type BookingUncheckedCreateNestedManyWithoutEmployeeInput = {
+    create?: XOR<BookingCreateWithoutEmployeeInput, BookingUncheckedCreateWithoutEmployeeInput> | BookingCreateWithoutEmployeeInput[] | BookingUncheckedCreateWithoutEmployeeInput[]
+    connectOrCreate?: BookingCreateOrConnectWithoutEmployeeInput | BookingCreateOrConnectWithoutEmployeeInput[]
+    createMany?: BookingCreateManyEmployeeInputEnvelope
+    connect?: BookingWhereUniqueInput | BookingWhereUniqueInput[]
+  }
+
+  export type EnumEmployeeRoleFieldUpdateOperationsInput = {
+    set?: $Enums.EmployeeRole
+  }
+
+  export type AccountUpdateOneRequiredWithoutEmployeesNestedInput = {
+    create?: XOR<AccountCreateWithoutEmployeesInput, AccountUncheckedCreateWithoutEmployeesInput>
+    connectOrCreate?: AccountCreateOrConnectWithoutEmployeesInput
+    upsert?: AccountUpsertWithoutEmployeesInput
+    connect?: AccountWhereUniqueInput
+    update?: XOR<XOR<AccountUpdateToOneWithWhereWithoutEmployeesInput, AccountUpdateWithoutEmployeesInput>, AccountUncheckedUpdateWithoutEmployeesInput>
+  }
+
+  export type AccountUpdateOneRequiredWithoutProvidersNestedInput = {
+    create?: XOR<AccountCreateWithoutProvidersInput, AccountUncheckedCreateWithoutProvidersInput>
+    connectOrCreate?: AccountCreateOrConnectWithoutProvidersInput
+    upsert?: AccountUpsertWithoutProvidersInput
+    connect?: AccountWhereUniqueInput
+    update?: XOR<XOR<AccountUpdateToOneWithWhereWithoutProvidersInput, AccountUpdateWithoutProvidersInput>, AccountUncheckedUpdateWithoutProvidersInput>
+  }
+
+  export type EmployeeServiceUpdateManyWithoutEmployeeNestedInput = {
+    create?: XOR<EmployeeServiceCreateWithoutEmployeeInput, EmployeeServiceUncheckedCreateWithoutEmployeeInput> | EmployeeServiceCreateWithoutEmployeeInput[] | EmployeeServiceUncheckedCreateWithoutEmployeeInput[]
+    connectOrCreate?: EmployeeServiceCreateOrConnectWithoutEmployeeInput | EmployeeServiceCreateOrConnectWithoutEmployeeInput[]
+    upsert?: EmployeeServiceUpsertWithWhereUniqueWithoutEmployeeInput | EmployeeServiceUpsertWithWhereUniqueWithoutEmployeeInput[]
+    createMany?: EmployeeServiceCreateManyEmployeeInputEnvelope
+    set?: EmployeeServiceWhereUniqueInput | EmployeeServiceWhereUniqueInput[]
+    disconnect?: EmployeeServiceWhereUniqueInput | EmployeeServiceWhereUniqueInput[]
+    delete?: EmployeeServiceWhereUniqueInput | EmployeeServiceWhereUniqueInput[]
+    connect?: EmployeeServiceWhereUniqueInput | EmployeeServiceWhereUniqueInput[]
+    update?: EmployeeServiceUpdateWithWhereUniqueWithoutEmployeeInput | EmployeeServiceUpdateWithWhereUniqueWithoutEmployeeInput[]
+    updateMany?: EmployeeServiceUpdateManyWithWhereWithoutEmployeeInput | EmployeeServiceUpdateManyWithWhereWithoutEmployeeInput[]
+    deleteMany?: EmployeeServiceScalarWhereInput | EmployeeServiceScalarWhereInput[]
+  }
+
+  export type BookingUpdateManyWithoutEmployeeNestedInput = {
+    create?: XOR<BookingCreateWithoutEmployeeInput, BookingUncheckedCreateWithoutEmployeeInput> | BookingCreateWithoutEmployeeInput[] | BookingUncheckedCreateWithoutEmployeeInput[]
+    connectOrCreate?: BookingCreateOrConnectWithoutEmployeeInput | BookingCreateOrConnectWithoutEmployeeInput[]
+    upsert?: BookingUpsertWithWhereUniqueWithoutEmployeeInput | BookingUpsertWithWhereUniqueWithoutEmployeeInput[]
+    createMany?: BookingCreateManyEmployeeInputEnvelope
+    set?: BookingWhereUniqueInput | BookingWhereUniqueInput[]
+    disconnect?: BookingWhereUniqueInput | BookingWhereUniqueInput[]
+    delete?: BookingWhereUniqueInput | BookingWhereUniqueInput[]
+    connect?: BookingWhereUniqueInput | BookingWhereUniqueInput[]
+    update?: BookingUpdateWithWhereUniqueWithoutEmployeeInput | BookingUpdateWithWhereUniqueWithoutEmployeeInput[]
+    updateMany?: BookingUpdateManyWithWhereWithoutEmployeeInput | BookingUpdateManyWithWhereWithoutEmployeeInput[]
+    deleteMany?: BookingScalarWhereInput | BookingScalarWhereInput[]
+  }
+
+  export type EmployeeServiceUncheckedUpdateManyWithoutEmployeeNestedInput = {
+    create?: XOR<EmployeeServiceCreateWithoutEmployeeInput, EmployeeServiceUncheckedCreateWithoutEmployeeInput> | EmployeeServiceCreateWithoutEmployeeInput[] | EmployeeServiceUncheckedCreateWithoutEmployeeInput[]
+    connectOrCreate?: EmployeeServiceCreateOrConnectWithoutEmployeeInput | EmployeeServiceCreateOrConnectWithoutEmployeeInput[]
+    upsert?: EmployeeServiceUpsertWithWhereUniqueWithoutEmployeeInput | EmployeeServiceUpsertWithWhereUniqueWithoutEmployeeInput[]
+    createMany?: EmployeeServiceCreateManyEmployeeInputEnvelope
+    set?: EmployeeServiceWhereUniqueInput | EmployeeServiceWhereUniqueInput[]
+    disconnect?: EmployeeServiceWhereUniqueInput | EmployeeServiceWhereUniqueInput[]
+    delete?: EmployeeServiceWhereUniqueInput | EmployeeServiceWhereUniqueInput[]
+    connect?: EmployeeServiceWhereUniqueInput | EmployeeServiceWhereUniqueInput[]
+    update?: EmployeeServiceUpdateWithWhereUniqueWithoutEmployeeInput | EmployeeServiceUpdateWithWhereUniqueWithoutEmployeeInput[]
+    updateMany?: EmployeeServiceUpdateManyWithWhereWithoutEmployeeInput | EmployeeServiceUpdateManyWithWhereWithoutEmployeeInput[]
+    deleteMany?: EmployeeServiceScalarWhereInput | EmployeeServiceScalarWhereInput[]
+  }
+
+  export type BookingUncheckedUpdateManyWithoutEmployeeNestedInput = {
+    create?: XOR<BookingCreateWithoutEmployeeInput, BookingUncheckedCreateWithoutEmployeeInput> | BookingCreateWithoutEmployeeInput[] | BookingUncheckedCreateWithoutEmployeeInput[]
+    connectOrCreate?: BookingCreateOrConnectWithoutEmployeeInput | BookingCreateOrConnectWithoutEmployeeInput[]
+    upsert?: BookingUpsertWithWhereUniqueWithoutEmployeeInput | BookingUpsertWithWhereUniqueWithoutEmployeeInput[]
+    createMany?: BookingCreateManyEmployeeInputEnvelope
+    set?: BookingWhereUniqueInput | BookingWhereUniqueInput[]
+    disconnect?: BookingWhereUniqueInput | BookingWhereUniqueInput[]
+    delete?: BookingWhereUniqueInput | BookingWhereUniqueInput[]
+    connect?: BookingWhereUniqueInput | BookingWhereUniqueInput[]
+    update?: BookingUpdateWithWhereUniqueWithoutEmployeeInput | BookingUpdateWithWhereUniqueWithoutEmployeeInput[]
+    updateMany?: BookingUpdateManyWithWhereWithoutEmployeeInput | BookingUpdateManyWithWhereWithoutEmployeeInput[]
+    deleteMany?: BookingScalarWhereInput | BookingScalarWhereInput[]
+  }
+
+  export type ProviderEmployeeCreateNestedOneWithoutAssigned_servicesInput = {
+    create?: XOR<ProviderEmployeeCreateWithoutAssigned_servicesInput, ProviderEmployeeUncheckedCreateWithoutAssigned_servicesInput>
+    connectOrCreate?: ProviderEmployeeCreateOrConnectWithoutAssigned_servicesInput
+    connect?: ProviderEmployeeWhereUniqueInput
+  }
+
+  export type ServiceCreateNestedOneWithoutEmployees_servicesInput = {
+    create?: XOR<ServiceCreateWithoutEmployees_servicesInput, ServiceUncheckedCreateWithoutEmployees_servicesInput>
+    connectOrCreate?: ServiceCreateOrConnectWithoutEmployees_servicesInput
+    connect?: ServiceWhereUniqueInput
+  }
+
+  export type ProviderEmployeeUpdateOneRequiredWithoutAssigned_servicesNestedInput = {
+    create?: XOR<ProviderEmployeeCreateWithoutAssigned_servicesInput, ProviderEmployeeUncheckedCreateWithoutAssigned_servicesInput>
+    connectOrCreate?: ProviderEmployeeCreateOrConnectWithoutAssigned_servicesInput
+    upsert?: ProviderEmployeeUpsertWithoutAssigned_servicesInput
+    connect?: ProviderEmployeeWhereUniqueInput
+    update?: XOR<XOR<ProviderEmployeeUpdateToOneWithWhereWithoutAssigned_servicesInput, ProviderEmployeeUpdateWithoutAssigned_servicesInput>, ProviderEmployeeUncheckedUpdateWithoutAssigned_servicesInput>
+  }
+
+  export type ServiceUpdateOneRequiredWithoutEmployees_servicesNestedInput = {
+    create?: XOR<ServiceCreateWithoutEmployees_servicesInput, ServiceUncheckedCreateWithoutEmployees_servicesInput>
+    connectOrCreate?: ServiceCreateOrConnectWithoutEmployees_servicesInput
+    upsert?: ServiceUpsertWithoutEmployees_servicesInput
+    connect?: ServiceWhereUniqueInput
+    update?: XOR<XOR<ServiceUpdateToOneWithWhereWithoutEmployees_servicesInput, ServiceUpdateWithoutEmployees_servicesInput>, ServiceUncheckedUpdateWithoutEmployees_servicesInput>
   }
 
   export type CustomerCreateNestedOneWithoutNotesInput = {
@@ -52580,6 +56055,23 @@ export namespace Prisma {
     _max?: NestedEnumCustomerTagNullableFilter<$PrismaModel>
   }
 
+  export type NestedEnumEmployeeRoleFilter<$PrismaModel = never> = {
+    equals?: $Enums.EmployeeRole | EnumEmployeeRoleFieldRefInput<$PrismaModel>
+    in?: $Enums.EmployeeRole[] | ListEnumEmployeeRoleFieldRefInput<$PrismaModel>
+    notIn?: $Enums.EmployeeRole[] | ListEnumEmployeeRoleFieldRefInput<$PrismaModel>
+    not?: NestedEnumEmployeeRoleFilter<$PrismaModel> | $Enums.EmployeeRole
+  }
+
+  export type NestedEnumEmployeeRoleWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.EmployeeRole | EnumEmployeeRoleFieldRefInput<$PrismaModel>
+    in?: $Enums.EmployeeRole[] | ListEnumEmployeeRoleFieldRefInput<$PrismaModel>
+    notIn?: $Enums.EmployeeRole[] | ListEnumEmployeeRoleFieldRefInput<$PrismaModel>
+    not?: NestedEnumEmployeeRoleWithAggregatesFilter<$PrismaModel> | $Enums.EmployeeRole
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumEmployeeRoleFilter<$PrismaModel>
+    _max?: NestedEnumEmployeeRoleFilter<$PrismaModel>
+  }
+
   export type NestedEnumNoteTypeFilter<$PrismaModel = never> = {
     equals?: $Enums.NoteType | EnumNoteTypeFieldRefInput<$PrismaModel>
     in?: $Enums.NoteType[] | ListEnumNoteTypeFieldRefInput<$PrismaModel>
@@ -52922,6 +56414,8 @@ export namespace Prisma {
     coupons?: CouponCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageCreateNestedManyWithoutAccountInput
     voices?: VoicesCreateNestedManyWithoutAccountInput
+    providers?: ProviderEmployeeCreateNestedManyWithoutEmployeeInput
+    employees?: ProviderEmployeeCreateNestedManyWithoutProviderInput
   }
 
   export type AccountUncheckedCreateWithoutUserInput = {
@@ -52985,6 +56479,8 @@ export namespace Prisma {
     coupons?: CouponUncheckedCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageUncheckedCreateNestedManyWithoutAccountInput
     voices?: VoicesUncheckedCreateNestedManyWithoutAccountInput
+    providers?: ProviderEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
+    employees?: ProviderEmployeeUncheckedCreateNestedManyWithoutProviderInput
   }
 
   export type AccountCreateOrConnectWithoutUserInput = {
@@ -53275,6 +56771,7 @@ export namespace Prisma {
     service?: ServiceCreateNestedOneWithoutBookingsInput
     payment?: PaymentCreateNestedOneWithoutBookingInput
     rating?: RatingCreateNestedOneWithoutBookingInput
+    employee?: ProviderEmployeeCreateNestedOneWithoutBookingsInput
   }
 
   export type BookingUncheckedCreateWithoutClientInput = {
@@ -53282,6 +56779,7 @@ export namespace Prisma {
     uuid?: string
     service_uuid?: string | null
     provider_uuid: string
+    employee_uuid?: string | null
     date: string
     start_time: string
     end_time: string
@@ -53352,12 +56850,14 @@ export namespace Prisma {
     service?: ServiceCreateNestedOneWithoutBookingsInput
     payment?: PaymentCreateNestedOneWithoutBookingInput
     rating?: RatingCreateNestedOneWithoutBookingInput
+    employee?: ProviderEmployeeCreateNestedOneWithoutBookingsInput
   }
 
   export type BookingUncheckedCreateWithoutProviderInput = {
     id?: number
     uuid?: string
     service_uuid?: string | null
+    employee_uuid?: string | null
     client_uuid: string
     date: string
     start_time: string
@@ -53861,6 +57361,7 @@ export namespace Prisma {
     ratings?: RatingCreateNestedManyWithoutServiceInput
     campaigns?: CampaignCreateNestedManyWithoutServiceInput
     service_coupons?: ServiceCouponCreateNestedManyWithoutServiceInput
+    employees_services?: EmployeeServiceCreateNestedManyWithoutServiceInput
   }
 
   export type ServiceUncheckedCreateWithoutAccountInput = {
@@ -53889,6 +57390,7 @@ export namespace Prisma {
     ratings?: RatingUncheckedCreateNestedManyWithoutServiceInput
     campaigns?: CampaignUncheckedCreateNestedManyWithoutServiceInput
     service_coupons?: ServiceCouponUncheckedCreateNestedManyWithoutServiceInput
+    employees_services?: EmployeeServiceUncheckedCreateNestedManyWithoutServiceInput
   }
 
   export type ServiceCreateOrConnectWithoutAccountInput = {
@@ -54350,6 +57852,72 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type ProviderEmployeeCreateWithoutEmployeeInput = {
+    uuid?: string
+    role: $Enums.EmployeeRole
+    active?: boolean
+    created_at?: Date | string
+    updated_at?: Date | string
+    provider: AccountCreateNestedOneWithoutEmployeesInput
+    assigned_services?: EmployeeServiceCreateNestedManyWithoutEmployeeInput
+    bookings?: BookingCreateNestedManyWithoutEmployeeInput
+  }
+
+  export type ProviderEmployeeUncheckedCreateWithoutEmployeeInput = {
+    id?: number
+    uuid?: string
+    provider_uuid: string
+    role: $Enums.EmployeeRole
+    active?: boolean
+    created_at?: Date | string
+    updated_at?: Date | string
+    assigned_services?: EmployeeServiceUncheckedCreateNestedManyWithoutEmployeeInput
+    bookings?: BookingUncheckedCreateNestedManyWithoutEmployeeInput
+  }
+
+  export type ProviderEmployeeCreateOrConnectWithoutEmployeeInput = {
+    where: ProviderEmployeeWhereUniqueInput
+    create: XOR<ProviderEmployeeCreateWithoutEmployeeInput, ProviderEmployeeUncheckedCreateWithoutEmployeeInput>
+  }
+
+  export type ProviderEmployeeCreateManyEmployeeInputEnvelope = {
+    data: ProviderEmployeeCreateManyEmployeeInput | ProviderEmployeeCreateManyEmployeeInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type ProviderEmployeeCreateWithoutProviderInput = {
+    uuid?: string
+    role: $Enums.EmployeeRole
+    active?: boolean
+    created_at?: Date | string
+    updated_at?: Date | string
+    employee: AccountCreateNestedOneWithoutProvidersInput
+    assigned_services?: EmployeeServiceCreateNestedManyWithoutEmployeeInput
+    bookings?: BookingCreateNestedManyWithoutEmployeeInput
+  }
+
+  export type ProviderEmployeeUncheckedCreateWithoutProviderInput = {
+    id?: number
+    uuid?: string
+    employee_uuid: string
+    role: $Enums.EmployeeRole
+    active?: boolean
+    created_at?: Date | string
+    updated_at?: Date | string
+    assigned_services?: EmployeeServiceUncheckedCreateNestedManyWithoutEmployeeInput
+    bookings?: BookingUncheckedCreateNestedManyWithoutEmployeeInput
+  }
+
+  export type ProviderEmployeeCreateOrConnectWithoutProviderInput = {
+    where: ProviderEmployeeWhereUniqueInput
+    create: XOR<ProviderEmployeeCreateWithoutProviderInput, ProviderEmployeeUncheckedCreateWithoutProviderInput>
+  }
+
+  export type ProviderEmployeeCreateManyProviderInputEnvelope = {
+    data: ProviderEmployeeCreateManyProviderInput | ProviderEmployeeCreateManyProviderInput[]
+    skipDuplicates?: boolean
+  }
+
   export type AccountThemeUpsertWithoutAccountInput = {
     update: XOR<AccountThemeUpdateWithoutAccountInput, AccountThemeUncheckedUpdateWithoutAccountInput>
     create: XOR<AccountThemeCreateWithoutAccountInput, AccountThemeUncheckedCreateWithoutAccountInput>
@@ -54588,6 +58156,7 @@ export namespace Prisma {
     uuid?: StringFilter<"Booking"> | string
     service_uuid?: StringNullableFilter<"Booking"> | string | null
     provider_uuid?: StringFilter<"Booking"> | string
+    employee_uuid?: StringNullableFilter<"Booking"> | string | null
     client_uuid?: StringFilter<"Booking"> | string
     date?: StringFilter<"Booking"> | string
     start_time?: StringFilter<"Booking"> | string
@@ -55387,6 +58956,52 @@ export namespace Prisma {
     updated_at?: DateTimeFilter<"Voices"> | Date | string
   }
 
+  export type ProviderEmployeeUpsertWithWhereUniqueWithoutEmployeeInput = {
+    where: ProviderEmployeeWhereUniqueInput
+    update: XOR<ProviderEmployeeUpdateWithoutEmployeeInput, ProviderEmployeeUncheckedUpdateWithoutEmployeeInput>
+    create: XOR<ProviderEmployeeCreateWithoutEmployeeInput, ProviderEmployeeUncheckedCreateWithoutEmployeeInput>
+  }
+
+  export type ProviderEmployeeUpdateWithWhereUniqueWithoutEmployeeInput = {
+    where: ProviderEmployeeWhereUniqueInput
+    data: XOR<ProviderEmployeeUpdateWithoutEmployeeInput, ProviderEmployeeUncheckedUpdateWithoutEmployeeInput>
+  }
+
+  export type ProviderEmployeeUpdateManyWithWhereWithoutEmployeeInput = {
+    where: ProviderEmployeeScalarWhereInput
+    data: XOR<ProviderEmployeeUpdateManyMutationInput, ProviderEmployeeUncheckedUpdateManyWithoutEmployeeInput>
+  }
+
+  export type ProviderEmployeeScalarWhereInput = {
+    AND?: ProviderEmployeeScalarWhereInput | ProviderEmployeeScalarWhereInput[]
+    OR?: ProviderEmployeeScalarWhereInput[]
+    NOT?: ProviderEmployeeScalarWhereInput | ProviderEmployeeScalarWhereInput[]
+    id?: IntFilter<"ProviderEmployee"> | number
+    uuid?: StringFilter<"ProviderEmployee"> | string
+    provider_uuid?: StringFilter<"ProviderEmployee"> | string
+    employee_uuid?: StringFilter<"ProviderEmployee"> | string
+    role?: EnumEmployeeRoleFilter<"ProviderEmployee"> | $Enums.EmployeeRole
+    active?: BoolFilter<"ProviderEmployee"> | boolean
+    created_at?: DateTimeFilter<"ProviderEmployee"> | Date | string
+    updated_at?: DateTimeFilter<"ProviderEmployee"> | Date | string
+  }
+
+  export type ProviderEmployeeUpsertWithWhereUniqueWithoutProviderInput = {
+    where: ProviderEmployeeWhereUniqueInput
+    update: XOR<ProviderEmployeeUpdateWithoutProviderInput, ProviderEmployeeUncheckedUpdateWithoutProviderInput>
+    create: XOR<ProviderEmployeeCreateWithoutProviderInput, ProviderEmployeeUncheckedCreateWithoutProviderInput>
+  }
+
+  export type ProviderEmployeeUpdateWithWhereUniqueWithoutProviderInput = {
+    where: ProviderEmployeeWhereUniqueInput
+    data: XOR<ProviderEmployeeUpdateWithoutProviderInput, ProviderEmployeeUncheckedUpdateWithoutProviderInput>
+  }
+
+  export type ProviderEmployeeUpdateManyWithWhereWithoutProviderInput = {
+    where: ProviderEmployeeScalarWhereInput
+    data: XOR<ProviderEmployeeUpdateManyMutationInput, ProviderEmployeeUncheckedUpdateManyWithoutProviderInput>
+  }
+
   export type AccountCreateWithoutOppening_hoursInput = {
     uuid?: string
     first_name?: string | null
@@ -55447,6 +59062,8 @@ export namespace Prisma {
     coupons?: CouponCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageCreateNestedManyWithoutAccountInput
     voices?: VoicesCreateNestedManyWithoutAccountInput
+    providers?: ProviderEmployeeCreateNestedManyWithoutEmployeeInput
+    employees?: ProviderEmployeeCreateNestedManyWithoutProviderInput
   }
 
   export type AccountUncheckedCreateWithoutOppening_hoursInput = {
@@ -55510,6 +59127,8 @@ export namespace Prisma {
     coupons?: CouponUncheckedCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageUncheckedCreateNestedManyWithoutAccountInput
     voices?: VoicesUncheckedCreateNestedManyWithoutAccountInput
+    providers?: ProviderEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
+    employees?: ProviderEmployeeUncheckedCreateNestedManyWithoutProviderInput
   }
 
   export type AccountCreateOrConnectWithoutOppening_hoursInput = {
@@ -55542,6 +59161,7 @@ export namespace Prisma {
     account: AccountCreateNestedOneWithoutServicesInput
     campaigns?: CampaignCreateNestedManyWithoutServiceInput
     service_coupons?: ServiceCouponCreateNestedManyWithoutServiceInput
+    employees_services?: EmployeeServiceCreateNestedManyWithoutServiceInput
   }
 
   export type ServiceUncheckedCreateWithoutOpenning_hoursInput = {
@@ -55570,6 +59190,7 @@ export namespace Prisma {
     ratings?: RatingUncheckedCreateNestedManyWithoutServiceInput
     campaigns?: CampaignUncheckedCreateNestedManyWithoutServiceInput
     service_coupons?: ServiceCouponUncheckedCreateNestedManyWithoutServiceInput
+    employees_services?: EmployeeServiceUncheckedCreateNestedManyWithoutServiceInput
   }
 
   export type ServiceCreateOrConnectWithoutOpenning_hoursInput = {
@@ -55648,6 +59269,8 @@ export namespace Prisma {
     coupons?: CouponUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUpdateManyWithoutAccountNestedInput
     voices?: VoicesUpdateManyWithoutAccountNestedInput
+    providers?: ProviderEmployeeUpdateManyWithoutEmployeeNestedInput
+    employees?: ProviderEmployeeUpdateManyWithoutProviderNestedInput
   }
 
   export type AccountUncheckedUpdateWithoutOppening_hoursInput = {
@@ -55711,6 +59334,8 @@ export namespace Prisma {
     coupons?: CouponUncheckedUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUncheckedUpdateManyWithoutAccountNestedInput
     voices?: VoicesUncheckedUpdateManyWithoutAccountNestedInput
+    providers?: ProviderEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
+    employees?: ProviderEmployeeUncheckedUpdateManyWithoutProviderNestedInput
   }
 
   export type ServiceUpsertWithoutOpenning_hoursInput = {
@@ -55749,6 +59374,7 @@ export namespace Prisma {
     account?: AccountUpdateOneRequiredWithoutServicesNestedInput
     campaigns?: CampaignUpdateManyWithoutServiceNestedInput
     service_coupons?: ServiceCouponUpdateManyWithoutServiceNestedInput
+    employees_services?: EmployeeServiceUpdateManyWithoutServiceNestedInput
   }
 
   export type ServiceUncheckedUpdateWithoutOpenning_hoursInput = {
@@ -55777,6 +59403,7 @@ export namespace Prisma {
     ratings?: RatingUncheckedUpdateManyWithoutServiceNestedInput
     campaigns?: CampaignUncheckedUpdateManyWithoutServiceNestedInput
     service_coupons?: ServiceCouponUncheckedUpdateManyWithoutServiceNestedInput
+    employees_services?: EmployeeServiceUncheckedUpdateManyWithoutServiceNestedInput
   }
 
   export type AccountCreateWithoutClosure_periodsInput = {
@@ -55839,6 +59466,8 @@ export namespace Prisma {
     coupons?: CouponCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageCreateNestedManyWithoutAccountInput
     voices?: VoicesCreateNestedManyWithoutAccountInput
+    providers?: ProviderEmployeeCreateNestedManyWithoutEmployeeInput
+    employees?: ProviderEmployeeCreateNestedManyWithoutProviderInput
   }
 
   export type AccountUncheckedCreateWithoutClosure_periodsInput = {
@@ -55902,6 +59531,8 @@ export namespace Prisma {
     coupons?: CouponUncheckedCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageUncheckedCreateNestedManyWithoutAccountInput
     voices?: VoicesUncheckedCreateNestedManyWithoutAccountInput
+    providers?: ProviderEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
+    employees?: ProviderEmployeeUncheckedCreateNestedManyWithoutProviderInput
   }
 
   export type AccountCreateOrConnectWithoutClosure_periodsInput = {
@@ -55934,6 +59565,7 @@ export namespace Prisma {
     account: AccountCreateNestedOneWithoutServicesInput
     campaigns?: CampaignCreateNestedManyWithoutServiceInput
     service_coupons?: ServiceCouponCreateNestedManyWithoutServiceInput
+    employees_services?: EmployeeServiceCreateNestedManyWithoutServiceInput
   }
 
   export type ServiceUncheckedCreateWithoutClosure_periodsInput = {
@@ -55962,6 +59594,7 @@ export namespace Prisma {
     ratings?: RatingUncheckedCreateNestedManyWithoutServiceInput
     campaigns?: CampaignUncheckedCreateNestedManyWithoutServiceInput
     service_coupons?: ServiceCouponUncheckedCreateNestedManyWithoutServiceInput
+    employees_services?: EmployeeServiceUncheckedCreateNestedManyWithoutServiceInput
   }
 
   export type ServiceCreateOrConnectWithoutClosure_periodsInput = {
@@ -56040,6 +59673,8 @@ export namespace Prisma {
     coupons?: CouponUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUpdateManyWithoutAccountNestedInput
     voices?: VoicesUpdateManyWithoutAccountNestedInput
+    providers?: ProviderEmployeeUpdateManyWithoutEmployeeNestedInput
+    employees?: ProviderEmployeeUpdateManyWithoutProviderNestedInput
   }
 
   export type AccountUncheckedUpdateWithoutClosure_periodsInput = {
@@ -56103,6 +59738,8 @@ export namespace Prisma {
     coupons?: CouponUncheckedUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUncheckedUpdateManyWithoutAccountNestedInput
     voices?: VoicesUncheckedUpdateManyWithoutAccountNestedInput
+    providers?: ProviderEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
+    employees?: ProviderEmployeeUncheckedUpdateManyWithoutProviderNestedInput
   }
 
   export type ServiceUpsertWithoutClosure_periodsInput = {
@@ -56141,6 +59778,7 @@ export namespace Prisma {
     account?: AccountUpdateOneRequiredWithoutServicesNestedInput
     campaigns?: CampaignUpdateManyWithoutServiceNestedInput
     service_coupons?: ServiceCouponUpdateManyWithoutServiceNestedInput
+    employees_services?: EmployeeServiceUpdateManyWithoutServiceNestedInput
   }
 
   export type ServiceUncheckedUpdateWithoutClosure_periodsInput = {
@@ -56169,6 +59807,7 @@ export namespace Prisma {
     ratings?: RatingUncheckedUpdateManyWithoutServiceNestedInput
     campaigns?: CampaignUncheckedUpdateManyWithoutServiceNestedInput
     service_coupons?: ServiceCouponUncheckedUpdateManyWithoutServiceNestedInput
+    employees_services?: EmployeeServiceUncheckedUpdateManyWithoutServiceNestedInput
   }
 
   export type AnalyticsEventCreateWithoutServiceInput = {
@@ -56235,12 +59874,14 @@ export namespace Prisma {
     provider: AccountCreateNestedOneWithoutProvider_bookingsInput
     payment?: PaymentCreateNestedOneWithoutBookingInput
     rating?: RatingCreateNestedOneWithoutBookingInput
+    employee?: ProviderEmployeeCreateNestedOneWithoutBookingsInput
   }
 
   export type BookingUncheckedCreateWithoutServiceInput = {
     id?: number
     uuid?: string
     provider_uuid: string
+    employee_uuid?: string | null
     client_uuid: string
     date: string
     start_time: string
@@ -56505,6 +60146,8 @@ export namespace Prisma {
     coupons?: CouponCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageCreateNestedManyWithoutAccountInput
     voices?: VoicesCreateNestedManyWithoutAccountInput
+    providers?: ProviderEmployeeCreateNestedManyWithoutEmployeeInput
+    employees?: ProviderEmployeeCreateNestedManyWithoutProviderInput
   }
 
   export type AccountUncheckedCreateWithoutServicesInput = {
@@ -56568,6 +60211,8 @@ export namespace Prisma {
     coupons?: CouponUncheckedCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageUncheckedCreateNestedManyWithoutAccountInput
     voices?: VoicesUncheckedCreateNestedManyWithoutAccountInput
+    providers?: ProviderEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
+    employees?: ProviderEmployeeUncheckedCreateNestedManyWithoutProviderInput
   }
 
   export type AccountCreateOrConnectWithoutServicesInput = {
@@ -56670,6 +60315,31 @@ export namespace Prisma {
 
   export type ServiceCouponCreateManyServiceInputEnvelope = {
     data: ServiceCouponCreateManyServiceInput | ServiceCouponCreateManyServiceInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type EmployeeServiceCreateWithoutServiceInput = {
+    uuid?: string
+    created_at?: Date | string
+    updated_at?: Date | string
+    employee: ProviderEmployeeCreateNestedOneWithoutAssigned_servicesInput
+  }
+
+  export type EmployeeServiceUncheckedCreateWithoutServiceInput = {
+    id?: number
+    uuid?: string
+    employee_uuid: string
+    created_at?: Date | string
+    updated_at?: Date | string
+  }
+
+  export type EmployeeServiceCreateOrConnectWithoutServiceInput = {
+    where: EmployeeServiceWhereUniqueInput
+    create: XOR<EmployeeServiceCreateWithoutServiceInput, EmployeeServiceUncheckedCreateWithoutServiceInput>
+  }
+
+  export type EmployeeServiceCreateManyServiceInputEnvelope = {
+    data: EmployeeServiceCreateManyServiceInput | EmployeeServiceCreateManyServiceInput[]
     skipDuplicates?: boolean
   }
 
@@ -56840,6 +60510,8 @@ export namespace Prisma {
     coupons?: CouponUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUpdateManyWithoutAccountNestedInput
     voices?: VoicesUpdateManyWithoutAccountNestedInput
+    providers?: ProviderEmployeeUpdateManyWithoutEmployeeNestedInput
+    employees?: ProviderEmployeeUpdateManyWithoutProviderNestedInput
   }
 
   export type AccountUncheckedUpdateWithoutServicesInput = {
@@ -56903,6 +60575,8 @@ export namespace Prisma {
     coupons?: CouponUncheckedUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUncheckedUpdateManyWithoutAccountNestedInput
     voices?: VoicesUncheckedUpdateManyWithoutAccountNestedInput
+    providers?: ProviderEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
+    employees?: ProviderEmployeeUncheckedUpdateManyWithoutProviderNestedInput
   }
 
   export type CampaignUpsertWithWhereUniqueWithoutServiceInput = {
@@ -56947,6 +60621,34 @@ export namespace Prisma {
     coupon_uuid?: StringFilter<"ServiceCoupon"> | string
     created_at?: DateTimeFilter<"ServiceCoupon"> | Date | string
     updated_at?: DateTimeFilter<"ServiceCoupon"> | Date | string
+  }
+
+  export type EmployeeServiceUpsertWithWhereUniqueWithoutServiceInput = {
+    where: EmployeeServiceWhereUniqueInput
+    update: XOR<EmployeeServiceUpdateWithoutServiceInput, EmployeeServiceUncheckedUpdateWithoutServiceInput>
+    create: XOR<EmployeeServiceCreateWithoutServiceInput, EmployeeServiceUncheckedCreateWithoutServiceInput>
+  }
+
+  export type EmployeeServiceUpdateWithWhereUniqueWithoutServiceInput = {
+    where: EmployeeServiceWhereUniqueInput
+    data: XOR<EmployeeServiceUpdateWithoutServiceInput, EmployeeServiceUncheckedUpdateWithoutServiceInput>
+  }
+
+  export type EmployeeServiceUpdateManyWithWhereWithoutServiceInput = {
+    where: EmployeeServiceScalarWhereInput
+    data: XOR<EmployeeServiceUpdateManyMutationInput, EmployeeServiceUncheckedUpdateManyWithoutServiceInput>
+  }
+
+  export type EmployeeServiceScalarWhereInput = {
+    AND?: EmployeeServiceScalarWhereInput | EmployeeServiceScalarWhereInput[]
+    OR?: EmployeeServiceScalarWhereInput[]
+    NOT?: EmployeeServiceScalarWhereInput | EmployeeServiceScalarWhereInput[]
+    id?: IntFilter<"EmployeeService"> | number
+    uuid?: StringFilter<"EmployeeService"> | string
+    employee_uuid?: StringFilter<"EmployeeService"> | string
+    service_uuid?: StringFilter<"EmployeeService"> | string
+    created_at?: DateTimeFilter<"EmployeeService"> | Date | string
+    updated_at?: DateTimeFilter<"EmployeeService"> | Date | string
   }
 
   export type AccountCreateWithoutCouponsInput = {
@@ -57009,6 +60711,8 @@ export namespace Prisma {
     provider_analytics?: ProviderAnalyticsCreateNestedOneWithoutAccountInput
     credits_usage?: CreditsUsageCreateNestedManyWithoutAccountInput
     voices?: VoicesCreateNestedManyWithoutAccountInput
+    providers?: ProviderEmployeeCreateNestedManyWithoutEmployeeInput
+    employees?: ProviderEmployeeCreateNestedManyWithoutProviderInput
   }
 
   export type AccountUncheckedCreateWithoutCouponsInput = {
@@ -57072,6 +60776,8 @@ export namespace Prisma {
     provider_analytics?: ProviderAnalyticsUncheckedCreateNestedOneWithoutAccountInput
     credits_usage?: CreditsUsageUncheckedCreateNestedManyWithoutAccountInput
     voices?: VoicesUncheckedCreateNestedManyWithoutAccountInput
+    providers?: ProviderEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
+    employees?: ProviderEmployeeUncheckedCreateNestedManyWithoutProviderInput
   }
 
   export type AccountCreateOrConnectWithoutCouponsInput = {
@@ -57200,6 +60906,8 @@ export namespace Prisma {
     provider_analytics?: ProviderAnalyticsUpdateOneWithoutAccountNestedInput
     credits_usage?: CreditsUsageUpdateManyWithoutAccountNestedInput
     voices?: VoicesUpdateManyWithoutAccountNestedInput
+    providers?: ProviderEmployeeUpdateManyWithoutEmployeeNestedInput
+    employees?: ProviderEmployeeUpdateManyWithoutProviderNestedInput
   }
 
   export type AccountUncheckedUpdateWithoutCouponsInput = {
@@ -57263,6 +60971,8 @@ export namespace Prisma {
     provider_analytics?: ProviderAnalyticsUncheckedUpdateOneWithoutAccountNestedInput
     credits_usage?: CreditsUsageUncheckedUpdateManyWithoutAccountNestedInput
     voices?: VoicesUncheckedUpdateManyWithoutAccountNestedInput
+    providers?: ProviderEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
+    employees?: ProviderEmployeeUncheckedUpdateManyWithoutProviderNestedInput
   }
 
   export type ServiceCouponUpsertWithWhereUniqueWithoutCouponInput = {
@@ -57334,6 +61044,7 @@ export namespace Prisma {
     ratings?: RatingCreateNestedManyWithoutServiceInput
     account: AccountCreateNestedOneWithoutServicesInput
     campaigns?: CampaignCreateNestedManyWithoutServiceInput
+    employees_services?: EmployeeServiceCreateNestedManyWithoutServiceInput
   }
 
   export type ServiceUncheckedCreateWithoutService_couponsInput = {
@@ -57362,6 +61073,7 @@ export namespace Prisma {
     openning_hours?: OpeningHourUncheckedCreateNestedManyWithoutServiceInput
     ratings?: RatingUncheckedCreateNestedManyWithoutServiceInput
     campaigns?: CampaignUncheckedCreateNestedManyWithoutServiceInput
+    employees_services?: EmployeeServiceUncheckedCreateNestedManyWithoutServiceInput
   }
 
   export type ServiceCreateOrConnectWithoutService_couponsInput = {
@@ -57429,6 +61141,7 @@ export namespace Prisma {
     ratings?: RatingUpdateManyWithoutServiceNestedInput
     account?: AccountUpdateOneRequiredWithoutServicesNestedInput
     campaigns?: CampaignUpdateManyWithoutServiceNestedInput
+    employees_services?: EmployeeServiceUpdateManyWithoutServiceNestedInput
   }
 
   export type ServiceUncheckedUpdateWithoutService_couponsInput = {
@@ -57457,6 +61170,7 @@ export namespace Prisma {
     openning_hours?: OpeningHourUncheckedUpdateManyWithoutServiceNestedInput
     ratings?: RatingUncheckedUpdateManyWithoutServiceNestedInput
     campaigns?: CampaignUncheckedUpdateManyWithoutServiceNestedInput
+    employees_services?: EmployeeServiceUncheckedUpdateManyWithoutServiceNestedInput
   }
 
   export type CouponUpsertWithoutService_couponsInput = {
@@ -57636,6 +61350,8 @@ export namespace Prisma {
     coupons?: CouponCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageCreateNestedManyWithoutAccountInput
     voices?: VoicesCreateNestedManyWithoutAccountInput
+    providers?: ProviderEmployeeCreateNestedManyWithoutEmployeeInput
+    employees?: ProviderEmployeeCreateNestedManyWithoutProviderInput
   }
 
   export type AccountUncheckedCreateWithoutClient_bookingsInput = {
@@ -57699,6 +61415,8 @@ export namespace Prisma {
     coupons?: CouponUncheckedCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageUncheckedCreateNestedManyWithoutAccountInput
     voices?: VoicesUncheckedCreateNestedManyWithoutAccountInput
+    providers?: ProviderEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
+    employees?: ProviderEmployeeUncheckedCreateNestedManyWithoutProviderInput
   }
 
   export type AccountCreateOrConnectWithoutClient_bookingsInput = {
@@ -57766,6 +61484,8 @@ export namespace Prisma {
     coupons?: CouponCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageCreateNestedManyWithoutAccountInput
     voices?: VoicesCreateNestedManyWithoutAccountInput
+    providers?: ProviderEmployeeCreateNestedManyWithoutEmployeeInput
+    employees?: ProviderEmployeeCreateNestedManyWithoutProviderInput
   }
 
   export type AccountUncheckedCreateWithoutProvider_bookingsInput = {
@@ -57829,6 +61549,8 @@ export namespace Prisma {
     coupons?: CouponUncheckedCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageUncheckedCreateNestedManyWithoutAccountInput
     voices?: VoicesUncheckedCreateNestedManyWithoutAccountInput
+    providers?: ProviderEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
+    employees?: ProviderEmployeeUncheckedCreateNestedManyWithoutProviderInput
   }
 
   export type AccountCreateOrConnectWithoutProvider_bookingsInput = {
@@ -57861,6 +61583,7 @@ export namespace Prisma {
     account: AccountCreateNestedOneWithoutServicesInput
     campaigns?: CampaignCreateNestedManyWithoutServiceInput
     service_coupons?: ServiceCouponCreateNestedManyWithoutServiceInput
+    employees_services?: EmployeeServiceCreateNestedManyWithoutServiceInput
   }
 
   export type ServiceUncheckedCreateWithoutBookingsInput = {
@@ -57889,6 +61612,7 @@ export namespace Prisma {
     ratings?: RatingUncheckedCreateNestedManyWithoutServiceInput
     campaigns?: CampaignUncheckedCreateNestedManyWithoutServiceInput
     service_coupons?: ServiceCouponUncheckedCreateNestedManyWithoutServiceInput
+    employees_services?: EmployeeServiceUncheckedCreateNestedManyWithoutServiceInput
   }
 
   export type ServiceCreateOrConnectWithoutBookingsInput = {
@@ -57994,6 +61718,34 @@ export namespace Prisma {
     create: XOR<RatingCreateWithoutBookingInput, RatingUncheckedCreateWithoutBookingInput>
   }
 
+  export type ProviderEmployeeCreateWithoutBookingsInput = {
+    uuid?: string
+    role: $Enums.EmployeeRole
+    active?: boolean
+    created_at?: Date | string
+    updated_at?: Date | string
+    provider: AccountCreateNestedOneWithoutEmployeesInput
+    employee: AccountCreateNestedOneWithoutProvidersInput
+    assigned_services?: EmployeeServiceCreateNestedManyWithoutEmployeeInput
+  }
+
+  export type ProviderEmployeeUncheckedCreateWithoutBookingsInput = {
+    id?: number
+    uuid?: string
+    provider_uuid: string
+    employee_uuid: string
+    role: $Enums.EmployeeRole
+    active?: boolean
+    created_at?: Date | string
+    updated_at?: Date | string
+    assigned_services?: EmployeeServiceUncheckedCreateNestedManyWithoutEmployeeInput
+  }
+
+  export type ProviderEmployeeCreateOrConnectWithoutBookingsInput = {
+    where: ProviderEmployeeWhereUniqueInput
+    create: XOR<ProviderEmployeeCreateWithoutBookingsInput, ProviderEmployeeUncheckedCreateWithoutBookingsInput>
+  }
+
   export type AnalyticsEventUpsertWithWhereUniqueWithoutBookingInput = {
     where: AnalyticsEventWhereUniqueInput
     update: XOR<AnalyticsEventUpdateWithoutBookingInput, AnalyticsEventUncheckedUpdateWithoutBookingInput>
@@ -58081,6 +61833,8 @@ export namespace Prisma {
     coupons?: CouponUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUpdateManyWithoutAccountNestedInput
     voices?: VoicesUpdateManyWithoutAccountNestedInput
+    providers?: ProviderEmployeeUpdateManyWithoutEmployeeNestedInput
+    employees?: ProviderEmployeeUpdateManyWithoutProviderNestedInput
   }
 
   export type AccountUncheckedUpdateWithoutClient_bookingsInput = {
@@ -58144,6 +61898,8 @@ export namespace Prisma {
     coupons?: CouponUncheckedUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUncheckedUpdateManyWithoutAccountNestedInput
     voices?: VoicesUncheckedUpdateManyWithoutAccountNestedInput
+    providers?: ProviderEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
+    employees?: ProviderEmployeeUncheckedUpdateManyWithoutProviderNestedInput
   }
 
   export type AccountUpsertWithoutProvider_bookingsInput = {
@@ -58217,6 +61973,8 @@ export namespace Prisma {
     coupons?: CouponUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUpdateManyWithoutAccountNestedInput
     voices?: VoicesUpdateManyWithoutAccountNestedInput
+    providers?: ProviderEmployeeUpdateManyWithoutEmployeeNestedInput
+    employees?: ProviderEmployeeUpdateManyWithoutProviderNestedInput
   }
 
   export type AccountUncheckedUpdateWithoutProvider_bookingsInput = {
@@ -58280,6 +62038,8 @@ export namespace Prisma {
     coupons?: CouponUncheckedUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUncheckedUpdateManyWithoutAccountNestedInput
     voices?: VoicesUncheckedUpdateManyWithoutAccountNestedInput
+    providers?: ProviderEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
+    employees?: ProviderEmployeeUncheckedUpdateManyWithoutProviderNestedInput
   }
 
   export type ServiceUpsertWithoutBookingsInput = {
@@ -58318,6 +62078,7 @@ export namespace Prisma {
     account?: AccountUpdateOneRequiredWithoutServicesNestedInput
     campaigns?: CampaignUpdateManyWithoutServiceNestedInput
     service_coupons?: ServiceCouponUpdateManyWithoutServiceNestedInput
+    employees_services?: EmployeeServiceUpdateManyWithoutServiceNestedInput
   }
 
   export type ServiceUncheckedUpdateWithoutBookingsInput = {
@@ -58346,6 +62107,7 @@ export namespace Prisma {
     ratings?: RatingUncheckedUpdateManyWithoutServiceNestedInput
     campaigns?: CampaignUncheckedUpdateManyWithoutServiceNestedInput
     service_coupons?: ServiceCouponUncheckedUpdateManyWithoutServiceNestedInput
+    employees_services?: EmployeeServiceUncheckedUpdateManyWithoutServiceNestedInput
   }
 
   export type PaymentUpsertWithoutBookingInput = {
@@ -58458,6 +62220,40 @@ export namespace Prisma {
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type ProviderEmployeeUpsertWithoutBookingsInput = {
+    update: XOR<ProviderEmployeeUpdateWithoutBookingsInput, ProviderEmployeeUncheckedUpdateWithoutBookingsInput>
+    create: XOR<ProviderEmployeeCreateWithoutBookingsInput, ProviderEmployeeUncheckedCreateWithoutBookingsInput>
+    where?: ProviderEmployeeWhereInput
+  }
+
+  export type ProviderEmployeeUpdateToOneWithWhereWithoutBookingsInput = {
+    where?: ProviderEmployeeWhereInput
+    data: XOR<ProviderEmployeeUpdateWithoutBookingsInput, ProviderEmployeeUncheckedUpdateWithoutBookingsInput>
+  }
+
+  export type ProviderEmployeeUpdateWithoutBookingsInput = {
+    uuid?: StringFieldUpdateOperationsInput | string
+    role?: EnumEmployeeRoleFieldUpdateOperationsInput | $Enums.EmployeeRole
+    active?: BoolFieldUpdateOperationsInput | boolean
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    provider?: AccountUpdateOneRequiredWithoutEmployeesNestedInput
+    employee?: AccountUpdateOneRequiredWithoutProvidersNestedInput
+    assigned_services?: EmployeeServiceUpdateManyWithoutEmployeeNestedInput
+  }
+
+  export type ProviderEmployeeUncheckedUpdateWithoutBookingsInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    uuid?: StringFieldUpdateOperationsInput | string
+    provider_uuid?: StringFieldUpdateOperationsInput | string
+    employee_uuid?: StringFieldUpdateOperationsInput | string
+    role?: EnumEmployeeRoleFieldUpdateOperationsInput | $Enums.EmployeeRole
+    active?: BoolFieldUpdateOperationsInput | boolean
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    assigned_services?: EmployeeServiceUncheckedUpdateManyWithoutEmployeeNestedInput
+  }
+
   export type BookingCreateWithoutPaymentInput = {
     uuid?: string
     date: string
@@ -58489,6 +62285,7 @@ export namespace Prisma {
     provider: AccountCreateNestedOneWithoutProvider_bookingsInput
     service?: ServiceCreateNestedOneWithoutBookingsInput
     rating?: RatingCreateNestedOneWithoutBookingInput
+    employee?: ProviderEmployeeCreateNestedOneWithoutBookingsInput
   }
 
   export type BookingUncheckedCreateWithoutPaymentInput = {
@@ -58496,6 +62293,7 @@ export namespace Prisma {
     uuid?: string
     service_uuid?: string | null
     provider_uuid: string
+    employee_uuid?: string | null
     client_uuid: string
     date: string
     start_time: string
@@ -58590,6 +62388,8 @@ export namespace Prisma {
     coupons?: CouponCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageCreateNestedManyWithoutAccountInput
     voices?: VoicesCreateNestedManyWithoutAccountInput
+    providers?: ProviderEmployeeCreateNestedManyWithoutEmployeeInput
+    employees?: ProviderEmployeeCreateNestedManyWithoutProviderInput
   }
 
   export type AccountUncheckedCreateWithoutClient_paymentsInput = {
@@ -58653,6 +62453,8 @@ export namespace Prisma {
     coupons?: CouponUncheckedCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageUncheckedCreateNestedManyWithoutAccountInput
     voices?: VoicesUncheckedCreateNestedManyWithoutAccountInput
+    providers?: ProviderEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
+    employees?: ProviderEmployeeUncheckedCreateNestedManyWithoutProviderInput
   }
 
   export type AccountCreateOrConnectWithoutClient_paymentsInput = {
@@ -58720,6 +62522,8 @@ export namespace Prisma {
     coupons?: CouponCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageCreateNestedManyWithoutAccountInput
     voices?: VoicesCreateNestedManyWithoutAccountInput
+    providers?: ProviderEmployeeCreateNestedManyWithoutEmployeeInput
+    employees?: ProviderEmployeeCreateNestedManyWithoutProviderInput
   }
 
   export type AccountUncheckedCreateWithoutProvider_paymentsInput = {
@@ -58783,6 +62587,8 @@ export namespace Prisma {
     coupons?: CouponUncheckedCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageUncheckedCreateNestedManyWithoutAccountInput
     voices?: VoicesUncheckedCreateNestedManyWithoutAccountInput
+    providers?: ProviderEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
+    employees?: ProviderEmployeeUncheckedCreateNestedManyWithoutProviderInput
   }
 
   export type AccountCreateOrConnectWithoutProvider_paymentsInput = {
@@ -58832,6 +62638,7 @@ export namespace Prisma {
     provider?: AccountUpdateOneRequiredWithoutProvider_bookingsNestedInput
     service?: ServiceUpdateOneWithoutBookingsNestedInput
     rating?: RatingUpdateOneWithoutBookingNestedInput
+    employee?: ProviderEmployeeUpdateOneWithoutBookingsNestedInput
   }
 
   export type BookingUncheckedUpdateWithoutPaymentInput = {
@@ -58839,6 +62646,7 @@ export namespace Prisma {
     uuid?: StringFieldUpdateOperationsInput | string
     service_uuid?: NullableStringFieldUpdateOperationsInput | string | null
     provider_uuid?: StringFieldUpdateOperationsInput | string
+    employee_uuid?: NullableStringFieldUpdateOperationsInput | string | null
     client_uuid?: StringFieldUpdateOperationsInput | string
     date?: StringFieldUpdateOperationsInput | string
     start_time?: StringFieldUpdateOperationsInput | string
@@ -58939,6 +62747,8 @@ export namespace Prisma {
     coupons?: CouponUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUpdateManyWithoutAccountNestedInput
     voices?: VoicesUpdateManyWithoutAccountNestedInput
+    providers?: ProviderEmployeeUpdateManyWithoutEmployeeNestedInput
+    employees?: ProviderEmployeeUpdateManyWithoutProviderNestedInput
   }
 
   export type AccountUncheckedUpdateWithoutClient_paymentsInput = {
@@ -59002,6 +62812,8 @@ export namespace Prisma {
     coupons?: CouponUncheckedUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUncheckedUpdateManyWithoutAccountNestedInput
     voices?: VoicesUncheckedUpdateManyWithoutAccountNestedInput
+    providers?: ProviderEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
+    employees?: ProviderEmployeeUncheckedUpdateManyWithoutProviderNestedInput
   }
 
   export type AccountUpsertWithoutProvider_paymentsInput = {
@@ -59075,6 +62887,8 @@ export namespace Prisma {
     coupons?: CouponUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUpdateManyWithoutAccountNestedInput
     voices?: VoicesUpdateManyWithoutAccountNestedInput
+    providers?: ProviderEmployeeUpdateManyWithoutEmployeeNestedInput
+    employees?: ProviderEmployeeUpdateManyWithoutProviderNestedInput
   }
 
   export type AccountUncheckedUpdateWithoutProvider_paymentsInput = {
@@ -59138,6 +62952,8 @@ export namespace Prisma {
     coupons?: CouponUncheckedUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUncheckedUpdateManyWithoutAccountNestedInput
     voices?: VoicesUncheckedUpdateManyWithoutAccountNestedInput
+    providers?: ProviderEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
+    employees?: ProviderEmployeeUncheckedUpdateManyWithoutProviderNestedInput
   }
 
   export type CustomerNoteCreateWithoutCustomerInput = {
@@ -59241,6 +63057,8 @@ export namespace Prisma {
     coupons?: CouponCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageCreateNestedManyWithoutAccountInput
     voices?: VoicesCreateNestedManyWithoutAccountInput
+    providers?: ProviderEmployeeCreateNestedManyWithoutEmployeeInput
+    employees?: ProviderEmployeeCreateNestedManyWithoutProviderInput
   }
 
   export type AccountUncheckedCreateWithoutClient_customersInput = {
@@ -59304,6 +63122,8 @@ export namespace Prisma {
     coupons?: CouponUncheckedCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageUncheckedCreateNestedManyWithoutAccountInput
     voices?: VoicesUncheckedCreateNestedManyWithoutAccountInput
+    providers?: ProviderEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
+    employees?: ProviderEmployeeUncheckedCreateNestedManyWithoutProviderInput
   }
 
   export type AccountCreateOrConnectWithoutClient_customersInput = {
@@ -59371,6 +63191,8 @@ export namespace Prisma {
     coupons?: CouponCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageCreateNestedManyWithoutAccountInput
     voices?: VoicesCreateNestedManyWithoutAccountInput
+    providers?: ProviderEmployeeCreateNestedManyWithoutEmployeeInput
+    employees?: ProviderEmployeeCreateNestedManyWithoutProviderInput
   }
 
   export type AccountUncheckedCreateWithoutProvider_customersInput = {
@@ -59434,6 +63256,8 @@ export namespace Prisma {
     coupons?: CouponUncheckedCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageUncheckedCreateNestedManyWithoutAccountInput
     voices?: VoicesUncheckedCreateNestedManyWithoutAccountInput
+    providers?: ProviderEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
+    employees?: ProviderEmployeeUncheckedCreateNestedManyWithoutProviderInput
   }
 
   export type AccountCreateOrConnectWithoutProvider_customersInput = {
@@ -59561,6 +63385,8 @@ export namespace Prisma {
     coupons?: CouponUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUpdateManyWithoutAccountNestedInput
     voices?: VoicesUpdateManyWithoutAccountNestedInput
+    providers?: ProviderEmployeeUpdateManyWithoutEmployeeNestedInput
+    employees?: ProviderEmployeeUpdateManyWithoutProviderNestedInput
   }
 
   export type AccountUncheckedUpdateWithoutClient_customersInput = {
@@ -59624,6 +63450,8 @@ export namespace Prisma {
     coupons?: CouponUncheckedUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUncheckedUpdateManyWithoutAccountNestedInput
     voices?: VoicesUncheckedUpdateManyWithoutAccountNestedInput
+    providers?: ProviderEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
+    employees?: ProviderEmployeeUncheckedUpdateManyWithoutProviderNestedInput
   }
 
   export type AccountUpsertWithoutProvider_customersInput = {
@@ -59697,6 +63525,8 @@ export namespace Prisma {
     coupons?: CouponUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUpdateManyWithoutAccountNestedInput
     voices?: VoicesUpdateManyWithoutAccountNestedInput
+    providers?: ProviderEmployeeUpdateManyWithoutEmployeeNestedInput
+    employees?: ProviderEmployeeUpdateManyWithoutProviderNestedInput
   }
 
   export type AccountUncheckedUpdateWithoutProvider_customersInput = {
@@ -59760,6 +63590,8 @@ export namespace Prisma {
     coupons?: CouponUncheckedUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUncheckedUpdateManyWithoutAccountNestedInput
     voices?: VoicesUncheckedUpdateManyWithoutAccountNestedInput
+    providers?: ProviderEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
+    employees?: ProviderEmployeeUncheckedUpdateManyWithoutProviderNestedInput
   }
 
   export type ChatParticipantUpsertWithWhereUniqueWithoutCustomerInput = {
@@ -59776,6 +63608,882 @@ export namespace Prisma {
   export type ChatParticipantUpdateManyWithWhereWithoutCustomerInput = {
     where: ChatParticipantScalarWhereInput
     data: XOR<ChatParticipantUpdateManyMutationInput, ChatParticipantUncheckedUpdateManyWithoutCustomerInput>
+  }
+
+  export type AccountCreateWithoutEmployeesInput = {
+    uuid?: string
+    first_name?: string | null
+    last_name?: string | null
+    email?: string | null
+    phone?: string | null
+    phone_country_code?: string | null
+    account_type: $Enums.AccountType
+    date_of_birth?: string | null
+    gender?: string | null
+    slug?: string | null
+    category?: string | null
+    title?: string | null
+    description?: string | null
+    country?: string | null
+    city?: string | null
+    address?: string | null
+    area?: string | null
+    zip_code?: string | null
+    coordinates?: NullableJsonNullValueInput | InputJsonValue
+    timezone?: string | null
+    active?: boolean
+    verified?: boolean
+    archived?: boolean
+    stripe_account_id?: string | null
+    stripe_customer_id?: string | null
+    stripe_payment_method_id?: string | null
+    credits?: Decimal | DecimalJsLike | number | string | null
+    metadata?: NullableJsonNullValueInput | InputJsonValue
+    created_at?: Date | string
+    updated_at?: Date | string
+    account_theme?: AccountThemeCreateNestedOneWithoutAccountInput
+    banner?: DocumentCreateNestedOneWithoutAccount_bannerInput
+    logo?: DocumentCreateNestedOneWithoutAccount_logoInput
+    user: UserCreateNestedOneWithoutAccountsInput
+    analytics_events?: AnalyticsEventCreateNestedManyWithoutProviderInput
+    client_bookings?: BookingCreateNestedManyWithoutClientInput
+    provider_bookings?: BookingCreateNestedManyWithoutProviderInput
+    closure_periods?: ClosurePeriodCreateNestedManyWithoutAccountInput
+    provider_notes?: CustomerNoteCreateNestedManyWithoutProviderInput
+    client_customers?: CustomerCreateNestedManyWithoutClientInput
+    provider_customers?: CustomerCreateNestedManyWithoutProviderInput
+    images?: DocumentCreateNestedManyWithoutAccount_imagesInput
+    oppening_hours?: OpeningHourCreateNestedManyWithoutAccountInput
+    client_payments?: PaymentCreateNestedManyWithoutClientInput
+    provider_payments?: PaymentCreateNestedManyWithoutProviderInput
+    client_ratings?: RatingCreateNestedManyWithoutClientInput
+    provider_ratings?: RatingCreateNestedManyWithoutProviderInput
+    services?: ServiceCreateNestedManyWithoutAccountInput
+    chats?: ChatCreateNestedManyWithoutProviderInput
+    participants?: ChatParticipantCreateNestedManyWithoutAccountInput
+    chat_messages?: ChatMessageCreateNestedManyWithoutSenderInput
+    campaigns?: CampaignCreateNestedManyWithoutAccountInput
+    message_templates?: MessageTemplateCreateNestedManyWithoutAccountInput
+    automated_messages?: AutomatedMessageCreateNestedManyWithoutAccountInput
+    helper_documents?: HelperDocumentCreateNestedManyWithoutAccountInput
+    faqs?: FaqCreateNestedManyWithoutAccountInput
+    provider_analytics?: ProviderAnalyticsCreateNestedOneWithoutAccountInput
+    coupons?: CouponCreateNestedManyWithoutAccountInput
+    credits_usage?: CreditsUsageCreateNestedManyWithoutAccountInput
+    voices?: VoicesCreateNestedManyWithoutAccountInput
+    providers?: ProviderEmployeeCreateNestedManyWithoutEmployeeInput
+  }
+
+  export type AccountUncheckedCreateWithoutEmployeesInput = {
+    id?: number
+    uuid?: string
+    user_uuid: string
+    first_name?: string | null
+    last_name?: string | null
+    email?: string | null
+    phone?: string | null
+    phone_country_code?: string | null
+    account_type: $Enums.AccountType
+    date_of_birth?: string | null
+    gender?: string | null
+    slug?: string | null
+    category?: string | null
+    title?: string | null
+    description?: string | null
+    logo_uuid?: string | null
+    banner_uuid?: string | null
+    country?: string | null
+    city?: string | null
+    address?: string | null
+    area?: string | null
+    zip_code?: string | null
+    coordinates?: NullableJsonNullValueInput | InputJsonValue
+    timezone?: string | null
+    active?: boolean
+    verified?: boolean
+    archived?: boolean
+    stripe_account_id?: string | null
+    stripe_customer_id?: string | null
+    stripe_payment_method_id?: string | null
+    credits?: Decimal | DecimalJsLike | number | string | null
+    metadata?: NullableJsonNullValueInput | InputJsonValue
+    created_at?: Date | string
+    updated_at?: Date | string
+    account_theme?: AccountThemeUncheckedCreateNestedOneWithoutAccountInput
+    analytics_events?: AnalyticsEventUncheckedCreateNestedManyWithoutProviderInput
+    client_bookings?: BookingUncheckedCreateNestedManyWithoutClientInput
+    provider_bookings?: BookingUncheckedCreateNestedManyWithoutProviderInput
+    closure_periods?: ClosurePeriodUncheckedCreateNestedManyWithoutAccountInput
+    provider_notes?: CustomerNoteUncheckedCreateNestedManyWithoutProviderInput
+    client_customers?: CustomerUncheckedCreateNestedManyWithoutClientInput
+    provider_customers?: CustomerUncheckedCreateNestedManyWithoutProviderInput
+    images?: DocumentUncheckedCreateNestedManyWithoutAccount_imagesInput
+    oppening_hours?: OpeningHourUncheckedCreateNestedManyWithoutAccountInput
+    client_payments?: PaymentUncheckedCreateNestedManyWithoutClientInput
+    provider_payments?: PaymentUncheckedCreateNestedManyWithoutProviderInput
+    client_ratings?: RatingUncheckedCreateNestedManyWithoutClientInput
+    provider_ratings?: RatingUncheckedCreateNestedManyWithoutProviderInput
+    services?: ServiceUncheckedCreateNestedManyWithoutAccountInput
+    chats?: ChatUncheckedCreateNestedManyWithoutProviderInput
+    participants?: ChatParticipantUncheckedCreateNestedManyWithoutAccountInput
+    chat_messages?: ChatMessageUncheckedCreateNestedManyWithoutSenderInput
+    campaigns?: CampaignUncheckedCreateNestedManyWithoutAccountInput
+    message_templates?: MessageTemplateUncheckedCreateNestedManyWithoutAccountInput
+    automated_messages?: AutomatedMessageUncheckedCreateNestedManyWithoutAccountInput
+    helper_documents?: HelperDocumentUncheckedCreateNestedManyWithoutAccountInput
+    faqs?: FaqUncheckedCreateNestedManyWithoutAccountInput
+    provider_analytics?: ProviderAnalyticsUncheckedCreateNestedOneWithoutAccountInput
+    coupons?: CouponUncheckedCreateNestedManyWithoutAccountInput
+    credits_usage?: CreditsUsageUncheckedCreateNestedManyWithoutAccountInput
+    voices?: VoicesUncheckedCreateNestedManyWithoutAccountInput
+    providers?: ProviderEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
+  }
+
+  export type AccountCreateOrConnectWithoutEmployeesInput = {
+    where: AccountWhereUniqueInput
+    create: XOR<AccountCreateWithoutEmployeesInput, AccountUncheckedCreateWithoutEmployeesInput>
+  }
+
+  export type AccountCreateWithoutProvidersInput = {
+    uuid?: string
+    first_name?: string | null
+    last_name?: string | null
+    email?: string | null
+    phone?: string | null
+    phone_country_code?: string | null
+    account_type: $Enums.AccountType
+    date_of_birth?: string | null
+    gender?: string | null
+    slug?: string | null
+    category?: string | null
+    title?: string | null
+    description?: string | null
+    country?: string | null
+    city?: string | null
+    address?: string | null
+    area?: string | null
+    zip_code?: string | null
+    coordinates?: NullableJsonNullValueInput | InputJsonValue
+    timezone?: string | null
+    active?: boolean
+    verified?: boolean
+    archived?: boolean
+    stripe_account_id?: string | null
+    stripe_customer_id?: string | null
+    stripe_payment_method_id?: string | null
+    credits?: Decimal | DecimalJsLike | number | string | null
+    metadata?: NullableJsonNullValueInput | InputJsonValue
+    created_at?: Date | string
+    updated_at?: Date | string
+    account_theme?: AccountThemeCreateNestedOneWithoutAccountInput
+    banner?: DocumentCreateNestedOneWithoutAccount_bannerInput
+    logo?: DocumentCreateNestedOneWithoutAccount_logoInput
+    user: UserCreateNestedOneWithoutAccountsInput
+    analytics_events?: AnalyticsEventCreateNestedManyWithoutProviderInput
+    client_bookings?: BookingCreateNestedManyWithoutClientInput
+    provider_bookings?: BookingCreateNestedManyWithoutProviderInput
+    closure_periods?: ClosurePeriodCreateNestedManyWithoutAccountInput
+    provider_notes?: CustomerNoteCreateNestedManyWithoutProviderInput
+    client_customers?: CustomerCreateNestedManyWithoutClientInput
+    provider_customers?: CustomerCreateNestedManyWithoutProviderInput
+    images?: DocumentCreateNestedManyWithoutAccount_imagesInput
+    oppening_hours?: OpeningHourCreateNestedManyWithoutAccountInput
+    client_payments?: PaymentCreateNestedManyWithoutClientInput
+    provider_payments?: PaymentCreateNestedManyWithoutProviderInput
+    client_ratings?: RatingCreateNestedManyWithoutClientInput
+    provider_ratings?: RatingCreateNestedManyWithoutProviderInput
+    services?: ServiceCreateNestedManyWithoutAccountInput
+    chats?: ChatCreateNestedManyWithoutProviderInput
+    participants?: ChatParticipantCreateNestedManyWithoutAccountInput
+    chat_messages?: ChatMessageCreateNestedManyWithoutSenderInput
+    campaigns?: CampaignCreateNestedManyWithoutAccountInput
+    message_templates?: MessageTemplateCreateNestedManyWithoutAccountInput
+    automated_messages?: AutomatedMessageCreateNestedManyWithoutAccountInput
+    helper_documents?: HelperDocumentCreateNestedManyWithoutAccountInput
+    faqs?: FaqCreateNestedManyWithoutAccountInput
+    provider_analytics?: ProviderAnalyticsCreateNestedOneWithoutAccountInput
+    coupons?: CouponCreateNestedManyWithoutAccountInput
+    credits_usage?: CreditsUsageCreateNestedManyWithoutAccountInput
+    voices?: VoicesCreateNestedManyWithoutAccountInput
+    employees?: ProviderEmployeeCreateNestedManyWithoutProviderInput
+  }
+
+  export type AccountUncheckedCreateWithoutProvidersInput = {
+    id?: number
+    uuid?: string
+    user_uuid: string
+    first_name?: string | null
+    last_name?: string | null
+    email?: string | null
+    phone?: string | null
+    phone_country_code?: string | null
+    account_type: $Enums.AccountType
+    date_of_birth?: string | null
+    gender?: string | null
+    slug?: string | null
+    category?: string | null
+    title?: string | null
+    description?: string | null
+    logo_uuid?: string | null
+    banner_uuid?: string | null
+    country?: string | null
+    city?: string | null
+    address?: string | null
+    area?: string | null
+    zip_code?: string | null
+    coordinates?: NullableJsonNullValueInput | InputJsonValue
+    timezone?: string | null
+    active?: boolean
+    verified?: boolean
+    archived?: boolean
+    stripe_account_id?: string | null
+    stripe_customer_id?: string | null
+    stripe_payment_method_id?: string | null
+    credits?: Decimal | DecimalJsLike | number | string | null
+    metadata?: NullableJsonNullValueInput | InputJsonValue
+    created_at?: Date | string
+    updated_at?: Date | string
+    account_theme?: AccountThemeUncheckedCreateNestedOneWithoutAccountInput
+    analytics_events?: AnalyticsEventUncheckedCreateNestedManyWithoutProviderInput
+    client_bookings?: BookingUncheckedCreateNestedManyWithoutClientInput
+    provider_bookings?: BookingUncheckedCreateNestedManyWithoutProviderInput
+    closure_periods?: ClosurePeriodUncheckedCreateNestedManyWithoutAccountInput
+    provider_notes?: CustomerNoteUncheckedCreateNestedManyWithoutProviderInput
+    client_customers?: CustomerUncheckedCreateNestedManyWithoutClientInput
+    provider_customers?: CustomerUncheckedCreateNestedManyWithoutProviderInput
+    images?: DocumentUncheckedCreateNestedManyWithoutAccount_imagesInput
+    oppening_hours?: OpeningHourUncheckedCreateNestedManyWithoutAccountInput
+    client_payments?: PaymentUncheckedCreateNestedManyWithoutClientInput
+    provider_payments?: PaymentUncheckedCreateNestedManyWithoutProviderInput
+    client_ratings?: RatingUncheckedCreateNestedManyWithoutClientInput
+    provider_ratings?: RatingUncheckedCreateNestedManyWithoutProviderInput
+    services?: ServiceUncheckedCreateNestedManyWithoutAccountInput
+    chats?: ChatUncheckedCreateNestedManyWithoutProviderInput
+    participants?: ChatParticipantUncheckedCreateNestedManyWithoutAccountInput
+    chat_messages?: ChatMessageUncheckedCreateNestedManyWithoutSenderInput
+    campaigns?: CampaignUncheckedCreateNestedManyWithoutAccountInput
+    message_templates?: MessageTemplateUncheckedCreateNestedManyWithoutAccountInput
+    automated_messages?: AutomatedMessageUncheckedCreateNestedManyWithoutAccountInput
+    helper_documents?: HelperDocumentUncheckedCreateNestedManyWithoutAccountInput
+    faqs?: FaqUncheckedCreateNestedManyWithoutAccountInput
+    provider_analytics?: ProviderAnalyticsUncheckedCreateNestedOneWithoutAccountInput
+    coupons?: CouponUncheckedCreateNestedManyWithoutAccountInput
+    credits_usage?: CreditsUsageUncheckedCreateNestedManyWithoutAccountInput
+    voices?: VoicesUncheckedCreateNestedManyWithoutAccountInput
+    employees?: ProviderEmployeeUncheckedCreateNestedManyWithoutProviderInput
+  }
+
+  export type AccountCreateOrConnectWithoutProvidersInput = {
+    where: AccountWhereUniqueInput
+    create: XOR<AccountCreateWithoutProvidersInput, AccountUncheckedCreateWithoutProvidersInput>
+  }
+
+  export type EmployeeServiceCreateWithoutEmployeeInput = {
+    uuid?: string
+    created_at?: Date | string
+    updated_at?: Date | string
+    service: ServiceCreateNestedOneWithoutEmployees_servicesInput
+  }
+
+  export type EmployeeServiceUncheckedCreateWithoutEmployeeInput = {
+    id?: number
+    uuid?: string
+    service_uuid: string
+    created_at?: Date | string
+    updated_at?: Date | string
+  }
+
+  export type EmployeeServiceCreateOrConnectWithoutEmployeeInput = {
+    where: EmployeeServiceWhereUniqueInput
+    create: XOR<EmployeeServiceCreateWithoutEmployeeInput, EmployeeServiceUncheckedCreateWithoutEmployeeInput>
+  }
+
+  export type EmployeeServiceCreateManyEmployeeInputEnvelope = {
+    data: EmployeeServiceCreateManyEmployeeInput | EmployeeServiceCreateManyEmployeeInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type BookingCreateWithoutEmployeeInput = {
+    uuid?: string
+    date: string
+    start_time: string
+    end_time: string
+    start_at?: Date | string | null
+    end_at?: Date | string | null
+    client_timezone?: string
+    provider_timezone?: string
+    status?: $Enums.BookingStatus
+    client_notes?: string | null
+    provider_notes?: string | null
+    price: number
+    duration: number
+    location_type: $Enums.LocationType
+    payment_type: $Enums.PaymentType
+    city?: string | null
+    address?: string | null
+    area?: string | null
+    confirmation_message_channel?: $Enums.MessageChannel
+    provider_status_change_description?: string | null
+    client_status_change_description?: string | null
+    creator_type?: $Enums.AccountType
+    created_at?: Date | string
+    updated_at?: Date | string
+    metadata?: NullableJsonNullValueInput | InputJsonValue
+    analytics_events?: AnalyticsEventCreateNestedManyWithoutBookingInput
+    client: AccountCreateNestedOneWithoutClient_bookingsInput
+    provider: AccountCreateNestedOneWithoutProvider_bookingsInput
+    service?: ServiceCreateNestedOneWithoutBookingsInput
+    payment?: PaymentCreateNestedOneWithoutBookingInput
+    rating?: RatingCreateNestedOneWithoutBookingInput
+  }
+
+  export type BookingUncheckedCreateWithoutEmployeeInput = {
+    id?: number
+    uuid?: string
+    service_uuid?: string | null
+    provider_uuid: string
+    client_uuid: string
+    date: string
+    start_time: string
+    end_time: string
+    start_at?: Date | string | null
+    end_at?: Date | string | null
+    client_timezone?: string
+    provider_timezone?: string
+    status?: $Enums.BookingStatus
+    client_notes?: string | null
+    provider_notes?: string | null
+    price: number
+    duration: number
+    location_type: $Enums.LocationType
+    payment_type: $Enums.PaymentType
+    city?: string | null
+    address?: string | null
+    area?: string | null
+    confirmation_message_channel?: $Enums.MessageChannel
+    provider_status_change_description?: string | null
+    client_status_change_description?: string | null
+    creator_type?: $Enums.AccountType
+    created_at?: Date | string
+    updated_at?: Date | string
+    metadata?: NullableJsonNullValueInput | InputJsonValue
+    analytics_events?: AnalyticsEventUncheckedCreateNestedManyWithoutBookingInput
+    payment?: PaymentUncheckedCreateNestedOneWithoutBookingInput
+    rating?: RatingUncheckedCreateNestedOneWithoutBookingInput
+  }
+
+  export type BookingCreateOrConnectWithoutEmployeeInput = {
+    where: BookingWhereUniqueInput
+    create: XOR<BookingCreateWithoutEmployeeInput, BookingUncheckedCreateWithoutEmployeeInput>
+  }
+
+  export type BookingCreateManyEmployeeInputEnvelope = {
+    data: BookingCreateManyEmployeeInput | BookingCreateManyEmployeeInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type AccountUpsertWithoutEmployeesInput = {
+    update: XOR<AccountUpdateWithoutEmployeesInput, AccountUncheckedUpdateWithoutEmployeesInput>
+    create: XOR<AccountCreateWithoutEmployeesInput, AccountUncheckedCreateWithoutEmployeesInput>
+    where?: AccountWhereInput
+  }
+
+  export type AccountUpdateToOneWithWhereWithoutEmployeesInput = {
+    where?: AccountWhereInput
+    data: XOR<AccountUpdateWithoutEmployeesInput, AccountUncheckedUpdateWithoutEmployeesInput>
+  }
+
+  export type AccountUpdateWithoutEmployeesInput = {
+    uuid?: StringFieldUpdateOperationsInput | string
+    first_name?: NullableStringFieldUpdateOperationsInput | string | null
+    last_name?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    phone_country_code?: NullableStringFieldUpdateOperationsInput | string | null
+    account_type?: EnumAccountTypeFieldUpdateOperationsInput | $Enums.AccountType
+    date_of_birth?: NullableStringFieldUpdateOperationsInput | string | null
+    gender?: NullableStringFieldUpdateOperationsInput | string | null
+    slug?: NullableStringFieldUpdateOperationsInput | string | null
+    category?: NullableStringFieldUpdateOperationsInput | string | null
+    title?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    country?: NullableStringFieldUpdateOperationsInput | string | null
+    city?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    area?: NullableStringFieldUpdateOperationsInput | string | null
+    zip_code?: NullableStringFieldUpdateOperationsInput | string | null
+    coordinates?: NullableJsonNullValueInput | InputJsonValue
+    timezone?: NullableStringFieldUpdateOperationsInput | string | null
+    active?: BoolFieldUpdateOperationsInput | boolean
+    verified?: BoolFieldUpdateOperationsInput | boolean
+    archived?: BoolFieldUpdateOperationsInput | boolean
+    stripe_account_id?: NullableStringFieldUpdateOperationsInput | string | null
+    stripe_customer_id?: NullableStringFieldUpdateOperationsInput | string | null
+    stripe_payment_method_id?: NullableStringFieldUpdateOperationsInput | string | null
+    credits?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    metadata?: NullableJsonNullValueInput | InputJsonValue
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    account_theme?: AccountThemeUpdateOneWithoutAccountNestedInput
+    banner?: DocumentUpdateOneWithoutAccount_bannerNestedInput
+    logo?: DocumentUpdateOneWithoutAccount_logoNestedInput
+    user?: UserUpdateOneRequiredWithoutAccountsNestedInput
+    analytics_events?: AnalyticsEventUpdateManyWithoutProviderNestedInput
+    client_bookings?: BookingUpdateManyWithoutClientNestedInput
+    provider_bookings?: BookingUpdateManyWithoutProviderNestedInput
+    closure_periods?: ClosurePeriodUpdateManyWithoutAccountNestedInput
+    provider_notes?: CustomerNoteUpdateManyWithoutProviderNestedInput
+    client_customers?: CustomerUpdateManyWithoutClientNestedInput
+    provider_customers?: CustomerUpdateManyWithoutProviderNestedInput
+    images?: DocumentUpdateManyWithoutAccount_imagesNestedInput
+    oppening_hours?: OpeningHourUpdateManyWithoutAccountNestedInput
+    client_payments?: PaymentUpdateManyWithoutClientNestedInput
+    provider_payments?: PaymentUpdateManyWithoutProviderNestedInput
+    client_ratings?: RatingUpdateManyWithoutClientNestedInput
+    provider_ratings?: RatingUpdateManyWithoutProviderNestedInput
+    services?: ServiceUpdateManyWithoutAccountNestedInput
+    chats?: ChatUpdateManyWithoutProviderNestedInput
+    participants?: ChatParticipantUpdateManyWithoutAccountNestedInput
+    chat_messages?: ChatMessageUpdateManyWithoutSenderNestedInput
+    campaigns?: CampaignUpdateManyWithoutAccountNestedInput
+    message_templates?: MessageTemplateUpdateManyWithoutAccountNestedInput
+    automated_messages?: AutomatedMessageUpdateManyWithoutAccountNestedInput
+    helper_documents?: HelperDocumentUpdateManyWithoutAccountNestedInput
+    faqs?: FaqUpdateManyWithoutAccountNestedInput
+    provider_analytics?: ProviderAnalyticsUpdateOneWithoutAccountNestedInput
+    coupons?: CouponUpdateManyWithoutAccountNestedInput
+    credits_usage?: CreditsUsageUpdateManyWithoutAccountNestedInput
+    voices?: VoicesUpdateManyWithoutAccountNestedInput
+    providers?: ProviderEmployeeUpdateManyWithoutEmployeeNestedInput
+  }
+
+  export type AccountUncheckedUpdateWithoutEmployeesInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    uuid?: StringFieldUpdateOperationsInput | string
+    user_uuid?: StringFieldUpdateOperationsInput | string
+    first_name?: NullableStringFieldUpdateOperationsInput | string | null
+    last_name?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    phone_country_code?: NullableStringFieldUpdateOperationsInput | string | null
+    account_type?: EnumAccountTypeFieldUpdateOperationsInput | $Enums.AccountType
+    date_of_birth?: NullableStringFieldUpdateOperationsInput | string | null
+    gender?: NullableStringFieldUpdateOperationsInput | string | null
+    slug?: NullableStringFieldUpdateOperationsInput | string | null
+    category?: NullableStringFieldUpdateOperationsInput | string | null
+    title?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    logo_uuid?: NullableStringFieldUpdateOperationsInput | string | null
+    banner_uuid?: NullableStringFieldUpdateOperationsInput | string | null
+    country?: NullableStringFieldUpdateOperationsInput | string | null
+    city?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    area?: NullableStringFieldUpdateOperationsInput | string | null
+    zip_code?: NullableStringFieldUpdateOperationsInput | string | null
+    coordinates?: NullableJsonNullValueInput | InputJsonValue
+    timezone?: NullableStringFieldUpdateOperationsInput | string | null
+    active?: BoolFieldUpdateOperationsInput | boolean
+    verified?: BoolFieldUpdateOperationsInput | boolean
+    archived?: BoolFieldUpdateOperationsInput | boolean
+    stripe_account_id?: NullableStringFieldUpdateOperationsInput | string | null
+    stripe_customer_id?: NullableStringFieldUpdateOperationsInput | string | null
+    stripe_payment_method_id?: NullableStringFieldUpdateOperationsInput | string | null
+    credits?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    metadata?: NullableJsonNullValueInput | InputJsonValue
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    account_theme?: AccountThemeUncheckedUpdateOneWithoutAccountNestedInput
+    analytics_events?: AnalyticsEventUncheckedUpdateManyWithoutProviderNestedInput
+    client_bookings?: BookingUncheckedUpdateManyWithoutClientNestedInput
+    provider_bookings?: BookingUncheckedUpdateManyWithoutProviderNestedInput
+    closure_periods?: ClosurePeriodUncheckedUpdateManyWithoutAccountNestedInput
+    provider_notes?: CustomerNoteUncheckedUpdateManyWithoutProviderNestedInput
+    client_customers?: CustomerUncheckedUpdateManyWithoutClientNestedInput
+    provider_customers?: CustomerUncheckedUpdateManyWithoutProviderNestedInput
+    images?: DocumentUncheckedUpdateManyWithoutAccount_imagesNestedInput
+    oppening_hours?: OpeningHourUncheckedUpdateManyWithoutAccountNestedInput
+    client_payments?: PaymentUncheckedUpdateManyWithoutClientNestedInput
+    provider_payments?: PaymentUncheckedUpdateManyWithoutProviderNestedInput
+    client_ratings?: RatingUncheckedUpdateManyWithoutClientNestedInput
+    provider_ratings?: RatingUncheckedUpdateManyWithoutProviderNestedInput
+    services?: ServiceUncheckedUpdateManyWithoutAccountNestedInput
+    chats?: ChatUncheckedUpdateManyWithoutProviderNestedInput
+    participants?: ChatParticipantUncheckedUpdateManyWithoutAccountNestedInput
+    chat_messages?: ChatMessageUncheckedUpdateManyWithoutSenderNestedInput
+    campaigns?: CampaignUncheckedUpdateManyWithoutAccountNestedInput
+    message_templates?: MessageTemplateUncheckedUpdateManyWithoutAccountNestedInput
+    automated_messages?: AutomatedMessageUncheckedUpdateManyWithoutAccountNestedInput
+    helper_documents?: HelperDocumentUncheckedUpdateManyWithoutAccountNestedInput
+    faqs?: FaqUncheckedUpdateManyWithoutAccountNestedInput
+    provider_analytics?: ProviderAnalyticsUncheckedUpdateOneWithoutAccountNestedInput
+    coupons?: CouponUncheckedUpdateManyWithoutAccountNestedInput
+    credits_usage?: CreditsUsageUncheckedUpdateManyWithoutAccountNestedInput
+    voices?: VoicesUncheckedUpdateManyWithoutAccountNestedInput
+    providers?: ProviderEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
+  }
+
+  export type AccountUpsertWithoutProvidersInput = {
+    update: XOR<AccountUpdateWithoutProvidersInput, AccountUncheckedUpdateWithoutProvidersInput>
+    create: XOR<AccountCreateWithoutProvidersInput, AccountUncheckedCreateWithoutProvidersInput>
+    where?: AccountWhereInput
+  }
+
+  export type AccountUpdateToOneWithWhereWithoutProvidersInput = {
+    where?: AccountWhereInput
+    data: XOR<AccountUpdateWithoutProvidersInput, AccountUncheckedUpdateWithoutProvidersInput>
+  }
+
+  export type AccountUpdateWithoutProvidersInput = {
+    uuid?: StringFieldUpdateOperationsInput | string
+    first_name?: NullableStringFieldUpdateOperationsInput | string | null
+    last_name?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    phone_country_code?: NullableStringFieldUpdateOperationsInput | string | null
+    account_type?: EnumAccountTypeFieldUpdateOperationsInput | $Enums.AccountType
+    date_of_birth?: NullableStringFieldUpdateOperationsInput | string | null
+    gender?: NullableStringFieldUpdateOperationsInput | string | null
+    slug?: NullableStringFieldUpdateOperationsInput | string | null
+    category?: NullableStringFieldUpdateOperationsInput | string | null
+    title?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    country?: NullableStringFieldUpdateOperationsInput | string | null
+    city?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    area?: NullableStringFieldUpdateOperationsInput | string | null
+    zip_code?: NullableStringFieldUpdateOperationsInput | string | null
+    coordinates?: NullableJsonNullValueInput | InputJsonValue
+    timezone?: NullableStringFieldUpdateOperationsInput | string | null
+    active?: BoolFieldUpdateOperationsInput | boolean
+    verified?: BoolFieldUpdateOperationsInput | boolean
+    archived?: BoolFieldUpdateOperationsInput | boolean
+    stripe_account_id?: NullableStringFieldUpdateOperationsInput | string | null
+    stripe_customer_id?: NullableStringFieldUpdateOperationsInput | string | null
+    stripe_payment_method_id?: NullableStringFieldUpdateOperationsInput | string | null
+    credits?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    metadata?: NullableJsonNullValueInput | InputJsonValue
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    account_theme?: AccountThemeUpdateOneWithoutAccountNestedInput
+    banner?: DocumentUpdateOneWithoutAccount_bannerNestedInput
+    logo?: DocumentUpdateOneWithoutAccount_logoNestedInput
+    user?: UserUpdateOneRequiredWithoutAccountsNestedInput
+    analytics_events?: AnalyticsEventUpdateManyWithoutProviderNestedInput
+    client_bookings?: BookingUpdateManyWithoutClientNestedInput
+    provider_bookings?: BookingUpdateManyWithoutProviderNestedInput
+    closure_periods?: ClosurePeriodUpdateManyWithoutAccountNestedInput
+    provider_notes?: CustomerNoteUpdateManyWithoutProviderNestedInput
+    client_customers?: CustomerUpdateManyWithoutClientNestedInput
+    provider_customers?: CustomerUpdateManyWithoutProviderNestedInput
+    images?: DocumentUpdateManyWithoutAccount_imagesNestedInput
+    oppening_hours?: OpeningHourUpdateManyWithoutAccountNestedInput
+    client_payments?: PaymentUpdateManyWithoutClientNestedInput
+    provider_payments?: PaymentUpdateManyWithoutProviderNestedInput
+    client_ratings?: RatingUpdateManyWithoutClientNestedInput
+    provider_ratings?: RatingUpdateManyWithoutProviderNestedInput
+    services?: ServiceUpdateManyWithoutAccountNestedInput
+    chats?: ChatUpdateManyWithoutProviderNestedInput
+    participants?: ChatParticipantUpdateManyWithoutAccountNestedInput
+    chat_messages?: ChatMessageUpdateManyWithoutSenderNestedInput
+    campaigns?: CampaignUpdateManyWithoutAccountNestedInput
+    message_templates?: MessageTemplateUpdateManyWithoutAccountNestedInput
+    automated_messages?: AutomatedMessageUpdateManyWithoutAccountNestedInput
+    helper_documents?: HelperDocumentUpdateManyWithoutAccountNestedInput
+    faqs?: FaqUpdateManyWithoutAccountNestedInput
+    provider_analytics?: ProviderAnalyticsUpdateOneWithoutAccountNestedInput
+    coupons?: CouponUpdateManyWithoutAccountNestedInput
+    credits_usage?: CreditsUsageUpdateManyWithoutAccountNestedInput
+    voices?: VoicesUpdateManyWithoutAccountNestedInput
+    employees?: ProviderEmployeeUpdateManyWithoutProviderNestedInput
+  }
+
+  export type AccountUncheckedUpdateWithoutProvidersInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    uuid?: StringFieldUpdateOperationsInput | string
+    user_uuid?: StringFieldUpdateOperationsInput | string
+    first_name?: NullableStringFieldUpdateOperationsInput | string | null
+    last_name?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    phone_country_code?: NullableStringFieldUpdateOperationsInput | string | null
+    account_type?: EnumAccountTypeFieldUpdateOperationsInput | $Enums.AccountType
+    date_of_birth?: NullableStringFieldUpdateOperationsInput | string | null
+    gender?: NullableStringFieldUpdateOperationsInput | string | null
+    slug?: NullableStringFieldUpdateOperationsInput | string | null
+    category?: NullableStringFieldUpdateOperationsInput | string | null
+    title?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    logo_uuid?: NullableStringFieldUpdateOperationsInput | string | null
+    banner_uuid?: NullableStringFieldUpdateOperationsInput | string | null
+    country?: NullableStringFieldUpdateOperationsInput | string | null
+    city?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    area?: NullableStringFieldUpdateOperationsInput | string | null
+    zip_code?: NullableStringFieldUpdateOperationsInput | string | null
+    coordinates?: NullableJsonNullValueInput | InputJsonValue
+    timezone?: NullableStringFieldUpdateOperationsInput | string | null
+    active?: BoolFieldUpdateOperationsInput | boolean
+    verified?: BoolFieldUpdateOperationsInput | boolean
+    archived?: BoolFieldUpdateOperationsInput | boolean
+    stripe_account_id?: NullableStringFieldUpdateOperationsInput | string | null
+    stripe_customer_id?: NullableStringFieldUpdateOperationsInput | string | null
+    stripe_payment_method_id?: NullableStringFieldUpdateOperationsInput | string | null
+    credits?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    metadata?: NullableJsonNullValueInput | InputJsonValue
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    account_theme?: AccountThemeUncheckedUpdateOneWithoutAccountNestedInput
+    analytics_events?: AnalyticsEventUncheckedUpdateManyWithoutProviderNestedInput
+    client_bookings?: BookingUncheckedUpdateManyWithoutClientNestedInput
+    provider_bookings?: BookingUncheckedUpdateManyWithoutProviderNestedInput
+    closure_periods?: ClosurePeriodUncheckedUpdateManyWithoutAccountNestedInput
+    provider_notes?: CustomerNoteUncheckedUpdateManyWithoutProviderNestedInput
+    client_customers?: CustomerUncheckedUpdateManyWithoutClientNestedInput
+    provider_customers?: CustomerUncheckedUpdateManyWithoutProviderNestedInput
+    images?: DocumentUncheckedUpdateManyWithoutAccount_imagesNestedInput
+    oppening_hours?: OpeningHourUncheckedUpdateManyWithoutAccountNestedInput
+    client_payments?: PaymentUncheckedUpdateManyWithoutClientNestedInput
+    provider_payments?: PaymentUncheckedUpdateManyWithoutProviderNestedInput
+    client_ratings?: RatingUncheckedUpdateManyWithoutClientNestedInput
+    provider_ratings?: RatingUncheckedUpdateManyWithoutProviderNestedInput
+    services?: ServiceUncheckedUpdateManyWithoutAccountNestedInput
+    chats?: ChatUncheckedUpdateManyWithoutProviderNestedInput
+    participants?: ChatParticipantUncheckedUpdateManyWithoutAccountNestedInput
+    chat_messages?: ChatMessageUncheckedUpdateManyWithoutSenderNestedInput
+    campaigns?: CampaignUncheckedUpdateManyWithoutAccountNestedInput
+    message_templates?: MessageTemplateUncheckedUpdateManyWithoutAccountNestedInput
+    automated_messages?: AutomatedMessageUncheckedUpdateManyWithoutAccountNestedInput
+    helper_documents?: HelperDocumentUncheckedUpdateManyWithoutAccountNestedInput
+    faqs?: FaqUncheckedUpdateManyWithoutAccountNestedInput
+    provider_analytics?: ProviderAnalyticsUncheckedUpdateOneWithoutAccountNestedInput
+    coupons?: CouponUncheckedUpdateManyWithoutAccountNestedInput
+    credits_usage?: CreditsUsageUncheckedUpdateManyWithoutAccountNestedInput
+    voices?: VoicesUncheckedUpdateManyWithoutAccountNestedInput
+    employees?: ProviderEmployeeUncheckedUpdateManyWithoutProviderNestedInput
+  }
+
+  export type EmployeeServiceUpsertWithWhereUniqueWithoutEmployeeInput = {
+    where: EmployeeServiceWhereUniqueInput
+    update: XOR<EmployeeServiceUpdateWithoutEmployeeInput, EmployeeServiceUncheckedUpdateWithoutEmployeeInput>
+    create: XOR<EmployeeServiceCreateWithoutEmployeeInput, EmployeeServiceUncheckedCreateWithoutEmployeeInput>
+  }
+
+  export type EmployeeServiceUpdateWithWhereUniqueWithoutEmployeeInput = {
+    where: EmployeeServiceWhereUniqueInput
+    data: XOR<EmployeeServiceUpdateWithoutEmployeeInput, EmployeeServiceUncheckedUpdateWithoutEmployeeInput>
+  }
+
+  export type EmployeeServiceUpdateManyWithWhereWithoutEmployeeInput = {
+    where: EmployeeServiceScalarWhereInput
+    data: XOR<EmployeeServiceUpdateManyMutationInput, EmployeeServiceUncheckedUpdateManyWithoutEmployeeInput>
+  }
+
+  export type BookingUpsertWithWhereUniqueWithoutEmployeeInput = {
+    where: BookingWhereUniqueInput
+    update: XOR<BookingUpdateWithoutEmployeeInput, BookingUncheckedUpdateWithoutEmployeeInput>
+    create: XOR<BookingCreateWithoutEmployeeInput, BookingUncheckedCreateWithoutEmployeeInput>
+  }
+
+  export type BookingUpdateWithWhereUniqueWithoutEmployeeInput = {
+    where: BookingWhereUniqueInput
+    data: XOR<BookingUpdateWithoutEmployeeInput, BookingUncheckedUpdateWithoutEmployeeInput>
+  }
+
+  export type BookingUpdateManyWithWhereWithoutEmployeeInput = {
+    where: BookingScalarWhereInput
+    data: XOR<BookingUpdateManyMutationInput, BookingUncheckedUpdateManyWithoutEmployeeInput>
+  }
+
+  export type ProviderEmployeeCreateWithoutAssigned_servicesInput = {
+    uuid?: string
+    role: $Enums.EmployeeRole
+    active?: boolean
+    created_at?: Date | string
+    updated_at?: Date | string
+    provider: AccountCreateNestedOneWithoutEmployeesInput
+    employee: AccountCreateNestedOneWithoutProvidersInput
+    bookings?: BookingCreateNestedManyWithoutEmployeeInput
+  }
+
+  export type ProviderEmployeeUncheckedCreateWithoutAssigned_servicesInput = {
+    id?: number
+    uuid?: string
+    provider_uuid: string
+    employee_uuid: string
+    role: $Enums.EmployeeRole
+    active?: boolean
+    created_at?: Date | string
+    updated_at?: Date | string
+    bookings?: BookingUncheckedCreateNestedManyWithoutEmployeeInput
+  }
+
+  export type ProviderEmployeeCreateOrConnectWithoutAssigned_servicesInput = {
+    where: ProviderEmployeeWhereUniqueInput
+    create: XOR<ProviderEmployeeCreateWithoutAssigned_servicesInput, ProviderEmployeeUncheckedCreateWithoutAssigned_servicesInput>
+  }
+
+  export type ServiceCreateWithoutEmployees_servicesInput = {
+    uuid?: string
+    name: string
+    description: string
+    price?: number
+    slots?: number
+    duration?: number
+    duration_unit?: $Enums.DurationUnit | null
+    max_booking_date?: string | null
+    require_confirmation?: boolean
+    location_types?: ServiceCreatelocation_typesInput | $Enums.LocationType[]
+    payment_types?: ServiceCreatepayment_typesInput | $Enums.PaymentType[]
+    visible?: boolean
+    stripe_product_id?: string | null
+    stripe_price_id?: string | null
+    created_at?: Date | string
+    updated_at?: Date | string
+    analytics_events?: AnalyticsEventCreateNestedManyWithoutServiceInput
+    bookings?: BookingCreateNestedManyWithoutServiceInput
+    closure_periods?: ClosurePeriodCreateNestedManyWithoutServiceInput
+    images?: DocumentCreateNestedManyWithoutServiceInput
+    openning_hours?: OpeningHourCreateNestedManyWithoutServiceInput
+    ratings?: RatingCreateNestedManyWithoutServiceInput
+    account: AccountCreateNestedOneWithoutServicesInput
+    campaigns?: CampaignCreateNestedManyWithoutServiceInput
+    service_coupons?: ServiceCouponCreateNestedManyWithoutServiceInput
+  }
+
+  export type ServiceUncheckedCreateWithoutEmployees_servicesInput = {
+    id?: number
+    uuid?: string
+    account_uuid: string
+    name: string
+    description: string
+    price?: number
+    slots?: number
+    duration?: number
+    duration_unit?: $Enums.DurationUnit | null
+    max_booking_date?: string | null
+    require_confirmation?: boolean
+    location_types?: ServiceCreatelocation_typesInput | $Enums.LocationType[]
+    payment_types?: ServiceCreatepayment_typesInput | $Enums.PaymentType[]
+    visible?: boolean
+    stripe_product_id?: string | null
+    stripe_price_id?: string | null
+    created_at?: Date | string
+    updated_at?: Date | string
+    analytics_events?: AnalyticsEventUncheckedCreateNestedManyWithoutServiceInput
+    bookings?: BookingUncheckedCreateNestedManyWithoutServiceInput
+    closure_periods?: ClosurePeriodUncheckedCreateNestedManyWithoutServiceInput
+    images?: DocumentUncheckedCreateNestedManyWithoutServiceInput
+    openning_hours?: OpeningHourUncheckedCreateNestedManyWithoutServiceInput
+    ratings?: RatingUncheckedCreateNestedManyWithoutServiceInput
+    campaigns?: CampaignUncheckedCreateNestedManyWithoutServiceInput
+    service_coupons?: ServiceCouponUncheckedCreateNestedManyWithoutServiceInput
+  }
+
+  export type ServiceCreateOrConnectWithoutEmployees_servicesInput = {
+    where: ServiceWhereUniqueInput
+    create: XOR<ServiceCreateWithoutEmployees_servicesInput, ServiceUncheckedCreateWithoutEmployees_servicesInput>
+  }
+
+  export type ProviderEmployeeUpsertWithoutAssigned_servicesInput = {
+    update: XOR<ProviderEmployeeUpdateWithoutAssigned_servicesInput, ProviderEmployeeUncheckedUpdateWithoutAssigned_servicesInput>
+    create: XOR<ProviderEmployeeCreateWithoutAssigned_servicesInput, ProviderEmployeeUncheckedCreateWithoutAssigned_servicesInput>
+    where?: ProviderEmployeeWhereInput
+  }
+
+  export type ProviderEmployeeUpdateToOneWithWhereWithoutAssigned_servicesInput = {
+    where?: ProviderEmployeeWhereInput
+    data: XOR<ProviderEmployeeUpdateWithoutAssigned_servicesInput, ProviderEmployeeUncheckedUpdateWithoutAssigned_servicesInput>
+  }
+
+  export type ProviderEmployeeUpdateWithoutAssigned_servicesInput = {
+    uuid?: StringFieldUpdateOperationsInput | string
+    role?: EnumEmployeeRoleFieldUpdateOperationsInput | $Enums.EmployeeRole
+    active?: BoolFieldUpdateOperationsInput | boolean
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    provider?: AccountUpdateOneRequiredWithoutEmployeesNestedInput
+    employee?: AccountUpdateOneRequiredWithoutProvidersNestedInput
+    bookings?: BookingUpdateManyWithoutEmployeeNestedInput
+  }
+
+  export type ProviderEmployeeUncheckedUpdateWithoutAssigned_servicesInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    uuid?: StringFieldUpdateOperationsInput | string
+    provider_uuid?: StringFieldUpdateOperationsInput | string
+    employee_uuid?: StringFieldUpdateOperationsInput | string
+    role?: EnumEmployeeRoleFieldUpdateOperationsInput | $Enums.EmployeeRole
+    active?: BoolFieldUpdateOperationsInput | boolean
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    bookings?: BookingUncheckedUpdateManyWithoutEmployeeNestedInput
+  }
+
+  export type ServiceUpsertWithoutEmployees_servicesInput = {
+    update: XOR<ServiceUpdateWithoutEmployees_servicesInput, ServiceUncheckedUpdateWithoutEmployees_servicesInput>
+    create: XOR<ServiceCreateWithoutEmployees_servicesInput, ServiceUncheckedCreateWithoutEmployees_servicesInput>
+    where?: ServiceWhereInput
+  }
+
+  export type ServiceUpdateToOneWithWhereWithoutEmployees_servicesInput = {
+    where?: ServiceWhereInput
+    data: XOR<ServiceUpdateWithoutEmployees_servicesInput, ServiceUncheckedUpdateWithoutEmployees_servicesInput>
+  }
+
+  export type ServiceUpdateWithoutEmployees_servicesInput = {
+    uuid?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    description?: StringFieldUpdateOperationsInput | string
+    price?: IntFieldUpdateOperationsInput | number
+    slots?: IntFieldUpdateOperationsInput | number
+    duration?: IntFieldUpdateOperationsInput | number
+    duration_unit?: NullableEnumDurationUnitFieldUpdateOperationsInput | $Enums.DurationUnit | null
+    max_booking_date?: NullableStringFieldUpdateOperationsInput | string | null
+    require_confirmation?: BoolFieldUpdateOperationsInput | boolean
+    location_types?: ServiceUpdatelocation_typesInput | $Enums.LocationType[]
+    payment_types?: ServiceUpdatepayment_typesInput | $Enums.PaymentType[]
+    visible?: BoolFieldUpdateOperationsInput | boolean
+    stripe_product_id?: NullableStringFieldUpdateOperationsInput | string | null
+    stripe_price_id?: NullableStringFieldUpdateOperationsInput | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    analytics_events?: AnalyticsEventUpdateManyWithoutServiceNestedInput
+    bookings?: BookingUpdateManyWithoutServiceNestedInput
+    closure_periods?: ClosurePeriodUpdateManyWithoutServiceNestedInput
+    images?: DocumentUpdateManyWithoutServiceNestedInput
+    openning_hours?: OpeningHourUpdateManyWithoutServiceNestedInput
+    ratings?: RatingUpdateManyWithoutServiceNestedInput
+    account?: AccountUpdateOneRequiredWithoutServicesNestedInput
+    campaigns?: CampaignUpdateManyWithoutServiceNestedInput
+    service_coupons?: ServiceCouponUpdateManyWithoutServiceNestedInput
+  }
+
+  export type ServiceUncheckedUpdateWithoutEmployees_servicesInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    uuid?: StringFieldUpdateOperationsInput | string
+    account_uuid?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    description?: StringFieldUpdateOperationsInput | string
+    price?: IntFieldUpdateOperationsInput | number
+    slots?: IntFieldUpdateOperationsInput | number
+    duration?: IntFieldUpdateOperationsInput | number
+    duration_unit?: NullableEnumDurationUnitFieldUpdateOperationsInput | $Enums.DurationUnit | null
+    max_booking_date?: NullableStringFieldUpdateOperationsInput | string | null
+    require_confirmation?: BoolFieldUpdateOperationsInput | boolean
+    location_types?: ServiceUpdatelocation_typesInput | $Enums.LocationType[]
+    payment_types?: ServiceUpdatepayment_typesInput | $Enums.PaymentType[]
+    visible?: BoolFieldUpdateOperationsInput | boolean
+    stripe_product_id?: NullableStringFieldUpdateOperationsInput | string | null
+    stripe_price_id?: NullableStringFieldUpdateOperationsInput | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    analytics_events?: AnalyticsEventUncheckedUpdateManyWithoutServiceNestedInput
+    bookings?: BookingUncheckedUpdateManyWithoutServiceNestedInput
+    closure_periods?: ClosurePeriodUncheckedUpdateManyWithoutServiceNestedInput
+    images?: DocumentUncheckedUpdateManyWithoutServiceNestedInput
+    openning_hours?: OpeningHourUncheckedUpdateManyWithoutServiceNestedInput
+    ratings?: RatingUncheckedUpdateManyWithoutServiceNestedInput
+    campaigns?: CampaignUncheckedUpdateManyWithoutServiceNestedInput
+    service_coupons?: ServiceCouponUncheckedUpdateManyWithoutServiceNestedInput
   }
 
   export type CustomerCreateWithoutNotesInput = {
@@ -59864,6 +64572,8 @@ export namespace Prisma {
     coupons?: CouponCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageCreateNestedManyWithoutAccountInput
     voices?: VoicesCreateNestedManyWithoutAccountInput
+    providers?: ProviderEmployeeCreateNestedManyWithoutEmployeeInput
+    employees?: ProviderEmployeeCreateNestedManyWithoutProviderInput
   }
 
   export type AccountUncheckedCreateWithoutProvider_notesInput = {
@@ -59927,6 +64637,8 @@ export namespace Prisma {
     coupons?: CouponUncheckedCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageUncheckedCreateNestedManyWithoutAccountInput
     voices?: VoicesUncheckedCreateNestedManyWithoutAccountInput
+    providers?: ProviderEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
+    employees?: ProviderEmployeeUncheckedCreateNestedManyWithoutProviderInput
   }
 
   export type AccountCreateOrConnectWithoutProvider_notesInput = {
@@ -60086,6 +64798,8 @@ export namespace Prisma {
     coupons?: CouponUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUpdateManyWithoutAccountNestedInput
     voices?: VoicesUpdateManyWithoutAccountNestedInput
+    providers?: ProviderEmployeeUpdateManyWithoutEmployeeNestedInput
+    employees?: ProviderEmployeeUpdateManyWithoutProviderNestedInput
   }
 
   export type AccountUncheckedUpdateWithoutProvider_notesInput = {
@@ -60149,6 +64863,8 @@ export namespace Prisma {
     coupons?: CouponUncheckedUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUncheckedUpdateManyWithoutAccountNestedInput
     voices?: VoicesUncheckedUpdateManyWithoutAccountNestedInput
+    providers?: ProviderEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
+    employees?: ProviderEmployeeUncheckedUpdateManyWithoutProviderNestedInput
   }
 
   export type DocumentUpsertWithWhereUniqueWithoutNote_documentInput = {
@@ -60198,6 +64914,7 @@ export namespace Prisma {
     provider: AccountCreateNestedOneWithoutProvider_bookingsInput
     service?: ServiceCreateNestedOneWithoutBookingsInput
     payment?: PaymentCreateNestedOneWithoutBookingInput
+    employee?: ProviderEmployeeCreateNestedOneWithoutBookingsInput
   }
 
   export type BookingUncheckedCreateWithoutRatingInput = {
@@ -60205,6 +64922,7 @@ export namespace Prisma {
     uuid?: string
     service_uuid?: string | null
     provider_uuid: string
+    employee_uuid?: string | null
     client_uuid: string
     date: string
     start_time: string
@@ -60299,6 +65017,8 @@ export namespace Prisma {
     coupons?: CouponCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageCreateNestedManyWithoutAccountInput
     voices?: VoicesCreateNestedManyWithoutAccountInput
+    providers?: ProviderEmployeeCreateNestedManyWithoutEmployeeInput
+    employees?: ProviderEmployeeCreateNestedManyWithoutProviderInput
   }
 
   export type AccountUncheckedCreateWithoutClient_ratingsInput = {
@@ -60362,6 +65082,8 @@ export namespace Prisma {
     coupons?: CouponUncheckedCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageUncheckedCreateNestedManyWithoutAccountInput
     voices?: VoicesUncheckedCreateNestedManyWithoutAccountInput
+    providers?: ProviderEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
+    employees?: ProviderEmployeeUncheckedCreateNestedManyWithoutProviderInput
   }
 
   export type AccountCreateOrConnectWithoutClient_ratingsInput = {
@@ -60429,6 +65151,8 @@ export namespace Prisma {
     coupons?: CouponCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageCreateNestedManyWithoutAccountInput
     voices?: VoicesCreateNestedManyWithoutAccountInput
+    providers?: ProviderEmployeeCreateNestedManyWithoutEmployeeInput
+    employees?: ProviderEmployeeCreateNestedManyWithoutProviderInput
   }
 
   export type AccountUncheckedCreateWithoutProvider_ratingsInput = {
@@ -60492,6 +65216,8 @@ export namespace Prisma {
     coupons?: CouponUncheckedCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageUncheckedCreateNestedManyWithoutAccountInput
     voices?: VoicesUncheckedCreateNestedManyWithoutAccountInput
+    providers?: ProviderEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
+    employees?: ProviderEmployeeUncheckedCreateNestedManyWithoutProviderInput
   }
 
   export type AccountCreateOrConnectWithoutProvider_ratingsInput = {
@@ -60524,6 +65250,7 @@ export namespace Prisma {
     account: AccountCreateNestedOneWithoutServicesInput
     campaigns?: CampaignCreateNestedManyWithoutServiceInput
     service_coupons?: ServiceCouponCreateNestedManyWithoutServiceInput
+    employees_services?: EmployeeServiceCreateNestedManyWithoutServiceInput
   }
 
   export type ServiceUncheckedCreateWithoutRatingsInput = {
@@ -60552,6 +65279,7 @@ export namespace Prisma {
     openning_hours?: OpeningHourUncheckedCreateNestedManyWithoutServiceInput
     campaigns?: CampaignUncheckedCreateNestedManyWithoutServiceInput
     service_coupons?: ServiceCouponUncheckedCreateNestedManyWithoutServiceInput
+    employees_services?: EmployeeServiceUncheckedCreateNestedManyWithoutServiceInput
   }
 
   export type ServiceCreateOrConnectWithoutRatingsInput = {
@@ -60601,6 +65329,7 @@ export namespace Prisma {
     provider?: AccountUpdateOneRequiredWithoutProvider_bookingsNestedInput
     service?: ServiceUpdateOneWithoutBookingsNestedInput
     payment?: PaymentUpdateOneWithoutBookingNestedInput
+    employee?: ProviderEmployeeUpdateOneWithoutBookingsNestedInput
   }
 
   export type BookingUncheckedUpdateWithoutRatingInput = {
@@ -60608,6 +65337,7 @@ export namespace Prisma {
     uuid?: StringFieldUpdateOperationsInput | string
     service_uuid?: NullableStringFieldUpdateOperationsInput | string | null
     provider_uuid?: StringFieldUpdateOperationsInput | string
+    employee_uuid?: NullableStringFieldUpdateOperationsInput | string | null
     client_uuid?: StringFieldUpdateOperationsInput | string
     date?: StringFieldUpdateOperationsInput | string
     start_time?: StringFieldUpdateOperationsInput | string
@@ -60708,6 +65438,8 @@ export namespace Prisma {
     coupons?: CouponUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUpdateManyWithoutAccountNestedInput
     voices?: VoicesUpdateManyWithoutAccountNestedInput
+    providers?: ProviderEmployeeUpdateManyWithoutEmployeeNestedInput
+    employees?: ProviderEmployeeUpdateManyWithoutProviderNestedInput
   }
 
   export type AccountUncheckedUpdateWithoutClient_ratingsInput = {
@@ -60771,6 +65503,8 @@ export namespace Prisma {
     coupons?: CouponUncheckedUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUncheckedUpdateManyWithoutAccountNestedInput
     voices?: VoicesUncheckedUpdateManyWithoutAccountNestedInput
+    providers?: ProviderEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
+    employees?: ProviderEmployeeUncheckedUpdateManyWithoutProviderNestedInput
   }
 
   export type AccountUpsertWithoutProvider_ratingsInput = {
@@ -60844,6 +65578,8 @@ export namespace Prisma {
     coupons?: CouponUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUpdateManyWithoutAccountNestedInput
     voices?: VoicesUpdateManyWithoutAccountNestedInput
+    providers?: ProviderEmployeeUpdateManyWithoutEmployeeNestedInput
+    employees?: ProviderEmployeeUpdateManyWithoutProviderNestedInput
   }
 
   export type AccountUncheckedUpdateWithoutProvider_ratingsInput = {
@@ -60907,6 +65643,8 @@ export namespace Prisma {
     coupons?: CouponUncheckedUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUncheckedUpdateManyWithoutAccountNestedInput
     voices?: VoicesUncheckedUpdateManyWithoutAccountNestedInput
+    providers?: ProviderEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
+    employees?: ProviderEmployeeUncheckedUpdateManyWithoutProviderNestedInput
   }
 
   export type ServiceUpsertWithoutRatingsInput = {
@@ -60945,6 +65683,7 @@ export namespace Prisma {
     account?: AccountUpdateOneRequiredWithoutServicesNestedInput
     campaigns?: CampaignUpdateManyWithoutServiceNestedInput
     service_coupons?: ServiceCouponUpdateManyWithoutServiceNestedInput
+    employees_services?: EmployeeServiceUpdateManyWithoutServiceNestedInput
   }
 
   export type ServiceUncheckedUpdateWithoutRatingsInput = {
@@ -60973,6 +65712,7 @@ export namespace Prisma {
     openning_hours?: OpeningHourUncheckedUpdateManyWithoutServiceNestedInput
     campaigns?: CampaignUncheckedUpdateManyWithoutServiceNestedInput
     service_coupons?: ServiceCouponUncheckedUpdateManyWithoutServiceNestedInput
+    employees_services?: EmployeeServiceUncheckedUpdateManyWithoutServiceNestedInput
   }
 
   export type ChatParticipantCreateWithoutChatInput = {
@@ -61103,6 +65843,8 @@ export namespace Prisma {
     coupons?: CouponCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageCreateNestedManyWithoutAccountInput
     voices?: VoicesCreateNestedManyWithoutAccountInput
+    providers?: ProviderEmployeeCreateNestedManyWithoutEmployeeInput
+    employees?: ProviderEmployeeCreateNestedManyWithoutProviderInput
   }
 
   export type AccountUncheckedCreateWithoutChatsInput = {
@@ -61166,6 +65908,8 @@ export namespace Prisma {
     coupons?: CouponUncheckedCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageUncheckedCreateNestedManyWithoutAccountInput
     voices?: VoicesUncheckedCreateNestedManyWithoutAccountInput
+    providers?: ProviderEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
+    employees?: ProviderEmployeeUncheckedCreateNestedManyWithoutProviderInput
   }
 
   export type AccountCreateOrConnectWithoutChatsInput = {
@@ -61276,6 +66020,8 @@ export namespace Prisma {
     coupons?: CouponUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUpdateManyWithoutAccountNestedInput
     voices?: VoicesUpdateManyWithoutAccountNestedInput
+    providers?: ProviderEmployeeUpdateManyWithoutEmployeeNestedInput
+    employees?: ProviderEmployeeUpdateManyWithoutProviderNestedInput
   }
 
   export type AccountUncheckedUpdateWithoutChatsInput = {
@@ -61339,6 +66085,8 @@ export namespace Prisma {
     coupons?: CouponUncheckedUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUncheckedUpdateManyWithoutAccountNestedInput
     voices?: VoicesUncheckedUpdateManyWithoutAccountNestedInput
+    providers?: ProviderEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
+    employees?: ProviderEmployeeUncheckedUpdateManyWithoutProviderNestedInput
   }
 
   export type ChatCreateWithoutParticipantsInput = {
@@ -61427,6 +66175,8 @@ export namespace Prisma {
     coupons?: CouponCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageCreateNestedManyWithoutAccountInput
     voices?: VoicesCreateNestedManyWithoutAccountInput
+    providers?: ProviderEmployeeCreateNestedManyWithoutEmployeeInput
+    employees?: ProviderEmployeeCreateNestedManyWithoutProviderInput
   }
 
   export type AccountUncheckedCreateWithoutParticipantsInput = {
@@ -61490,6 +66240,8 @@ export namespace Prisma {
     coupons?: CouponUncheckedCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageUncheckedCreateNestedManyWithoutAccountInput
     voices?: VoicesUncheckedCreateNestedManyWithoutAccountInput
+    providers?: ProviderEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
+    employees?: ProviderEmployeeUncheckedCreateNestedManyWithoutProviderInput
   }
 
   export type AccountCreateOrConnectWithoutParticipantsInput = {
@@ -61626,6 +66378,8 @@ export namespace Prisma {
     coupons?: CouponUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUpdateManyWithoutAccountNestedInput
     voices?: VoicesUpdateManyWithoutAccountNestedInput
+    providers?: ProviderEmployeeUpdateManyWithoutEmployeeNestedInput
+    employees?: ProviderEmployeeUpdateManyWithoutProviderNestedInput
   }
 
   export type AccountUncheckedUpdateWithoutParticipantsInput = {
@@ -61689,6 +66443,8 @@ export namespace Prisma {
     coupons?: CouponUncheckedUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUncheckedUpdateManyWithoutAccountNestedInput
     voices?: VoicesUncheckedUpdateManyWithoutAccountNestedInput
+    providers?: ProviderEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
+    employees?: ProviderEmployeeUncheckedUpdateManyWithoutProviderNestedInput
   }
 
   export type CustomerUpsertWithoutChatsInput = {
@@ -61809,6 +66565,8 @@ export namespace Prisma {
     coupons?: CouponCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageCreateNestedManyWithoutAccountInput
     voices?: VoicesCreateNestedManyWithoutAccountInput
+    providers?: ProviderEmployeeCreateNestedManyWithoutEmployeeInput
+    employees?: ProviderEmployeeCreateNestedManyWithoutProviderInput
   }
 
   export type AccountUncheckedCreateWithoutChat_messagesInput = {
@@ -61872,6 +66630,8 @@ export namespace Prisma {
     coupons?: CouponUncheckedCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageUncheckedCreateNestedManyWithoutAccountInput
     voices?: VoicesUncheckedCreateNestedManyWithoutAccountInput
+    providers?: ProviderEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
+    employees?: ProviderEmployeeUncheckedCreateNestedManyWithoutProviderInput
   }
 
   export type AccountCreateOrConnectWithoutChat_messagesInput = {
@@ -62031,6 +66791,8 @@ export namespace Prisma {
     coupons?: CouponUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUpdateManyWithoutAccountNestedInput
     voices?: VoicesUpdateManyWithoutAccountNestedInput
+    providers?: ProviderEmployeeUpdateManyWithoutEmployeeNestedInput
+    employees?: ProviderEmployeeUpdateManyWithoutProviderNestedInput
   }
 
   export type AccountUncheckedUpdateWithoutChat_messagesInput = {
@@ -62094,6 +66856,8 @@ export namespace Prisma {
     coupons?: CouponUncheckedUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUncheckedUpdateManyWithoutAccountNestedInput
     voices?: VoicesUncheckedUpdateManyWithoutAccountNestedInput
+    providers?: ProviderEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
+    employees?: ProviderEmployeeUncheckedUpdateManyWithoutProviderNestedInput
   }
 
   export type DocumentUpsertWithWhereUniqueWithoutChat_messageInput = {
@@ -62172,6 +66936,8 @@ export namespace Prisma {
     coupons?: CouponCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageCreateNestedManyWithoutAccountInput
     voices?: VoicesCreateNestedManyWithoutAccountInput
+    providers?: ProviderEmployeeCreateNestedManyWithoutEmployeeInput
+    employees?: ProviderEmployeeCreateNestedManyWithoutProviderInput
   }
 
   export type AccountUncheckedCreateWithoutCampaignsInput = {
@@ -62235,6 +67001,8 @@ export namespace Prisma {
     coupons?: CouponUncheckedCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageUncheckedCreateNestedManyWithoutAccountInput
     voices?: VoicesUncheckedCreateNestedManyWithoutAccountInput
+    providers?: ProviderEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
+    employees?: ProviderEmployeeUncheckedCreateNestedManyWithoutProviderInput
   }
 
   export type AccountCreateOrConnectWithoutCampaignsInput = {
@@ -62267,6 +67035,7 @@ export namespace Prisma {
     ratings?: RatingCreateNestedManyWithoutServiceInput
     account: AccountCreateNestedOneWithoutServicesInput
     service_coupons?: ServiceCouponCreateNestedManyWithoutServiceInput
+    employees_services?: EmployeeServiceCreateNestedManyWithoutServiceInput
   }
 
   export type ServiceUncheckedCreateWithoutCampaignsInput = {
@@ -62295,6 +67064,7 @@ export namespace Prisma {
     openning_hours?: OpeningHourUncheckedCreateNestedManyWithoutServiceInput
     ratings?: RatingUncheckedCreateNestedManyWithoutServiceInput
     service_coupons?: ServiceCouponUncheckedCreateNestedManyWithoutServiceInput
+    employees_services?: EmployeeServiceUncheckedCreateNestedManyWithoutServiceInput
   }
 
   export type ServiceCreateOrConnectWithoutCampaignsInput = {
@@ -62472,6 +67242,8 @@ export namespace Prisma {
     coupons?: CouponUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUpdateManyWithoutAccountNestedInput
     voices?: VoicesUpdateManyWithoutAccountNestedInput
+    providers?: ProviderEmployeeUpdateManyWithoutEmployeeNestedInput
+    employees?: ProviderEmployeeUpdateManyWithoutProviderNestedInput
   }
 
   export type AccountUncheckedUpdateWithoutCampaignsInput = {
@@ -62535,6 +67307,8 @@ export namespace Prisma {
     coupons?: CouponUncheckedUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUncheckedUpdateManyWithoutAccountNestedInput
     voices?: VoicesUncheckedUpdateManyWithoutAccountNestedInput
+    providers?: ProviderEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
+    employees?: ProviderEmployeeUncheckedUpdateManyWithoutProviderNestedInput
   }
 
   export type ServiceUpsertWithoutCampaignsInput = {
@@ -62573,6 +67347,7 @@ export namespace Prisma {
     ratings?: RatingUpdateManyWithoutServiceNestedInput
     account?: AccountUpdateOneRequiredWithoutServicesNestedInput
     service_coupons?: ServiceCouponUpdateManyWithoutServiceNestedInput
+    employees_services?: EmployeeServiceUpdateManyWithoutServiceNestedInput
   }
 
   export type ServiceUncheckedUpdateWithoutCampaignsInput = {
@@ -62601,6 +67376,7 @@ export namespace Prisma {
     openning_hours?: OpeningHourUncheckedUpdateManyWithoutServiceNestedInput
     ratings?: RatingUncheckedUpdateManyWithoutServiceNestedInput
     service_coupons?: ServiceCouponUncheckedUpdateManyWithoutServiceNestedInput
+    employees_services?: EmployeeServiceUncheckedUpdateManyWithoutServiceNestedInput
   }
 
   export type AnalyticsEventUpsertWithWhereUniqueWithoutCampaignInput = {
@@ -62757,6 +67533,8 @@ export namespace Prisma {
     coupons?: CouponCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageCreateNestedManyWithoutAccountInput
     voices?: VoicesCreateNestedManyWithoutAccountInput
+    providers?: ProviderEmployeeCreateNestedManyWithoutEmployeeInput
+    employees?: ProviderEmployeeCreateNestedManyWithoutProviderInput
   }
 
   export type AccountUncheckedCreateWithoutMessage_templatesInput = {
@@ -62820,6 +67598,8 @@ export namespace Prisma {
     coupons?: CouponUncheckedCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageUncheckedCreateNestedManyWithoutAccountInput
     voices?: VoicesUncheckedCreateNestedManyWithoutAccountInput
+    providers?: ProviderEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
+    employees?: ProviderEmployeeUncheckedCreateNestedManyWithoutProviderInput
   }
 
   export type AccountCreateOrConnectWithoutMessage_templatesInput = {
@@ -63038,6 +67818,8 @@ export namespace Prisma {
     coupons?: CouponUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUpdateManyWithoutAccountNestedInput
     voices?: VoicesUpdateManyWithoutAccountNestedInput
+    providers?: ProviderEmployeeUpdateManyWithoutEmployeeNestedInput
+    employees?: ProviderEmployeeUpdateManyWithoutProviderNestedInput
   }
 
   export type AccountUncheckedUpdateWithoutMessage_templatesInput = {
@@ -63101,6 +67883,8 @@ export namespace Prisma {
     coupons?: CouponUncheckedUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUncheckedUpdateManyWithoutAccountNestedInput
     voices?: VoicesUncheckedUpdateManyWithoutAccountNestedInput
+    providers?: ProviderEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
+    employees?: ProviderEmployeeUncheckedUpdateManyWithoutProviderNestedInput
   }
 
   export type VoicesUpsertWithoutMessage_templatesInput = {
@@ -63233,6 +68017,8 @@ export namespace Prisma {
     coupons?: CouponCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageCreateNestedManyWithoutAccountInput
     voices?: VoicesCreateNestedManyWithoutAccountInput
+    providers?: ProviderEmployeeCreateNestedManyWithoutEmployeeInput
+    employees?: ProviderEmployeeCreateNestedManyWithoutProviderInput
   }
 
   export type AccountUncheckedCreateWithoutAutomated_messagesInput = {
@@ -63296,6 +68082,8 @@ export namespace Prisma {
     coupons?: CouponUncheckedCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageUncheckedCreateNestedManyWithoutAccountInput
     voices?: VoicesUncheckedCreateNestedManyWithoutAccountInput
+    providers?: ProviderEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
+    employees?: ProviderEmployeeUncheckedCreateNestedManyWithoutProviderInput
   }
 
   export type AccountCreateOrConnectWithoutAutomated_messagesInput = {
@@ -63408,6 +68196,8 @@ export namespace Prisma {
     coupons?: CouponUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUpdateManyWithoutAccountNestedInput
     voices?: VoicesUpdateManyWithoutAccountNestedInput
+    providers?: ProviderEmployeeUpdateManyWithoutEmployeeNestedInput
+    employees?: ProviderEmployeeUpdateManyWithoutProviderNestedInput
   }
 
   export type AccountUncheckedUpdateWithoutAutomated_messagesInput = {
@@ -63471,6 +68261,8 @@ export namespace Prisma {
     coupons?: CouponUncheckedUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUncheckedUpdateManyWithoutAccountNestedInput
     voices?: VoicesUncheckedUpdateManyWithoutAccountNestedInput
+    providers?: ProviderEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
+    employees?: ProviderEmployeeUncheckedUpdateManyWithoutProviderNestedInput
   }
 
   export type MessageTemplateUpsertWithoutAutomated_messagesInput = {
@@ -63573,6 +68365,8 @@ export namespace Prisma {
     coupons?: CouponCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageCreateNestedManyWithoutAccountInput
     voices?: VoicesCreateNestedManyWithoutAccountInput
+    providers?: ProviderEmployeeCreateNestedManyWithoutEmployeeInput
+    employees?: ProviderEmployeeCreateNestedManyWithoutProviderInput
   }
 
   export type AccountUncheckedCreateWithoutHelper_documentsInput = {
@@ -63636,6 +68430,8 @@ export namespace Prisma {
     coupons?: CouponUncheckedCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageUncheckedCreateNestedManyWithoutAccountInput
     voices?: VoicesUncheckedCreateNestedManyWithoutAccountInput
+    providers?: ProviderEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
+    employees?: ProviderEmployeeUncheckedCreateNestedManyWithoutProviderInput
   }
 
   export type AccountCreateOrConnectWithoutHelper_documentsInput = {
@@ -63758,6 +68554,8 @@ export namespace Prisma {
     coupons?: CouponUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUpdateManyWithoutAccountNestedInput
     voices?: VoicesUpdateManyWithoutAccountNestedInput
+    providers?: ProviderEmployeeUpdateManyWithoutEmployeeNestedInput
+    employees?: ProviderEmployeeUpdateManyWithoutProviderNestedInput
   }
 
   export type AccountUncheckedUpdateWithoutHelper_documentsInput = {
@@ -63821,6 +68619,8 @@ export namespace Prisma {
     coupons?: CouponUncheckedUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUncheckedUpdateManyWithoutAccountNestedInput
     voices?: VoicesUncheckedUpdateManyWithoutAccountNestedInput
+    providers?: ProviderEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
+    employees?: ProviderEmployeeUncheckedUpdateManyWithoutProviderNestedInput
   }
 
   export type DocumentUpsertWithoutHelper_documentInput = {
@@ -63933,6 +68733,8 @@ export namespace Prisma {
     coupons?: CouponCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageCreateNestedManyWithoutAccountInput
     voices?: VoicesCreateNestedManyWithoutAccountInput
+    providers?: ProviderEmployeeCreateNestedManyWithoutEmployeeInput
+    employees?: ProviderEmployeeCreateNestedManyWithoutProviderInput
   }
 
   export type AccountUncheckedCreateWithoutFaqsInput = {
@@ -63996,6 +68798,8 @@ export namespace Prisma {
     coupons?: CouponUncheckedCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageUncheckedCreateNestedManyWithoutAccountInput
     voices?: VoicesUncheckedCreateNestedManyWithoutAccountInput
+    providers?: ProviderEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
+    employees?: ProviderEmployeeUncheckedCreateNestedManyWithoutProviderInput
   }
 
   export type AccountCreateOrConnectWithoutFaqsInput = {
@@ -64074,6 +68878,8 @@ export namespace Prisma {
     coupons?: CouponUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUpdateManyWithoutAccountNestedInput
     voices?: VoicesUpdateManyWithoutAccountNestedInput
+    providers?: ProviderEmployeeUpdateManyWithoutEmployeeNestedInput
+    employees?: ProviderEmployeeUpdateManyWithoutProviderNestedInput
   }
 
   export type AccountUncheckedUpdateWithoutFaqsInput = {
@@ -64137,6 +68943,8 @@ export namespace Prisma {
     coupons?: CouponUncheckedUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUncheckedUpdateManyWithoutAccountNestedInput
     voices?: VoicesUncheckedUpdateManyWithoutAccountNestedInput
+    providers?: ProviderEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
+    employees?: ProviderEmployeeUncheckedUpdateManyWithoutProviderNestedInput
   }
 
   export type AccountCreateWithoutProvider_analyticsInput = {
@@ -64199,6 +69007,8 @@ export namespace Prisma {
     coupons?: CouponCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageCreateNestedManyWithoutAccountInput
     voices?: VoicesCreateNestedManyWithoutAccountInput
+    providers?: ProviderEmployeeCreateNestedManyWithoutEmployeeInput
+    employees?: ProviderEmployeeCreateNestedManyWithoutProviderInput
   }
 
   export type AccountUncheckedCreateWithoutProvider_analyticsInput = {
@@ -64262,6 +69072,8 @@ export namespace Prisma {
     coupons?: CouponUncheckedCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageUncheckedCreateNestedManyWithoutAccountInput
     voices?: VoicesUncheckedCreateNestedManyWithoutAccountInput
+    providers?: ProviderEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
+    employees?: ProviderEmployeeUncheckedCreateNestedManyWithoutProviderInput
   }
 
   export type AccountCreateOrConnectWithoutProvider_analyticsInput = {
@@ -64340,6 +69152,8 @@ export namespace Prisma {
     coupons?: CouponUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUpdateManyWithoutAccountNestedInput
     voices?: VoicesUpdateManyWithoutAccountNestedInput
+    providers?: ProviderEmployeeUpdateManyWithoutEmployeeNestedInput
+    employees?: ProviderEmployeeUpdateManyWithoutProviderNestedInput
   }
 
   export type AccountUncheckedUpdateWithoutProvider_analyticsInput = {
@@ -64403,6 +69217,8 @@ export namespace Prisma {
     coupons?: CouponUncheckedUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUncheckedUpdateManyWithoutAccountNestedInput
     voices?: VoicesUncheckedUpdateManyWithoutAccountNestedInput
+    providers?: ProviderEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
+    employees?: ProviderEmployeeUncheckedUpdateManyWithoutProviderNestedInput
   }
 
   export type AccountCreateWithoutCredits_usageInput = {
@@ -64465,6 +69281,8 @@ export namespace Prisma {
     provider_analytics?: ProviderAnalyticsCreateNestedOneWithoutAccountInput
     coupons?: CouponCreateNestedManyWithoutAccountInput
     voices?: VoicesCreateNestedManyWithoutAccountInput
+    providers?: ProviderEmployeeCreateNestedManyWithoutEmployeeInput
+    employees?: ProviderEmployeeCreateNestedManyWithoutProviderInput
   }
 
   export type AccountUncheckedCreateWithoutCredits_usageInput = {
@@ -64528,6 +69346,8 @@ export namespace Prisma {
     provider_analytics?: ProviderAnalyticsUncheckedCreateNestedOneWithoutAccountInput
     coupons?: CouponUncheckedCreateNestedManyWithoutAccountInput
     voices?: VoicesUncheckedCreateNestedManyWithoutAccountInput
+    providers?: ProviderEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
+    employees?: ProviderEmployeeUncheckedCreateNestedManyWithoutProviderInput
   }
 
   export type AccountCreateOrConnectWithoutCredits_usageInput = {
@@ -64606,6 +69426,8 @@ export namespace Prisma {
     provider_analytics?: ProviderAnalyticsUpdateOneWithoutAccountNestedInput
     coupons?: CouponUpdateManyWithoutAccountNestedInput
     voices?: VoicesUpdateManyWithoutAccountNestedInput
+    providers?: ProviderEmployeeUpdateManyWithoutEmployeeNestedInput
+    employees?: ProviderEmployeeUpdateManyWithoutProviderNestedInput
   }
 
   export type AccountUncheckedUpdateWithoutCredits_usageInput = {
@@ -64669,6 +69491,8 @@ export namespace Prisma {
     provider_analytics?: ProviderAnalyticsUncheckedUpdateOneWithoutAccountNestedInput
     coupons?: CouponUncheckedUpdateManyWithoutAccountNestedInput
     voices?: VoicesUncheckedUpdateManyWithoutAccountNestedInput
+    providers?: ProviderEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
+    employees?: ProviderEmployeeUncheckedUpdateManyWithoutProviderNestedInput
   }
 
   export type AccountCreateWithoutVoicesInput = {
@@ -64731,6 +69555,8 @@ export namespace Prisma {
     provider_analytics?: ProviderAnalyticsCreateNestedOneWithoutAccountInput
     coupons?: CouponCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageCreateNestedManyWithoutAccountInput
+    providers?: ProviderEmployeeCreateNestedManyWithoutEmployeeInput
+    employees?: ProviderEmployeeCreateNestedManyWithoutProviderInput
   }
 
   export type AccountUncheckedCreateWithoutVoicesInput = {
@@ -64794,6 +69620,8 @@ export namespace Prisma {
     provider_analytics?: ProviderAnalyticsUncheckedCreateNestedOneWithoutAccountInput
     coupons?: CouponUncheckedCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageUncheckedCreateNestedManyWithoutAccountInput
+    providers?: ProviderEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
+    employees?: ProviderEmployeeUncheckedCreateNestedManyWithoutProviderInput
   }
 
   export type AccountCreateOrConnectWithoutVoicesInput = {
@@ -64984,6 +69812,8 @@ export namespace Prisma {
     provider_analytics?: ProviderAnalyticsUpdateOneWithoutAccountNestedInput
     coupons?: CouponUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUpdateManyWithoutAccountNestedInput
+    providers?: ProviderEmployeeUpdateManyWithoutEmployeeNestedInput
+    employees?: ProviderEmployeeUpdateManyWithoutProviderNestedInput
   }
 
   export type AccountUncheckedUpdateWithoutVoicesInput = {
@@ -65047,6 +69877,8 @@ export namespace Prisma {
     provider_analytics?: ProviderAnalyticsUncheckedUpdateOneWithoutAccountNestedInput
     coupons?: CouponUncheckedUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUncheckedUpdateManyWithoutAccountNestedInput
+    providers?: ProviderEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
+    employees?: ProviderEmployeeUncheckedUpdateManyWithoutProviderNestedInput
   }
 
   export type CampaignUpsertWithWhereUniqueWithoutVoiceInput = {
@@ -65141,6 +69973,8 @@ export namespace Prisma {
     coupons?: CouponCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageCreateNestedManyWithoutAccountInput
     voices?: VoicesCreateNestedManyWithoutAccountInput
+    providers?: ProviderEmployeeCreateNestedManyWithoutEmployeeInput
+    employees?: ProviderEmployeeCreateNestedManyWithoutProviderInput
   }
 
   export type AccountUncheckedCreateWithoutAccount_themeInput = {
@@ -65204,6 +70038,8 @@ export namespace Prisma {
     coupons?: CouponUncheckedCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageUncheckedCreateNestedManyWithoutAccountInput
     voices?: VoicesUncheckedCreateNestedManyWithoutAccountInput
+    providers?: ProviderEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
+    employees?: ProviderEmployeeUncheckedCreateNestedManyWithoutProviderInput
   }
 
   export type AccountCreateOrConnectWithoutAccount_themeInput = {
@@ -65282,6 +70118,8 @@ export namespace Prisma {
     coupons?: CouponUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUpdateManyWithoutAccountNestedInput
     voices?: VoicesUpdateManyWithoutAccountNestedInput
+    providers?: ProviderEmployeeUpdateManyWithoutEmployeeNestedInput
+    employees?: ProviderEmployeeUpdateManyWithoutProviderNestedInput
   }
 
   export type AccountUncheckedUpdateWithoutAccount_themeInput = {
@@ -65345,6 +70183,8 @@ export namespace Prisma {
     coupons?: CouponUncheckedUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUncheckedUpdateManyWithoutAccountNestedInput
     voices?: VoicesUncheckedUpdateManyWithoutAccountNestedInput
+    providers?: ProviderEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
+    employees?: ProviderEmployeeUncheckedUpdateManyWithoutProviderNestedInput
   }
 
   export type BookingCreateWithoutAnalytics_eventsInput = {
@@ -65378,6 +70218,7 @@ export namespace Prisma {
     service?: ServiceCreateNestedOneWithoutBookingsInput
     payment?: PaymentCreateNestedOneWithoutBookingInput
     rating?: RatingCreateNestedOneWithoutBookingInput
+    employee?: ProviderEmployeeCreateNestedOneWithoutBookingsInput
   }
 
   export type BookingUncheckedCreateWithoutAnalytics_eventsInput = {
@@ -65385,6 +70226,7 @@ export namespace Prisma {
     uuid?: string
     service_uuid?: string | null
     provider_uuid: string
+    employee_uuid?: string | null
     client_uuid: string
     date: string
     start_time: string
@@ -65479,6 +70321,8 @@ export namespace Prisma {
     coupons?: CouponCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageCreateNestedManyWithoutAccountInput
     voices?: VoicesCreateNestedManyWithoutAccountInput
+    providers?: ProviderEmployeeCreateNestedManyWithoutEmployeeInput
+    employees?: ProviderEmployeeCreateNestedManyWithoutProviderInput
   }
 
   export type AccountUncheckedCreateWithoutAnalytics_eventsInput = {
@@ -65542,6 +70386,8 @@ export namespace Prisma {
     coupons?: CouponUncheckedCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageUncheckedCreateNestedManyWithoutAccountInput
     voices?: VoicesUncheckedCreateNestedManyWithoutAccountInput
+    providers?: ProviderEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
+    employees?: ProviderEmployeeUncheckedCreateNestedManyWithoutProviderInput
   }
 
   export type AccountCreateOrConnectWithoutAnalytics_eventsInput = {
@@ -65574,6 +70420,7 @@ export namespace Prisma {
     account: AccountCreateNestedOneWithoutServicesInput
     campaigns?: CampaignCreateNestedManyWithoutServiceInput
     service_coupons?: ServiceCouponCreateNestedManyWithoutServiceInput
+    employees_services?: EmployeeServiceCreateNestedManyWithoutServiceInput
   }
 
   export type ServiceUncheckedCreateWithoutAnalytics_eventsInput = {
@@ -65602,6 +70449,7 @@ export namespace Prisma {
     ratings?: RatingUncheckedCreateNestedManyWithoutServiceInput
     campaigns?: CampaignUncheckedCreateNestedManyWithoutServiceInput
     service_coupons?: ServiceCouponUncheckedCreateNestedManyWithoutServiceInput
+    employees_services?: EmployeeServiceUncheckedCreateNestedManyWithoutServiceInput
   }
 
   export type ServiceCreateOrConnectWithoutAnalytics_eventsInput = {
@@ -65719,6 +70567,7 @@ export namespace Prisma {
     service?: ServiceUpdateOneWithoutBookingsNestedInput
     payment?: PaymentUpdateOneWithoutBookingNestedInput
     rating?: RatingUpdateOneWithoutBookingNestedInput
+    employee?: ProviderEmployeeUpdateOneWithoutBookingsNestedInput
   }
 
   export type BookingUncheckedUpdateWithoutAnalytics_eventsInput = {
@@ -65726,6 +70575,7 @@ export namespace Prisma {
     uuid?: StringFieldUpdateOperationsInput | string
     service_uuid?: NullableStringFieldUpdateOperationsInput | string | null
     provider_uuid?: StringFieldUpdateOperationsInput | string
+    employee_uuid?: NullableStringFieldUpdateOperationsInput | string | null
     client_uuid?: StringFieldUpdateOperationsInput | string
     date?: StringFieldUpdateOperationsInput | string
     start_time?: StringFieldUpdateOperationsInput | string
@@ -65826,6 +70676,8 @@ export namespace Prisma {
     coupons?: CouponUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUpdateManyWithoutAccountNestedInput
     voices?: VoicesUpdateManyWithoutAccountNestedInput
+    providers?: ProviderEmployeeUpdateManyWithoutEmployeeNestedInput
+    employees?: ProviderEmployeeUpdateManyWithoutProviderNestedInput
   }
 
   export type AccountUncheckedUpdateWithoutAnalytics_eventsInput = {
@@ -65889,6 +70741,8 @@ export namespace Prisma {
     coupons?: CouponUncheckedUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUncheckedUpdateManyWithoutAccountNestedInput
     voices?: VoicesUncheckedUpdateManyWithoutAccountNestedInput
+    providers?: ProviderEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
+    employees?: ProviderEmployeeUncheckedUpdateManyWithoutProviderNestedInput
   }
 
   export type ServiceUpsertWithoutAnalytics_eventsInput = {
@@ -65927,6 +70781,7 @@ export namespace Prisma {
     account?: AccountUpdateOneRequiredWithoutServicesNestedInput
     campaigns?: CampaignUpdateManyWithoutServiceNestedInput
     service_coupons?: ServiceCouponUpdateManyWithoutServiceNestedInput
+    employees_services?: EmployeeServiceUpdateManyWithoutServiceNestedInput
   }
 
   export type ServiceUncheckedUpdateWithoutAnalytics_eventsInput = {
@@ -65955,6 +70810,7 @@ export namespace Prisma {
     ratings?: RatingUncheckedUpdateManyWithoutServiceNestedInput
     campaigns?: CampaignUncheckedUpdateManyWithoutServiceNestedInput
     service_coupons?: ServiceCouponUncheckedUpdateManyWithoutServiceNestedInput
+    employees_services?: EmployeeServiceUncheckedUpdateManyWithoutServiceNestedInput
   }
 
   export type CampaignUpsertWithoutAnalytics_eventsInput = {
@@ -66091,6 +70947,8 @@ export namespace Prisma {
     coupons?: CouponCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageCreateNestedManyWithoutAccountInput
     voices?: VoicesCreateNestedManyWithoutAccountInput
+    providers?: ProviderEmployeeCreateNestedManyWithoutEmployeeInput
+    employees?: ProviderEmployeeCreateNestedManyWithoutProviderInput
   }
 
   export type AccountUncheckedCreateWithoutBannerInput = {
@@ -66154,6 +71012,8 @@ export namespace Prisma {
     coupons?: CouponUncheckedCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageUncheckedCreateNestedManyWithoutAccountInput
     voices?: VoicesUncheckedCreateNestedManyWithoutAccountInput
+    providers?: ProviderEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
+    employees?: ProviderEmployeeUncheckedCreateNestedManyWithoutProviderInput
   }
 
   export type AccountCreateOrConnectWithoutBannerInput = {
@@ -66221,6 +71081,8 @@ export namespace Prisma {
     coupons?: CouponCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageCreateNestedManyWithoutAccountInput
     voices?: VoicesCreateNestedManyWithoutAccountInput
+    providers?: ProviderEmployeeCreateNestedManyWithoutEmployeeInput
+    employees?: ProviderEmployeeCreateNestedManyWithoutProviderInput
   }
 
   export type AccountUncheckedCreateWithoutLogoInput = {
@@ -66284,6 +71146,8 @@ export namespace Prisma {
     coupons?: CouponUncheckedCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageUncheckedCreateNestedManyWithoutAccountInput
     voices?: VoicesUncheckedCreateNestedManyWithoutAccountInput
+    providers?: ProviderEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
+    employees?: ProviderEmployeeUncheckedCreateNestedManyWithoutProviderInput
   }
 
   export type AccountCreateOrConnectWithoutLogoInput = {
@@ -66351,6 +71215,8 @@ export namespace Prisma {
     coupons?: CouponCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageCreateNestedManyWithoutAccountInput
     voices?: VoicesCreateNestedManyWithoutAccountInput
+    providers?: ProviderEmployeeCreateNestedManyWithoutEmployeeInput
+    employees?: ProviderEmployeeCreateNestedManyWithoutProviderInput
   }
 
   export type AccountUncheckedCreateWithoutImagesInput = {
@@ -66414,6 +71280,8 @@ export namespace Prisma {
     coupons?: CouponUncheckedCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageUncheckedCreateNestedManyWithoutAccountInput
     voices?: VoicesUncheckedCreateNestedManyWithoutAccountInput
+    providers?: ProviderEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
+    employees?: ProviderEmployeeUncheckedCreateNestedManyWithoutProviderInput
   }
 
   export type AccountCreateOrConnectWithoutImagesInput = {
@@ -66482,6 +71350,7 @@ export namespace Prisma {
     account: AccountCreateNestedOneWithoutServicesInput
     campaigns?: CampaignCreateNestedManyWithoutServiceInput
     service_coupons?: ServiceCouponCreateNestedManyWithoutServiceInput
+    employees_services?: EmployeeServiceCreateNestedManyWithoutServiceInput
   }
 
   export type ServiceUncheckedCreateWithoutImagesInput = {
@@ -66510,6 +71379,7 @@ export namespace Prisma {
     ratings?: RatingUncheckedCreateNestedManyWithoutServiceInput
     campaigns?: CampaignUncheckedCreateNestedManyWithoutServiceInput
     service_coupons?: ServiceCouponUncheckedCreateNestedManyWithoutServiceInput
+    employees_services?: EmployeeServiceUncheckedCreateNestedManyWithoutServiceInput
   }
 
   export type ServiceCreateOrConnectWithoutImagesInput = {
@@ -66640,6 +71510,8 @@ export namespace Prisma {
     coupons?: CouponUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUpdateManyWithoutAccountNestedInput
     voices?: VoicesUpdateManyWithoutAccountNestedInput
+    providers?: ProviderEmployeeUpdateManyWithoutEmployeeNestedInput
+    employees?: ProviderEmployeeUpdateManyWithoutProviderNestedInput
   }
 
   export type AccountUncheckedUpdateWithoutBannerInput = {
@@ -66703,6 +71575,8 @@ export namespace Prisma {
     coupons?: CouponUncheckedUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUncheckedUpdateManyWithoutAccountNestedInput
     voices?: VoicesUncheckedUpdateManyWithoutAccountNestedInput
+    providers?: ProviderEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
+    employees?: ProviderEmployeeUncheckedUpdateManyWithoutProviderNestedInput
   }
 
   export type AccountUpsertWithoutLogoInput = {
@@ -66776,6 +71650,8 @@ export namespace Prisma {
     coupons?: CouponUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUpdateManyWithoutAccountNestedInput
     voices?: VoicesUpdateManyWithoutAccountNestedInput
+    providers?: ProviderEmployeeUpdateManyWithoutEmployeeNestedInput
+    employees?: ProviderEmployeeUpdateManyWithoutProviderNestedInput
   }
 
   export type AccountUncheckedUpdateWithoutLogoInput = {
@@ -66839,6 +71715,8 @@ export namespace Prisma {
     coupons?: CouponUncheckedUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUncheckedUpdateManyWithoutAccountNestedInput
     voices?: VoicesUncheckedUpdateManyWithoutAccountNestedInput
+    providers?: ProviderEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
+    employees?: ProviderEmployeeUncheckedUpdateManyWithoutProviderNestedInput
   }
 
   export type AccountUpsertWithoutImagesInput = {
@@ -66912,6 +71790,8 @@ export namespace Prisma {
     coupons?: CouponUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUpdateManyWithoutAccountNestedInput
     voices?: VoicesUpdateManyWithoutAccountNestedInput
+    providers?: ProviderEmployeeUpdateManyWithoutEmployeeNestedInput
+    employees?: ProviderEmployeeUpdateManyWithoutProviderNestedInput
   }
 
   export type AccountUncheckedUpdateWithoutImagesInput = {
@@ -66975,6 +71855,8 @@ export namespace Prisma {
     coupons?: CouponUncheckedUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUncheckedUpdateManyWithoutAccountNestedInput
     voices?: VoicesUncheckedUpdateManyWithoutAccountNestedInput
+    providers?: ProviderEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
+    employees?: ProviderEmployeeUncheckedUpdateManyWithoutProviderNestedInput
   }
 
   export type CustomerNoteUpsertWithoutDocumentsInput = {
@@ -67055,6 +71937,7 @@ export namespace Prisma {
     account?: AccountUpdateOneRequiredWithoutServicesNestedInput
     campaigns?: CampaignUpdateManyWithoutServiceNestedInput
     service_coupons?: ServiceCouponUpdateManyWithoutServiceNestedInput
+    employees_services?: EmployeeServiceUpdateManyWithoutServiceNestedInput
   }
 
   export type ServiceUncheckedUpdateWithoutImagesInput = {
@@ -67083,6 +71966,7 @@ export namespace Prisma {
     ratings?: RatingUncheckedUpdateManyWithoutServiceNestedInput
     campaigns?: CampaignUncheckedUpdateManyWithoutServiceNestedInput
     service_coupons?: ServiceCouponUncheckedUpdateManyWithoutServiceNestedInput
+    employees_services?: EmployeeServiceUncheckedUpdateManyWithoutServiceNestedInput
   }
 
   export type ChatMessageUpsertWithoutDocumentsInput = {
@@ -67245,6 +72129,8 @@ export namespace Prisma {
     coupons?: CouponUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUpdateManyWithoutAccountNestedInput
     voices?: VoicesUpdateManyWithoutAccountNestedInput
+    providers?: ProviderEmployeeUpdateManyWithoutEmployeeNestedInput
+    employees?: ProviderEmployeeUpdateManyWithoutProviderNestedInput
   }
 
   export type AccountUncheckedUpdateWithoutUserInput = {
@@ -67308,6 +72194,8 @@ export namespace Prisma {
     coupons?: CouponUncheckedUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUncheckedUpdateManyWithoutAccountNestedInput
     voices?: VoicesUncheckedUpdateManyWithoutAccountNestedInput
+    providers?: ProviderEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
+    employees?: ProviderEmployeeUncheckedUpdateManyWithoutProviderNestedInput
   }
 
   export type AccountUncheckedUpdateManyWithoutUserInput = {
@@ -67363,6 +72251,7 @@ export namespace Prisma {
     uuid?: string
     service_uuid?: string | null
     provider_uuid: string
+    employee_uuid?: string | null
     date: string
     start_time: string
     end_time: string
@@ -67393,6 +72282,7 @@ export namespace Prisma {
     id?: number
     uuid?: string
     service_uuid?: string | null
+    employee_uuid?: string | null
     client_uuid: string
     date: string
     start_time: string
@@ -67746,6 +72636,26 @@ export namespace Prisma {
     updated_at?: Date | string
   }
 
+  export type ProviderEmployeeCreateManyEmployeeInput = {
+    id?: number
+    uuid?: string
+    provider_uuid: string
+    role: $Enums.EmployeeRole
+    active?: boolean
+    created_at?: Date | string
+    updated_at?: Date | string
+  }
+
+  export type ProviderEmployeeCreateManyProviderInput = {
+    id?: number
+    uuid?: string
+    employee_uuid: string
+    role: $Enums.EmployeeRole
+    active?: boolean
+    created_at?: Date | string
+    updated_at?: Date | string
+  }
+
   export type AnalyticsEventUpdateWithoutProviderInput = {
     uuid?: StringFieldUpdateOperationsInput | string
     type?: EnumAnalyticsEventTypeFieldUpdateOperationsInput | $Enums.AnalyticsEventType
@@ -67812,6 +72722,7 @@ export namespace Prisma {
     service?: ServiceUpdateOneWithoutBookingsNestedInput
     payment?: PaymentUpdateOneWithoutBookingNestedInput
     rating?: RatingUpdateOneWithoutBookingNestedInput
+    employee?: ProviderEmployeeUpdateOneWithoutBookingsNestedInput
   }
 
   export type BookingUncheckedUpdateWithoutClientInput = {
@@ -67819,6 +72730,7 @@ export namespace Prisma {
     uuid?: StringFieldUpdateOperationsInput | string
     service_uuid?: NullableStringFieldUpdateOperationsInput | string | null
     provider_uuid?: StringFieldUpdateOperationsInput | string
+    employee_uuid?: NullableStringFieldUpdateOperationsInput | string | null
     date?: StringFieldUpdateOperationsInput | string
     start_time?: StringFieldUpdateOperationsInput | string
     end_time?: StringFieldUpdateOperationsInput | string
@@ -67853,6 +72765,7 @@ export namespace Prisma {
     uuid?: StringFieldUpdateOperationsInput | string
     service_uuid?: NullableStringFieldUpdateOperationsInput | string | null
     provider_uuid?: StringFieldUpdateOperationsInput | string
+    employee_uuid?: NullableStringFieldUpdateOperationsInput | string | null
     date?: StringFieldUpdateOperationsInput | string
     start_time?: StringFieldUpdateOperationsInput | string
     end_time?: StringFieldUpdateOperationsInput | string
@@ -67910,12 +72823,14 @@ export namespace Prisma {
     service?: ServiceUpdateOneWithoutBookingsNestedInput
     payment?: PaymentUpdateOneWithoutBookingNestedInput
     rating?: RatingUpdateOneWithoutBookingNestedInput
+    employee?: ProviderEmployeeUpdateOneWithoutBookingsNestedInput
   }
 
   export type BookingUncheckedUpdateWithoutProviderInput = {
     id?: IntFieldUpdateOperationsInput | number
     uuid?: StringFieldUpdateOperationsInput | string
     service_uuid?: NullableStringFieldUpdateOperationsInput | string | null
+    employee_uuid?: NullableStringFieldUpdateOperationsInput | string | null
     client_uuid?: StringFieldUpdateOperationsInput | string
     date?: StringFieldUpdateOperationsInput | string
     start_time?: StringFieldUpdateOperationsInput | string
@@ -67950,6 +72865,7 @@ export namespace Prisma {
     id?: IntFieldUpdateOperationsInput | number
     uuid?: StringFieldUpdateOperationsInput | string
     service_uuid?: NullableStringFieldUpdateOperationsInput | string | null
+    employee_uuid?: NullableStringFieldUpdateOperationsInput | string | null
     client_uuid?: StringFieldUpdateOperationsInput | string
     date?: StringFieldUpdateOperationsInput | string
     start_time?: StringFieldUpdateOperationsInput | string
@@ -68506,6 +73422,7 @@ export namespace Prisma {
     ratings?: RatingUpdateManyWithoutServiceNestedInput
     campaigns?: CampaignUpdateManyWithoutServiceNestedInput
     service_coupons?: ServiceCouponUpdateManyWithoutServiceNestedInput
+    employees_services?: EmployeeServiceUpdateManyWithoutServiceNestedInput
   }
 
   export type ServiceUncheckedUpdateWithoutAccountInput = {
@@ -68534,6 +73451,7 @@ export namespace Prisma {
     ratings?: RatingUncheckedUpdateManyWithoutServiceNestedInput
     campaigns?: CampaignUncheckedUpdateManyWithoutServiceNestedInput
     service_coupons?: ServiceCouponUncheckedUpdateManyWithoutServiceNestedInput
+    employees_services?: EmployeeServiceUncheckedUpdateManyWithoutServiceNestedInput
   }
 
   export type ServiceUncheckedUpdateManyWithoutAccountInput = {
@@ -68985,6 +73903,72 @@ export namespace Prisma {
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type ProviderEmployeeUpdateWithoutEmployeeInput = {
+    uuid?: StringFieldUpdateOperationsInput | string
+    role?: EnumEmployeeRoleFieldUpdateOperationsInput | $Enums.EmployeeRole
+    active?: BoolFieldUpdateOperationsInput | boolean
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    provider?: AccountUpdateOneRequiredWithoutEmployeesNestedInput
+    assigned_services?: EmployeeServiceUpdateManyWithoutEmployeeNestedInput
+    bookings?: BookingUpdateManyWithoutEmployeeNestedInput
+  }
+
+  export type ProviderEmployeeUncheckedUpdateWithoutEmployeeInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    uuid?: StringFieldUpdateOperationsInput | string
+    provider_uuid?: StringFieldUpdateOperationsInput | string
+    role?: EnumEmployeeRoleFieldUpdateOperationsInput | $Enums.EmployeeRole
+    active?: BoolFieldUpdateOperationsInput | boolean
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    assigned_services?: EmployeeServiceUncheckedUpdateManyWithoutEmployeeNestedInput
+    bookings?: BookingUncheckedUpdateManyWithoutEmployeeNestedInput
+  }
+
+  export type ProviderEmployeeUncheckedUpdateManyWithoutEmployeeInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    uuid?: StringFieldUpdateOperationsInput | string
+    provider_uuid?: StringFieldUpdateOperationsInput | string
+    role?: EnumEmployeeRoleFieldUpdateOperationsInput | $Enums.EmployeeRole
+    active?: BoolFieldUpdateOperationsInput | boolean
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ProviderEmployeeUpdateWithoutProviderInput = {
+    uuid?: StringFieldUpdateOperationsInput | string
+    role?: EnumEmployeeRoleFieldUpdateOperationsInput | $Enums.EmployeeRole
+    active?: BoolFieldUpdateOperationsInput | boolean
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    employee?: AccountUpdateOneRequiredWithoutProvidersNestedInput
+    assigned_services?: EmployeeServiceUpdateManyWithoutEmployeeNestedInput
+    bookings?: BookingUpdateManyWithoutEmployeeNestedInput
+  }
+
+  export type ProviderEmployeeUncheckedUpdateWithoutProviderInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    uuid?: StringFieldUpdateOperationsInput | string
+    employee_uuid?: StringFieldUpdateOperationsInput | string
+    role?: EnumEmployeeRoleFieldUpdateOperationsInput | $Enums.EmployeeRole
+    active?: BoolFieldUpdateOperationsInput | boolean
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    assigned_services?: EmployeeServiceUncheckedUpdateManyWithoutEmployeeNestedInput
+    bookings?: BookingUncheckedUpdateManyWithoutEmployeeNestedInput
+  }
+
+  export type ProviderEmployeeUncheckedUpdateManyWithoutProviderInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    uuid?: StringFieldUpdateOperationsInput | string
+    employee_uuid?: StringFieldUpdateOperationsInput | string
+    role?: EnumEmployeeRoleFieldUpdateOperationsInput | $Enums.EmployeeRole
+    active?: BoolFieldUpdateOperationsInput | boolean
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type AnalyticsEventCreateManyServiceInput = {
     id?: number
     uuid?: string
@@ -69001,6 +73985,7 @@ export namespace Prisma {
     id?: number
     uuid?: string
     provider_uuid: string
+    employee_uuid?: string | null
     client_uuid: string
     date: string
     start_time: string
@@ -69128,6 +74113,14 @@ export namespace Prisma {
     updated_at?: Date | string
   }
 
+  export type EmployeeServiceCreateManyServiceInput = {
+    id?: number
+    uuid?: string
+    employee_uuid: string
+    created_at?: Date | string
+    updated_at?: Date | string
+  }
+
   export type AnalyticsEventUpdateWithoutServiceInput = {
     uuid?: StringFieldUpdateOperationsInput | string
     type?: EnumAnalyticsEventTypeFieldUpdateOperationsInput | $Enums.AnalyticsEventType
@@ -69194,12 +74187,14 @@ export namespace Prisma {
     provider?: AccountUpdateOneRequiredWithoutProvider_bookingsNestedInput
     payment?: PaymentUpdateOneWithoutBookingNestedInput
     rating?: RatingUpdateOneWithoutBookingNestedInput
+    employee?: ProviderEmployeeUpdateOneWithoutBookingsNestedInput
   }
 
   export type BookingUncheckedUpdateWithoutServiceInput = {
     id?: IntFieldUpdateOperationsInput | number
     uuid?: StringFieldUpdateOperationsInput | string
     provider_uuid?: StringFieldUpdateOperationsInput | string
+    employee_uuid?: NullableStringFieldUpdateOperationsInput | string | null
     client_uuid?: StringFieldUpdateOperationsInput | string
     date?: StringFieldUpdateOperationsInput | string
     start_time?: StringFieldUpdateOperationsInput | string
@@ -69234,6 +74229,7 @@ export namespace Prisma {
     id?: IntFieldUpdateOperationsInput | number
     uuid?: StringFieldUpdateOperationsInput | string
     provider_uuid?: StringFieldUpdateOperationsInput | string
+    employee_uuid?: NullableStringFieldUpdateOperationsInput | string | null
     client_uuid?: StringFieldUpdateOperationsInput | string
     date?: StringFieldUpdateOperationsInput | string
     start_time?: StringFieldUpdateOperationsInput | string
@@ -69563,6 +74559,29 @@ export namespace Prisma {
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type EmployeeServiceUpdateWithoutServiceInput = {
+    uuid?: StringFieldUpdateOperationsInput | string
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    employee?: ProviderEmployeeUpdateOneRequiredWithoutAssigned_servicesNestedInput
+  }
+
+  export type EmployeeServiceUncheckedUpdateWithoutServiceInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    uuid?: StringFieldUpdateOperationsInput | string
+    employee_uuid?: StringFieldUpdateOperationsInput | string
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type EmployeeServiceUncheckedUpdateManyWithoutServiceInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    uuid?: StringFieldUpdateOperationsInput | string
+    employee_uuid?: StringFieldUpdateOperationsInput | string
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type ServiceCouponCreateManyCouponInput = {
     id?: number
     uuid?: string
@@ -69778,6 +74797,170 @@ export namespace Prisma {
     notifications?: BoolFieldUpdateOperationsInput | boolean
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type EmployeeServiceCreateManyEmployeeInput = {
+    id?: number
+    uuid?: string
+    service_uuid: string
+    created_at?: Date | string
+    updated_at?: Date | string
+  }
+
+  export type BookingCreateManyEmployeeInput = {
+    id?: number
+    uuid?: string
+    service_uuid?: string | null
+    provider_uuid: string
+    client_uuid: string
+    date: string
+    start_time: string
+    end_time: string
+    start_at?: Date | string | null
+    end_at?: Date | string | null
+    client_timezone?: string
+    provider_timezone?: string
+    status?: $Enums.BookingStatus
+    client_notes?: string | null
+    provider_notes?: string | null
+    price: number
+    duration: number
+    location_type: $Enums.LocationType
+    payment_type: $Enums.PaymentType
+    city?: string | null
+    address?: string | null
+    area?: string | null
+    confirmation_message_channel?: $Enums.MessageChannel
+    provider_status_change_description?: string | null
+    client_status_change_description?: string | null
+    creator_type?: $Enums.AccountType
+    created_at?: Date | string
+    updated_at?: Date | string
+    metadata?: NullableJsonNullValueInput | InputJsonValue
+  }
+
+  export type EmployeeServiceUpdateWithoutEmployeeInput = {
+    uuid?: StringFieldUpdateOperationsInput | string
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    service?: ServiceUpdateOneRequiredWithoutEmployees_servicesNestedInput
+  }
+
+  export type EmployeeServiceUncheckedUpdateWithoutEmployeeInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    uuid?: StringFieldUpdateOperationsInput | string
+    service_uuid?: StringFieldUpdateOperationsInput | string
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type EmployeeServiceUncheckedUpdateManyWithoutEmployeeInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    uuid?: StringFieldUpdateOperationsInput | string
+    service_uuid?: StringFieldUpdateOperationsInput | string
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type BookingUpdateWithoutEmployeeInput = {
+    uuid?: StringFieldUpdateOperationsInput | string
+    date?: StringFieldUpdateOperationsInput | string
+    start_time?: StringFieldUpdateOperationsInput | string
+    end_time?: StringFieldUpdateOperationsInput | string
+    start_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    end_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    client_timezone?: StringFieldUpdateOperationsInput | string
+    provider_timezone?: StringFieldUpdateOperationsInput | string
+    status?: EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
+    client_notes?: NullableStringFieldUpdateOperationsInput | string | null
+    provider_notes?: NullableStringFieldUpdateOperationsInput | string | null
+    price?: IntFieldUpdateOperationsInput | number
+    duration?: IntFieldUpdateOperationsInput | number
+    location_type?: EnumLocationTypeFieldUpdateOperationsInput | $Enums.LocationType
+    payment_type?: EnumPaymentTypeFieldUpdateOperationsInput | $Enums.PaymentType
+    city?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    area?: NullableStringFieldUpdateOperationsInput | string | null
+    confirmation_message_channel?: EnumMessageChannelFieldUpdateOperationsInput | $Enums.MessageChannel
+    provider_status_change_description?: NullableStringFieldUpdateOperationsInput | string | null
+    client_status_change_description?: NullableStringFieldUpdateOperationsInput | string | null
+    creator_type?: EnumAccountTypeFieldUpdateOperationsInput | $Enums.AccountType
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    metadata?: NullableJsonNullValueInput | InputJsonValue
+    analytics_events?: AnalyticsEventUpdateManyWithoutBookingNestedInput
+    client?: AccountUpdateOneRequiredWithoutClient_bookingsNestedInput
+    provider?: AccountUpdateOneRequiredWithoutProvider_bookingsNestedInput
+    service?: ServiceUpdateOneWithoutBookingsNestedInput
+    payment?: PaymentUpdateOneWithoutBookingNestedInput
+    rating?: RatingUpdateOneWithoutBookingNestedInput
+  }
+
+  export type BookingUncheckedUpdateWithoutEmployeeInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    uuid?: StringFieldUpdateOperationsInput | string
+    service_uuid?: NullableStringFieldUpdateOperationsInput | string | null
+    provider_uuid?: StringFieldUpdateOperationsInput | string
+    client_uuid?: StringFieldUpdateOperationsInput | string
+    date?: StringFieldUpdateOperationsInput | string
+    start_time?: StringFieldUpdateOperationsInput | string
+    end_time?: StringFieldUpdateOperationsInput | string
+    start_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    end_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    client_timezone?: StringFieldUpdateOperationsInput | string
+    provider_timezone?: StringFieldUpdateOperationsInput | string
+    status?: EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
+    client_notes?: NullableStringFieldUpdateOperationsInput | string | null
+    provider_notes?: NullableStringFieldUpdateOperationsInput | string | null
+    price?: IntFieldUpdateOperationsInput | number
+    duration?: IntFieldUpdateOperationsInput | number
+    location_type?: EnumLocationTypeFieldUpdateOperationsInput | $Enums.LocationType
+    payment_type?: EnumPaymentTypeFieldUpdateOperationsInput | $Enums.PaymentType
+    city?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    area?: NullableStringFieldUpdateOperationsInput | string | null
+    confirmation_message_channel?: EnumMessageChannelFieldUpdateOperationsInput | $Enums.MessageChannel
+    provider_status_change_description?: NullableStringFieldUpdateOperationsInput | string | null
+    client_status_change_description?: NullableStringFieldUpdateOperationsInput | string | null
+    creator_type?: EnumAccountTypeFieldUpdateOperationsInput | $Enums.AccountType
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    metadata?: NullableJsonNullValueInput | InputJsonValue
+    analytics_events?: AnalyticsEventUncheckedUpdateManyWithoutBookingNestedInput
+    payment?: PaymentUncheckedUpdateOneWithoutBookingNestedInput
+    rating?: RatingUncheckedUpdateOneWithoutBookingNestedInput
+  }
+
+  export type BookingUncheckedUpdateManyWithoutEmployeeInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    uuid?: StringFieldUpdateOperationsInput | string
+    service_uuid?: NullableStringFieldUpdateOperationsInput | string | null
+    provider_uuid?: StringFieldUpdateOperationsInput | string
+    client_uuid?: StringFieldUpdateOperationsInput | string
+    date?: StringFieldUpdateOperationsInput | string
+    start_time?: StringFieldUpdateOperationsInput | string
+    end_time?: StringFieldUpdateOperationsInput | string
+    start_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    end_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    client_timezone?: StringFieldUpdateOperationsInput | string
+    provider_timezone?: StringFieldUpdateOperationsInput | string
+    status?: EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
+    client_notes?: NullableStringFieldUpdateOperationsInput | string | null
+    provider_notes?: NullableStringFieldUpdateOperationsInput | string | null
+    price?: IntFieldUpdateOperationsInput | number
+    duration?: IntFieldUpdateOperationsInput | number
+    location_type?: EnumLocationTypeFieldUpdateOperationsInput | $Enums.LocationType
+    payment_type?: EnumPaymentTypeFieldUpdateOperationsInput | $Enums.PaymentType
+    city?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    area?: NullableStringFieldUpdateOperationsInput | string | null
+    confirmation_message_channel?: EnumMessageChannelFieldUpdateOperationsInput | $Enums.MessageChannel
+    provider_status_change_description?: NullableStringFieldUpdateOperationsInput | string | null
+    client_status_change_description?: NullableStringFieldUpdateOperationsInput | string | null
+    creator_type?: EnumAccountTypeFieldUpdateOperationsInput | $Enums.AccountType
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    metadata?: NullableJsonNullValueInput | InputJsonValue
   }
 
   export type DocumentCreateManyNote_documentInput = {

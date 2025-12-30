@@ -46,7 +46,6 @@ model Account {
   description        String?
   logo_uuid          String?          @unique
   banner_uuid        String?          @unique
-  // address            Json             // { street, zip_code, city, country, timezone, timezone_label, coordinates, google_place_id }
   country            String?
   city               String?
   address            String?
@@ -94,8 +93,9 @@ model Account {
   coupons           Coupon[]
   credits_usage    CreditsUsage[]
   voices           Voices[]
+  providers ProviderEmployee[] @relation("EmployeeProviders")
+  employees ProviderEmployee[] @relation("ProviderEmployees")
 
-  @@unique([user_uuid, account_type], name: "unique_account")
   @@index([uuid])
   @@index([email])
   @@index([phone])
@@ -170,6 +170,7 @@ model Service {
   account           Account          @relation(fields: [account_uuid], references: [uuid], onDelete: Cascade)
   campaigns         Campaign[]
   service_coupons   ServiceCoupon[]
+  employees_services EmployeeService[]
 
   @@index([uuid])
   @@index([account_uuid])
@@ -224,6 +225,7 @@ model Booking {
   uuid                               String           @unique @default(uuid())
   service_uuid                       String?
   provider_uuid                      String
+  employee_uuid                      String?
   client_uuid                        String
   date                               String
   start_time                         String
@@ -254,7 +256,8 @@ model Booking {
   provider                           Account          @relation("provider_bookings", fields: [provider_uuid], references: [uuid], onDelete: Cascade)
   service                            Service?         @relation(fields: [service_uuid], references: [uuid], onDelete: Cascade)
   payment                            Payment?
-  rating                            Rating?          
+  rating                             Rating?          
+  employee                           ProviderEmployee? @relation(fields: [employee_uuid], references: [uuid], onDelete: SetNull)
 
   @@index([uuid])
   @@index([provider_uuid])
@@ -315,6 +318,42 @@ model Customer {
   @@index([client_uuid])
   @@index([uuid])
   @@map("customers")
+}
+
+model ProviderEmployee {
+  id                Int    @id @default(autoincrement())
+  uuid              String @unique @default(uuid())
+  provider_uuid     String
+  employee_uuid     String
+  role              EmployeeRole
+  active            Boolean @default(true)
+  created_at        DateTime @default(now())
+  updated_at        DateTime @updatedAt
+  provider Account @relation("ProviderEmployees", fields: [provider_uuid], references: [uuid], onDelete: Cascade)
+  employee Account @relation("EmployeeProviders", fields: [employee_uuid], references: [uuid], onDelete: Cascade)
+  assigned_services EmployeeService[]
+  bookings Booking[]
+
+  @@unique([provider_uuid, employee_uuid])
+  @@index([provider_uuid])
+  @@index([employee_uuid])
+  @@map("account_employees")
+}
+
+model EmployeeService {
+  id                Int    @id @default(autoincrement())
+  uuid              String @unique @default(uuid())
+  employee_uuid     String
+  service_uuid      String
+  created_at        DateTime @default(now())
+  updated_at        DateTime @updatedAt
+  employee ProviderEmployee @relation(fields: [employee_uuid], references: [uuid], onDelete: Cascade)
+  service Service @relation(fields: [service_uuid], references: [uuid], onDelete: Cascade)
+
+  @@unique([employee_uuid, service_uuid])
+  @@index([employee_uuid])
+  @@index([service_uuid])
+  @@map("employee_services")
 }
 
 model CustomerNote {
@@ -690,16 +729,15 @@ enum AuthRole {
   USER
   ADMIN
   SUPER_ADMIN
+  SUPPORT
 }
 
 enum AccountType {
   CLIENT
   PROVIDER
-  EMPLOYEE
   SUB_PROVIDER
   CUSTOMER
-  SUPPORT
-
+  EMPLOYEE
 }
 
 enum LocationType {
@@ -753,6 +791,13 @@ enum CustomerTag {
   VIP
   CHURNED
   BLOCKED
+}
+
+enum EmployeeRole {
+  STAFF
+  MANAGER
+  MARKETING
+  ACCOUNTING
 }
 
 enum NoteImportance {

@@ -30,9 +30,9 @@ export class AccountService {
         throw new BadRequestException('Invalid account type');
       }
 
-      const existingAccount = await this.prisma.account.findUnique({
+      const existingAccount = await this.prisma.account.findFirst({
         where: {
-          unique_account: {
+          AND: {
             user_uuid: user_uuid,
             account_type: createAccountDto.account_type
           }
