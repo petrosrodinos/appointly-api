@@ -18,6 +18,7 @@ export class MessageTemplatesService {
           channel: createMessageTemplateDto.channel,
           subject: createMessageTemplateDto.subject,
           content: createMessageTemplateDto.content,
+          voice_uuid: createMessageTemplateDto.voice_uuid,
           metadata: createMessageTemplateDto.metadata,
         },
       });
@@ -51,6 +52,9 @@ export class MessageTemplatesService {
       const messageTemplates = await this.prisma.messageTemplate.findMany({
         where,
         orderBy,
+        include: {
+          voice: true,
+        },
       });
 
       return messageTemplates;
@@ -63,6 +67,9 @@ export class MessageTemplatesService {
     try {
       const messageTemplate = await this.prisma.messageTemplate.findFirst({
         where: { uuid, account_uuid },
+        include: {
+          voice: true,
+        },
       });
 
       if (!messageTemplate) {
@@ -95,6 +102,7 @@ export class MessageTemplatesService {
           channel: updateMessageTemplateDto.channel,
           subject: updateMessageTemplateDto.subject,
           content: updateMessageTemplateDto.content,
+          voice_uuid: updateMessageTemplateDto.voice_uuid,
           metadata: updateMessageTemplateDto.metadata,
         },
       });
@@ -151,6 +159,7 @@ export class MessageTemplatesService {
           channel: existingTemplate.channel,
           subject: existingTemplate.subject,
           content: existingTemplate.content,
+          voice_uuid: existingTemplate.voice_uuid,
           metadata: existingTemplate.metadata,
         },
       });

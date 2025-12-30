@@ -21,6 +21,10 @@ export class CreateCampaignDto {
 
     @IsOptional()
     @IsString()
+    voice_uuid?: string;
+
+    @IsOptional()
+    @IsString()
     service_uuid?: string;
 
     @IsEnum(CampaignType)

@@ -17,6 +17,10 @@ export class CreateMessageTemplateDto {
     content: string;
 
     @IsOptional()
+    @IsString()
+    voice_uuid?: string;
+
+    @IsOptional()
     @IsObject()
     metadata?: any;
 }

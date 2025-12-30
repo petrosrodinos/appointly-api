@@ -3,7 +3,7 @@ import { PrismaService } from '@/core/databases/prisma/prisma.service';
 import { CreateCampaignDto } from './dto/create-campaign.dto';
 import { UpdateCampaignDto } from './dto/update-campaign.dto';
 import { PaginatedCampaignsResponse, CampaignAnalyticsResponse, CustomerSegment, CustomerSegmentResponse } from './interfaces/campaign.interface';
-import { Campaign, CampaignStatus, SegmentType, CustomerTag, MessageChannel, Account, MessageTemplate, BookingStatus, CreditsUsageType, CreditsUsageContext } from 'generated/prisma';
+import { Campaign, CampaignStatus, SegmentType, CustomerTag, MessageChannel, Account, MessageTemplate, BookingStatus, CreditsUsageType, CreditsUsageContext, Voices } from 'generated/prisma';
 import { DateTime } from 'luxon';
 import { CampaignQueryType, CustomerSegmentQueryType, GenerateCampaignContentQueryType } from './dto/campaign-query.schema';
 import { RatingsService } from '../ratings/ratings.service';
@@ -40,17 +40,20 @@ export class CampaignsService {
         }
       }
 
-      if (createCampaignDto.channel === MessageChannel.CALL) {
-        const voice = await this.prisma.voices.findFirst({
-          where: {
-            account_uuid,
-            is_default: true,
-          }
+      if (createCampaignDto.channel === MessageChannel.CALL && !createCampaignDto.voice_uuid) {
+        throw new BadRequestException('Voice not found');
+      }
+
+      if (createCampaignDto.voice_uuid) {
+
+        const voice = await this.prisma.voices.findUnique({
+          where: { uuid: createCampaignDto.voice_uuid, account_uuid },
         });
 
         if (!voice) {
-          throw new BadRequestException('Default voice not found');
+          throw new NotFoundException('Voice not found');
         }
+
       }
 
       const query: CustomerSegmentQueryType = {
@@ -97,6 +100,7 @@ export class CampaignsService {
           subject: createCampaignDto.subject,
           content: createCampaignDto.content,
           service_uuid: createCampaignDto.service_uuid,
+          voice_uuid: createCampaignDto.voice_uuid,
           type: createCampaignDto.type,
           channel: createCampaignDto.channel,
           segment_type: createCampaignDto.segment_type,
@@ -181,9 +185,6 @@ export class CampaignsService {
           orderBy: { [orderByField as string]: orderBy },
           skip,
           take: limit as number,
-          include: {
-            service: true,
-          },
         }),
         this.prisma.campaign.count({ where }),
       ]);
@@ -215,6 +216,7 @@ export class CampaignsService {
         include: {
           service: true,
           original_template: true,
+          voice: true,
         },
       });
 
@@ -250,6 +252,16 @@ export class CampaignsService {
 
         if (!service) {
           throw new NotFoundException('Service not found');
+        }
+      }
+
+      if (updateCampaignDto.voice_uuid) {
+        const voice = await this.prisma.voices.findUnique({
+          where: { uuid: updateCampaignDto.voice_uuid, account_uuid },
+        });
+
+        if (!voice) {
+          throw new NotFoundException('Voice not found');
         }
       }
 
@@ -408,6 +420,7 @@ export class CampaignsService {
               logo: true,
             },
           },
+          voice: true,
         },
       });
 
@@ -467,7 +480,7 @@ export class CampaignsService {
   }
 
 
-  private async sendCampaignMessages(campaign: Campaign & { account: Account }): Promise<any> {
+  private async sendCampaignMessages(campaign: Campaign & { account: Account, voice: Voices | null }): Promise<any> {
 
     try {
 
@@ -508,12 +521,12 @@ export class CampaignsService {
         const voice = await this.prisma.voices.findFirst({
           where: {
             account_uuid,
-            is_default: true,
+            uuid: campaign.voice_uuid,
           }
         });
 
         if (!voice) {
-          throw new BadRequestException('Default voice not found');
+          throw new BadRequestException('Voice not found');
         }
 
         await this.campaignMessageCallService.sendBulkCampaignCallMessages({ ...campaignData, voice_id: voice.voice_id });

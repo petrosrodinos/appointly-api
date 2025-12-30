@@ -397,6 +397,7 @@ exports.Prisma.CampaignScalarFieldEnum = {
   description: 'description',
   subject: 'subject',
   content: 'content',
+  voice_uuid: 'voice_uuid',
   original_template_uuid: 'original_template_uuid',
   cost: 'cost',
   enabled: 'enabled',
@@ -427,6 +428,7 @@ exports.Prisma.MessageTemplateScalarFieldEnum = {
   channel: 'channel',
   subject: 'subject',
   content: 'content',
+  voice_uuid: 'voice_uuid',
   metadata: 'metadata',
   created_at: 'created_at',
   updated_at: 'updated_at'
