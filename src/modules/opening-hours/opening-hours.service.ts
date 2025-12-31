@@ -39,7 +39,7 @@ export class OpeningHoursService {
         const providerEmployee = await this.prisma.providerEmployee.findFirst({
           where: {
             provider_uuid: account_uuid,
-            employee_uuid: existingOpeningHour.account_uuid,
+            employee_uuid: createOpeningHourDto.account_uuid,
           },
         });
 

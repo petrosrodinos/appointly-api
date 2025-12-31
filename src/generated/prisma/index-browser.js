@@ -211,6 +211,7 @@ exports.Prisma.ServiceScalarFieldEnum = {
   duration_unit: 'duration_unit',
   max_booking_date: 'max_booking_date',
   require_confirmation: 'require_confirmation',
+  allow_employee_selection: 'allow_employee_selection',
   location_types: 'location_types',
   payment_types: 'payment_types',
   visible: 'visible',

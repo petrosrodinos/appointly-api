@@ -1,9 +1,29 @@
 import { DateTime } from 'luxon';
 import { CreateBookingFromClientDto, CreateBookingFromProviderDto } from '../dto/create-booking.dto';
-import { Booking, Service } from 'generated/prisma';
+import { Booking, Service, DurationUnit } from 'generated/prisma';
 import { BookingFees as BookingFeesConfig } from '@/shared/config/booking-fees';
 import { BookingFees } from '../interfaces/booking.interface';
 import { UpdateBookingDto } from '../dto/update-booking.dto';
+
+export const convertDurationToMinutes = (duration: number, unit?: DurationUnit): number => {
+    if (!unit || unit === DurationUnit.MINUTES) {
+        return duration;
+    }
+    switch (unit) {
+        case DurationUnit.HOURS:
+            return duration * 60;
+        case DurationUnit.DAYS:
+            return duration * 24 * 60;
+        case DurationUnit.WEEKS:
+            return duration * 7 * 24 * 60;
+        case DurationUnit.MONTHS:
+            return duration * 30 * 24 * 60;
+        case DurationUnit.YEARS:
+            return duration * 365 * 24 * 60;
+        default:
+            return duration;
+    }
+};
 
 export const bookingOverlapQuery = (
     createBookingDto: CreateBookingFromProviderDto | CreateBookingFromClientDto,
@@ -29,7 +49,8 @@ export const bookingOverlapQuery = (
         }
     }
 
-    const bookingEndDateTime = bookingStartDateTime.plus({ minutes: service.duration });
+    const serviceDurationInMinutes = convertDurationToMinutes(service.duration, service.duration_unit);
+    const bookingEndDateTime = bookingStartDateTime.plus({ minutes: serviceDurationInMinutes });
     const end_time = bookingEndDateTime.setZone(accountTimezone).toFormat('HH:mm');
 
     const startAtUTC = bookingStartDateTime.toUTC().toJSDate();
@@ -121,7 +142,8 @@ export const updateBookingOverlapQuery = (
         }
     }
 
-    const bookingEndDateTime = bookingStartDateTime.plus({ minutes: service.duration });
+    const serviceDurationInMinutes = convertDurationToMinutes(service.duration, service.duration_unit);
+    const bookingEndDateTime = bookingStartDateTime.plus({ minutes: serviceDurationInMinutes });
 
     const startAtUTC = bookingStartDateTime.toUTC().toJSDate();
     const endAtUTC = bookingEndDateTime.toUTC().toJSDate();

@@ -5,11 +5,11 @@ import { UpdateBookingDto } from './dto/update-booking.dto';
 import { BookingQueryType, BookingsChartQueryType, ClientBookingsQueryType, ServiceAvailabilityQueryType } from './dto/booking-query.dto';
 import { BookingsChart, BookingStatuses, PeakData } from './interfaces/booking.interface';
 import { ErrorCodes } from '../../shared/config/error-codes';
-import { Prisma, PaymentType, PaymentStatus, BookingStatus, MessageChannel } from 'generated/prisma';
+import { Prisma, PaymentType, PaymentStatus, BookingStatus, MessageChannel, DurationUnit } from 'generated/prisma';
 import { DateTime, Settings } from 'luxon';
 import { AuthRoles } from '../auth/interfaces/auth.interface';
 import { AccountType } from 'generated/prisma';
-import { bookingFeesUtils, bookingOverlapQuery, isPastBooking, updateBookingOverlapQuery } from './utils/booking.utils';
+import { bookingFeesUtils, bookingOverlapQuery, isPastBooking, updateBookingOverlapQuery, convertDurationToMinutes } from './utils/booking.utils';
 import { StripePaymentsService } from '@/integrations/stripe/services/stripe-payments.service';
 import { BookingNotificationsService } from '@/shared/services/notifications/services/booking-notifications.service';
 import * as ExcelJS from 'exceljs';
@@ -494,7 +494,8 @@ export class BookingsService {
         throw new BadRequestException(`Invalid date/time: ${updateDate} ${updateStartTime} in timezone ${providerTimezone}`);
       }
 
-      const bookingEndDateTime = bookingStartDateTime.plus({ minutes: booking.service.duration });
+      const serviceDurationInMinutes = convertDurationToMinutes(booking.service.duration, booking.service.duration_unit);
+      const bookingEndDateTime = bookingStartDateTime.plus({ minutes: serviceDurationInMinutes });
       const end_time = bookingEndDateTime.setZone(providerTimezone).toFormat('HH:mm');
 
       const startAtUTC = bookingStartDateTime.toUTC().toJSDate();
@@ -816,6 +817,7 @@ export class BookingsService {
           return [];
         }
       }
+
       const selectedDateInClientTz = DateTime.fromISO(date, { zone: clientTz });
       const dayOfWeek = selectedDateInProviderTz.toFormat('EEEE').toLowerCase();
 
@@ -855,7 +857,7 @@ export class BookingsService {
 
       if (!openingHours.length) return [];
 
-      const serviceDuration = service.duration;
+      const serviceDuration = convertDurationToMinutes(service.duration, service.duration_unit);
 
       const allTimeSlotsSet = new Set<string>();
 

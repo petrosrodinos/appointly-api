@@ -43,6 +43,7 @@ export class ServicesService {
           duration_unit: createServiceDto.duration_unit,
           max_booking_date: createServiceDto.max_booking_date,
           require_confirmation: createServiceDto.require_confirmation,
+          allow_employee_selection: createServiceDto.allow_employee_selection,
           visible: createServiceDto.visible ?? true,
           account: {
             connect: {
@@ -168,6 +169,19 @@ export class ServicesService {
               logo: true,
             },
           },
+          employees_services: {
+            include: {
+              employee: {
+                include: {
+                  employee: {
+                    include: {
+                      logo: true,
+                    },
+                  },
+                },
+              },
+            },
+          }
         },
       });
 
@@ -252,7 +266,12 @@ export class ServicesService {
         });
       }
 
-      return updatedService;
+      if (updatedService.status === 'fulfilled') {
+        return updatedService.value;
+      } else {
+        throw new BadRequestException('Failed to update service');
+      }
+
     } catch (error) {
       throw new BadRequestException(`Failed to update service: ${error.message}`);
     }

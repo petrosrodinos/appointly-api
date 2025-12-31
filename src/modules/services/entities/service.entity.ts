@@ -12,6 +12,7 @@ export class Service {
     duration_unit?: DurationUnit;
     max_booking_date?: string;
     require_confirmation?: boolean;
+    allow_employee_selection?: boolean;
     location_types: LocationType[];
     payment_types: PaymentType[];
     visible: boolean;

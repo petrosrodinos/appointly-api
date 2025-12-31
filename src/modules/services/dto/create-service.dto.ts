@@ -42,5 +42,9 @@ export class CreateServiceDto {
 
     @IsOptional()
     @IsBoolean()
+    allow_employee_selection?: boolean;
+
+    @IsOptional()
+    @IsBoolean()
     visible?: boolean;
 }

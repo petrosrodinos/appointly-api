@@ -143,34 +143,35 @@ model ClosurePeriod {
 }
 
 model Service {
-  id                   Int               @id @default(autoincrement())
-  uuid                 String            @unique @default(uuid())
-  account_uuid         String
-  name                 String
-  description          String
-  price                Int               @default(0)
-  slots                Int               @default(1)
-  duration             Int               @default(60)
-  duration_unit        DurationUnit?     @default(MINUTES)
-  max_booking_date     String?
-  require_confirmation Boolean           @default(false)
-  location_types       LocationType[]
-  payment_types        PaymentType[]
-  visible              Boolean           @default(true)
-  stripe_product_id    String?           @unique
-  stripe_price_id      String?           @unique
-  created_at           DateTime          @default(now())
-  updated_at           DateTime          @updatedAt
-  analytics_events     AnalyticsEvent[]
-  bookings             Booking[]
-  closure_periods      ClosurePeriod[]
-  images               Document[]
-  openning_hours       OpeningHour[]
-  ratings              Rating[]
-  account              Account           @relation(fields: [account_uuid], references: [uuid], onDelete: Cascade)
-  campaigns            Campaign[]
-  service_coupons      ServiceCoupon[]
-  employees_services   EmployeeService[]
+  id                       Int               @id @default(autoincrement())
+  uuid                     String            @unique @default(uuid())
+  account_uuid             String
+  name                     String
+  description              String
+  price                    Int               @default(0)
+  slots                    Int               @default(1)
+  duration                 Int               @default(60)
+  duration_unit            DurationUnit?     @default(MINUTES)
+  max_booking_date         String?
+  require_confirmation     Boolean           @default(false)
+  allow_employee_selection Boolean           @default(false)
+  location_types           LocationType[]
+  payment_types            PaymentType[]
+  visible                  Boolean           @default(true)
+  stripe_product_id        String?           @unique
+  stripe_price_id          String?           @unique
+  created_at               DateTime          @default(now())
+  updated_at               DateTime          @updatedAt
+  analytics_events         AnalyticsEvent[]
+  bookings                 Booking[]
+  closure_periods          ClosurePeriod[]
+  images                   Document[]
+  openning_hours           OpeningHour[]
+  ratings                  Rating[]
+  account                  Account           @relation(fields: [account_uuid], references: [uuid], onDelete: Cascade)
+  campaigns                Campaign[]
+  service_coupons          ServiceCoupon[]
+  employees_services       EmployeeService[]
 
   @@index([uuid])
   @@index([account_uuid])

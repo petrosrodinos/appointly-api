@@ -154,6 +154,7 @@ model Service {
   duration_unit     DurationUnit?    @default(MINUTES)
   max_booking_date  String?
   require_confirmation Boolean          @default(false)
+  allow_employee_selection Boolean          @default(false)
   location_types    LocationType[]
   payment_types     PaymentType[]
   visible           Boolean          @default(true)

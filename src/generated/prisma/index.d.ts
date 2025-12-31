@@ -10538,6 +10538,7 @@ export namespace Prisma {
     duration_unit: $Enums.DurationUnit | null
     max_booking_date: string | null
     require_confirmation: boolean | null
+    allow_employee_selection: boolean | null
     visible: boolean | null
     stripe_product_id: string | null
     stripe_price_id: string | null
@@ -10557,6 +10558,7 @@ export namespace Prisma {
     duration_unit: $Enums.DurationUnit | null
     max_booking_date: string | null
     require_confirmation: boolean | null
+    allow_employee_selection: boolean | null
     visible: boolean | null
     stripe_product_id: string | null
     stripe_price_id: string | null
@@ -10576,6 +10578,7 @@ export namespace Prisma {
     duration_unit: number
     max_booking_date: number
     require_confirmation: number
+    allow_employee_selection: number
     location_types: number
     payment_types: number
     visible: number
@@ -10613,6 +10616,7 @@ export namespace Prisma {
     duration_unit?: true
     max_booking_date?: true
     require_confirmation?: true
+    allow_employee_selection?: true
     visible?: true
     stripe_product_id?: true
     stripe_price_id?: true
@@ -10632,6 +10636,7 @@ export namespace Prisma {
     duration_unit?: true
     max_booking_date?: true
     require_confirmation?: true
+    allow_employee_selection?: true
     visible?: true
     stripe_product_id?: true
     stripe_price_id?: true
@@ -10651,6 +10656,7 @@ export namespace Prisma {
     duration_unit?: true
     max_booking_date?: true
     require_confirmation?: true
+    allow_employee_selection?: true
     location_types?: true
     payment_types?: true
     visible?: true
@@ -10759,6 +10765,7 @@ export namespace Prisma {
     duration_unit: $Enums.DurationUnit | null
     max_booking_date: string | null
     require_confirmation: boolean
+    allow_employee_selection: boolean
     location_types: $Enums.LocationType[]
     payment_types: $Enums.PaymentType[]
     visible: boolean
@@ -10799,6 +10806,7 @@ export namespace Prisma {
     duration_unit?: boolean
     max_booking_date?: boolean
     require_confirmation?: boolean
+    allow_employee_selection?: boolean
     location_types?: boolean
     payment_types?: boolean
     visible?: boolean
@@ -10831,6 +10839,7 @@ export namespace Prisma {
     duration_unit?: boolean
     max_booking_date?: boolean
     require_confirmation?: boolean
+    allow_employee_selection?: boolean
     location_types?: boolean
     payment_types?: boolean
     visible?: boolean
@@ -10853,6 +10862,7 @@ export namespace Prisma {
     duration_unit?: boolean
     max_booking_date?: boolean
     require_confirmation?: boolean
+    allow_employee_selection?: boolean
     location_types?: boolean
     payment_types?: boolean
     visible?: boolean
@@ -10875,6 +10885,7 @@ export namespace Prisma {
     duration_unit?: boolean
     max_booking_date?: boolean
     require_confirmation?: boolean
+    allow_employee_selection?: boolean
     location_types?: boolean
     payment_types?: boolean
     visible?: boolean
@@ -10884,7 +10895,7 @@ export namespace Prisma {
     updated_at?: boolean
   }
 
-  export type ServiceOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "uuid" | "account_uuid" | "name" | "description" | "price" | "slots" | "duration" | "duration_unit" | "max_booking_date" | "require_confirmation" | "location_types" | "payment_types" | "visible" | "stripe_product_id" | "stripe_price_id" | "created_at" | "updated_at", ExtArgs["result"]["service"]>
+  export type ServiceOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "uuid" | "account_uuid" | "name" | "description" | "price" | "slots" | "duration" | "duration_unit" | "max_booking_date" | "require_confirmation" | "allow_employee_selection" | "location_types" | "payment_types" | "visible" | "stripe_product_id" | "stripe_price_id" | "created_at" | "updated_at", ExtArgs["result"]["service"]>
   export type ServiceInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     analytics_events?: boolean | Service$analytics_eventsArgs<ExtArgs>
     bookings?: boolean | Service$bookingsArgs<ExtArgs>
@@ -10931,6 +10942,7 @@ export namespace Prisma {
       duration_unit: $Enums.DurationUnit | null
       max_booking_date: string | null
       require_confirmation: boolean
+      allow_employee_selection: boolean
       location_types: $Enums.LocationType[]
       payment_types: $Enums.PaymentType[]
       visible: boolean
@@ -11382,6 +11394,7 @@ export namespace Prisma {
     readonly duration_unit: FieldRef<"Service", 'DurationUnit'>
     readonly max_booking_date: FieldRef<"Service", 'String'>
     readonly require_confirmation: FieldRef<"Service", 'Boolean'>
+    readonly allow_employee_selection: FieldRef<"Service", 'Boolean'>
     readonly location_types: FieldRef<"Service", 'LocationType[]'>
     readonly payment_types: FieldRef<"Service", 'PaymentType[]'>
     readonly visible: FieldRef<"Service", 'Boolean'>
@@ -41857,6 +41870,7 @@ export namespace Prisma {
     duration_unit: 'duration_unit',
     max_booking_date: 'max_booking_date',
     require_confirmation: 'require_confirmation',
+    allow_employee_selection: 'allow_employee_selection',
     location_types: 'location_types',
     payment_types: 'payment_types',
     visible: 'visible',
@@ -43391,6 +43405,7 @@ export namespace Prisma {
     duration_unit?: EnumDurationUnitNullableFilter<"Service"> | $Enums.DurationUnit | null
     max_booking_date?: StringNullableFilter<"Service"> | string | null
     require_confirmation?: BoolFilter<"Service"> | boolean
+    allow_employee_selection?: BoolFilter<"Service"> | boolean
     location_types?: EnumLocationTypeNullableListFilter<"Service">
     payment_types?: EnumPaymentTypeNullableListFilter<"Service">
     visible?: BoolFilter<"Service"> | boolean
@@ -43422,6 +43437,7 @@ export namespace Prisma {
     duration_unit?: SortOrderInput | SortOrder
     max_booking_date?: SortOrderInput | SortOrder
     require_confirmation?: SortOrder
+    allow_employee_selection?: SortOrder
     location_types?: SortOrder
     payment_types?: SortOrder
     visible?: SortOrder
@@ -43458,6 +43474,7 @@ export namespace Prisma {
     duration_unit?: EnumDurationUnitNullableFilter<"Service"> | $Enums.DurationUnit | null
     max_booking_date?: StringNullableFilter<"Service"> | string | null
     require_confirmation?: BoolFilter<"Service"> | boolean
+    allow_employee_selection?: BoolFilter<"Service"> | boolean
     location_types?: EnumLocationTypeNullableListFilter<"Service">
     payment_types?: EnumPaymentTypeNullableListFilter<"Service">
     visible?: BoolFilter<"Service"> | boolean
@@ -43487,6 +43504,7 @@ export namespace Prisma {
     duration_unit?: SortOrderInput | SortOrder
     max_booking_date?: SortOrderInput | SortOrder
     require_confirmation?: SortOrder
+    allow_employee_selection?: SortOrder
     location_types?: SortOrder
     payment_types?: SortOrder
     visible?: SortOrder
@@ -43516,6 +43534,7 @@ export namespace Prisma {
     duration_unit?: EnumDurationUnitNullableWithAggregatesFilter<"Service"> | $Enums.DurationUnit | null
     max_booking_date?: StringNullableWithAggregatesFilter<"Service"> | string | null
     require_confirmation?: BoolWithAggregatesFilter<"Service"> | boolean
+    allow_employee_selection?: BoolWithAggregatesFilter<"Service"> | boolean
     location_types?: EnumLocationTypeNullableListFilter<"Service">
     payment_types?: EnumPaymentTypeNullableListFilter<"Service">
     visible?: BoolWithAggregatesFilter<"Service"> | boolean
@@ -46588,6 +46607,7 @@ export namespace Prisma {
     duration_unit?: $Enums.DurationUnit | null
     max_booking_date?: string | null
     require_confirmation?: boolean
+    allow_employee_selection?: boolean
     location_types?: ServiceCreatelocation_typesInput | $Enums.LocationType[]
     payment_types?: ServiceCreatepayment_typesInput | $Enums.PaymentType[]
     visible?: boolean
@@ -46619,6 +46639,7 @@ export namespace Prisma {
     duration_unit?: $Enums.DurationUnit | null
     max_booking_date?: string | null
     require_confirmation?: boolean
+    allow_employee_selection?: boolean
     location_types?: ServiceCreatelocation_typesInput | $Enums.LocationType[]
     payment_types?: ServiceCreatepayment_typesInput | $Enums.PaymentType[]
     visible?: boolean
@@ -46647,6 +46668,7 @@ export namespace Prisma {
     duration_unit?: NullableEnumDurationUnitFieldUpdateOperationsInput | $Enums.DurationUnit | null
     max_booking_date?: NullableStringFieldUpdateOperationsInput | string | null
     require_confirmation?: BoolFieldUpdateOperationsInput | boolean
+    allow_employee_selection?: BoolFieldUpdateOperationsInput | boolean
     location_types?: ServiceUpdatelocation_typesInput | $Enums.LocationType[]
     payment_types?: ServiceUpdatepayment_typesInput | $Enums.PaymentType[]
     visible?: BoolFieldUpdateOperationsInput | boolean
@@ -46678,6 +46700,7 @@ export namespace Prisma {
     duration_unit?: NullableEnumDurationUnitFieldUpdateOperationsInput | $Enums.DurationUnit | null
     max_booking_date?: NullableStringFieldUpdateOperationsInput | string | null
     require_confirmation?: BoolFieldUpdateOperationsInput | boolean
+    allow_employee_selection?: BoolFieldUpdateOperationsInput | boolean
     location_types?: ServiceUpdatelocation_typesInput | $Enums.LocationType[]
     payment_types?: ServiceUpdatepayment_typesInput | $Enums.PaymentType[]
     visible?: BoolFieldUpdateOperationsInput | boolean
@@ -46708,6 +46731,7 @@ export namespace Prisma {
     duration_unit?: $Enums.DurationUnit | null
     max_booking_date?: string | null
     require_confirmation?: boolean
+    allow_employee_selection?: boolean
     location_types?: ServiceCreatelocation_typesInput | $Enums.LocationType[]
     payment_types?: ServiceCreatepayment_typesInput | $Enums.PaymentType[]
     visible?: boolean
@@ -46727,6 +46751,7 @@ export namespace Prisma {
     duration_unit?: NullableEnumDurationUnitFieldUpdateOperationsInput | $Enums.DurationUnit | null
     max_booking_date?: NullableStringFieldUpdateOperationsInput | string | null
     require_confirmation?: BoolFieldUpdateOperationsInput | boolean
+    allow_employee_selection?: BoolFieldUpdateOperationsInput | boolean
     location_types?: ServiceUpdatelocation_typesInput | $Enums.LocationType[]
     payment_types?: ServiceUpdatepayment_typesInput | $Enums.PaymentType[]
     visible?: BoolFieldUpdateOperationsInput | boolean
@@ -46748,6 +46773,7 @@ export namespace Prisma {
     duration_unit?: NullableEnumDurationUnitFieldUpdateOperationsInput | $Enums.DurationUnit | null
     max_booking_date?: NullableStringFieldUpdateOperationsInput | string | null
     require_confirmation?: BoolFieldUpdateOperationsInput | boolean
+    allow_employee_selection?: BoolFieldUpdateOperationsInput | boolean
     location_types?: ServiceUpdatelocation_typesInput | $Enums.LocationType[]
     payment_types?: ServiceUpdatepayment_typesInput | $Enums.PaymentType[]
     visible?: BoolFieldUpdateOperationsInput | boolean
@@ -50126,6 +50152,7 @@ export namespace Prisma {
     duration_unit?: SortOrder
     max_booking_date?: SortOrder
     require_confirmation?: SortOrder
+    allow_employee_selection?: SortOrder
     location_types?: SortOrder
     payment_types?: SortOrder
     visible?: SortOrder
@@ -50154,6 +50181,7 @@ export namespace Prisma {
     duration_unit?: SortOrder
     max_booking_date?: SortOrder
     require_confirmation?: SortOrder
+    allow_employee_selection?: SortOrder
     visible?: SortOrder
     stripe_product_id?: SortOrder
     stripe_price_id?: SortOrder
@@ -50173,6 +50201,7 @@ export namespace Prisma {
     duration_unit?: SortOrder
     max_booking_date?: SortOrder
     require_confirmation?: SortOrder
+    allow_employee_selection?: SortOrder
     visible?: SortOrder
     stripe_product_id?: SortOrder
     stripe_price_id?: SortOrder
@@ -57346,6 +57375,7 @@ export namespace Prisma {
     duration_unit?: $Enums.DurationUnit | null
     max_booking_date?: string | null
     require_confirmation?: boolean
+    allow_employee_selection?: boolean
     location_types?: ServiceCreatelocation_typesInput | $Enums.LocationType[]
     payment_types?: ServiceCreatepayment_typesInput | $Enums.PaymentType[]
     visible?: boolean
@@ -57375,6 +57405,7 @@ export namespace Prisma {
     duration_unit?: $Enums.DurationUnit | null
     max_booking_date?: string | null
     require_confirmation?: boolean
+    allow_employee_selection?: boolean
     location_types?: ServiceCreatelocation_typesInput | $Enums.LocationType[]
     payment_types?: ServiceCreatepayment_typesInput | $Enums.PaymentType[]
     visible?: boolean
@@ -58531,6 +58562,7 @@ export namespace Prisma {
     duration_unit?: EnumDurationUnitNullableFilter<"Service"> | $Enums.DurationUnit | null
     max_booking_date?: StringNullableFilter<"Service"> | string | null
     require_confirmation?: BoolFilter<"Service"> | boolean
+    allow_employee_selection?: BoolFilter<"Service"> | boolean
     location_types?: EnumLocationTypeNullableListFilter<"Service">
     payment_types?: EnumPaymentTypeNullableListFilter<"Service">
     visible?: BoolFilter<"Service"> | boolean
@@ -59146,6 +59178,7 @@ export namespace Prisma {
     duration_unit?: $Enums.DurationUnit | null
     max_booking_date?: string | null
     require_confirmation?: boolean
+    allow_employee_selection?: boolean
     location_types?: ServiceCreatelocation_typesInput | $Enums.LocationType[]
     payment_types?: ServiceCreatepayment_typesInput | $Enums.PaymentType[]
     visible?: boolean
@@ -59176,6 +59209,7 @@ export namespace Prisma {
     duration_unit?: $Enums.DurationUnit | null
     max_booking_date?: string | null
     require_confirmation?: boolean
+    allow_employee_selection?: boolean
     location_types?: ServiceCreatelocation_typesInput | $Enums.LocationType[]
     payment_types?: ServiceCreatepayment_typesInput | $Enums.PaymentType[]
     visible?: boolean
@@ -59359,6 +59393,7 @@ export namespace Prisma {
     duration_unit?: NullableEnumDurationUnitFieldUpdateOperationsInput | $Enums.DurationUnit | null
     max_booking_date?: NullableStringFieldUpdateOperationsInput | string | null
     require_confirmation?: BoolFieldUpdateOperationsInput | boolean
+    allow_employee_selection?: BoolFieldUpdateOperationsInput | boolean
     location_types?: ServiceUpdatelocation_typesInput | $Enums.LocationType[]
     payment_types?: ServiceUpdatepayment_typesInput | $Enums.PaymentType[]
     visible?: BoolFieldUpdateOperationsInput | boolean
@@ -59389,6 +59424,7 @@ export namespace Prisma {
     duration_unit?: NullableEnumDurationUnitFieldUpdateOperationsInput | $Enums.DurationUnit | null
     max_booking_date?: NullableStringFieldUpdateOperationsInput | string | null
     require_confirmation?: BoolFieldUpdateOperationsInput | boolean
+    allow_employee_selection?: BoolFieldUpdateOperationsInput | boolean
     location_types?: ServiceUpdatelocation_typesInput | $Enums.LocationType[]
     payment_types?: ServiceUpdatepayment_typesInput | $Enums.PaymentType[]
     visible?: BoolFieldUpdateOperationsInput | boolean
@@ -59550,6 +59586,7 @@ export namespace Prisma {
     duration_unit?: $Enums.DurationUnit | null
     max_booking_date?: string | null
     require_confirmation?: boolean
+    allow_employee_selection?: boolean
     location_types?: ServiceCreatelocation_typesInput | $Enums.LocationType[]
     payment_types?: ServiceCreatepayment_typesInput | $Enums.PaymentType[]
     visible?: boolean
@@ -59580,6 +59617,7 @@ export namespace Prisma {
     duration_unit?: $Enums.DurationUnit | null
     max_booking_date?: string | null
     require_confirmation?: boolean
+    allow_employee_selection?: boolean
     location_types?: ServiceCreatelocation_typesInput | $Enums.LocationType[]
     payment_types?: ServiceCreatepayment_typesInput | $Enums.PaymentType[]
     visible?: boolean
@@ -59763,6 +59801,7 @@ export namespace Prisma {
     duration_unit?: NullableEnumDurationUnitFieldUpdateOperationsInput | $Enums.DurationUnit | null
     max_booking_date?: NullableStringFieldUpdateOperationsInput | string | null
     require_confirmation?: BoolFieldUpdateOperationsInput | boolean
+    allow_employee_selection?: BoolFieldUpdateOperationsInput | boolean
     location_types?: ServiceUpdatelocation_typesInput | $Enums.LocationType[]
     payment_types?: ServiceUpdatepayment_typesInput | $Enums.PaymentType[]
     visible?: BoolFieldUpdateOperationsInput | boolean
@@ -59793,6 +59832,7 @@ export namespace Prisma {
     duration_unit?: NullableEnumDurationUnitFieldUpdateOperationsInput | $Enums.DurationUnit | null
     max_booking_date?: NullableStringFieldUpdateOperationsInput | string | null
     require_confirmation?: BoolFieldUpdateOperationsInput | boolean
+    allow_employee_selection?: BoolFieldUpdateOperationsInput | boolean
     location_types?: ServiceUpdatelocation_typesInput | $Enums.LocationType[]
     payment_types?: ServiceUpdatepayment_typesInput | $Enums.PaymentType[]
     visible?: BoolFieldUpdateOperationsInput | boolean
@@ -61029,6 +61069,7 @@ export namespace Prisma {
     duration_unit?: $Enums.DurationUnit | null
     max_booking_date?: string | null
     require_confirmation?: boolean
+    allow_employee_selection?: boolean
     location_types?: ServiceCreatelocation_typesInput | $Enums.LocationType[]
     payment_types?: ServiceCreatepayment_typesInput | $Enums.PaymentType[]
     visible?: boolean
@@ -61059,6 +61100,7 @@ export namespace Prisma {
     duration_unit?: $Enums.DurationUnit | null
     max_booking_date?: string | null
     require_confirmation?: boolean
+    allow_employee_selection?: boolean
     location_types?: ServiceCreatelocation_typesInput | $Enums.LocationType[]
     payment_types?: ServiceCreatepayment_typesInput | $Enums.PaymentType[]
     visible?: boolean
@@ -61126,6 +61168,7 @@ export namespace Prisma {
     duration_unit?: NullableEnumDurationUnitFieldUpdateOperationsInput | $Enums.DurationUnit | null
     max_booking_date?: NullableStringFieldUpdateOperationsInput | string | null
     require_confirmation?: BoolFieldUpdateOperationsInput | boolean
+    allow_employee_selection?: BoolFieldUpdateOperationsInput | boolean
     location_types?: ServiceUpdatelocation_typesInput | $Enums.LocationType[]
     payment_types?: ServiceUpdatepayment_typesInput | $Enums.PaymentType[]
     visible?: BoolFieldUpdateOperationsInput | boolean
@@ -61156,6 +61199,7 @@ export namespace Prisma {
     duration_unit?: NullableEnumDurationUnitFieldUpdateOperationsInput | $Enums.DurationUnit | null
     max_booking_date?: NullableStringFieldUpdateOperationsInput | string | null
     require_confirmation?: BoolFieldUpdateOperationsInput | boolean
+    allow_employee_selection?: BoolFieldUpdateOperationsInput | boolean
     location_types?: ServiceUpdatelocation_typesInput | $Enums.LocationType[]
     payment_types?: ServiceUpdatepayment_typesInput | $Enums.PaymentType[]
     visible?: BoolFieldUpdateOperationsInput | boolean
@@ -61568,6 +61612,7 @@ export namespace Prisma {
     duration_unit?: $Enums.DurationUnit | null
     max_booking_date?: string | null
     require_confirmation?: boolean
+    allow_employee_selection?: boolean
     location_types?: ServiceCreatelocation_typesInput | $Enums.LocationType[]
     payment_types?: ServiceCreatepayment_typesInput | $Enums.PaymentType[]
     visible?: boolean
@@ -61598,6 +61643,7 @@ export namespace Prisma {
     duration_unit?: $Enums.DurationUnit | null
     max_booking_date?: string | null
     require_confirmation?: boolean
+    allow_employee_selection?: boolean
     location_types?: ServiceCreatelocation_typesInput | $Enums.LocationType[]
     payment_types?: ServiceCreatepayment_typesInput | $Enums.PaymentType[]
     visible?: boolean
@@ -62063,6 +62109,7 @@ export namespace Prisma {
     duration_unit?: NullableEnumDurationUnitFieldUpdateOperationsInput | $Enums.DurationUnit | null
     max_booking_date?: NullableStringFieldUpdateOperationsInput | string | null
     require_confirmation?: BoolFieldUpdateOperationsInput | boolean
+    allow_employee_selection?: BoolFieldUpdateOperationsInput | boolean
     location_types?: ServiceUpdatelocation_typesInput | $Enums.LocationType[]
     payment_types?: ServiceUpdatepayment_typesInput | $Enums.PaymentType[]
     visible?: BoolFieldUpdateOperationsInput | boolean
@@ -62093,6 +62140,7 @@ export namespace Prisma {
     duration_unit?: NullableEnumDurationUnitFieldUpdateOperationsInput | $Enums.DurationUnit | null
     max_booking_date?: NullableStringFieldUpdateOperationsInput | string | null
     require_confirmation?: BoolFieldUpdateOperationsInput | boolean
+    allow_employee_selection?: BoolFieldUpdateOperationsInput | boolean
     location_types?: ServiceUpdatelocation_typesInput | $Enums.LocationType[]
     payment_types?: ServiceUpdatepayment_typesInput | $Enums.PaymentType[]
     visible?: BoolFieldUpdateOperationsInput | boolean
@@ -64332,6 +64380,7 @@ export namespace Prisma {
     duration_unit?: $Enums.DurationUnit | null
     max_booking_date?: string | null
     require_confirmation?: boolean
+    allow_employee_selection?: boolean
     location_types?: ServiceCreatelocation_typesInput | $Enums.LocationType[]
     payment_types?: ServiceCreatepayment_typesInput | $Enums.PaymentType[]
     visible?: boolean
@@ -64362,6 +64411,7 @@ export namespace Prisma {
     duration_unit?: $Enums.DurationUnit | null
     max_booking_date?: string | null
     require_confirmation?: boolean
+    allow_employee_selection?: boolean
     location_types?: ServiceCreatelocation_typesInput | $Enums.LocationType[]
     payment_types?: ServiceCreatepayment_typesInput | $Enums.PaymentType[]
     visible?: boolean
@@ -64439,6 +64489,7 @@ export namespace Prisma {
     duration_unit?: NullableEnumDurationUnitFieldUpdateOperationsInput | $Enums.DurationUnit | null
     max_booking_date?: NullableStringFieldUpdateOperationsInput | string | null
     require_confirmation?: BoolFieldUpdateOperationsInput | boolean
+    allow_employee_selection?: BoolFieldUpdateOperationsInput | boolean
     location_types?: ServiceUpdatelocation_typesInput | $Enums.LocationType[]
     payment_types?: ServiceUpdatepayment_typesInput | $Enums.PaymentType[]
     visible?: BoolFieldUpdateOperationsInput | boolean
@@ -64469,6 +64520,7 @@ export namespace Prisma {
     duration_unit?: NullableEnumDurationUnitFieldUpdateOperationsInput | $Enums.DurationUnit | null
     max_booking_date?: NullableStringFieldUpdateOperationsInput | string | null
     require_confirmation?: BoolFieldUpdateOperationsInput | boolean
+    allow_employee_selection?: BoolFieldUpdateOperationsInput | boolean
     location_types?: ServiceUpdatelocation_typesInput | $Enums.LocationType[]
     payment_types?: ServiceUpdatepayment_typesInput | $Enums.PaymentType[]
     visible?: BoolFieldUpdateOperationsInput | boolean
@@ -65235,6 +65287,7 @@ export namespace Prisma {
     duration_unit?: $Enums.DurationUnit | null
     max_booking_date?: string | null
     require_confirmation?: boolean
+    allow_employee_selection?: boolean
     location_types?: ServiceCreatelocation_typesInput | $Enums.LocationType[]
     payment_types?: ServiceCreatepayment_typesInput | $Enums.PaymentType[]
     visible?: boolean
@@ -65265,6 +65318,7 @@ export namespace Prisma {
     duration_unit?: $Enums.DurationUnit | null
     max_booking_date?: string | null
     require_confirmation?: boolean
+    allow_employee_selection?: boolean
     location_types?: ServiceCreatelocation_typesInput | $Enums.LocationType[]
     payment_types?: ServiceCreatepayment_typesInput | $Enums.PaymentType[]
     visible?: boolean
@@ -65668,6 +65722,7 @@ export namespace Prisma {
     duration_unit?: NullableEnumDurationUnitFieldUpdateOperationsInput | $Enums.DurationUnit | null
     max_booking_date?: NullableStringFieldUpdateOperationsInput | string | null
     require_confirmation?: BoolFieldUpdateOperationsInput | boolean
+    allow_employee_selection?: BoolFieldUpdateOperationsInput | boolean
     location_types?: ServiceUpdatelocation_typesInput | $Enums.LocationType[]
     payment_types?: ServiceUpdatepayment_typesInput | $Enums.PaymentType[]
     visible?: BoolFieldUpdateOperationsInput | boolean
@@ -65698,6 +65753,7 @@ export namespace Prisma {
     duration_unit?: NullableEnumDurationUnitFieldUpdateOperationsInput | $Enums.DurationUnit | null
     max_booking_date?: NullableStringFieldUpdateOperationsInput | string | null
     require_confirmation?: BoolFieldUpdateOperationsInput | boolean
+    allow_employee_selection?: BoolFieldUpdateOperationsInput | boolean
     location_types?: ServiceUpdatelocation_typesInput | $Enums.LocationType[]
     payment_types?: ServiceUpdatepayment_typesInput | $Enums.PaymentType[]
     visible?: BoolFieldUpdateOperationsInput | boolean
@@ -67020,6 +67076,7 @@ export namespace Prisma {
     duration_unit?: $Enums.DurationUnit | null
     max_booking_date?: string | null
     require_confirmation?: boolean
+    allow_employee_selection?: boolean
     location_types?: ServiceCreatelocation_typesInput | $Enums.LocationType[]
     payment_types?: ServiceCreatepayment_typesInput | $Enums.PaymentType[]
     visible?: boolean
@@ -67050,6 +67107,7 @@ export namespace Prisma {
     duration_unit?: $Enums.DurationUnit | null
     max_booking_date?: string | null
     require_confirmation?: boolean
+    allow_employee_selection?: boolean
     location_types?: ServiceCreatelocation_typesInput | $Enums.LocationType[]
     payment_types?: ServiceCreatepayment_typesInput | $Enums.PaymentType[]
     visible?: boolean
@@ -67332,6 +67390,7 @@ export namespace Prisma {
     duration_unit?: NullableEnumDurationUnitFieldUpdateOperationsInput | $Enums.DurationUnit | null
     max_booking_date?: NullableStringFieldUpdateOperationsInput | string | null
     require_confirmation?: BoolFieldUpdateOperationsInput | boolean
+    allow_employee_selection?: BoolFieldUpdateOperationsInput | boolean
     location_types?: ServiceUpdatelocation_typesInput | $Enums.LocationType[]
     payment_types?: ServiceUpdatepayment_typesInput | $Enums.PaymentType[]
     visible?: BoolFieldUpdateOperationsInput | boolean
@@ -67362,6 +67421,7 @@ export namespace Prisma {
     duration_unit?: NullableEnumDurationUnitFieldUpdateOperationsInput | $Enums.DurationUnit | null
     max_booking_date?: NullableStringFieldUpdateOperationsInput | string | null
     require_confirmation?: BoolFieldUpdateOperationsInput | boolean
+    allow_employee_selection?: BoolFieldUpdateOperationsInput | boolean
     location_types?: ServiceUpdatelocation_typesInput | $Enums.LocationType[]
     payment_types?: ServiceUpdatepayment_typesInput | $Enums.PaymentType[]
     visible?: BoolFieldUpdateOperationsInput | boolean
@@ -70405,6 +70465,7 @@ export namespace Prisma {
     duration_unit?: $Enums.DurationUnit | null
     max_booking_date?: string | null
     require_confirmation?: boolean
+    allow_employee_selection?: boolean
     location_types?: ServiceCreatelocation_typesInput | $Enums.LocationType[]
     payment_types?: ServiceCreatepayment_typesInput | $Enums.PaymentType[]
     visible?: boolean
@@ -70435,6 +70496,7 @@ export namespace Prisma {
     duration_unit?: $Enums.DurationUnit | null
     max_booking_date?: string | null
     require_confirmation?: boolean
+    allow_employee_selection?: boolean
     location_types?: ServiceCreatelocation_typesInput | $Enums.LocationType[]
     payment_types?: ServiceCreatepayment_typesInput | $Enums.PaymentType[]
     visible?: boolean
@@ -70766,6 +70828,7 @@ export namespace Prisma {
     duration_unit?: NullableEnumDurationUnitFieldUpdateOperationsInput | $Enums.DurationUnit | null
     max_booking_date?: NullableStringFieldUpdateOperationsInput | string | null
     require_confirmation?: BoolFieldUpdateOperationsInput | boolean
+    allow_employee_selection?: BoolFieldUpdateOperationsInput | boolean
     location_types?: ServiceUpdatelocation_typesInput | $Enums.LocationType[]
     payment_types?: ServiceUpdatepayment_typesInput | $Enums.PaymentType[]
     visible?: BoolFieldUpdateOperationsInput | boolean
@@ -70796,6 +70859,7 @@ export namespace Prisma {
     duration_unit?: NullableEnumDurationUnitFieldUpdateOperationsInput | $Enums.DurationUnit | null
     max_booking_date?: NullableStringFieldUpdateOperationsInput | string | null
     require_confirmation?: BoolFieldUpdateOperationsInput | boolean
+    allow_employee_selection?: BoolFieldUpdateOperationsInput | boolean
     location_types?: ServiceUpdatelocation_typesInput | $Enums.LocationType[]
     payment_types?: ServiceUpdatepayment_typesInput | $Enums.PaymentType[]
     visible?: BoolFieldUpdateOperationsInput | boolean
@@ -71335,6 +71399,7 @@ export namespace Prisma {
     duration_unit?: $Enums.DurationUnit | null
     max_booking_date?: string | null
     require_confirmation?: boolean
+    allow_employee_selection?: boolean
     location_types?: ServiceCreatelocation_typesInput | $Enums.LocationType[]
     payment_types?: ServiceCreatepayment_typesInput | $Enums.PaymentType[]
     visible?: boolean
@@ -71365,6 +71430,7 @@ export namespace Prisma {
     duration_unit?: $Enums.DurationUnit | null
     max_booking_date?: string | null
     require_confirmation?: boolean
+    allow_employee_selection?: boolean
     location_types?: ServiceCreatelocation_typesInput | $Enums.LocationType[]
     payment_types?: ServiceCreatepayment_typesInput | $Enums.PaymentType[]
     visible?: boolean
@@ -71922,6 +71988,7 @@ export namespace Prisma {
     duration_unit?: NullableEnumDurationUnitFieldUpdateOperationsInput | $Enums.DurationUnit | null
     max_booking_date?: NullableStringFieldUpdateOperationsInput | string | null
     require_confirmation?: BoolFieldUpdateOperationsInput | boolean
+    allow_employee_selection?: BoolFieldUpdateOperationsInput | boolean
     location_types?: ServiceUpdatelocation_typesInput | $Enums.LocationType[]
     payment_types?: ServiceUpdatepayment_typesInput | $Enums.PaymentType[]
     visible?: BoolFieldUpdateOperationsInput | boolean
@@ -71952,6 +72019,7 @@ export namespace Prisma {
     duration_unit?: NullableEnumDurationUnitFieldUpdateOperationsInput | $Enums.DurationUnit | null
     max_booking_date?: NullableStringFieldUpdateOperationsInput | string | null
     require_confirmation?: BoolFieldUpdateOperationsInput | boolean
+    allow_employee_selection?: BoolFieldUpdateOperationsInput | boolean
     location_types?: ServiceUpdatelocation_typesInput | $Enums.LocationType[]
     payment_types?: ServiceUpdatepayment_typesInput | $Enums.PaymentType[]
     visible?: BoolFieldUpdateOperationsInput | boolean
@@ -72487,6 +72555,7 @@ export namespace Prisma {
     duration_unit?: $Enums.DurationUnit | null
     max_booking_date?: string | null
     require_confirmation?: boolean
+    allow_employee_selection?: boolean
     location_types?: ServiceCreatelocation_typesInput | $Enums.LocationType[]
     payment_types?: ServiceCreatepayment_typesInput | $Enums.PaymentType[]
     visible?: boolean
@@ -73407,6 +73476,7 @@ export namespace Prisma {
     duration_unit?: NullableEnumDurationUnitFieldUpdateOperationsInput | $Enums.DurationUnit | null
     max_booking_date?: NullableStringFieldUpdateOperationsInput | string | null
     require_confirmation?: BoolFieldUpdateOperationsInput | boolean
+    allow_employee_selection?: BoolFieldUpdateOperationsInput | boolean
     location_types?: ServiceUpdatelocation_typesInput | $Enums.LocationType[]
     payment_types?: ServiceUpdatepayment_typesInput | $Enums.PaymentType[]
     visible?: BoolFieldUpdateOperationsInput | boolean
@@ -73436,6 +73506,7 @@ export namespace Prisma {
     duration_unit?: NullableEnumDurationUnitFieldUpdateOperationsInput | $Enums.DurationUnit | null
     max_booking_date?: NullableStringFieldUpdateOperationsInput | string | null
     require_confirmation?: BoolFieldUpdateOperationsInput | boolean
+    allow_employee_selection?: BoolFieldUpdateOperationsInput | boolean
     location_types?: ServiceUpdatelocation_typesInput | $Enums.LocationType[]
     payment_types?: ServiceUpdatepayment_typesInput | $Enums.PaymentType[]
     visible?: BoolFieldUpdateOperationsInput | boolean
@@ -73465,6 +73536,7 @@ export namespace Prisma {
     duration_unit?: NullableEnumDurationUnitFieldUpdateOperationsInput | $Enums.DurationUnit | null
     max_booking_date?: NullableStringFieldUpdateOperationsInput | string | null
     require_confirmation?: BoolFieldUpdateOperationsInput | boolean
+    allow_employee_selection?: BoolFieldUpdateOperationsInput | boolean
     location_types?: ServiceUpdatelocation_typesInput | $Enums.LocationType[]
     payment_types?: ServiceUpdatepayment_typesInput | $Enums.PaymentType[]
     visible?: BoolFieldUpdateOperationsInput | boolean
