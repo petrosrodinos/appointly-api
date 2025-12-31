@@ -2,12 +2,16 @@ import { Injectable, BadRequestException, NotFoundException, ConflictException }
 import { CreateProviderEmployeeDto } from './dto/create-provider-employee.dto';
 import { UpdateProviderEmployeeDto } from './dto/update-provider-employee.dto';
 import { PrismaService } from '@/core/databases/prisma/prisma.service';
-import { AccountType } from 'generated/prisma';
+import { AccountType, DocumentType } from 'generated/prisma';
 import { ProviderEmployeeQueryType } from './dto/provider-employee-query.schema';
+import { DocumentsService } from '../documents/documents.service';
 
 @Injectable()
 export class ProviderEmployeesService {
-  constructor(private readonly prisma: PrismaService) { }
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly documentsService: DocumentsService,
+  ) { }
 
   async create(account_uuid: string, createProviderEmployeeDto: CreateProviderEmployeeDto) {
 
@@ -193,7 +197,11 @@ export class ProviderEmployeesService {
           provider_uuid: account_uuid,
         },
         include: {
-          employee: true,
+          employee: {
+            include: {
+              logo: true,
+            },
+          },
           assigned_services: {
             include: {
               service: true,
@@ -202,7 +210,6 @@ export class ProviderEmployeesService {
           bookings: {
             include: {
               service: true,
-              client: true,
             },
             orderBy: {
               created_at: 'desc',
@@ -335,6 +342,90 @@ export class ProviderEmployeesService {
       return { message: 'Employee services assigned successfully' };
     } catch (error) {
       throw new BadRequestException(error.message);
+    }
+  }
+
+  async addEmployeeLogo(employee_uuid: string, account_uuid: string, file: Express.Multer.File) {
+
+    try {
+
+      const providerEmployee = await this.prisma.providerEmployee.findFirst({
+        where: {
+          uuid: employee_uuid,
+          provider_uuid: account_uuid,
+        },
+      });
+
+      if (!providerEmployee) {
+        throw new NotFoundException('Provider employee not found');
+      }
+
+      const employeeAccount = await this.prisma.account.findUnique({
+        where: { uuid: providerEmployee.employee_uuid },
+        select: { logo_uuid: true },
+      });
+
+      if (!employeeAccount) {
+        throw new NotFoundException('Employee account not found');
+      }
+
+      if (employeeAccount.logo_uuid) {
+        await this.documentsService.remove(employeeAccount.logo_uuid, providerEmployee.employee_uuid);
+      }
+
+      const document = await this.documentsService.create({
+        file,
+        account_uuid: providerEmployee.employee_uuid,
+        type: DocumentType.LOGO
+      });
+
+      await this.prisma.account.update({
+        where: { uuid: providerEmployee.employee_uuid },
+        data: { logo_uuid: document.uuid },
+      });
+
+      return providerEmployee;
+    } catch (error) {
+      throw new BadRequestException('Failed to add employee logo');
+    }
+  }
+
+  async removeEmployeeLogo(employee_uuid: string, account_uuid: string) {
+
+    try {
+
+      const providerEmployee = await this.prisma.providerEmployee.findFirst({
+        where: {
+          uuid: employee_uuid,
+          provider_uuid: account_uuid,
+        },
+      });
+
+      if (!providerEmployee) {
+        throw new NotFoundException('Provider employee not found');
+      }
+
+      const employeeAccount = await this.prisma.account.findUnique({
+        where: { uuid: providerEmployee.employee_uuid },
+        select: { logo_uuid: true },
+      });
+
+      if (!employeeAccount) {
+        throw new NotFoundException('Employee account not found');
+      }
+
+      if (employeeAccount.logo_uuid) {
+        await this.documentsService.remove(employeeAccount.logo_uuid, providerEmployee.employee_uuid);
+      }
+
+      await this.prisma.account.update({
+        where: { uuid: providerEmployee.employee_uuid },
+        data: { logo_uuid: null }
+      });
+
+      return providerEmployee;
+    } catch (error) {
+      throw new BadRequestException('Failed to remove employee logo');
     }
   }
 }

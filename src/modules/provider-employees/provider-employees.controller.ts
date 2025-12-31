@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Query } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Query, UseInterceptors, UploadedFile } from '@nestjs/common';
 import { ProviderEmployeesService } from './provider-employees.service';
 import { CreateProviderEmployeeDto } from './dto/create-provider-employee.dto';
 import { UpdateProviderEmployeeDto } from './dto/update-provider-employee.dto';
@@ -6,6 +6,8 @@ import { JwtGuard } from '@/shared/guards/jwt.guard';
 import { CurrentUser } from '@/shared/decorators/current-user.decorator';
 import { ZodValidationPipe } from '@/shared/pipes/zod.validation.pipe';
 import { ProviderEmployeeQuerySchema, ProviderEmployeeQueryType } from './dto/provider-employee-query.schema';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { memoryStorage } from 'multer';
 
 @Controller('provider-employees')
 export class ProviderEmployeesController {
@@ -41,11 +43,41 @@ export class ProviderEmployeesController {
     }
   }
 
+  @Patch(':employee_uuid/logo')
+  @UseGuards(JwtGuard)
+  @UseInterceptors(FileInterceptor('logo', {
+    storage: memoryStorage(),
+  }))
+  addEmployeeLogo(
+    @Param('employee_uuid') employee_uuid: string,
+    @CurrentUser('account_uuid') account_uuid: string,
+    @UploadedFile() file: Express.Multer.File
+  ) {
+    try {
+      return this.providerEmployeesService.addEmployeeLogo(employee_uuid, account_uuid, file);
+    } catch (error) {
+      throw error;
+    }
+  }
+
   @Patch(':uuid')
   @UseGuards(JwtGuard)
   update(@Param('uuid') uuid: string, @CurrentUser('account_uuid') account_uuid: string, @Body() updateProviderEmployeeDto: UpdateProviderEmployeeDto) {
     try {
       return this.providerEmployeesService.update(uuid, account_uuid, updateProviderEmployeeDto);
+    } catch (error) {
+      throw error;
+    }
+  }
+
+  @Delete(':employee_uuid/logo')
+  @UseGuards(JwtGuard)
+  removeEmployeeLogo(
+    @Param('employee_uuid') employee_uuid: string,
+    @CurrentUser('account_uuid') account_uuid: string
+  ) {
+    try {
+      return this.providerEmployeesService.removeEmployeeLogo(employee_uuid, account_uuid);
     } catch (error) {
       throw error;
     }
