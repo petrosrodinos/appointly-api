@@ -218,10 +218,12 @@ export class ServicesService {
         throw new BadRequestException('Stripe account not found, please connect your Stripe account to update a service with online payment');
       }
 
+      const { visible, ...updateServiceData } = updateServiceDto;
+
       const [updatedService] = await Promise.allSettled([
         this.prisma.service.update({
           where: { uuid, account_uuid },
-          data: updateServiceDto
+          data: updateServiceData
         }),
         this.stripeProductsService.updateProduct(existingService?.stripe_product_id,
           undefined,
@@ -232,7 +234,7 @@ export class ServicesService {
       ]);
 
 
-      if (updateServiceDto.price != existingService.price && updateServiceDto.price) {
+      if (updateServiceDto.price && updateServiceDto.price != existingService.price) {
 
         const newPriceId = await this.stripeProductsService.changePrice(
           {
@@ -264,6 +266,10 @@ export class ServicesService {
             stripe_price_id: price.id,
           },
         });
+      }
+
+      if ((visible !== undefined || visible !== null) && visible != existingService.visible) {
+        await this.toggleVisibility(uuid, account_uuid);
       }
 
       if (updatedService.status === 'fulfilled') {
