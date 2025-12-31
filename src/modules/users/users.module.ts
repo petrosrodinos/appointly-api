@@ -7,8 +7,9 @@ import { DocumentsModule } from '../documents/documents.module';
 import { ServicesModule } from '../services/services.module';
 import { StripeIntegrationModule } from '@/integrations/stripe/stripe.module';
 import { ProviderIndexingModule } from '@/shared/services/provider-indexing/provider-indexing.module';
+import { ProviderEmployeesModule } from '../provider-employees/provider-employees.module';
 @Module({
-  imports: [PrismaModule, HelperDocumentsModule, ProviderIndexingModule, DocumentsModule, ServicesModule, StripeIntegrationModule],
+  imports: [PrismaModule, HelperDocumentsModule, ProviderIndexingModule, DocumentsModule, ServicesModule, StripeIntegrationModule, ProviderEmployeesModule],
   controllers: [UsersController],
   providers: [UsersService],
 })

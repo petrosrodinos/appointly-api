@@ -279,10 +279,21 @@ export class ProviderEmployeesService {
           uuid,
           provider_uuid,
         },
+        include: {
+          employee: {
+            include: {
+              logo: true,
+            },
+          },
+        },
       });
 
       if (!existingEmployee) {
         throw new NotFoundException('Provider employee not found');
+      }
+
+      if (existingEmployee.employee.logo_uuid) {
+        await this.documentsService.remove(existingEmployee.employee.logo_uuid, existingEmployee.employee.uuid);
       }
 
       await this.prisma.providerEmployee.delete({

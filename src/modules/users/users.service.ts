@@ -10,6 +10,7 @@ import { StripeCouponsService } from '@/integrations/stripe/services/stripe-coup
 import { UserQueryType, UserRemoveManyType } from './dto/user-query.schema';
 import { AuthRole } from 'generated/prisma';
 import { ProviderIndexingService } from '@/shared/services/provider-indexing/provider-indexing.service';
+import { ProviderEmployeesService } from '../provider-employees/provider-employees.service';
 
 @Injectable()
 export class UsersService {
@@ -22,6 +23,7 @@ export class UsersService {
     private readonly stripeAccountsService: StripeAccountsService,
     private readonly stripeCouponsService: StripeCouponsService,
     private readonly providerIndexingService: ProviderIndexingService,
+    private readonly providerEmployeesService: ProviderEmployeesService,
   ) { }
 
   create(createUserDto: CreateUserDto) {
@@ -195,6 +197,15 @@ export class UsersService {
             include: {
               services: true,
               coupons: true,
+              employees: {
+                include: {
+                  employee: {
+                    include: {
+                      logo: true,
+                    },
+                  },
+                },
+              },
             },
           }
         },
@@ -239,6 +250,11 @@ export class UsersService {
         await this.stripeAccountsService.deleteConnectAccount(account.stripe_account_id);
       }));
 
+      await Promise.all(user.accounts.map(async (account) => {
+        account.employees.forEach(async (employee) => {
+          await this.providerEmployeesService.remove(employee.uuid, account.uuid);
+        });
+      }));
 
       await this.prisma.user.delete({
         where: {
