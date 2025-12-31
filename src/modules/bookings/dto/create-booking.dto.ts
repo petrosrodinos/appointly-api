@@ -10,6 +10,10 @@ export class CreateBookingFromProviderDto {
     client_uuid: string;
 
     @IsString()
+    @IsOptional()
+    employee_uuid?: string;
+
+    @IsString()
     date: string;
 
     @IsString()
@@ -71,6 +75,10 @@ export class CreateBookingFromProviderDto {
 export class CreateBookingFromClientDto {
     @IsString()
     service_uuid: string;
+
+    @IsOptional()
+    @IsString()
+    employee_uuid?: string;
 
     @IsString()
     date: string;

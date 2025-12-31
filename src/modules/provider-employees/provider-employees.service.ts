@@ -134,6 +134,7 @@ export class ProviderEmployeesService {
           include: {
             employee: true,
             bookings: true,
+            assigned_services: true,
           },
           skip,
           take: limit,
@@ -214,7 +215,14 @@ export class ProviderEmployeesService {
         throw new NotFoundException('Provider employee not found');
       }
 
-      return employee;
+      const bookings_count = employee.bookings?.length || 0;
+      const bookings_amount = employee.bookings?.reduce((sum, booking) => sum + (booking.price || 0), 0) || 0;
+
+      return {
+        ...employee,
+        bookings_count,
+        bookings_amount,
+      };
     } catch (error) {
       throw new BadRequestException(error.message);
     }

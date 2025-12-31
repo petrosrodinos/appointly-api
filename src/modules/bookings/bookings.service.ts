@@ -23,7 +23,7 @@ export class BookingsService {
 
   async createFromProvider(createBookingDto: CreateBookingFromProviderDto, account_uuid: string) {
     try {
-      const { service_uuid, client_uuid, date, start_time, check_availability, confirmation_message_channel, ...bookingData } = createBookingDto;
+      const { service_uuid, client_uuid, date, start_time, check_availability, confirmation_message_channel, employee_uuid, ...bookingData } = createBookingDto;
 
       const service = await this.prisma.service.findUnique({
         where: { uuid: service_uuid, account_uuid: account_uuid },
@@ -117,6 +117,9 @@ export class BookingsService {
         client: {
           connect: { uuid: client_uuid }
         },
+        employee: {
+          connect: { uuid: employee_uuid }
+        },
         price: service.price,
         duration: service.duration,
         status: bookingData.status || BookingStatuses.CONFIRMED,
@@ -165,7 +168,7 @@ export class BookingsService {
 
   async createFromClient(createBookingDto: CreateBookingFromClientDto) {
     try {
-      const { service_uuid, date, start_time, client_timezone } = createBookingDto;
+      const { service_uuid, date, start_time, client_timezone, employee_uuid } = createBookingDto;
 
       const service = await this.prisma.service.findUnique({
         where: { uuid: service_uuid },
@@ -281,6 +284,7 @@ export class BookingsService {
           client_timezone: client_timezone,
           provider_timezone: service.account.timezone,
           service_uuid,
+          employee_uuid: employee_uuid,
           provider_uuid: service.account_uuid,
           client_uuid: clientAccount.uuid,
           price: service.price,
@@ -386,6 +390,11 @@ export class BookingsService {
             service: true,
             client: true,
             provider: true,
+            employee: {
+              include: {
+                employee: true,
+              },
+            },
           },
           orderBy,
           skip: (page - 1) * limit,
@@ -436,7 +445,11 @@ export class BookingsService {
             },
           },
         },
-
+        employee: {
+          include: {
+            employee: true,
+          },
+        },
       },
     });
 
@@ -1163,6 +1176,11 @@ export class BookingsService {
           service: true,
           client: true,
           provider: true,
+          employee: {
+            include: {
+              employee: true,
+            },
+          },
         },
         orderBy,
       });
@@ -1183,6 +1201,7 @@ export class BookingsService {
         { header: 'Client Name', key: 'client_name', width: 25 },
         { header: 'Client Email', key: 'client_email', width: 30 },
         { header: 'Client Phone', key: 'client_phone', width: 15 },
+        { header: 'Employee', key: 'employee', width: 35 },
         { header: 'Status', key: 'status', width: 15 },
         { header: 'Price', key: 'price', width: 12 },
         { header: 'Duration', key: 'duration', width: 12 },
@@ -1206,6 +1225,7 @@ export class BookingsService {
           : '';
         const serviceName = booking.service?.name || '';
         const providerTimezone = booking.provider_timezone || 'UTC';
+        const employeeName = booking.employee?.employee ? `${booking.employee.employee.first_name || ''} ${booking.employee.employee.last_name || ''}`.trim() : 'N/A';
 
         const startAtInProviderTz = DateTime.fromJSDate(booking.start_at).setZone(providerTimezone);
         const endAtInProviderTz = DateTime.fromJSDate(booking.end_at).setZone(providerTimezone);
@@ -1219,6 +1239,7 @@ export class BookingsService {
           client_name: clientName,
           client_email: booking.client?.email || '',
           client_phone: booking.client?.phone || '',
+          employee: employeeName,
           status: booking.status,
           price: booking.price,
           duration: booking.duration,
@@ -1242,6 +1263,7 @@ export class BookingsService {
       status,
       service_uuid,
       client_uuid,
+      employee_uuid,
       date,
       start_time,
       date_from,
@@ -1270,6 +1292,10 @@ export class BookingsService {
 
     if (service_uuid) {
       where.service_uuid = service_uuid;
+    }
+
+    if (employee_uuid) {
+      where.employee_uuid = employee_uuid;
     }
 
     const dateTimeFilters: any[] = [];
