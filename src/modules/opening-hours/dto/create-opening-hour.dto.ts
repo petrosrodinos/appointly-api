@@ -17,5 +17,9 @@ export class CreateOpeningHourDto {
 
     @IsOptional()
     @IsString()
+    account_uuid?: string;
+
+    @IsOptional()
+    @IsString()
     service_uuid?: string;
 }

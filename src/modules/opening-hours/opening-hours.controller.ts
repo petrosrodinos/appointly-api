@@ -1,9 +1,11 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Query } from '@nestjs/common';
 import { OpeningHoursService } from './opening-hours.service';
 import { CreateOpeningHourDto } from './dto/create-opening-hour.dto';
 import { UpdateOpeningHourDto } from './dto/update-opening-hour.dto';
 import { CurrentUser } from '@/shared/decorators/current-user.decorator';
 import { JwtGuard } from '@/shared/guards/jwt.guard';
+import { OpeningHourQuerySchema, OpeningHourQueryType } from './dto/opening-hour-query.schema';
+import { ZodValidationPipe } from '@/shared/pipes/zod.validation.pipe';
 
 @Controller('opening-hours')
 @UseGuards(JwtGuard)
@@ -17,8 +19,8 @@ export class OpeningHoursController {
   }
 
   @Get('grouped')
-  findGrouped(@CurrentUser('account_uuid') account_uuid: string) {
-    return this.openingHoursService.findGrouped(account_uuid);
+  findGrouped(@CurrentUser('account_uuid') account_uuid: string, @Query(new ZodValidationPipe(OpeningHourQuerySchema)) query: OpeningHourQueryType) {
+    return this.openingHoursService.findGrouped(account_uuid, query);
   }
 
 

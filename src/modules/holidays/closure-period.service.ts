@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException, UnauthorizedException } from '@nestjs/common';
 import { CreateClosurePeriodDto } from './dto/create-closure-period.dto';
 import { UpdateClosurePeriodDto } from './dto/update-closure-period.dto';
 import { PrismaService } from '@/core/databases/prisma/prisma.service';
@@ -9,10 +9,31 @@ export class ClosurePeriodService {
   constructor(private readonly prisma: PrismaService) { }
 
   async create(account_uuid: string, createClosurePeriodDto: CreateClosurePeriodDto) {
+
     try {
+
+      let finalAccountUuid = account_uuid;
+
+      if (createClosurePeriodDto.account_uuid) {
+        finalAccountUuid = createClosurePeriodDto.account_uuid;
+      }
+
+      if (createClosurePeriodDto.account_uuid && createClosurePeriodDto.account_uuid !== account_uuid) {
+        const providerEmployee = await this.prisma.providerEmployee.findFirst({
+          where: {
+            provider_uuid: account_uuid,
+            employee_uuid: createClosurePeriodDto.account_uuid,
+          },
+        });
+
+        if (!providerEmployee) {
+          throw new UnauthorizedException('You are not authorized to create a closure period for this account');
+        }
+      }
+
       return await this.prisma.closurePeriod.create({
         data: {
-          account_uuid: account_uuid,
+          account_uuid: finalAccountUuid,
           service_uuid: createClosurePeriodDto.service_uuid,
           date_from: createClosurePeriodDto.date_from,
           date_to: createClosurePeriodDto.date_to,
@@ -35,6 +56,10 @@ export class ClosurePeriodService {
 
       if (query.service_uuid) {
         where.service_uuid = query.service_uuid;
+      }
+
+      if (query.account_uuid) {
+        where.account_uuid = query.account_uuid;
       }
 
       if (query.description) {
@@ -83,7 +108,9 @@ export class ClosurePeriodService {
   }
 
   async findOne(account_uuid: string, uuid: string) {
+
     try {
+
       const closurePeriod = await this.prisma.closurePeriod.findUnique({
         where: { uuid, account_uuid }
       });
@@ -102,17 +129,39 @@ export class ClosurePeriodService {
   }
 
   async update(account_uuid: string, uuid: string, updateClosurePeriodDto: UpdateClosurePeriodDto) {
+
     try {
+
+      let finalAccountUuid = account_uuid;
+
+      if (updateClosurePeriodDto.account_uuid) {
+        finalAccountUuid = updateClosurePeriodDto.account_uuid;
+      }
+
       const existingClosurePeriod = await this.prisma.closurePeriod.findUnique({
-        where: { uuid, account_uuid },
+        where: { uuid, account_uuid: finalAccountUuid },
       });
 
       if (!existingClosurePeriod) {
         throw new NotFoundException('Closure Period not found');
       }
 
+      if (existingClosurePeriod.account_uuid !== account_uuid) {
+        const providerEmployee = await this.prisma.providerEmployee.findFirst({
+          where: {
+            provider_uuid: account_uuid,
+            employee_uuid: existingClosurePeriod.account_uuid,
+          },
+        });
+
+        if (!providerEmployee) {
+          throw new UnauthorizedException('You are not authorized to update this closure period');
+        }
+      }
+
+
       return await this.prisma.closurePeriod.update({
-        where: { uuid },
+        where: { uuid, account_uuid: finalAccountUuid },
         data: {
           service_uuid: updateClosurePeriodDto.service_uuid,
           date_from: updateClosurePeriodDto.date_from,
@@ -123,6 +172,7 @@ export class ClosurePeriodService {
           enabled: updateClosurePeriodDto.enabled,
         }
       });
+
     } catch (error) {
       if (error instanceof NotFoundException) {
         throw error;
@@ -132,17 +182,32 @@ export class ClosurePeriodService {
   }
 
   async remove(account_uuid: string, uuid: string) {
+
     try {
+
       const existingClosurePeriod = await this.prisma.closurePeriod.findUnique({
-        where: { uuid, account_uuid },
+        where: { uuid },
       });
 
       if (!existingClosurePeriod) {
         throw new NotFoundException('ClosurePeriod not found');
       }
 
+      if (existingClosurePeriod.account_uuid !== account_uuid) {
+        const providerEmployee = await this.prisma.providerEmployee.findFirst({
+          where: {
+            provider_uuid: account_uuid,
+            employee_uuid: existingClosurePeriod.account_uuid,
+          },
+        });
+
+        if (!providerEmployee) {
+          throw new UnauthorizedException('You are not authorized to delete this closure period');
+        }
+      }
+
       await this.prisma.closurePeriod.delete({
-        where: { uuid, account_uuid },
+        where: { uuid },
       });
 
       return { message: 'ClosurePeriod deleted successfully' };

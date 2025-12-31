@@ -12,6 +12,15 @@ export class CreateClosurePeriodDto {
     service_uuid?: string;
 
     @ApiProperty({
+        description: 'Account UUID for employee closure period',
+        example: '123e4567-e89b-12d3-a456-426614174001',
+        required: true
+    })
+    @IsUUID()
+    @IsOptional()
+    account_uuid?: string;
+
+    @ApiProperty({
         description: 'Start date of the closure period (YYYY-MM-DD format)',
         example: '2024-12-25'
     })
