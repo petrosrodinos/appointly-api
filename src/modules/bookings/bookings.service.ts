@@ -5,8 +5,8 @@ import { UpdateBookingDto } from './dto/update-booking.dto';
 import { BookingQueryType, BookingsChartQueryType, ClientBookingsQueryType, ServiceAvailabilityQueryType } from './dto/booking-query.dto';
 import { BookingsChart, BookingStatuses, PeakData } from './interfaces/booking.interface';
 import { ErrorCodes } from '../../shared/config/error-codes';
-import { Prisma, PaymentType, PaymentStatus, BookingStatus, MessageChannel, DurationUnit } from 'generated/prisma';
-import { DateTime, Settings } from 'luxon';
+import { Prisma, PaymentType, PaymentStatus, BookingStatus, MessageChannel, OpeningHour, ClosurePeriod, ProviderEmployee, EmployeeService } from 'generated/prisma';
+import { DateTime } from 'luxon';
 import { AuthRoles } from '../auth/interfaces/auth.interface';
 import { AccountType } from 'generated/prisma';
 import { bookingFeesUtils, bookingOverlapQuery, isPastBooking, updateBookingOverlapQuery, convertDurationToMinutes } from './utils/booking.utils';
@@ -791,13 +791,13 @@ export class BookingsService {
 
   async serviceAvailability(query: ServiceAvailabilityQueryType) {
     try {
-      const { service_uuid, date, client_timezone: clientTimezone } = query;
+      const { service_uuid, date, client_timezone: clientTimezone, employee_uuid } = query;
 
       const service = await this.prisma.service.findUnique({
         where: { uuid: service_uuid },
         include: {
           account: true,
-          openning_hours: { where: { enabled: true } },
+          openning_hours: { where: { enabled: true, } },
           closure_periods: { where: { enabled: true } },
         },
       });
@@ -821,8 +821,38 @@ export class BookingsService {
       const selectedDateInClientTz = DateTime.fromISO(date, { zone: clientTz });
       const dayOfWeek = selectedDateInProviderTz.toFormat('EEEE').toLowerCase();
 
-      let openingHours = service.openning_hours.filter(oh => oh.day === dayOfWeek);
-      let closurePeriods = service.closure_periods;
+      let openingHours: OpeningHour[];
+      let closurePeriods: ClosurePeriod[];
+      let employee: ProviderEmployee & { assigned_services: EmployeeService[] };
+
+      if (employee_uuid) {
+        employee = await this.prisma.providerEmployee.findUnique({
+          where: { uuid: employee_uuid, provider_uuid: service.account_uuid },
+          include: {
+            assigned_services: {
+              where: { service_uuid: service_uuid },
+            },
+          },
+        });
+
+        if (!employee || !employee?.assigned_services?.length) {
+          throw new NotFoundException('Employee not found or not assigned to this service');
+        }
+
+        openingHours = await this.prisma.openingHour.findMany({
+          where: { account_uuid: employee.employee_uuid, enabled: true, day: dayOfWeek },
+        });
+
+        closurePeriods = await this.prisma.closurePeriod.findMany({
+          where: { account_uuid: employee.employee_uuid, enabled: true },
+        });
+
+      } else {
+        openingHours = service.openning_hours.filter(oh => oh.day === dayOfWeek);
+        closurePeriods = service.closure_periods;
+      }
+
+
 
       if (!openingHours?.length) {
         openingHours = await this.prisma.openingHour.findMany({
@@ -910,30 +940,37 @@ export class BookingsService {
       const dayStartUTC = dayStartInProviderTz.toUTC().toJSDate();
       const dayEndUTC = dayEndInProviderTz.toUTC().toJSDate();
 
-      const existingBookings = await this.prisma.booking.findMany({
-        where: {
-          provider_uuid: service.account_uuid,
-          status: {
-            in: [
-              BookingStatuses.PENDING,
-              BookingStatuses.CONFIRMED,
-              BookingStatuses.PENDING_PAYMENT,
-              BookingStatuses.PENDING_APPROVAL,
-            ],
-          },
-          AND: [
-            {
-              start_at: {
-                lt: dayEndUTC,
-              },
-            },
-            {
-              end_at: {
-                gt: dayStartUTC,
-              },
-            },
+      const existingBookingsWhere: any = {
+        provider_uuid: service.account_uuid,
+        service_uuid: service_uuid,
+        status: {
+          in: [
+            BookingStatuses.PENDING,
+            BookingStatuses.CONFIRMED,
+            BookingStatuses.PENDING_PAYMENT,
+            BookingStatuses.PENDING_APPROVAL,
           ],
         },
+        AND: [
+          {
+            start_at: {
+              lt: dayEndUTC,
+            },
+          },
+          {
+            end_at: {
+              gt: dayStartUTC,
+            },
+          },
+        ],
+      };
+
+      if (employee_uuid) {
+        existingBookingsWhere.employee_uuid = employee_uuid;
+      }
+
+      const existingBookings = await this.prisma.booking.findMany({
+        where: existingBookingsWhere,
         select: {
           start_at: true,
           end_at: true,

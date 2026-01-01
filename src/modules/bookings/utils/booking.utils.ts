@@ -59,6 +59,7 @@ export const bookingOverlapQuery = (
     const timeOverlapQuery = {
         where: {
             provider_uuid: service.account_uuid,
+            ...(createBookingDto.employee_uuid && { employee_uuid: createBookingDto.employee_uuid }),
             OR: [
                 {
                     AND: [
@@ -86,6 +87,7 @@ export const bookingOverlapQuery = (
         where: {
             provider_uuid: service.account_uuid,
             service_uuid: service.uuid,
+            ...(createBookingDto.employee_uuid && { employee_uuid: createBookingDto.employee_uuid }),
             OR: [
                 {
                     AND: [
@@ -148,9 +150,11 @@ export const updateBookingOverlapQuery = (
     const startAtUTC = bookingStartDateTime.toUTC().toJSDate();
     const endAtUTC = bookingEndDateTime.toUTC().toJSDate();
 
+    const employeeUuid = updateBookingDto.employee_uuid || booking.employee_uuid;
     const timeOverlapQuery = {
         where: {
             uuid: { not: uuid },
+            ...(employeeUuid && { employee_uuid: employeeUuid }),
             AND: [
                 {
                     OR: [
@@ -189,6 +193,7 @@ export const updateBookingOverlapQuery = (
             uuid: { not: uuid },
             provider_uuid: account_uuid,
             service_uuid: booking.service_uuid,
+            ...(employeeUuid && { employee_uuid: employeeUuid }),
             OR: [
                 {
                     AND: [

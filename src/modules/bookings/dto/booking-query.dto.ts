@@ -34,6 +34,7 @@ export const ClientBookingsQuerySchema = z.object({
 export const ServiceAvailabilityQuerySchema = z.object({
     service_uuid: z.string(),
     date: z.string(),
+    employee_uuid: z.string().optional(),
     client_timezone: z.string().optional(),
 });
 
