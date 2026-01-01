@@ -215,6 +215,39 @@ export class AccountService {
     }
   }
 
+  async findProviderForBooking(uuid_or_slug: string) {
+
+    try {
+
+      const account = await this.prisma.account.findFirst({
+        where: { OR: [{ uuid: uuid_or_slug }, { slug: uuid_or_slug }], archived: false },
+        include: {
+          services: {
+            where: {
+              visible: true,
+            },
+            include: {
+              images: true,
+            }
+          },
+          logo: true,
+        },
+      });
+
+      if (!account) {
+        throw new NotFoundException('Account not found');
+      }
+
+      return account;
+
+    } catch (error) {
+      if (error instanceof NotFoundException) {
+        throw error;
+      }
+      throw new BadRequestException('Failed to fetch account');
+    }
+  }
+
   async getUserAccounts(user_uuid: string, query: AccountQueryType) {
     try {
       const accounts = await this.prisma.account.findMany({

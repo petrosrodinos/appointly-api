@@ -94,10 +94,6 @@ export class ServicesService {
         where.price = query.price;
       }
 
-      if (query.slots !== undefined) {
-        where.slots = query.slots;
-      }
-
       if (query.location_types && query.location_types.length > 0) {
         where.location_types = { hasSome: query.location_types };
       }

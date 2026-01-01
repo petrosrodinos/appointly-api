@@ -76,6 +76,11 @@ export class AccountController {
     return this.accountService.update(account_uuid, updateAccountDto);
   }
 
+  @Get('providers/booking/:uuid_or_slag')
+  findProviderForBooking(@Param('uuid_or_slag') uuid_or_slag: string) {
+    return this.accountService.findProviderForBooking(uuid_or_slag);
+  }
+
   @Get('providers/:uuid_or_slag')
   findProvider(@Param('uuid_or_slag') uuid_or_slag: string) {
     return this.accountService.findProvider(uuid_or_slag);
