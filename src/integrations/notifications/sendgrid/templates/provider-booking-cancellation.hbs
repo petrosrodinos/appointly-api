@@ -129,6 +129,12 @@
                 <th>Service</th>
                 <td>{{service.name}}</td>
               </tr>
+              {{#if booking.employee_name}}
+              <tr>
+                <th>With</th>
+                <td>{{booking.employee_name}}</td>
+              </tr>
+              {{/if}}
               <tr>
                 <th>Date</th>
                 <td>{{formatDate booking.date}}</td>

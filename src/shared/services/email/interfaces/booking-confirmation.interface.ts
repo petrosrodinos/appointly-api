@@ -21,6 +21,7 @@ export interface BookingConfirmationData {
         provider_status_change_description?: string;
         client_status_change_description?: string;
         updated_at?: string;
+        employee_name?: string;
     };
     service: {
         name: string;

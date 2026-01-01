@@ -39,6 +39,7 @@ export class BookingEmailUtils {
                 status_description: description,
                 duration: this.formatDuration(booking.duration, service.duration_unit),
                 price: booking.price,
+                employee_name: booking?.employee?.employee ? `${booking.employee?.employee?.first_name} ${booking.employee?.employee?.last_name}`.trim().toUpperCase() : null,
                 payment_type: this.getPaymentTypeLabel(booking.payment_type),
                 location_type: this.getLocationTypeLabel(booking.location_type),
                 address: booking.location_type === LocationType.OFFICE ? provider.address : booking.address,
