@@ -32,7 +32,7 @@ export interface ListImagesRequest {
 }
 
 export interface ListImagesResponse {
-    images: Array<{
+    documents: Array<{
         name: string;
         url: string;
         size: number;

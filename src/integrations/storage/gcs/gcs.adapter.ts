@@ -97,7 +97,7 @@ export class GcsAdapter {
         }
     }
 
-    public async listImages(request: ListImagesRequest): Promise<ListImagesResponse> {
+    public async listImages(request?: ListImagesRequest): Promise<ListImagesResponse> {
         try {
             const storage = this.gcsConfig.getStorageClient();
             const bucketName = this.gcsConfig.getBucketName();
@@ -112,7 +112,7 @@ export class GcsAdapter {
                 maxResults
             });
 
-            const images = await Promise.all(
+            const documents = await Promise.all(
                 files.map(async (file) => {
                     const [metadata] = await file.getMetadata();
                     const url = `https://storage.googleapis.com/${bucketName}/${file.name}`;
@@ -128,12 +128,12 @@ export class GcsAdapter {
             );
 
             return {
-                images,
+                documents,
                 nextPageToken: files.length === maxResults ? 'has_more' : undefined
             };
         } catch (error) {
-            this.logger.error('List images error:', error);
-            throw new Error(`Failed to list images: ${error.message}`);
+            this.logger.error('List documents error:', error);
+            throw new Error(`Failed to list documents: ${error.message}`);
         }
     }
 

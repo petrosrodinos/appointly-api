@@ -1,11 +1,17 @@
-import { Controller, Post, Delete, Get, Body, Param, Query, UseInterceptors, UploadedFile } from '@nestjs/common';
+import { Controller, Post, Delete, Get, Body, Param, Query, UseInterceptors, UploadedFile, UseGuards } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { MulterFile } from '../../../shared/types/multer.types';
 import { GcsService } from '@/integrations/storage/gcs/services/gcs.service';
 import { UploadImageRequest, DeleteImageRequest, ListImagesRequest } from '@/integrations/storage/gcs/interfaces/gcs.interfaces';
 import { memoryStorage } from 'multer';
+import { JwtGuard } from '@/shared/guards/jwt.guard';
+import { RolesGuard } from '@/shared/guards/roles.guard';
+import { Roles } from '@/shared/decorators/roles.decorator';
+import { AuthRoles } from '@/modules/auth/interfaces/auth.interface';
 
 @Controller('storage')
+@UseGuards(JwtGuard, RolesGuard)
+@Roles(AuthRoles.ADMIN)
 export class StorageController {
     constructor(
         private readonly gcsService: GcsService

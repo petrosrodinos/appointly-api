@@ -5,6 +5,7 @@ import { PrismaService } from '@/core/databases/prisma/prisma.service';
 import { UploadImageRequest } from '@/integrations/storage/gcs/interfaces/gcs.interfaces';
 import { Document } from 'generated/prisma';
 import { bufferToBase64 } from '@/shared/utils/images/image-base64.utils';
+import * as pLimit from 'p-limit';
 
 @Injectable()
 export class DocumentsService {
@@ -90,6 +91,15 @@ export class DocumentsService {
     }
   }
 
+  async getGcsDocuments() {
+    try {
+      const documents = await this.gcsService.listImages({});
+      return documents;
+    } catch (error) {
+      throw new BadRequestException('Failed to fetch documents');
+    }
+  }
+
   async findOne(uuid: string) {
     try {
       const document = await this.prisma.document.findUnique({
@@ -116,6 +126,31 @@ export class DocumentsService {
       return document;
     } catch (error) {
       throw new BadRequestException('Failed to delete document');
+    }
+  }
+
+  async deleteUnusedGcsDocuments() {
+    try {
+      const gcsDocuments = await this.getGcsDocuments();
+      const limit = pLimit(10);
+
+      await Promise.all(
+        gcsDocuments.documents.map((gcsDocument) =>
+          limit(async () => {
+            const document = await this.prisma.document.findFirst({
+              where: { path: gcsDocument.name },
+            });
+
+            if (!document) {
+              await this.gcsService.deleteImage({
+                filename: gcsDocument.name,
+              });
+            }
+          })
+        )
+      );
+    } catch (error) {
+      throw new BadRequestException('Failed to delete unused GCS documents');
     }
   }
 

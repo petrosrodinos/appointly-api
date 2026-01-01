@@ -8,5 +8,6 @@ import { DocumentsModule } from '../documents/documents.module';
   imports: [DocumentsModule],
   controllers: [ProviderEmployeesController],
   providers: [ProviderEmployeesService, PrismaService],
+  exports: [ProviderEmployeesService],
 })
 export class ProviderEmployeesModule { }

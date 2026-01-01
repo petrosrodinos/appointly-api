@@ -26,6 +26,13 @@ export class DocumentsController {
     return this.documentsService.findAll();
   }
 
+  @Get('gcs')
+  @UseGuards(RolesGuard)
+  @Roles(AuthRoles.ADMIN)
+  getGcsDocuments() {
+    return this.documentsService.getGcsDocuments();
+  }
+
   @Get(':uuid/base64')
   getBase64(@CurrentUser('account_uuid') account_uuid: string, @Param('uuid') uuid: string) {
     return this.documentsService.getBase64(account_uuid, uuid);
@@ -36,6 +43,13 @@ export class DocumentsController {
   @Roles(AuthRoles.ADMIN)
   findOne(@Param('uuid') uuid: string) {
     return this.documentsService.findOne(uuid);
+  }
+
+  @Delete('gcs/unused')
+  @UseGuards(RolesGuard)
+  @Roles(AuthRoles.ADMIN)
+  deleteUnusedGcsDocuments() {
+    return this.documentsService.deleteUnusedGcsDocuments();
   }
 
 }

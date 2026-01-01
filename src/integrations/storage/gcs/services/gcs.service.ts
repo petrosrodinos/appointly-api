@@ -37,7 +37,7 @@ export class GcsService {
         }
     }
 
-    public async listImages(request: ListImagesRequest): Promise<ListImagesResponse> {
+    public async listImages(request?: ListImagesRequest): Promise<ListImagesResponse> {
         try {
             return await this.gcsAdapter.listImages(request);
         } catch (error) {
