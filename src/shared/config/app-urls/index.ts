@@ -5,8 +5,8 @@ export const AppUrls = {
     provider_page: (provider_slug: string) => `${process.env.LANDING_URL}/${provider_slug}`,
     booking_url: (booking_uuid: string) => `${process.env.APP_URL}/booking/${booking_uuid}`,
     chat_url: (provider_uuid: string, recipient_uuid: string) => `${process.env.APP_URL}/chat/${provider_uuid}/${recipient_uuid}`,
-    service_url: (service_uuid: string) => `${process.env.APP_URL}/book/${service_uuid}`,
-    service_url_template: `${process.env.APP_URL}/book/:service_uuid`,
+    service_url: (service_uuid: string) => `${process.env.APP_URL}/book?service_uuid=${service_uuid}`,
+    service_url_template: `${process.env.APP_URL}/book?service_uuid=:service_uuid`,
     review_url: (provider_uuid: string, recipient_uuid: string) => `${process.env.APP_URL}/bookings?client=${recipient_uuid}&provider=${provider_uuid}`,
 } as const;
 
