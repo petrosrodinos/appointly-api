@@ -20,9 +20,9 @@ export class AccountThemesController {
     return this.accountThemesService.get(account_uuid);
   }
 
-  @Get('providers/:uuid')
-  getProviderTheme(@Param('uuid') uuid: string) {
-    return this.accountThemesService.get(uuid);
+  @Get('providers/:uuid_or_slug')
+  getProviderTheme(@Param('uuid_or_slug') uuid_or_slug: string) {
+    return this.accountThemesService.get(uuid_or_slug);
   }
 
   @Delete()

@@ -22,24 +22,27 @@ export class AccountThemesService {
     }
   }
 
-  async get(account_uuid: string) {
+  async get(uuid_or_slug: string) {
 
     try {
 
       const OR = [
-        { account_uuid },
-        { account: { slug: account_uuid } }
+        { uuid: uuid_or_slug },
+        { slug: uuid_or_slug }
       ]
 
-      const accountTheme = await this.prisma.accountTheme.findFirst({
-        where: { OR }
+      const account = await this.prisma.account.findFirst({
+        where: { OR },
+        include: {
+          account_theme: true,
+        }
       });
 
-      if (!accountTheme) {
+      if (!account?.account_theme) {
         throw new NotFoundException('Account theme not found');
       }
 
-      return accountTheme;
+      return account.account_theme;
 
     } catch (error) {
       throw new BadRequestException('Failed to get current account theme');
