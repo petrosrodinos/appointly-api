@@ -12,6 +12,7 @@ import { CreditsCosts, CreditsEstimationCosts } from '@/shared/config/credits';
 import { CreditsUsageService } from '../credits-usage/credits-usage.service';
 import { CampaignDispatcher } from '@/background/campaigns/campaign.dispatcher';
 import { CampaignsService as CampaignsServiceShared } from '@/shared/services/campaigns/services/campaigns.service';
+import { CampaignStatsService } from '@/background/campaigns/campaign-stats.service';
 
 @Injectable()
 export class CampaignsService {
@@ -22,6 +23,7 @@ export class CampaignsService {
     private readonly creditsUsageService: CreditsUsageService,
     private readonly campaignDispatcher: CampaignDispatcher,
     private readonly campaignsServiceShared: CampaignsServiceShared,
+    private readonly campaignStatsService: CampaignStatsService,
   ) { }
 
   async create(account_uuid: string, createCampaignDto: CreateCampaignDto): Promise<Campaign> {
@@ -340,6 +342,9 @@ export class CampaignsService {
           opened_count: 0,
           clicked_count: 0,
           failed_count: 0,
+          created_at: new Date(),
+          updated_at: new Date(),
+          send_at: new Date(),
         },
       });
 
@@ -529,19 +534,11 @@ export class CampaignsService {
 
       const campaignMessageData = this.campaignsServiceShared.generateCampaignMessages(campaignData);
 
+      await this.campaignStatsService.setCampaignSending(uuid, segmentCount);
+
       await this.campaignDispatcher.dispatch(campaignMessageData);
 
-      const updatedCampaign = await this.prisma.campaign.update({
-        where: { uuid, account_uuid },
-        data: {
-          sent_count: segmentCount,
-          delivered_count: segmentCount,
-          status: CampaignStatus.COMPLETED,
-          enabled: true,
-        },
-      });
-
-      return updatedCampaign;
+      return campaign;
 
     } catch (error) {
       throw new BadRequestException(error.message);
