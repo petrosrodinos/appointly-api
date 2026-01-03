@@ -23,8 +23,12 @@ export class CampaignMessageCallService {
 
 
     async sendCampaignMessage(
-        unique_content: boolean,
         campaignMessageData: CampaignMessageData,
+        config: {
+            unique_content?: boolean,
+        } = {
+                unique_content: false,
+            },
     ): Promise<void> {
         try {
 
@@ -32,7 +36,7 @@ export class CampaignMessageCallService {
 
             let token = '';
 
-            if (unique_content) {
+            if (config.unique_content) {
 
                 const textToSpeech = await this.elevenlabsService.textToSpeech(content, voice_id);
 
@@ -78,18 +82,21 @@ export class CampaignMessageCallService {
 
         try {
 
-            const { content, voice_id, recipients, provider, campaign_uuid } = campaignData;
-
-            const campaignMessageData = await this.campaignsService.generateCampaignMessages({ content, provider, recipients, campaign_uuid, voice_id });
+            const campaignMessageData = await this.campaignsService.generateCampaignMessages(campaignData);
 
             const limit = pLimit(5);
 
-            const uniqueContent = CampaignMessageUtils.containsPersonalizationTags(content);
+            const uniqueContent = CampaignMessageUtils.containsPersonalizationTags(campaignData.campaign.content);
 
             const callPromises = campaignMessageData.map((data) =>
                 limit(async () => {
                     try {
-                        return await this.sendCampaignMessage(uniqueContent, data);
+                        return await this.sendCampaignMessage(
+                            data,
+                            {
+                                unique_content: uniqueContent,
+                            },
+                        );
                     } catch (error) {
                     }
                 })

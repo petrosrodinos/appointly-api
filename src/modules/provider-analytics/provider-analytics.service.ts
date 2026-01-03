@@ -13,7 +13,7 @@ export class ProviderAnalyticsService {
     private readonly aiProviderAnalyticsService: AiProviderAnalyticsService,
   ) { }
 
-  async updateProviderAnalytics() {
+  async updateProviderAnalytics(account_uuid?: string) {
 
     try {
       const accounts = await this.prisma.account.findMany({
@@ -21,6 +21,7 @@ export class ProviderAnalyticsService {
           account_type: AccountType.PROVIDER,
           active: true,
           archived: false,
+          ...(account_uuid && { uuid: account_uuid }),
         },
         include: {
           provider_ratings: true,

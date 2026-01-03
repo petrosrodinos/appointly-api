@@ -10,7 +10,7 @@ export class ProviderIndexingCron {
     ) { }
 
     @Cron(CronExpression.EVERY_DAY_AT_9AM, {
-        disabled: process.env.ENABLE_PROVIDER_INDEXING_SYNC ? process.env.ENABLE_PROVIDER_INDEXING_SYNC === 'true' : false,
+        disabled: process.env.ENABLE_PROVIDER_INDEXING_SYNC !== 'true'
     })
     async handle(): Promise<void> {
         try {

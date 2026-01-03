@@ -10,7 +10,7 @@ export class ProviderAnalyticsCron {
     ) { }
 
     @Cron(CronExpression.EVERY_DAY_AT_10AM, {
-        disabled: process.env.ENABLE_PROVIDER_ANALYTICS_SYNC ? process.env.ENABLE_PROVIDER_ANALYTICS_SYNC === 'true' : false,
+        disabled: process.env.ENABLE_PROVIDER_ANALYTICS_SYNC !== 'true',
     })
     async handle(): Promise<void> {
         try {

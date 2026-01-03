@@ -1,21 +1,15 @@
-import { Account } from "generated/prisma";
+import { Account, Campaign, MessageChannel } from "generated/prisma";
 
 export interface SendBulkCampaignMessagesDto {
-    campaign_uuid: string;
-    subject?: string;
+    campaign: Campaign & { account: Account };
     voice_id?: string;
-    content: string;
-    provider: Account;
     recipients: Account[];
 }
 
 export interface BuildCampaignMessageDataProps {
-    campaign_uuid: string;
-    subject?: string;
+    campaign: Campaign & { account: Account };
     voice_id?: string;
-    content: string;
     recipient: Account;
-    provider?: Account;
     serviceMap?: Map<string, any>;
 }
 
@@ -39,6 +33,7 @@ export interface CampaignMessageData {
         email: string;
         phone?: string;
     };
+    channel: MessageChannel;
     content: string;
     provider_page: string;
     analytics_url: string;

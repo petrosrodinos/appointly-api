@@ -38,6 +38,8 @@ import { ProviderIndexingBackgroundModule } from './background/provider-indexing
 import { ProviderAnalyticsBackgroundModule } from './background/provider-analytics/provider-analytics.module';
 import { MessageTemplatesModule } from './modules/message-templates/message-templates.module';
 import { ProviderEmployeesModule } from './modules/provider-employees/provider-employees.module';
+import { QueuesModule } from './core/queues/queues.module';
+import { BullBoardModule } from './core/queues/bull-board.module';
 
 @Module({
   imports: [
@@ -46,6 +48,8 @@ import { ProviderEmployeesModule } from './modules/provider-employees/provider-e
     SmsModule,
     AiModule,
     RedisModule,
+    QueuesModule,
+    BullBoardModule,
     RedisCacheModule,
     // GraphQLModule,
     AuthModule,

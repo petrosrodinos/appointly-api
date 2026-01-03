@@ -2,6 +2,9 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import * as express from 'express';
+import { ExpressAdapter } from '@bull-board/express';
+import { bullBoardAuthMiddleware } from './core/queues/bull-board.middleware';
+import { BULL_BOARD_ADAPTER } from './core/queues/queues.constants';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -42,6 +45,8 @@ async function bootstrap() {
     express.raw({ type: 'application/json' }),
   );
 
+  const bullBoardAdapter = app.get<ExpressAdapter>(BULL_BOARD_ADAPTER);
+  app.use('/admin/queues', bullBoardAuthMiddleware, bullBoardAdapter.getRouter());
 
   await app.listen(3001);
 }

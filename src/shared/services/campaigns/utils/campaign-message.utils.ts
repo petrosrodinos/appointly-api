@@ -3,9 +3,9 @@ import { BuildCampaignMessageDataProps, CampaignMessageData } from "../interface
 import { validate } from 'uuid';
 export class CampaignMessageUtils {
 
-    static buildCampaignMessageData({ content, provider, recipient, campaign_uuid, subject, voice_id }: BuildCampaignMessageDataProps): CampaignMessageData {
+    static buildCampaignMessageData(payload: BuildCampaignMessageDataProps): CampaignMessageData {
 
-        const data = this.buildMessageData({ content, provider, recipient, campaign_uuid, subject, voice_id });
+        const data = this.buildMessageData(payload);
 
         // if (serviceMap) {
         //     replacedContent = this.replaceServiceTags(replacedContent, serviceMap);
@@ -18,20 +18,26 @@ export class CampaignMessageUtils {
 
     }
 
-    static buildMessageData({ content, provider, recipient, campaign_uuid, subject, voice_id }: BuildCampaignMessageDataProps): CampaignMessageData {
-        const provider_page = `${AppUrls.provider_page(provider.slug)}?utm_source=campaign&utm_campaign=${campaign_uuid}`;
-        const analytics_url = ApiUrls.campaign_email_open(campaign_uuid);
+    static buildMessageData(payload: BuildCampaignMessageDataProps): CampaignMessageData {
+
+        const { campaign, recipient, voice_id } = payload;
+
+        const { account, content, subject, uuid, channel } = campaign;
+
+        const provider_page = `${AppUrls.provider_page(account.slug)}?utm_source=campaign&utm_campaign=${campaign.uuid}`;
+        const analytics_url = ApiUrls.campaign_email_open(uuid);
+
         return {
             provider: {
-                uuid: provider.uuid,
-                title: provider.title,
-                slug: provider.slug,
-                first_name: provider.first_name,
-                last_name: provider.last_name,
-                email: provider.email,
-                phone: `${provider.phone_country_code}${provider.phone}`,
-                address: provider.address,
-                logo: (provider as any).logo?.url ?? null,
+                uuid: account.uuid,
+                title: account.title,
+                slug: account.slug,
+                first_name: account.first_name,
+                last_name: account.last_name,
+                email: account.email,
+                phone: `${account.phone_country_code}${account.phone}`,
+                address: account.address,
+                logo: (account as any).logo?.url ?? null,
             },
             recipient: {
                 uuid: recipient.uuid,
@@ -42,9 +48,10 @@ export class CampaignMessageUtils {
             },
             content: content,
             subject: subject,
+            channel: channel,
             provider_page: provider_page,
             analytics_url: analytics_url,
-            campaign_uuid: campaign_uuid,
+            campaign_uuid: uuid,
             voice_id: voice_id,
         };
     }

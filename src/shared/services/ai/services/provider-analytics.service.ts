@@ -36,7 +36,7 @@ export class ProviderAnalyticsService {
 
         try {
 
-            if (ratings.length === 0) {
+            if (!ratings.length) {
                 return null;
             }
 
@@ -57,7 +57,7 @@ export class ProviderAnalyticsService {
 
         try {
 
-            if (ratings.length === 0) {
+            if (!ratings.length) {
                 return null;
             }
 

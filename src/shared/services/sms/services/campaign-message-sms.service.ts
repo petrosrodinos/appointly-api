@@ -45,7 +45,7 @@ export class CampaignMessageSmsService {
 
         try {
 
-            const campaignMessageData = await this.campaignsService.generateCampaignMessages({ content: campaignData.content, provider: campaignData.provider, recipients: campaignData.recipients, campaign_uuid: campaignData.campaign_uuid });
+            const campaignMessageData = await this.campaignsService.generateCampaignMessages(campaignData);
 
             const limit = pLimit(5);
 

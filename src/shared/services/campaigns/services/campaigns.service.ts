@@ -1,7 +1,8 @@
 import { PrismaService } from "@/core/databases/prisma/prisma.service";
 import { Injectable } from "@nestjs/common";
 import { CampaignMessageUtils } from "../utils/campaign-message.utils";
-import { SendBulkCampaignMessagesDto } from "../interfaces/campaign-message.interfaces";
+import { CampaignMessageData, SendBulkCampaignMessagesDto } from "../interfaces/campaign-message.interfaces";
+import { SanitizeHtmlUtils } from "@/shared/utils/sanitize-html/sanitize-html.utils";
 
 @Injectable()
 export class CampaignsService {
@@ -11,7 +12,7 @@ export class CampaignsService {
 
     }
 
-    async generateCampaignMessages({ content, provider, recipients, subject, campaign_uuid, voice_id }: SendBulkCampaignMessagesDto) {
+    generateCampaignMessages({ campaign, recipients, voice_id }: SendBulkCampaignMessagesDto): CampaignMessageData[] {
 
         // const serviceUuidTags = CampaignMessageUtils.extractUuidTags(content);
 
@@ -25,13 +26,14 @@ export class CampaignsService {
 
         // const serviceMap = new Map(services.map(s => [s.uuid, s]));
 
+        const safeHtml = SanitizeHtmlUtils.sanitizeHtmlCampaignContent(campaign.content);
+
+        campaign.content = safeHtml;
+
         const campaignMessageData = recipients.map((r) => CampaignMessageUtils.buildCampaignMessageData({
-            content: content,
-            provider: provider,
             recipient: r,
-            campaign_uuid: campaign_uuid,
-            subject: subject,
             voice_id: voice_id,
+            campaign: campaign,
             // serviceMap: serviceMap,
         }));
 

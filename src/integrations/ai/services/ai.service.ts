@@ -48,7 +48,7 @@ export class AiIntegrationService {
                 usage: cost,
             };
         } catch (error) {
-            this.logger.error(`Error generating text: ${error.message}`, error.stack);
+            this.logger.error(`Error generating text: ${error.message}`);
             throw new Error(`Failed to generate text: ${error.message}`);
         }
     }
@@ -90,7 +90,7 @@ export class AiIntegrationService {
                     continue;
                 }
 
-                this.logger.error(`Error generating text on attempt ${attempt}: ${error.message}`, error.stack);
+                this.logger.error(`Error generating text on attempt ${attempt}: ${error.message}`);
                 throw new Error(`Failed to generate text: ${error.message}`);
             }
         }

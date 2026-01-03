@@ -7,23 +7,21 @@ import { Campaign, CampaignStatus, SegmentType, CustomerTag, MessageChannel, Acc
 import { DateTime } from 'luxon';
 import { CampaignQueryType, CustomerSegmentQueryType, GenerateCampaignContentQueryType } from './dto/campaign-query.schema';
 import { RatingsService } from '../ratings/ratings.service';
-import { CampaignMessageEmailService } from '@/shared/services/email/services/campaign-message-email.service';
-import { CampaignMessageSmsService } from '@/shared/services/sms/services/campaign-message-sms.service';
 import { AiCampaignsService } from '@/shared/services/ai/services/campaigns.service';
 import { CreditsCosts, CreditsEstimationCosts } from '@/shared/config/credits';
 import { CreditsUsageService } from '../credits-usage/credits-usage.service';
-import { CampaignMessageCallService } from '@/shared/services/call/services/campaign-message-call.service';
+import { CampaignDispatcher } from '@/background/campaigns/campaign.dispatcher';
+import { CampaignsService as CampaignsServiceShared } from '@/shared/services/campaigns/services/campaigns.service';
 
 @Injectable()
 export class CampaignsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly ratingsService: RatingsService,
-    private readonly campaignMessageEmailService: CampaignMessageEmailService,
-    private readonly campaignMessageSmsService: CampaignMessageSmsService,
     private readonly aiCampaignsService: AiCampaignsService,
-    private readonly campaignMessageCallService: CampaignMessageCallService,
     private readonly creditsUsageService: CreditsUsageService,
+    private readonly campaignDispatcher: CampaignDispatcher,
+    private readonly campaignsServiceShared: CampaignsServiceShared,
   ) { }
 
   async create(account_uuid: string, createCampaignDto: CreateCampaignDto): Promise<Campaign> {
@@ -507,19 +505,9 @@ export class CampaignsService {
       }
 
       const campaignData = {
-        content: campaign.content,
-        provider: campaign.account,
         recipients,
-        subject: campaign.subject,
-        campaign_uuid: uuid,
-      }
-
-      if (channel === MessageChannel.EMAIL) {
-        await this.campaignMessageEmailService.sendBulkCampaignEmailMessages(campaignData);
-      }
-
-      if (channel === MessageChannel.SMS) {
-        await this.campaignMessageSmsService.sendBulkCampaignSmsMessages(campaignData);
+        campaign: campaign,
+        voice_id: null,
       }
 
       if (channel === MessageChannel.CALL) {
@@ -535,9 +523,13 @@ export class CampaignsService {
           throw new BadRequestException('Voice not found');
         }
 
-        await this.campaignMessageCallService.sendBulkCampaignCallMessages({ ...campaignData, voice_id: voice.voice_id });
+        campaignData.voice_id = voice.voice_id;
 
       }
+
+      const campaignMessageData = this.campaignsServiceShared.generateCampaignMessages(campaignData);
+
+      await this.campaignDispatcher.dispatch(campaignMessageData);
 
       const updatedCampaign = await this.prisma.campaign.update({
         where: { uuid, account_uuid },

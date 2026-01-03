@@ -3,7 +3,6 @@ import { EmailConfig } from '@/shared/config/email';
 import { TemplateService } from '@/integrations/notifications/sendgrid/utils/templates.utils';
 import { CreateEmail, EmailTemplates } from '@/integrations/notifications/sendgrid/interfaces/mail.interfaces';
 import { CampaignMessageData, SendBulkCampaignMessagesDto } from '../../campaigns/interfaces/campaign-message.interfaces';
-import { SanitizeHtmlUtils } from '@/shared/utils/sanitize-html/sanitize-html.utils';
 import { CampaignsService } from '../../campaigns/services/campaigns.service';
 import * as pLimit from 'p-limit';
 import { MailService } from '@/integrations/notifications/sendgrid/services/mail.service';
@@ -47,9 +46,7 @@ export class CampaignMessageEmailService {
     ): Promise<void> {
         try {
 
-            const safeHtml = SanitizeHtmlUtils.sanitizeHtmlCampaignContent(campaignData.content);
-
-            const campaignMessageData = await this.campaignsService.generateCampaignMessages({ content: safeHtml, provider: campaignData.provider, recipients: campaignData.recipients, subject: campaignData.subject, campaign_uuid: campaignData.campaign_uuid });
+            const campaignMessageData = this.campaignsService.generateCampaignMessages(campaignData);
 
             const limit = pLimit(5);
 
