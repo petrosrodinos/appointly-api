@@ -1,7 +1,6 @@
 import { CallsService } from "@/integrations/notifications/twillio/services/calls.service";
 import { Injectable, Logger } from "@nestjs/common";
 import { VoicesService } from "@/integrations/elevenlabs/services/voices.service";
-import { ChatMessageData } from "../../email/interfaces/chat-message.interface";
 import { CacheService } from "../../cache/cache.service";
 import { v4 as uuidv4 } from 'uuid';
 import { ApiUrls } from "@/shared/config/app-urls";

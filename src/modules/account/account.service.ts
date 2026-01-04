@@ -12,6 +12,7 @@ import { SeoResponse } from './interfaces/account.interface';
 import { getBusinessType } from '@/shared/config/account/account-categories';
 import { ProviderdAnalytics } from '../provider-analytics/interfaces/provider-analytics.service';
 import { ProviderAnalyticsService } from '../provider-analytics/provider-analytics.service';
+import { ConfigService } from '@nestjs/config';
 
 @Injectable()
 export class AccountService {
@@ -20,6 +21,7 @@ export class AccountService {
     private readonly documentsService: DocumentsService,
     private readonly providerAnalyticsService: ProviderAnalyticsService,
     private readonly jwtService: CreateJwtService,
+    private readonly configService: ConfigService,
   ) { }
 
   async create(user_uuid: string, createAccountDto: CreateAccountDto): Promise<AuthResponse> {
@@ -668,7 +670,7 @@ export class AccountService {
         postalCode: account.zip_code,
       },
       telephone: account.phone,
-      url: `${process.env.LANDING_URL}/${account.slug}`,
+      url: `${this.configService.get('LANDING_URL')}/${account.slug}`,
       description: account.description,
       priceRange: "$",
       geo: account.coordinates
