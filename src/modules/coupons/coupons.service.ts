@@ -497,7 +497,7 @@ export class CouponsService {
         promotion_code: promotionCode,
         original_price: service.price,
         discount_amount: discountAmount,
-        discount_type: discountType,
+        discount_type: discountType.toUpperCase(),
         final_price: finalPrice,
       };
 

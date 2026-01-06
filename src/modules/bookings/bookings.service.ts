@@ -329,6 +329,26 @@ export class BookingsService {
         }
       });
 
+      if (validatedPromotionCodeUuid) {
+        const promotionCode = await this.prisma.promotionCode.findUnique({
+          where: { uuid: validatedPromotionCodeUuid },
+          include: { coupon: true },
+        });
+
+        if (promotionCode) {
+          await Promise.all([
+            this.prisma.promotionCode.update({
+              where: { uuid: validatedPromotionCodeUuid },
+              data: { times_redeemed: { increment: 1 } },
+            }),
+            this.prisma.coupon.update({
+              where: { uuid: promotionCode.coupon_uuid },
+              data: { times_redeemed: { increment: 1 } },
+            }),
+          ]);
+        }
+      }
+
       let session = null;
 
       if (createBookingDto.payment_type === PaymentType.ONLINE_PAYMENT) {
@@ -478,6 +498,7 @@ export class BookingsService {
             employee: true,
           },
         },
+        promotion_code: true,
       },
     });
 
