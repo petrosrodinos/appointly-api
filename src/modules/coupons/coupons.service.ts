@@ -1,6 +1,6 @@
 import { CreateCouponDto } from './dto/create-coupon.dto';
 import { UpdateCouponDto } from './dto/update-coupon.dto';
-import { Coupon, PaymentType, PromotionCode, CouponDuration } from 'generated/prisma';
+import { Coupon, PromotionCode, CouponDuration } from 'generated/prisma';
 import { StripeCouponsService } from '@/integrations/stripe/services/stripe-coupons.service';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '@/core/databases/prisma/prisma.service';
@@ -147,15 +147,7 @@ export class CouponsService {
         },
       });
 
-      const stripeCoupons = await this.stripeCouponsService.listCoupons(undefined);
-
-      const mappedCoupons = coupons.map(coupon => ({
-        ...coupon,
-        stripe_coupon: stripeCoupons.find(stripeCoupon => stripeCoupon.id === coupon.stripe_coupon_id),
-      }));
-
-
-      return mappedCoupons;
+      return coupons;
     } catch (error) {
       throw new BadRequestException(`Failed to get coupons: ${error.message}`);
     }
@@ -185,12 +177,7 @@ export class CouponsService {
         throw new NotFoundException(`Coupon not found`);
       }
 
-      const stripeCoupon = await this.stripeCouponsService.getCoupon(coupon.stripe_coupon_id, undefined);
-
-      return {
-        ...coupon,
-        stripe_coupon: stripeCoupon,
-      };
+      return coupon;
     } catch (error) {
       throw new BadRequestException(`Failed to get coupon: ${error.message}`);
     }
@@ -230,14 +217,7 @@ export class CouponsService {
         where: { coupon_uuid: { in: coupons.map(coupon => coupon.uuid) } },
       });
 
-      const stripePromotionCodes = await this.stripeCouponsService.getPromotionCodes(undefined);
-
-      const mappedPromotionCodes = promotionCodes.map(promotionCode => ({
-        ...promotionCode,
-        stripe_promotion_code: stripePromotionCodes.find(stripePromotionCode => stripePromotionCode.id === promotionCode.stripe_promotion_code_id),
-      }));
-
-      return mappedPromotionCodes;
+      return promotionCodes;
 
     } catch (error) {
       throw new BadRequestException(`Failed to get service coupons: ${error.message}`);
@@ -365,13 +345,7 @@ export class CouponsService {
         throw new NotFoundException(`Promotion code not found`);
       }
 
-
-      const stripePromotionCode = await this.stripeCouponsService.getPromotionCode(promotionCode.stripe_promotion_code_id, undefined);
-
-      return {
-        ...promotionCode,
-        stripe_promotion_code: stripePromotionCode,
-      };
+      return promotionCode;
     }
     catch (error) {
       throw new BadRequestException(`Failed to get promotion code: ${error.message}`);
@@ -380,20 +354,11 @@ export class CouponsService {
 
   async getPromotionCodes(account_uuid: string) {
     try {
-
-
       const promotionCodes = await this.prisma.promotionCode.findMany({
         where: { account_uuid },
       });
 
-      const stripePromotionCodes = await this.stripeCouponsService.getPromotionCodes(undefined);
-
-      const accountPromotionCodes = promotionCodes.map(promotionCode => ({
-        ...promotionCode,
-        stripe_promotion_code: stripePromotionCodes.find(stripePromotionCode => stripePromotionCode.id === promotionCode.stripe_promotion_code_id),
-      }));
-
-      return accountPromotionCodes;
+      return promotionCodes;
 
     }
     catch (error) {
@@ -529,6 +494,7 @@ export class CouponsService {
 
       return {
         valid: true,
+        promotion_code: promotionCode,
         original_price: service.price,
         discount_amount: discountAmount,
         discount_type: discountType,

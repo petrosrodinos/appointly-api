@@ -8,5 +8,6 @@ import { StripeIntegrationModule } from '@/integrations/stripe/stripe.module';
   imports: [PrismaModule, StripeIntegrationModule],
   controllers: [CouponsController],
   providers: [CouponsService],
+  exports: [CouponsService],
 })
 export class CouponsModule { }

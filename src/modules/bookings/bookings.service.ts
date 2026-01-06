@@ -12,6 +12,7 @@ import { AccountType } from 'generated/prisma';
 import { bookingFeesUtils, bookingOverlapQuery, isPastBooking, updateBookingOverlapQuery, convertDurationToMinutes } from './utils/booking.utils';
 import { StripePaymentsService } from '@/integrations/stripe/services/stripe-payments.service';
 import { BookingNotificationsService } from '@/shared/services/notifications/services/booking-notifications.service';
+import { CouponsService } from '../coupons/coupons.service';
 import * as ExcelJS from 'exceljs';
 @Injectable()
 export class BookingsService {
@@ -19,6 +20,7 @@ export class BookingsService {
     private readonly prisma: PrismaService,
     private stripePaymentsService: StripePaymentsService,
     private bookingNotificationsService: BookingNotificationsService,
+    private couponsService: CouponsService,
   ) { }
 
   async createFromProvider(createBookingDto: CreateBookingFromProviderDto, account_uuid: string) {
@@ -168,7 +170,7 @@ export class BookingsService {
 
   async createFromClient(createBookingDto: CreateBookingFromClientDto) {
     try {
-      const { service_uuid, date, start_time, client_timezone, employee_uuid } = createBookingDto;
+      const { service_uuid, date, start_time, client_timezone, employee_uuid, promotion_code_uuid } = createBookingDto;
 
       const service = await this.prisma.service.findUnique({
         where: { uuid: service_uuid },
@@ -180,6 +182,31 @@ export class BookingsService {
 
       if (!service || service?.visible === false) {
         throw new NotFoundException('Service not found');
+      }
+
+      let finalPrice = service.price;
+      let validatedPromotionCodeUuid: string | null = null;
+
+      if (promotion_code_uuid && createBookingDto.payment_type !== PaymentType.ONLINE_PAYMENT) {
+        const promotionCode = await this.prisma.promotionCode.findUnique({
+          where: { uuid: promotion_code_uuid, account_uuid: service.account_uuid },
+        });
+
+        if (!promotionCode) {
+          throw new NotFoundException('Promotion code not found');
+        }
+
+        const validationResult = await this.couponsService.validatePromotionCode({
+          service_uuid,
+          code: promotionCode.code,
+        });
+
+        if (!validationResult.valid) {
+          throw new BadRequestException('Promotion code is not valid');
+        }
+
+        finalPrice = validationResult.final_price;
+        validatedPromotionCodeUuid = promotion_code_uuid;
       }
 
       const accountTimezone = client_timezone || service?.account?.timezone || 'UTC';
@@ -287,7 +314,7 @@ export class BookingsService {
           employee_uuid: employee_uuid,
           provider_uuid: service.account_uuid,
           client_uuid: clientAccount.uuid,
-          price: service.price,
+          price: finalPrice,
           duration: service.duration,
           status: bookingStatus,
           address: createBookingDto.address,
@@ -298,6 +325,7 @@ export class BookingsService {
           payment_type: createBookingDto.payment_type,
           client_notes: createBookingDto.client_notes,
           creator_type: AccountType.CLIENT,
+          promotion_code_uuid: validatedPromotionCodeUuid,
         }
       });
 

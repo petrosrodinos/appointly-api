@@ -131,6 +131,10 @@ export class CreateBookingFromClientDto {
     client_timezone?: string;
 
     @IsOptional()
+    @IsString()
+    promotion_code_uuid?: string;
+
+    @IsOptional()
     @IsObject()
     meta?: any;
 }
