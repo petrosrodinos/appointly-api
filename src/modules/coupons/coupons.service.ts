@@ -1,11 +1,13 @@
 import { CreateCouponDto } from './dto/create-coupon.dto';
 import { UpdateCouponDto } from './dto/update-coupon.dto';
-import { Coupon, PromotionCode } from 'generated/prisma';
+import { Coupon, PaymentType, PromotionCode, CouponDuration } from 'generated/prisma';
 import { StripeCouponsService } from '@/integrations/stripe/services/stripe-coupons.service';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '@/core/databases/prisma/prisma.service';
 import { CreatePromotionCodeDto } from './dto/create-promotion-code.dto';
 import { UpdatePromotionCodeDto } from './dto/update-promotion-code.dto';
+import { ValidatePromotionCodeType } from './dto/validate-promotion-code.schema';
+import { DateTime } from 'luxon';
 
 
 @Injectable()
@@ -22,11 +24,9 @@ export class CouponsService {
 
       const services_uuid_query = createCouponDto?.services_uuids?.length ? { uuid: { in: createCouponDto.services_uuids } } : {};
 
-
       const services = await this.prisma.service.findMany({
         where: {
           account_uuid,
-          stripe_product_id: { not: null },
           ...services_uuid_query
         },
         select: {
@@ -39,36 +39,56 @@ export class CouponsService {
         throw new NotFoundException(`No services found for account`);
       }
 
-      const couponData = {
+      let coupon_id: string | null = null;
+
+      const onlinePaymentServicesProductIds = services.filter(service => !!service.stripe_product_id).map(service => service.stripe_product_id);
+
+      if (onlinePaymentServicesProductIds?.length) {
+        const couponData = {
+          name: createCouponDto.name,
+          amount_off: createCouponDto.amount_off,
+          percent_off: createCouponDto.percent_off,
+          currency: createCouponDto.currency,
+          duration: createCouponDto.duration,
+          duration_in_months: createCouponDto.duration_in_months,
+          max_redemptions: createCouponDto.max_redemptions,
+          redeem_by: createCouponDto.redeem_by,
+          applies_to: {
+            products: onlinePaymentServicesProductIds,
+          },
+          metadata: {
+            ...createCouponDto.metadata,
+            account_uuid,
+          },
+        };
+
+        const coupon = await this.stripeCouponsService.createCoupon(undefined, couponData);
+
+        coupon_id = coupon.id;
+      }
+
+      const couponDataToCreate = {
+        stripe_coupon_id: coupon_id,
+        account_uuid: account_uuid,
         name: createCouponDto.name,
-        amount_off: createCouponDto.amount_off,
-        percent_off: createCouponDto.percent_off,
-        currency: createCouponDto.currency,
-        duration: createCouponDto.duration,
-        duration_in_months: createCouponDto.duration_in_months,
-        max_redemptions: createCouponDto.max_redemptions,
-        redeem_by: createCouponDto.redeem_by,
-        applies_to: {
-          products: services.map(service => service.stripe_product_id),
-        },
-        metadata: {
-          ...createCouponDto.metadata,
-          account_uuid,
+        duration: createCouponDto.duration.toUpperCase() as any,
+        ...(createCouponDto.amount_off != null && { amount_off: createCouponDto.amount_off }),
+        ...(createCouponDto.percent_off != null && { percent_off: createCouponDto.percent_off }),
+        ...(createCouponDto.currency != null && { currency: createCouponDto.currency }),
+        ...(createCouponDto.duration_in_months != null && { duration_in_months: createCouponDto.duration_in_months }),
+        ...(createCouponDto.max_redemptions != null && { max_redemptions: createCouponDto.max_redemptions }),
+        ...(createCouponDto.redeem_by != null && { redeem_by: createCouponDto.redeem_by }),
+        ...(createCouponDto.metadata != null && { metadata: createCouponDto.metadata }),
+        service_coupons: {
+          create: services.map(service => ({
+            account_uuid: account_uuid,
+            service_uuid: service.uuid,
+          })),
         },
       };
 
-      const coupon = await this.stripeCouponsService.createCoupon(undefined, couponData);
-
       const createdCoupon = await this.prisma.coupon.create({
-        data: {
-          stripe_coupon_id: coupon.id,
-          account_uuid: account_uuid,
-          service_coupons: {
-            create: services.map(service => ({
-              service_uuid: service.uuid,
-            })),
-          },
-        },
+        data: couponDataToCreate,
       });
 
       return createdCoupon;
@@ -91,7 +111,15 @@ export class CouponsService {
 
       await this.stripeCouponsService.updateCoupon(coupon.stripe_coupon_id, undefined, updateCouponDto);
 
-      return coupon;
+      const updatedCoupon = await this.prisma.coupon.update({
+        where: { account_uuid, uuid: coupon_uuid },
+        data: {
+          name: updateCouponDto.name,
+          metadata: updateCouponDto.metadata,
+        },
+      });
+
+      return updatedCoupon;
 
     } catch (error) {
       throw new BadRequestException(`Failed to update coupon: ${error.message}`);
@@ -217,7 +245,9 @@ export class CouponsService {
   }
 
   async createPromotionCode(account_uuid: string, coupon_uuid: string, createPromotionCodeDto: CreatePromotionCodeDto): Promise<PromotionCode> {
+
     try {
+
       const coupon = await this.prisma.coupon.findUnique({
         where: { account_uuid, uuid: coupon_uuid },
       });
@@ -226,28 +256,45 @@ export class CouponsService {
         throw new NotFoundException(`Coupon not found`);
       }
 
-      const promotionCodeData = {
-        coupon_id: coupon.stripe_coupon_id,
-        code: createPromotionCodeDto.code,
-        max_redemptions: createPromotionCodeDto.max_redemptions,
-        expires_at: createPromotionCodeDto.expires_at,
-        restrictions: {
-          first_time_transaction: createPromotionCodeDto?.first_time_transaction ?? false,
-          minimum_amount: createPromotionCodeDto?.minimum_amount ?? 0,
-          minimum_amount_currency: createPromotionCodeDto?.minimum_amount_currency ?? 'eur',
-        },
-        metadata: {
-          ...createPromotionCodeDto.metadata,
-          account_uuid,
-        }
-      };
+      let promotionCode_id: string | null = null;
 
-      const promotionCode = await this.stripeCouponsService.createPromotionCode(undefined, promotionCodeData);
+      if (coupon.stripe_coupon_id) {
+
+        const promotionCodeData = {
+          coupon_id: coupon.stripe_coupon_id,
+          code: createPromotionCodeDto.code,
+          max_redemptions: createPromotionCodeDto.max_redemptions || null,
+          expires_at: createPromotionCodeDto.expires_at || null,
+          restrictions: {
+            first_time_transaction: createPromotionCodeDto?.first_time_transaction ?? false,
+            minimum_amount: createPromotionCodeDto?.minimum_amount ?? 0,
+            minimum_amount_currency: createPromotionCodeDto?.minimum_amount_currency ?? 'eur',
+          },
+          metadata: {
+            ...createPromotionCodeDto.metadata,
+            account_uuid,
+          }
+        };
+
+        const promotionCode = await this.stripeCouponsService.createPromotionCode(undefined, promotionCodeData);
+
+        promotionCode_id = promotionCode.id;
+
+      }
 
       const createdPromotionCode = await this.prisma.promotionCode.create({
         data: {
+          account_uuid: account_uuid,
           coupon_uuid: coupon.uuid,
-          stripe_promotion_code_id: promotionCode.id,
+          stripe_promotion_code_id: promotionCode_id,
+          code: createPromotionCodeDto.code,
+          active: true,
+          first_time_transaction: createPromotionCodeDto.first_time_transaction || false,
+          minimum_amount: createPromotionCodeDto.minimum_amount || null,
+          minimum_amount_currency: createPromotionCodeDto.minimum_amount_currency || 'eur',
+          max_redemptions: createPromotionCodeDto.max_redemptions || null,
+          expires_at: createPromotionCodeDto.expires_at || null,
+          metadata: createPromotionCodeDto.metadata,
         },
       });
 
@@ -263,23 +310,13 @@ export class CouponsService {
     try {
 
       const promotionCode = await this.prisma.promotionCode.findUnique({
-        where: { uuid: promotion_code_uuid },
+        where: { uuid: promotion_code_uuid, account_uuid },
       });
 
       if (!promotionCode) {
         throw new NotFoundException(`Promotion code not found`);
       }
 
-      const coupon = await this.prisma.coupon.findUnique({
-        where: {
-          uuid: promotionCode.coupon_uuid,
-          account_uuid,
-        },
-      });
-
-      if (!coupon) {
-        throw new NotFoundException(`Coupon not found`);
-      }
 
       // const stripePromotionCode = await this.stripeCouponsService.getPromotionCode(promotionCode.stripe_promotion_code_id, undefined);
 
@@ -299,7 +336,15 @@ export class CouponsService {
         restrictions: restrictions
       };
 
-      const updatedPromotionCode = await this.stripeCouponsService.updatePromotionCode(promotionCode.stripe_promotion_code_id, promotionCodeData, undefined);
+      await this.stripeCouponsService.updatePromotionCode(promotionCode.stripe_promotion_code_id, promotionCodeData, undefined);
+
+      const updatedPromotionCode = await this.prisma.promotionCode.update({
+        where: { uuid: promotion_code_uuid },
+        data: {
+          active: updatePromotionCodeDto.active,
+          metadata: updatePromotionCodeDto.metadata,
+        },
+      });
 
       return updatedPromotionCode;
 
@@ -313,20 +358,13 @@ export class CouponsService {
   async getPromotionCode(account_uuid: string, promotion_code_uuid: string) {
     try {
       const promotionCode = await this.prisma.promotionCode.findUnique({
-        where: { uuid: promotion_code_uuid },
+        where: { uuid: promotion_code_uuid, account_uuid },
       });
 
       if (!promotionCode) {
         throw new NotFoundException(`Promotion code not found`);
       }
 
-      const coupon = await this.prisma.coupon.findUnique({
-        where: { uuid: promotionCode.coupon_uuid, account_uuid },
-      });
-
-      if (!coupon) {
-        throw new NotFoundException(`Coupon not found`);
-      }
 
       const stripePromotionCode = await this.stripeCouponsService.getPromotionCode(promotionCode.stripe_promotion_code_id, undefined);
 
@@ -343,12 +381,9 @@ export class CouponsService {
   async getPromotionCodes(account_uuid: string) {
     try {
 
-      const coupons = await this.prisma.coupon.findMany({
-        where: { account_uuid },
-      });
 
       const promotionCodes = await this.prisma.promotionCode.findMany({
-        where: { coupon_uuid: { in: coupons.map(coupon => coupon.uuid) } },
+        where: { account_uuid },
       });
 
       const stripePromotionCodes = await this.stripeCouponsService.getPromotionCodes(undefined);
@@ -370,20 +405,13 @@ export class CouponsService {
     try {
 
       const promotionCode = await this.prisma.promotionCode.findUnique({
-        where: { uuid: promotion_code_uuid },
+        where: { uuid: promotion_code_uuid, account_uuid },
       });
 
       if (!promotionCode) {
         throw new NotFoundException(`Promotion code not found`);
       }
 
-      const coupon = await this.prisma.coupon.findUnique({
-        where: { uuid: promotionCode.coupon_uuid, account_uuid },
-      });
-
-      if (!coupon) {
-        throw new NotFoundException(`Coupon not found`);
-      }
 
       await this.stripeCouponsService.deactivatePromotionCode(promotionCode.stripe_promotion_code_id, undefined);
 
@@ -396,6 +424,122 @@ export class CouponsService {
     }
     catch (error) {
       throw new BadRequestException(`Failed to delete promotion code: ${error.message}`);
+    }
+  }
+
+  async validatePromotionCode(validatePromotionCodeDto: ValidatePromotionCodeType) {
+    try {
+
+      const { service_uuid, code } = validatePromotionCodeDto;
+
+      const service = await this.prisma.service.findUnique({
+        where: { uuid: service_uuid },
+        include: {
+          account: {
+            select: {
+              timezone: true,
+            },
+          },
+          service_coupons: {
+            include: {
+              coupon: {
+                include: {
+                  promotion_codes: {
+                    where: {
+                      code: code,
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      });
+
+      if (!service) {
+        throw new NotFoundException('Service not found');
+      }
+
+      const serviceCoupon = service.service_coupons.find(sc =>
+        sc.coupon.promotion_codes.some(pc => pc.code === code)
+      );
+
+      if (!serviceCoupon) {
+        throw new NotFoundException('Promotion code not found for this service');
+      }
+
+      const promotionCode = serviceCoupon.coupon.promotion_codes.find(
+        pc => pc.code === code
+      );
+
+      if (!promotionCode) {
+        throw new NotFoundException('Promotion code not found');
+      }
+
+      if (!promotionCode.active) {
+        throw new BadRequestException('Promotion code is not active');
+      }
+
+      const coupon = serviceCoupon.coupon;
+      const accountTimezone = service.account?.timezone || 'UTC';
+      const currentTimeInAccountTz = DateTime.now().setZone(accountTimezone);
+      const currentTimestamp = currentTimeInAccountTz.toUnixInteger();
+
+      const maxRedemptions = promotionCode.max_redemptions ?? coupon.max_redemptions;
+      if (maxRedemptions != null) {
+        const timesRedeemed = promotionCode.max_redemptions != null
+          ? promotionCode.times_redeemed
+          : coupon.times_redeemed;
+
+        if (timesRedeemed >= maxRedemptions) {
+          throw new BadRequestException('Promotion code has reached maximum redemptions');
+        }
+      }
+
+      const expirationDate = promotionCode.expires_at ?? coupon.redeem_by;
+      if (expirationDate && expirationDate < currentTimestamp) {
+        throw new BadRequestException('Promotion code has expired');
+      }
+
+      if (coupon.duration === CouponDuration.ONCE) {
+        if (coupon.times_redeemed > 0) {
+          throw new BadRequestException('Coupon has already been used and can only be used once');
+        }
+      }
+
+      if (promotionCode.minimum_amount != null) {
+        if (service.price < promotionCode.minimum_amount) {
+          throw new BadRequestException(`Minimum amount of ${promotionCode.minimum_amount} is required`);
+        }
+      }
+
+      let finalPrice = service.price;
+      let discountAmount = 0;
+      let discountType: 'amount' | 'percent' | null = null;
+
+      if (coupon.amount_off != null) {
+        discountAmount = coupon.amount_off;
+        finalPrice = Math.max(0, service.price - discountAmount);
+        discountType = 'amount';
+      } else if (coupon.percent_off != null) {
+        discountAmount = Math.round((service.price * coupon.percent_off) / 100);
+        finalPrice = Math.max(0, service.price - discountAmount);
+        discountType = 'percent';
+      }
+
+      return {
+        valid: true,
+        original_price: service.price,
+        discount_amount: discountAmount,
+        discount_type: discountType,
+        final_price: finalPrice,
+      };
+
+    } catch (error) {
+      if (error instanceof NotFoundException || error instanceof BadRequestException) {
+        throw error;
+      }
+      throw new BadRequestException(`Failed to validate promotion code: ${error.message}`);
     }
   }
 

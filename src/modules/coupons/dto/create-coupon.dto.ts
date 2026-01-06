@@ -40,9 +40,8 @@ function IsOnlyOneDefined(property1: string, property2: string, validationOption
 
 
 export class CreateCouponDto {
-    @IsOptional()
     @IsString()
-    name?: string;
+    name: string;
 
     @IsOptional()
     @IsInt()

@@ -177,12 +177,13 @@ export class StripeCouponsService {
         data: CreatePromotionCodeRequest,
     ): Promise<StripePromotionCode> {
         try {
+
             const promo = await this.stripe.promotionCodes.create(
                 {
                     coupon: data.coupon_id,
                     code: data.code,
-                    max_redemptions: data.max_redemptions,
-                    expires_at: data.expires_at,
+                    max_redemptions: data.max_redemptions || undefined,
+                    expires_at: data.expires_at || undefined,
                     restrictions: data.restrictions,
                     metadata: data.metadata,
                 },

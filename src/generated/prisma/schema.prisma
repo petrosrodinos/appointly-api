@@ -81,6 +81,8 @@ model Account {
   client_ratings           Rating[]           @relation("client_ratings")
   provider_ratings         Rating[]           @relation("provider_ratings")
   services                 Service[]
+  service_coupons          ServiceCoupon[]
+  promotion_codes          PromotionCode[]
   chats                    Chat[]
   participants             ChatParticipant[]
   chat_messages            ChatMessage[]
@@ -179,15 +181,25 @@ model Service {
 }
 
 model Coupon {
-  id               Int             @id @default(autoincrement())
-  uuid             String          @unique @default(uuid())
-  account_uuid     String
-  stripe_coupon_id String          @unique
-  created_at       DateTime        @default(now())
-  updated_at       DateTime        @updatedAt
-  account          Account         @relation(fields: [account_uuid], references: [uuid], onDelete: Cascade)
-  service_coupons  ServiceCoupon[]
-  promotion_codes  PromotionCode[]
+  id                 Int             @id @default(autoincrement())
+  uuid               String          @unique @default(uuid())
+  account_uuid       String
+  name               String
+  amount_off         Int?
+  percent_off        Int?
+  currency           String          @default("eur")
+  duration           CouponDuration
+  duration_in_months Int?
+  max_redemptions    Int             @default(1)
+  redeem_by          Int?
+  times_redeemed     Int             @default(0)
+  metadata           Json?
+  stripe_coupon_id   String?         @unique
+  created_at         DateTime        @default(now())
+  updated_at         DateTime        @updatedAt
+  account            Account         @relation(fields: [account_uuid], references: [uuid], onDelete: Cascade)
+  service_coupons    ServiceCoupon[]
+  promotion_codes    PromotionCode[]
 
   @@index([account_uuid])
   @@map("coupons")
@@ -196,12 +208,14 @@ model Coupon {
 model ServiceCoupon {
   id           Int      @id @default(autoincrement())
   uuid         String   @unique @default(uuid())
+  account_uuid String
   service_uuid String
   coupon_uuid  String
   created_at   DateTime @default(now())
   updated_at   DateTime @updatedAt
   service      Service  @relation(fields: [service_uuid], references: [uuid], onDelete: Cascade)
   coupon       Coupon   @relation(fields: [coupon_uuid], references: [uuid], onDelete: Cascade)
+  account      Account  @relation(fields: [account_uuid], references: [uuid], onDelete: Cascade)
 
   @@index([service_uuid])
   @@index([coupon_uuid])
@@ -209,13 +223,25 @@ model ServiceCoupon {
 }
 
 model PromotionCode {
-  id                       Int      @id @default(autoincrement())
-  uuid                     String   @unique @default(uuid())
+  id                       Int       @id @default(autoincrement())
+  uuid                     String    @unique @default(uuid())
+  account_uuid             String
   coupon_uuid              String
-  stripe_promotion_code_id String   @unique
-  created_at               DateTime @default(now())
-  updated_at               DateTime @updatedAt
-  coupon                   Coupon   @relation(fields: [coupon_uuid], references: [uuid], onDelete: Cascade)
+  stripe_promotion_code_id String?   @unique
+  code                     String
+  active                   Boolean   @default(true)
+  max_redemptions          Int?
+  times_redeemed           Int       @default(0)
+  expires_at               Int?
+  first_time_transaction   Boolean   @default(false)
+  minimum_amount           Int?
+  minimum_amount_currency  String    @default("eur")
+  metadata                 Json?
+  created_at               DateTime  @default(now())
+  updated_at               DateTime  @updatedAt
+  coupon                   Coupon    @relation(fields: [coupon_uuid], references: [uuid], onDelete: Cascade)
+  account                  Account   @relation(fields: [account_uuid], references: [uuid], onDelete: Cascade)
+  bookings                 Booking[]
 
   @@index([coupon_uuid])
   @@map("promotion_codes")
@@ -245,6 +271,7 @@ model Booking {
   city                               String?
   address                            String?
   area                               String?
+  promotion_code_uuid                String?
   confirmation_message_channel       MessageChannel    @default(EMAIL)
   provider_status_change_description String?           @default("")
   client_status_change_description   String?           @default("")
@@ -259,6 +286,7 @@ model Booking {
   payment                            Payment?
   rating                             Rating?
   employee                           ProviderEmployee? @relation(fields: [employee_uuid], references: [uuid], onDelete: SetNull)
+  promotion_code                     PromotionCode?    @relation(fields: [promotion_code_uuid], references: [uuid], onDelete: SetNull)
 
   @@index([uuid])
   @@index([provider_uuid])
@@ -963,4 +991,10 @@ enum CreditsUsageContext {
   FAQ
   CHAT
   AUTOMATED_MESSAGE
+}
+
+enum CouponDuration {
+  ONCE
+  FOREVER
+  REPEATING
 }

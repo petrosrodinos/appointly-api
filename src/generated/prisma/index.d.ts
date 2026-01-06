@@ -482,6 +482,15 @@ export const CreditsUsageContext: {
 
 export type CreditsUsageContext = (typeof CreditsUsageContext)[keyof typeof CreditsUsageContext]
 
+
+export const CouponDuration: {
+  ONCE: 'ONCE',
+  FOREVER: 'FOREVER',
+  REPEATING: 'REPEATING'
+};
+
+export type CouponDuration = (typeof CouponDuration)[keyof typeof CouponDuration]
+
 }
 
 export type AuthRole = $Enums.AuthRole
@@ -587,6 +596,10 @@ export const CreditsUsageType: typeof $Enums.CreditsUsageType
 export type CreditsUsageContext = $Enums.CreditsUsageContext
 
 export const CreditsUsageContext: typeof $Enums.CreditsUsageContext
+
+export type CouponDuration = $Enums.CouponDuration
+
+export const CouponDuration: typeof $Enums.CouponDuration
 
 /**
  * ##  Prisma Client ʲˢ
@@ -3884,6 +3897,8 @@ export namespace Prisma {
     client_ratings: number
     provider_ratings: number
     services: number
+    service_coupons: number
+    promotion_codes: number
     chats: number
     participants: number
     chat_messages: number
@@ -3914,6 +3929,8 @@ export namespace Prisma {
     client_ratings?: boolean | AccountCountOutputTypeCountClient_ratingsArgs
     provider_ratings?: boolean | AccountCountOutputTypeCountProvider_ratingsArgs
     services?: boolean | AccountCountOutputTypeCountServicesArgs
+    service_coupons?: boolean | AccountCountOutputTypeCountService_couponsArgs
+    promotion_codes?: boolean | AccountCountOutputTypeCountPromotion_codesArgs
     chats?: boolean | AccountCountOutputTypeCountChatsArgs
     participants?: boolean | AccountCountOutputTypeCountParticipantsArgs
     chat_messages?: boolean | AccountCountOutputTypeCountChat_messagesArgs
@@ -4036,6 +4053,20 @@ export namespace Prisma {
    */
   export type AccountCountOutputTypeCountServicesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: ServiceWhereInput
+  }
+
+  /**
+   * AccountCountOutputType without action
+   */
+  export type AccountCountOutputTypeCountService_couponsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: ServiceCouponWhereInput
+  }
+
+  /**
+   * AccountCountOutputType without action
+   */
+  export type AccountCountOutputTypeCountPromotion_codesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: PromotionCodeWhereInput
   }
 
   /**
@@ -4270,6 +4301,37 @@ export namespace Prisma {
    */
   export type CouponCountOutputTypeCountPromotion_codesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: PromotionCodeWhereInput
+  }
+
+
+  /**
+   * Count Type PromotionCodeCountOutputType
+   */
+
+  export type PromotionCodeCountOutputType = {
+    bookings: number
+  }
+
+  export type PromotionCodeCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    bookings?: boolean | PromotionCodeCountOutputTypeCountBookingsArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * PromotionCodeCountOutputType without action
+   */
+  export type PromotionCodeCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PromotionCodeCountOutputType
+     */
+    select?: PromotionCodeCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * PromotionCodeCountOutputType without action
+   */
+  export type PromotionCodeCountOutputTypeCountBookingsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: BookingWhereInput
   }
 
 
@@ -6227,6 +6289,8 @@ export namespace Prisma {
     client_ratings?: boolean | Account$client_ratingsArgs<ExtArgs>
     provider_ratings?: boolean | Account$provider_ratingsArgs<ExtArgs>
     services?: boolean | Account$servicesArgs<ExtArgs>
+    service_coupons?: boolean | Account$service_couponsArgs<ExtArgs>
+    promotion_codes?: boolean | Account$promotion_codesArgs<ExtArgs>
     chats?: boolean | Account$chatsArgs<ExtArgs>
     participants?: boolean | Account$participantsArgs<ExtArgs>
     chat_messages?: boolean | Account$chat_messagesArgs<ExtArgs>
@@ -6381,6 +6445,8 @@ export namespace Prisma {
     client_ratings?: boolean | Account$client_ratingsArgs<ExtArgs>
     provider_ratings?: boolean | Account$provider_ratingsArgs<ExtArgs>
     services?: boolean | Account$servicesArgs<ExtArgs>
+    service_coupons?: boolean | Account$service_couponsArgs<ExtArgs>
+    promotion_codes?: boolean | Account$promotion_codesArgs<ExtArgs>
     chats?: boolean | Account$chatsArgs<ExtArgs>
     participants?: boolean | Account$participantsArgs<ExtArgs>
     chat_messages?: boolean | Account$chat_messagesArgs<ExtArgs>
@@ -6429,6 +6495,8 @@ export namespace Prisma {
       client_ratings: Prisma.$RatingPayload<ExtArgs>[]
       provider_ratings: Prisma.$RatingPayload<ExtArgs>[]
       services: Prisma.$ServicePayload<ExtArgs>[]
+      service_coupons: Prisma.$ServiceCouponPayload<ExtArgs>[]
+      promotion_codes: Prisma.$PromotionCodePayload<ExtArgs>[]
       chats: Prisma.$ChatPayload<ExtArgs>[]
       participants: Prisma.$ChatParticipantPayload<ExtArgs>[]
       chat_messages: Prisma.$ChatMessagePayload<ExtArgs>[]
@@ -6891,6 +6959,8 @@ export namespace Prisma {
     client_ratings<T extends Account$client_ratingsArgs<ExtArgs> = {}>(args?: Subset<T, Account$client_ratingsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RatingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     provider_ratings<T extends Account$provider_ratingsArgs<ExtArgs> = {}>(args?: Subset<T, Account$provider_ratingsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RatingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     services<T extends Account$servicesArgs<ExtArgs> = {}>(args?: Subset<T, Account$servicesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ServicePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    service_coupons<T extends Account$service_couponsArgs<ExtArgs> = {}>(args?: Subset<T, Account$service_couponsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ServiceCouponPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    promotion_codes<T extends Account$promotion_codesArgs<ExtArgs> = {}>(args?: Subset<T, Account$promotion_codesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PromotionCodePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     chats<T extends Account$chatsArgs<ExtArgs> = {}>(args?: Subset<T, Account$chatsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ChatPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     participants<T extends Account$participantsArgs<ExtArgs> = {}>(args?: Subset<T, Account$participantsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ChatParticipantPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     chat_messages<T extends Account$chat_messagesArgs<ExtArgs> = {}>(args?: Subset<T, Account$chat_messagesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ChatMessagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -7754,6 +7824,54 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: ServiceScalarFieldEnum | ServiceScalarFieldEnum[]
+  }
+
+  /**
+   * Account.service_coupons
+   */
+  export type Account$service_couponsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ServiceCoupon
+     */
+    select?: ServiceCouponSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ServiceCoupon
+     */
+    omit?: ServiceCouponOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ServiceCouponInclude<ExtArgs> | null
+    where?: ServiceCouponWhereInput
+    orderBy?: ServiceCouponOrderByWithRelationInput | ServiceCouponOrderByWithRelationInput[]
+    cursor?: ServiceCouponWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: ServiceCouponScalarFieldEnum | ServiceCouponScalarFieldEnum[]
+  }
+
+  /**
+   * Account.promotion_codes
+   */
+  export type Account$promotion_codesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PromotionCode
+     */
+    select?: PromotionCodeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PromotionCode
+     */
+    omit?: PromotionCodeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PromotionCodeInclude<ExtArgs> | null
+    where?: PromotionCodeWhereInput
+    orderBy?: PromotionCodeOrderByWithRelationInput | PromotionCodeOrderByWithRelationInput[]
+    cursor?: PromotionCodeWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: PromotionCodeScalarFieldEnum | PromotionCodeScalarFieldEnum[]
   }
 
   /**
@@ -12046,16 +12164,37 @@ export namespace Prisma {
 
   export type CouponAvgAggregateOutputType = {
     id: number | null
+    amount_off: number | null
+    percent_off: number | null
+    duration_in_months: number | null
+    max_redemptions: number | null
+    redeem_by: number | null
+    times_redeemed: number | null
   }
 
   export type CouponSumAggregateOutputType = {
     id: number | null
+    amount_off: number | null
+    percent_off: number | null
+    duration_in_months: number | null
+    max_redemptions: number | null
+    redeem_by: number | null
+    times_redeemed: number | null
   }
 
   export type CouponMinAggregateOutputType = {
     id: number | null
     uuid: string | null
     account_uuid: string | null
+    name: string | null
+    amount_off: number | null
+    percent_off: number | null
+    currency: string | null
+    duration: $Enums.CouponDuration | null
+    duration_in_months: number | null
+    max_redemptions: number | null
+    redeem_by: number | null
+    times_redeemed: number | null
     stripe_coupon_id: string | null
     created_at: Date | null
     updated_at: Date | null
@@ -12065,6 +12204,15 @@ export namespace Prisma {
     id: number | null
     uuid: string | null
     account_uuid: string | null
+    name: string | null
+    amount_off: number | null
+    percent_off: number | null
+    currency: string | null
+    duration: $Enums.CouponDuration | null
+    duration_in_months: number | null
+    max_redemptions: number | null
+    redeem_by: number | null
+    times_redeemed: number | null
     stripe_coupon_id: string | null
     created_at: Date | null
     updated_at: Date | null
@@ -12074,6 +12222,16 @@ export namespace Prisma {
     id: number
     uuid: number
     account_uuid: number
+    name: number
+    amount_off: number
+    percent_off: number
+    currency: number
+    duration: number
+    duration_in_months: number
+    max_redemptions: number
+    redeem_by: number
+    times_redeemed: number
+    metadata: number
     stripe_coupon_id: number
     created_at: number
     updated_at: number
@@ -12083,16 +12241,37 @@ export namespace Prisma {
 
   export type CouponAvgAggregateInputType = {
     id?: true
+    amount_off?: true
+    percent_off?: true
+    duration_in_months?: true
+    max_redemptions?: true
+    redeem_by?: true
+    times_redeemed?: true
   }
 
   export type CouponSumAggregateInputType = {
     id?: true
+    amount_off?: true
+    percent_off?: true
+    duration_in_months?: true
+    max_redemptions?: true
+    redeem_by?: true
+    times_redeemed?: true
   }
 
   export type CouponMinAggregateInputType = {
     id?: true
     uuid?: true
     account_uuid?: true
+    name?: true
+    amount_off?: true
+    percent_off?: true
+    currency?: true
+    duration?: true
+    duration_in_months?: true
+    max_redemptions?: true
+    redeem_by?: true
+    times_redeemed?: true
     stripe_coupon_id?: true
     created_at?: true
     updated_at?: true
@@ -12102,6 +12281,15 @@ export namespace Prisma {
     id?: true
     uuid?: true
     account_uuid?: true
+    name?: true
+    amount_off?: true
+    percent_off?: true
+    currency?: true
+    duration?: true
+    duration_in_months?: true
+    max_redemptions?: true
+    redeem_by?: true
+    times_redeemed?: true
     stripe_coupon_id?: true
     created_at?: true
     updated_at?: true
@@ -12111,6 +12299,16 @@ export namespace Prisma {
     id?: true
     uuid?: true
     account_uuid?: true
+    name?: true
+    amount_off?: true
+    percent_off?: true
+    currency?: true
+    duration?: true
+    duration_in_months?: true
+    max_redemptions?: true
+    redeem_by?: true
+    times_redeemed?: true
+    metadata?: true
     stripe_coupon_id?: true
     created_at?: true
     updated_at?: true
@@ -12207,7 +12405,17 @@ export namespace Prisma {
     id: number
     uuid: string
     account_uuid: string
-    stripe_coupon_id: string
+    name: string
+    amount_off: number | null
+    percent_off: number | null
+    currency: string
+    duration: $Enums.CouponDuration
+    duration_in_months: number | null
+    max_redemptions: number
+    redeem_by: number | null
+    times_redeemed: number
+    metadata: JsonValue | null
+    stripe_coupon_id: string | null
     created_at: Date
     updated_at: Date
     _count: CouponCountAggregateOutputType | null
@@ -12235,6 +12443,16 @@ export namespace Prisma {
     id?: boolean
     uuid?: boolean
     account_uuid?: boolean
+    name?: boolean
+    amount_off?: boolean
+    percent_off?: boolean
+    currency?: boolean
+    duration?: boolean
+    duration_in_months?: boolean
+    max_redemptions?: boolean
+    redeem_by?: boolean
+    times_redeemed?: boolean
+    metadata?: boolean
     stripe_coupon_id?: boolean
     created_at?: boolean
     updated_at?: boolean
@@ -12248,6 +12466,16 @@ export namespace Prisma {
     id?: boolean
     uuid?: boolean
     account_uuid?: boolean
+    name?: boolean
+    amount_off?: boolean
+    percent_off?: boolean
+    currency?: boolean
+    duration?: boolean
+    duration_in_months?: boolean
+    max_redemptions?: boolean
+    redeem_by?: boolean
+    times_redeemed?: boolean
+    metadata?: boolean
     stripe_coupon_id?: boolean
     created_at?: boolean
     updated_at?: boolean
@@ -12258,6 +12486,16 @@ export namespace Prisma {
     id?: boolean
     uuid?: boolean
     account_uuid?: boolean
+    name?: boolean
+    amount_off?: boolean
+    percent_off?: boolean
+    currency?: boolean
+    duration?: boolean
+    duration_in_months?: boolean
+    max_redemptions?: boolean
+    redeem_by?: boolean
+    times_redeemed?: boolean
+    metadata?: boolean
     stripe_coupon_id?: boolean
     created_at?: boolean
     updated_at?: boolean
@@ -12268,12 +12506,22 @@ export namespace Prisma {
     id?: boolean
     uuid?: boolean
     account_uuid?: boolean
+    name?: boolean
+    amount_off?: boolean
+    percent_off?: boolean
+    currency?: boolean
+    duration?: boolean
+    duration_in_months?: boolean
+    max_redemptions?: boolean
+    redeem_by?: boolean
+    times_redeemed?: boolean
+    metadata?: boolean
     stripe_coupon_id?: boolean
     created_at?: boolean
     updated_at?: boolean
   }
 
-  export type CouponOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "uuid" | "account_uuid" | "stripe_coupon_id" | "created_at" | "updated_at", ExtArgs["result"]["coupon"]>
+  export type CouponOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "uuid" | "account_uuid" | "name" | "amount_off" | "percent_off" | "currency" | "duration" | "duration_in_months" | "max_redemptions" | "redeem_by" | "times_redeemed" | "metadata" | "stripe_coupon_id" | "created_at" | "updated_at", ExtArgs["result"]["coupon"]>
   export type CouponInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     account?: boolean | AccountDefaultArgs<ExtArgs>
     service_coupons?: boolean | Coupon$service_couponsArgs<ExtArgs>
@@ -12298,7 +12546,17 @@ export namespace Prisma {
       id: number
       uuid: string
       account_uuid: string
-      stripe_coupon_id: string
+      name: string
+      amount_off: number | null
+      percent_off: number | null
+      currency: string
+      duration: $Enums.CouponDuration
+      duration_in_months: number | null
+      max_redemptions: number
+      redeem_by: number | null
+      times_redeemed: number
+      metadata: Prisma.JsonValue | null
+      stripe_coupon_id: string | null
       created_at: Date
       updated_at: Date
     }, ExtArgs["result"]["coupon"]>
@@ -12730,6 +12988,16 @@ export namespace Prisma {
     readonly id: FieldRef<"Coupon", 'Int'>
     readonly uuid: FieldRef<"Coupon", 'String'>
     readonly account_uuid: FieldRef<"Coupon", 'String'>
+    readonly name: FieldRef<"Coupon", 'String'>
+    readonly amount_off: FieldRef<"Coupon", 'Int'>
+    readonly percent_off: FieldRef<"Coupon", 'Int'>
+    readonly currency: FieldRef<"Coupon", 'String'>
+    readonly duration: FieldRef<"Coupon", 'CouponDuration'>
+    readonly duration_in_months: FieldRef<"Coupon", 'Int'>
+    readonly max_redemptions: FieldRef<"Coupon", 'Int'>
+    readonly redeem_by: FieldRef<"Coupon", 'Int'>
+    readonly times_redeemed: FieldRef<"Coupon", 'Int'>
+    readonly metadata: FieldRef<"Coupon", 'Json'>
     readonly stripe_coupon_id: FieldRef<"Coupon", 'String'>
     readonly created_at: FieldRef<"Coupon", 'DateTime'>
     readonly updated_at: FieldRef<"Coupon", 'DateTime'>
@@ -13218,6 +13486,7 @@ export namespace Prisma {
   export type ServiceCouponMinAggregateOutputType = {
     id: number | null
     uuid: string | null
+    account_uuid: string | null
     service_uuid: string | null
     coupon_uuid: string | null
     created_at: Date | null
@@ -13227,6 +13496,7 @@ export namespace Prisma {
   export type ServiceCouponMaxAggregateOutputType = {
     id: number | null
     uuid: string | null
+    account_uuid: string | null
     service_uuid: string | null
     coupon_uuid: string | null
     created_at: Date | null
@@ -13236,6 +13506,7 @@ export namespace Prisma {
   export type ServiceCouponCountAggregateOutputType = {
     id: number
     uuid: number
+    account_uuid: number
     service_uuid: number
     coupon_uuid: number
     created_at: number
@@ -13255,6 +13526,7 @@ export namespace Prisma {
   export type ServiceCouponMinAggregateInputType = {
     id?: true
     uuid?: true
+    account_uuid?: true
     service_uuid?: true
     coupon_uuid?: true
     created_at?: true
@@ -13264,6 +13536,7 @@ export namespace Prisma {
   export type ServiceCouponMaxAggregateInputType = {
     id?: true
     uuid?: true
+    account_uuid?: true
     service_uuid?: true
     coupon_uuid?: true
     created_at?: true
@@ -13273,6 +13546,7 @@ export namespace Prisma {
   export type ServiceCouponCountAggregateInputType = {
     id?: true
     uuid?: true
+    account_uuid?: true
     service_uuid?: true
     coupon_uuid?: true
     created_at?: true
@@ -13369,6 +13643,7 @@ export namespace Prisma {
   export type ServiceCouponGroupByOutputType = {
     id: number
     uuid: string
+    account_uuid: string
     service_uuid: string
     coupon_uuid: string
     created_at: Date
@@ -13397,57 +13672,67 @@ export namespace Prisma {
   export type ServiceCouponSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     uuid?: boolean
+    account_uuid?: boolean
     service_uuid?: boolean
     coupon_uuid?: boolean
     created_at?: boolean
     updated_at?: boolean
     service?: boolean | ServiceDefaultArgs<ExtArgs>
     coupon?: boolean | CouponDefaultArgs<ExtArgs>
+    account?: boolean | AccountDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["serviceCoupon"]>
 
   export type ServiceCouponSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     uuid?: boolean
+    account_uuid?: boolean
     service_uuid?: boolean
     coupon_uuid?: boolean
     created_at?: boolean
     updated_at?: boolean
     service?: boolean | ServiceDefaultArgs<ExtArgs>
     coupon?: boolean | CouponDefaultArgs<ExtArgs>
+    account?: boolean | AccountDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["serviceCoupon"]>
 
   export type ServiceCouponSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     uuid?: boolean
+    account_uuid?: boolean
     service_uuid?: boolean
     coupon_uuid?: boolean
     created_at?: boolean
     updated_at?: boolean
     service?: boolean | ServiceDefaultArgs<ExtArgs>
     coupon?: boolean | CouponDefaultArgs<ExtArgs>
+    account?: boolean | AccountDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["serviceCoupon"]>
 
   export type ServiceCouponSelectScalar = {
     id?: boolean
     uuid?: boolean
+    account_uuid?: boolean
     service_uuid?: boolean
     coupon_uuid?: boolean
     created_at?: boolean
     updated_at?: boolean
   }
 
-  export type ServiceCouponOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "uuid" | "service_uuid" | "coupon_uuid" | "created_at" | "updated_at", ExtArgs["result"]["serviceCoupon"]>
+  export type ServiceCouponOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "uuid" | "account_uuid" | "service_uuid" | "coupon_uuid" | "created_at" | "updated_at", ExtArgs["result"]["serviceCoupon"]>
   export type ServiceCouponInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     service?: boolean | ServiceDefaultArgs<ExtArgs>
     coupon?: boolean | CouponDefaultArgs<ExtArgs>
+    account?: boolean | AccountDefaultArgs<ExtArgs>
   }
   export type ServiceCouponIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     service?: boolean | ServiceDefaultArgs<ExtArgs>
     coupon?: boolean | CouponDefaultArgs<ExtArgs>
+    account?: boolean | AccountDefaultArgs<ExtArgs>
   }
   export type ServiceCouponIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     service?: boolean | ServiceDefaultArgs<ExtArgs>
     coupon?: boolean | CouponDefaultArgs<ExtArgs>
+    account?: boolean | AccountDefaultArgs<ExtArgs>
   }
 
   export type $ServiceCouponPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -13455,10 +13740,12 @@ export namespace Prisma {
     objects: {
       service: Prisma.$ServicePayload<ExtArgs>
       coupon: Prisma.$CouponPayload<ExtArgs>
+      account: Prisma.$AccountPayload<ExtArgs>
     }
     scalars: $Extensions.GetPayloadResult<{
       id: number
       uuid: string
+      account_uuid: string
       service_uuid: string
       coupon_uuid: string
       created_at: Date
@@ -13859,6 +14146,7 @@ export namespace Prisma {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     service<T extends ServiceDefaultArgs<ExtArgs> = {}>(args?: Subset<T, ServiceDefaultArgs<ExtArgs>>): Prisma__ServiceClient<$Result.GetResult<Prisma.$ServicePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     coupon<T extends CouponDefaultArgs<ExtArgs> = {}>(args?: Subset<T, CouponDefaultArgs<ExtArgs>>): Prisma__CouponClient<$Result.GetResult<Prisma.$CouponPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    account<T extends AccountDefaultArgs<ExtArgs> = {}>(args?: Subset<T, AccountDefaultArgs<ExtArgs>>): Prisma__AccountClient<$Result.GetResult<Prisma.$AccountPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -13890,6 +14178,7 @@ export namespace Prisma {
   interface ServiceCouponFieldRefs {
     readonly id: FieldRef<"ServiceCoupon", 'Int'>
     readonly uuid: FieldRef<"ServiceCoupon", 'String'>
+    readonly account_uuid: FieldRef<"ServiceCoupon", 'String'>
     readonly service_uuid: FieldRef<"ServiceCoupon", 'String'>
     readonly coupon_uuid: FieldRef<"ServiceCoupon", 'String'>
     readonly created_at: FieldRef<"ServiceCoupon", 'DateTime'>
@@ -14322,17 +14611,34 @@ export namespace Prisma {
 
   export type PromotionCodeAvgAggregateOutputType = {
     id: number | null
+    max_redemptions: number | null
+    times_redeemed: number | null
+    expires_at: number | null
+    minimum_amount: number | null
   }
 
   export type PromotionCodeSumAggregateOutputType = {
     id: number | null
+    max_redemptions: number | null
+    times_redeemed: number | null
+    expires_at: number | null
+    minimum_amount: number | null
   }
 
   export type PromotionCodeMinAggregateOutputType = {
     id: number | null
     uuid: string | null
+    account_uuid: string | null
     coupon_uuid: string | null
     stripe_promotion_code_id: string | null
+    code: string | null
+    active: boolean | null
+    max_redemptions: number | null
+    times_redeemed: number | null
+    expires_at: number | null
+    first_time_transaction: boolean | null
+    minimum_amount: number | null
+    minimum_amount_currency: string | null
     created_at: Date | null
     updated_at: Date | null
   }
@@ -14340,8 +14646,17 @@ export namespace Prisma {
   export type PromotionCodeMaxAggregateOutputType = {
     id: number | null
     uuid: string | null
+    account_uuid: string | null
     coupon_uuid: string | null
     stripe_promotion_code_id: string | null
+    code: string | null
+    active: boolean | null
+    max_redemptions: number | null
+    times_redeemed: number | null
+    expires_at: number | null
+    first_time_transaction: boolean | null
+    minimum_amount: number | null
+    minimum_amount_currency: string | null
     created_at: Date | null
     updated_at: Date | null
   }
@@ -14349,8 +14664,18 @@ export namespace Prisma {
   export type PromotionCodeCountAggregateOutputType = {
     id: number
     uuid: number
+    account_uuid: number
     coupon_uuid: number
     stripe_promotion_code_id: number
+    code: number
+    active: number
+    max_redemptions: number
+    times_redeemed: number
+    expires_at: number
+    first_time_transaction: number
+    minimum_amount: number
+    minimum_amount_currency: number
+    metadata: number
     created_at: number
     updated_at: number
     _all: number
@@ -14359,17 +14684,34 @@ export namespace Prisma {
 
   export type PromotionCodeAvgAggregateInputType = {
     id?: true
+    max_redemptions?: true
+    times_redeemed?: true
+    expires_at?: true
+    minimum_amount?: true
   }
 
   export type PromotionCodeSumAggregateInputType = {
     id?: true
+    max_redemptions?: true
+    times_redeemed?: true
+    expires_at?: true
+    minimum_amount?: true
   }
 
   export type PromotionCodeMinAggregateInputType = {
     id?: true
     uuid?: true
+    account_uuid?: true
     coupon_uuid?: true
     stripe_promotion_code_id?: true
+    code?: true
+    active?: true
+    max_redemptions?: true
+    times_redeemed?: true
+    expires_at?: true
+    first_time_transaction?: true
+    minimum_amount?: true
+    minimum_amount_currency?: true
     created_at?: true
     updated_at?: true
   }
@@ -14377,8 +14719,17 @@ export namespace Prisma {
   export type PromotionCodeMaxAggregateInputType = {
     id?: true
     uuid?: true
+    account_uuid?: true
     coupon_uuid?: true
     stripe_promotion_code_id?: true
+    code?: true
+    active?: true
+    max_redemptions?: true
+    times_redeemed?: true
+    expires_at?: true
+    first_time_transaction?: true
+    minimum_amount?: true
+    minimum_amount_currency?: true
     created_at?: true
     updated_at?: true
   }
@@ -14386,8 +14737,18 @@ export namespace Prisma {
   export type PromotionCodeCountAggregateInputType = {
     id?: true
     uuid?: true
+    account_uuid?: true
     coupon_uuid?: true
     stripe_promotion_code_id?: true
+    code?: true
+    active?: true
+    max_redemptions?: true
+    times_redeemed?: true
+    expires_at?: true
+    first_time_transaction?: true
+    minimum_amount?: true
+    minimum_amount_currency?: true
+    metadata?: true
     created_at?: true
     updated_at?: true
     _all?: true
@@ -14482,8 +14843,18 @@ export namespace Prisma {
   export type PromotionCodeGroupByOutputType = {
     id: number
     uuid: string
+    account_uuid: string
     coupon_uuid: string
-    stripe_promotion_code_id: string
+    stripe_promotion_code_id: string | null
+    code: string
+    active: boolean
+    max_redemptions: number | null
+    times_redeemed: number
+    expires_at: number | null
+    first_time_transaction: boolean
+    minimum_amount: number | null
+    minimum_amount_currency: string
+    metadata: JsonValue | null
     created_at: Date
     updated_at: Date
     _count: PromotionCodeCountAggregateOutputType | null
@@ -14510,63 +14881,125 @@ export namespace Prisma {
   export type PromotionCodeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     uuid?: boolean
+    account_uuid?: boolean
     coupon_uuid?: boolean
     stripe_promotion_code_id?: boolean
+    code?: boolean
+    active?: boolean
+    max_redemptions?: boolean
+    times_redeemed?: boolean
+    expires_at?: boolean
+    first_time_transaction?: boolean
+    minimum_amount?: boolean
+    minimum_amount_currency?: boolean
+    metadata?: boolean
     created_at?: boolean
     updated_at?: boolean
     coupon?: boolean | CouponDefaultArgs<ExtArgs>
+    account?: boolean | AccountDefaultArgs<ExtArgs>
+    bookings?: boolean | PromotionCode$bookingsArgs<ExtArgs>
+    _count?: boolean | PromotionCodeCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["promotionCode"]>
 
   export type PromotionCodeSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     uuid?: boolean
+    account_uuid?: boolean
     coupon_uuid?: boolean
     stripe_promotion_code_id?: boolean
+    code?: boolean
+    active?: boolean
+    max_redemptions?: boolean
+    times_redeemed?: boolean
+    expires_at?: boolean
+    first_time_transaction?: boolean
+    minimum_amount?: boolean
+    minimum_amount_currency?: boolean
+    metadata?: boolean
     created_at?: boolean
     updated_at?: boolean
     coupon?: boolean | CouponDefaultArgs<ExtArgs>
+    account?: boolean | AccountDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["promotionCode"]>
 
   export type PromotionCodeSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     uuid?: boolean
+    account_uuid?: boolean
     coupon_uuid?: boolean
     stripe_promotion_code_id?: boolean
+    code?: boolean
+    active?: boolean
+    max_redemptions?: boolean
+    times_redeemed?: boolean
+    expires_at?: boolean
+    first_time_transaction?: boolean
+    minimum_amount?: boolean
+    minimum_amount_currency?: boolean
+    metadata?: boolean
     created_at?: boolean
     updated_at?: boolean
     coupon?: boolean | CouponDefaultArgs<ExtArgs>
+    account?: boolean | AccountDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["promotionCode"]>
 
   export type PromotionCodeSelectScalar = {
     id?: boolean
     uuid?: boolean
+    account_uuid?: boolean
     coupon_uuid?: boolean
     stripe_promotion_code_id?: boolean
+    code?: boolean
+    active?: boolean
+    max_redemptions?: boolean
+    times_redeemed?: boolean
+    expires_at?: boolean
+    first_time_transaction?: boolean
+    minimum_amount?: boolean
+    minimum_amount_currency?: boolean
+    metadata?: boolean
     created_at?: boolean
     updated_at?: boolean
   }
 
-  export type PromotionCodeOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "uuid" | "coupon_uuid" | "stripe_promotion_code_id" | "created_at" | "updated_at", ExtArgs["result"]["promotionCode"]>
+  export type PromotionCodeOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "uuid" | "account_uuid" | "coupon_uuid" | "stripe_promotion_code_id" | "code" | "active" | "max_redemptions" | "times_redeemed" | "expires_at" | "first_time_transaction" | "minimum_amount" | "minimum_amount_currency" | "metadata" | "created_at" | "updated_at", ExtArgs["result"]["promotionCode"]>
   export type PromotionCodeInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     coupon?: boolean | CouponDefaultArgs<ExtArgs>
+    account?: boolean | AccountDefaultArgs<ExtArgs>
+    bookings?: boolean | PromotionCode$bookingsArgs<ExtArgs>
+    _count?: boolean | PromotionCodeCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type PromotionCodeIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     coupon?: boolean | CouponDefaultArgs<ExtArgs>
+    account?: boolean | AccountDefaultArgs<ExtArgs>
   }
   export type PromotionCodeIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     coupon?: boolean | CouponDefaultArgs<ExtArgs>
+    account?: boolean | AccountDefaultArgs<ExtArgs>
   }
 
   export type $PromotionCodePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "PromotionCode"
     objects: {
       coupon: Prisma.$CouponPayload<ExtArgs>
+      account: Prisma.$AccountPayload<ExtArgs>
+      bookings: Prisma.$BookingPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: number
       uuid: string
+      account_uuid: string
       coupon_uuid: string
-      stripe_promotion_code_id: string
+      stripe_promotion_code_id: string | null
+      code: string
+      active: boolean
+      max_redemptions: number | null
+      times_redeemed: number
+      expires_at: number | null
+      first_time_transaction: boolean
+      minimum_amount: number | null
+      minimum_amount_currency: string
+      metadata: Prisma.JsonValue | null
       created_at: Date
       updated_at: Date
     }, ExtArgs["result"]["promotionCode"]>
@@ -14964,6 +15397,8 @@ export namespace Prisma {
   export interface Prisma__PromotionCodeClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     coupon<T extends CouponDefaultArgs<ExtArgs> = {}>(args?: Subset<T, CouponDefaultArgs<ExtArgs>>): Prisma__CouponClient<$Result.GetResult<Prisma.$CouponPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    account<T extends AccountDefaultArgs<ExtArgs> = {}>(args?: Subset<T, AccountDefaultArgs<ExtArgs>>): Prisma__AccountClient<$Result.GetResult<Prisma.$AccountPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    bookings<T extends PromotionCode$bookingsArgs<ExtArgs> = {}>(args?: Subset<T, PromotionCode$bookingsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$BookingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -14995,8 +15430,18 @@ export namespace Prisma {
   interface PromotionCodeFieldRefs {
     readonly id: FieldRef<"PromotionCode", 'Int'>
     readonly uuid: FieldRef<"PromotionCode", 'String'>
+    readonly account_uuid: FieldRef<"PromotionCode", 'String'>
     readonly coupon_uuid: FieldRef<"PromotionCode", 'String'>
     readonly stripe_promotion_code_id: FieldRef<"PromotionCode", 'String'>
+    readonly code: FieldRef<"PromotionCode", 'String'>
+    readonly active: FieldRef<"PromotionCode", 'Boolean'>
+    readonly max_redemptions: FieldRef<"PromotionCode", 'Int'>
+    readonly times_redeemed: FieldRef<"PromotionCode", 'Int'>
+    readonly expires_at: FieldRef<"PromotionCode", 'Int'>
+    readonly first_time_transaction: FieldRef<"PromotionCode", 'Boolean'>
+    readonly minimum_amount: FieldRef<"PromotionCode", 'Int'>
+    readonly minimum_amount_currency: FieldRef<"PromotionCode", 'String'>
+    readonly metadata: FieldRef<"PromotionCode", 'Json'>
     readonly created_at: FieldRef<"PromotionCode", 'DateTime'>
     readonly updated_at: FieldRef<"PromotionCode", 'DateTime'>
   }
@@ -15395,6 +15840,30 @@ export namespace Prisma {
   }
 
   /**
+   * PromotionCode.bookings
+   */
+  export type PromotionCode$bookingsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Booking
+     */
+    select?: BookingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Booking
+     */
+    omit?: BookingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BookingInclude<ExtArgs> | null
+    where?: BookingWhereInput
+    orderBy?: BookingOrderByWithRelationInput | BookingOrderByWithRelationInput[]
+    cursor?: BookingWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: BookingScalarFieldEnum | BookingScalarFieldEnum[]
+  }
+
+  /**
    * PromotionCode without action
    */
   export type PromotionCodeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -15461,6 +15930,7 @@ export namespace Prisma {
     city: string | null
     address: string | null
     area: string | null
+    promotion_code_uuid: string | null
     confirmation_message_channel: $Enums.MessageChannel | null
     provider_status_change_description: string | null
     client_status_change_description: string | null
@@ -15493,6 +15963,7 @@ export namespace Prisma {
     city: string | null
     address: string | null
     area: string | null
+    promotion_code_uuid: string | null
     confirmation_message_channel: $Enums.MessageChannel | null
     provider_status_change_description: string | null
     client_status_change_description: string | null
@@ -15525,6 +15996,7 @@ export namespace Prisma {
     city: number
     address: number
     area: number
+    promotion_code_uuid: number
     confirmation_message_channel: number
     provider_status_change_description: number
     client_status_change_description: number
@@ -15572,6 +16044,7 @@ export namespace Prisma {
     city?: true
     address?: true
     area?: true
+    promotion_code_uuid?: true
     confirmation_message_channel?: true
     provider_status_change_description?: true
     client_status_change_description?: true
@@ -15604,6 +16077,7 @@ export namespace Prisma {
     city?: true
     address?: true
     area?: true
+    promotion_code_uuid?: true
     confirmation_message_channel?: true
     provider_status_change_description?: true
     client_status_change_description?: true
@@ -15636,6 +16110,7 @@ export namespace Prisma {
     city?: true
     address?: true
     area?: true
+    promotion_code_uuid?: true
     confirmation_message_channel?: true
     provider_status_change_description?: true
     client_status_change_description?: true
@@ -15756,6 +16231,7 @@ export namespace Prisma {
     city: string | null
     address: string | null
     area: string | null
+    promotion_code_uuid: string | null
     confirmation_message_channel: $Enums.MessageChannel
     provider_status_change_description: string | null
     client_status_change_description: string | null
@@ -15808,6 +16284,7 @@ export namespace Prisma {
     city?: boolean
     address?: boolean
     area?: boolean
+    promotion_code_uuid?: boolean
     confirmation_message_channel?: boolean
     provider_status_change_description?: boolean
     client_status_change_description?: boolean
@@ -15822,6 +16299,7 @@ export namespace Prisma {
     payment?: boolean | Booking$paymentArgs<ExtArgs>
     rating?: boolean | Booking$ratingArgs<ExtArgs>
     employee?: boolean | Booking$employeeArgs<ExtArgs>
+    promotion_code?: boolean | Booking$promotion_codeArgs<ExtArgs>
     _count?: boolean | BookingCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["booking"]>
 
@@ -15849,6 +16327,7 @@ export namespace Prisma {
     city?: boolean
     address?: boolean
     area?: boolean
+    promotion_code_uuid?: boolean
     confirmation_message_channel?: boolean
     provider_status_change_description?: boolean
     client_status_change_description?: boolean
@@ -15860,6 +16339,7 @@ export namespace Prisma {
     provider?: boolean | AccountDefaultArgs<ExtArgs>
     service?: boolean | Booking$serviceArgs<ExtArgs>
     employee?: boolean | Booking$employeeArgs<ExtArgs>
+    promotion_code?: boolean | Booking$promotion_codeArgs<ExtArgs>
   }, ExtArgs["result"]["booking"]>
 
   export type BookingSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -15886,6 +16366,7 @@ export namespace Prisma {
     city?: boolean
     address?: boolean
     area?: boolean
+    promotion_code_uuid?: boolean
     confirmation_message_channel?: boolean
     provider_status_change_description?: boolean
     client_status_change_description?: boolean
@@ -15897,6 +16378,7 @@ export namespace Prisma {
     provider?: boolean | AccountDefaultArgs<ExtArgs>
     service?: boolean | Booking$serviceArgs<ExtArgs>
     employee?: boolean | Booking$employeeArgs<ExtArgs>
+    promotion_code?: boolean | Booking$promotion_codeArgs<ExtArgs>
   }, ExtArgs["result"]["booking"]>
 
   export type BookingSelectScalar = {
@@ -15923,6 +16405,7 @@ export namespace Prisma {
     city?: boolean
     address?: boolean
     area?: boolean
+    promotion_code_uuid?: boolean
     confirmation_message_channel?: boolean
     provider_status_change_description?: boolean
     client_status_change_description?: boolean
@@ -15932,7 +16415,7 @@ export namespace Prisma {
     metadata?: boolean
   }
 
-  export type BookingOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "uuid" | "service_uuid" | "provider_uuid" | "employee_uuid" | "client_uuid" | "date" | "start_time" | "end_time" | "start_at" | "end_at" | "client_timezone" | "provider_timezone" | "status" | "client_notes" | "provider_notes" | "price" | "duration" | "location_type" | "payment_type" | "city" | "address" | "area" | "confirmation_message_channel" | "provider_status_change_description" | "client_status_change_description" | "creator_type" | "created_at" | "updated_at" | "metadata", ExtArgs["result"]["booking"]>
+  export type BookingOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "uuid" | "service_uuid" | "provider_uuid" | "employee_uuid" | "client_uuid" | "date" | "start_time" | "end_time" | "start_at" | "end_at" | "client_timezone" | "provider_timezone" | "status" | "client_notes" | "provider_notes" | "price" | "duration" | "location_type" | "payment_type" | "city" | "address" | "area" | "promotion_code_uuid" | "confirmation_message_channel" | "provider_status_change_description" | "client_status_change_description" | "creator_type" | "created_at" | "updated_at" | "metadata", ExtArgs["result"]["booking"]>
   export type BookingInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     analytics_events?: boolean | Booking$analytics_eventsArgs<ExtArgs>
     client?: boolean | AccountDefaultArgs<ExtArgs>
@@ -15941,6 +16424,7 @@ export namespace Prisma {
     payment?: boolean | Booking$paymentArgs<ExtArgs>
     rating?: boolean | Booking$ratingArgs<ExtArgs>
     employee?: boolean | Booking$employeeArgs<ExtArgs>
+    promotion_code?: boolean | Booking$promotion_codeArgs<ExtArgs>
     _count?: boolean | BookingCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type BookingIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -15948,12 +16432,14 @@ export namespace Prisma {
     provider?: boolean | AccountDefaultArgs<ExtArgs>
     service?: boolean | Booking$serviceArgs<ExtArgs>
     employee?: boolean | Booking$employeeArgs<ExtArgs>
+    promotion_code?: boolean | Booking$promotion_codeArgs<ExtArgs>
   }
   export type BookingIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     client?: boolean | AccountDefaultArgs<ExtArgs>
     provider?: boolean | AccountDefaultArgs<ExtArgs>
     service?: boolean | Booking$serviceArgs<ExtArgs>
     employee?: boolean | Booking$employeeArgs<ExtArgs>
+    promotion_code?: boolean | Booking$promotion_codeArgs<ExtArgs>
   }
 
   export type $BookingPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -15966,6 +16452,7 @@ export namespace Prisma {
       payment: Prisma.$PaymentPayload<ExtArgs> | null
       rating: Prisma.$RatingPayload<ExtArgs> | null
       employee: Prisma.$ProviderEmployeePayload<ExtArgs> | null
+      promotion_code: Prisma.$PromotionCodePayload<ExtArgs> | null
     }
     scalars: $Extensions.GetPayloadResult<{
       id: number
@@ -15991,6 +16478,7 @@ export namespace Prisma {
       city: string | null
       address: string | null
       area: string | null
+      promotion_code_uuid: string | null
       confirmation_message_channel: $Enums.MessageChannel
       provider_status_change_description: string | null
       client_status_change_description: string | null
@@ -16399,6 +16887,7 @@ export namespace Prisma {
     payment<T extends Booking$paymentArgs<ExtArgs> = {}>(args?: Subset<T, Booking$paymentArgs<ExtArgs>>): Prisma__PaymentClient<$Result.GetResult<Prisma.$PaymentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     rating<T extends Booking$ratingArgs<ExtArgs> = {}>(args?: Subset<T, Booking$ratingArgs<ExtArgs>>): Prisma__RatingClient<$Result.GetResult<Prisma.$RatingPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     employee<T extends Booking$employeeArgs<ExtArgs> = {}>(args?: Subset<T, Booking$employeeArgs<ExtArgs>>): Prisma__ProviderEmployeeClient<$Result.GetResult<Prisma.$ProviderEmployeePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    promotion_code<T extends Booking$promotion_codeArgs<ExtArgs> = {}>(args?: Subset<T, Booking$promotion_codeArgs<ExtArgs>>): Prisma__PromotionCodeClient<$Result.GetResult<Prisma.$PromotionCodePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -16451,6 +16940,7 @@ export namespace Prisma {
     readonly city: FieldRef<"Booking", 'String'>
     readonly address: FieldRef<"Booking", 'String'>
     readonly area: FieldRef<"Booking", 'String'>
+    readonly promotion_code_uuid: FieldRef<"Booking", 'String'>
     readonly confirmation_message_channel: FieldRef<"Booking", 'MessageChannel'>
     readonly provider_status_change_description: FieldRef<"Booking", 'String'>
     readonly client_status_change_description: FieldRef<"Booking", 'String'>
@@ -16951,6 +17441,25 @@ export namespace Prisma {
      */
     include?: ProviderEmployeeInclude<ExtArgs> | null
     where?: ProviderEmployeeWhereInput
+  }
+
+  /**
+   * Booking.promotion_code
+   */
+  export type Booking$promotion_codeArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PromotionCode
+     */
+    select?: PromotionCodeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PromotionCode
+     */
+    omit?: PromotionCodeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PromotionCodeInclude<ExtArgs> | null
+    where?: PromotionCodeWhereInput
   }
 
   /**
@@ -41887,6 +42396,16 @@ export namespace Prisma {
     id: 'id',
     uuid: 'uuid',
     account_uuid: 'account_uuid',
+    name: 'name',
+    amount_off: 'amount_off',
+    percent_off: 'percent_off',
+    currency: 'currency',
+    duration: 'duration',
+    duration_in_months: 'duration_in_months',
+    max_redemptions: 'max_redemptions',
+    redeem_by: 'redeem_by',
+    times_redeemed: 'times_redeemed',
+    metadata: 'metadata',
     stripe_coupon_id: 'stripe_coupon_id',
     created_at: 'created_at',
     updated_at: 'updated_at'
@@ -41898,6 +42417,7 @@ export namespace Prisma {
   export const ServiceCouponScalarFieldEnum: {
     id: 'id',
     uuid: 'uuid',
+    account_uuid: 'account_uuid',
     service_uuid: 'service_uuid',
     coupon_uuid: 'coupon_uuid',
     created_at: 'created_at',
@@ -41910,8 +42430,18 @@ export namespace Prisma {
   export const PromotionCodeScalarFieldEnum: {
     id: 'id',
     uuid: 'uuid',
+    account_uuid: 'account_uuid',
     coupon_uuid: 'coupon_uuid',
     stripe_promotion_code_id: 'stripe_promotion_code_id',
+    code: 'code',
+    active: 'active',
+    max_redemptions: 'max_redemptions',
+    times_redeemed: 'times_redeemed',
+    expires_at: 'expires_at',
+    first_time_transaction: 'first_time_transaction',
+    minimum_amount: 'minimum_amount',
+    minimum_amount_currency: 'minimum_amount_currency',
+    metadata: 'metadata',
     created_at: 'created_at',
     updated_at: 'updated_at'
   };
@@ -41943,6 +42473,7 @@ export namespace Prisma {
     city: 'city',
     address: 'address',
     area: 'area',
+    promotion_code_uuid: 'promotion_code_uuid',
     confirmation_message_channel: 'confirmation_message_channel',
     provider_status_change_description: 'provider_status_change_description',
     client_status_change_description: 'client_status_change_description',
@@ -42517,6 +43048,20 @@ export namespace Prisma {
 
 
   /**
+   * Reference to a field of type 'CouponDuration'
+   */
+  export type EnumCouponDurationFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CouponDuration'>
+    
+
+
+  /**
+   * Reference to a field of type 'CouponDuration[]'
+   */
+  export type ListEnumCouponDurationFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CouponDuration[]'>
+    
+
+
+  /**
    * Reference to a field of type 'BookingStatus'
    */
   export type EnumBookingStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BookingStatus'>
@@ -42971,6 +43516,8 @@ export namespace Prisma {
     client_ratings?: RatingListRelationFilter
     provider_ratings?: RatingListRelationFilter
     services?: ServiceListRelationFilter
+    service_coupons?: ServiceCouponListRelationFilter
+    promotion_codes?: PromotionCodeListRelationFilter
     chats?: ChatListRelationFilter
     participants?: ChatParticipantListRelationFilter
     chat_messages?: ChatMessageListRelationFilter
@@ -43040,6 +43587,8 @@ export namespace Prisma {
     client_ratings?: RatingOrderByRelationAggregateInput
     provider_ratings?: RatingOrderByRelationAggregateInput
     services?: ServiceOrderByRelationAggregateInput
+    service_coupons?: ServiceCouponOrderByRelationAggregateInput
+    promotion_codes?: PromotionCodeOrderByRelationAggregateInput
     chats?: ChatOrderByRelationAggregateInput
     participants?: ChatParticipantOrderByRelationAggregateInput
     chat_messages?: ChatMessageOrderByRelationAggregateInput
@@ -43112,6 +43661,8 @@ export namespace Prisma {
     client_ratings?: RatingListRelationFilter
     provider_ratings?: RatingListRelationFilter
     services?: ServiceListRelationFilter
+    service_coupons?: ServiceCouponListRelationFilter
+    promotion_codes?: PromotionCodeListRelationFilter
     chats?: ChatListRelationFilter
     participants?: ChatParticipantListRelationFilter
     chat_messages?: ChatMessageListRelationFilter
@@ -43551,7 +44102,17 @@ export namespace Prisma {
     id?: IntFilter<"Coupon"> | number
     uuid?: StringFilter<"Coupon"> | string
     account_uuid?: StringFilter<"Coupon"> | string
-    stripe_coupon_id?: StringFilter<"Coupon"> | string
+    name?: StringFilter<"Coupon"> | string
+    amount_off?: IntNullableFilter<"Coupon"> | number | null
+    percent_off?: IntNullableFilter<"Coupon"> | number | null
+    currency?: StringFilter<"Coupon"> | string
+    duration?: EnumCouponDurationFilter<"Coupon"> | $Enums.CouponDuration
+    duration_in_months?: IntNullableFilter<"Coupon"> | number | null
+    max_redemptions?: IntFilter<"Coupon"> | number
+    redeem_by?: IntNullableFilter<"Coupon"> | number | null
+    times_redeemed?: IntFilter<"Coupon"> | number
+    metadata?: JsonNullableFilter<"Coupon">
+    stripe_coupon_id?: StringNullableFilter<"Coupon"> | string | null
     created_at?: DateTimeFilter<"Coupon"> | Date | string
     updated_at?: DateTimeFilter<"Coupon"> | Date | string
     account?: XOR<AccountScalarRelationFilter, AccountWhereInput>
@@ -43563,7 +44124,17 @@ export namespace Prisma {
     id?: SortOrder
     uuid?: SortOrder
     account_uuid?: SortOrder
-    stripe_coupon_id?: SortOrder
+    name?: SortOrder
+    amount_off?: SortOrderInput | SortOrder
+    percent_off?: SortOrderInput | SortOrder
+    currency?: SortOrder
+    duration?: SortOrder
+    duration_in_months?: SortOrderInput | SortOrder
+    max_redemptions?: SortOrder
+    redeem_by?: SortOrderInput | SortOrder
+    times_redeemed?: SortOrder
+    metadata?: SortOrderInput | SortOrder
+    stripe_coupon_id?: SortOrderInput | SortOrder
     created_at?: SortOrder
     updated_at?: SortOrder
     account?: AccountOrderByWithRelationInput
@@ -43579,6 +44150,16 @@ export namespace Prisma {
     OR?: CouponWhereInput[]
     NOT?: CouponWhereInput | CouponWhereInput[]
     account_uuid?: StringFilter<"Coupon"> | string
+    name?: StringFilter<"Coupon"> | string
+    amount_off?: IntNullableFilter<"Coupon"> | number | null
+    percent_off?: IntNullableFilter<"Coupon"> | number | null
+    currency?: StringFilter<"Coupon"> | string
+    duration?: EnumCouponDurationFilter<"Coupon"> | $Enums.CouponDuration
+    duration_in_months?: IntNullableFilter<"Coupon"> | number | null
+    max_redemptions?: IntFilter<"Coupon"> | number
+    redeem_by?: IntNullableFilter<"Coupon"> | number | null
+    times_redeemed?: IntFilter<"Coupon"> | number
+    metadata?: JsonNullableFilter<"Coupon">
     created_at?: DateTimeFilter<"Coupon"> | Date | string
     updated_at?: DateTimeFilter<"Coupon"> | Date | string
     account?: XOR<AccountScalarRelationFilter, AccountWhereInput>
@@ -43590,7 +44171,17 @@ export namespace Prisma {
     id?: SortOrder
     uuid?: SortOrder
     account_uuid?: SortOrder
-    stripe_coupon_id?: SortOrder
+    name?: SortOrder
+    amount_off?: SortOrderInput | SortOrder
+    percent_off?: SortOrderInput | SortOrder
+    currency?: SortOrder
+    duration?: SortOrder
+    duration_in_months?: SortOrderInput | SortOrder
+    max_redemptions?: SortOrder
+    redeem_by?: SortOrderInput | SortOrder
+    times_redeemed?: SortOrder
+    metadata?: SortOrderInput | SortOrder
+    stripe_coupon_id?: SortOrderInput | SortOrder
     created_at?: SortOrder
     updated_at?: SortOrder
     _count?: CouponCountOrderByAggregateInput
@@ -43607,7 +44198,17 @@ export namespace Prisma {
     id?: IntWithAggregatesFilter<"Coupon"> | number
     uuid?: StringWithAggregatesFilter<"Coupon"> | string
     account_uuid?: StringWithAggregatesFilter<"Coupon"> | string
-    stripe_coupon_id?: StringWithAggregatesFilter<"Coupon"> | string
+    name?: StringWithAggregatesFilter<"Coupon"> | string
+    amount_off?: IntNullableWithAggregatesFilter<"Coupon"> | number | null
+    percent_off?: IntNullableWithAggregatesFilter<"Coupon"> | number | null
+    currency?: StringWithAggregatesFilter<"Coupon"> | string
+    duration?: EnumCouponDurationWithAggregatesFilter<"Coupon"> | $Enums.CouponDuration
+    duration_in_months?: IntNullableWithAggregatesFilter<"Coupon"> | number | null
+    max_redemptions?: IntWithAggregatesFilter<"Coupon"> | number
+    redeem_by?: IntNullableWithAggregatesFilter<"Coupon"> | number | null
+    times_redeemed?: IntWithAggregatesFilter<"Coupon"> | number
+    metadata?: JsonNullableWithAggregatesFilter<"Coupon">
+    stripe_coupon_id?: StringNullableWithAggregatesFilter<"Coupon"> | string | null
     created_at?: DateTimeWithAggregatesFilter<"Coupon"> | Date | string
     updated_at?: DateTimeWithAggregatesFilter<"Coupon"> | Date | string
   }
@@ -43618,23 +44219,27 @@ export namespace Prisma {
     NOT?: ServiceCouponWhereInput | ServiceCouponWhereInput[]
     id?: IntFilter<"ServiceCoupon"> | number
     uuid?: StringFilter<"ServiceCoupon"> | string
+    account_uuid?: StringFilter<"ServiceCoupon"> | string
     service_uuid?: StringFilter<"ServiceCoupon"> | string
     coupon_uuid?: StringFilter<"ServiceCoupon"> | string
     created_at?: DateTimeFilter<"ServiceCoupon"> | Date | string
     updated_at?: DateTimeFilter<"ServiceCoupon"> | Date | string
     service?: XOR<ServiceScalarRelationFilter, ServiceWhereInput>
     coupon?: XOR<CouponScalarRelationFilter, CouponWhereInput>
+    account?: XOR<AccountScalarRelationFilter, AccountWhereInput>
   }
 
   export type ServiceCouponOrderByWithRelationInput = {
     id?: SortOrder
     uuid?: SortOrder
+    account_uuid?: SortOrder
     service_uuid?: SortOrder
     coupon_uuid?: SortOrder
     created_at?: SortOrder
     updated_at?: SortOrder
     service?: ServiceOrderByWithRelationInput
     coupon?: CouponOrderByWithRelationInput
+    account?: AccountOrderByWithRelationInput
   }
 
   export type ServiceCouponWhereUniqueInput = Prisma.AtLeast<{
@@ -43643,17 +44248,20 @@ export namespace Prisma {
     AND?: ServiceCouponWhereInput | ServiceCouponWhereInput[]
     OR?: ServiceCouponWhereInput[]
     NOT?: ServiceCouponWhereInput | ServiceCouponWhereInput[]
+    account_uuid?: StringFilter<"ServiceCoupon"> | string
     service_uuid?: StringFilter<"ServiceCoupon"> | string
     coupon_uuid?: StringFilter<"ServiceCoupon"> | string
     created_at?: DateTimeFilter<"ServiceCoupon"> | Date | string
     updated_at?: DateTimeFilter<"ServiceCoupon"> | Date | string
     service?: XOR<ServiceScalarRelationFilter, ServiceWhereInput>
     coupon?: XOR<CouponScalarRelationFilter, CouponWhereInput>
+    account?: XOR<AccountScalarRelationFilter, AccountWhereInput>
   }, "id" | "uuid">
 
   export type ServiceCouponOrderByWithAggregationInput = {
     id?: SortOrder
     uuid?: SortOrder
+    account_uuid?: SortOrder
     service_uuid?: SortOrder
     coupon_uuid?: SortOrder
     created_at?: SortOrder
@@ -43671,6 +44279,7 @@ export namespace Prisma {
     NOT?: ServiceCouponScalarWhereWithAggregatesInput | ServiceCouponScalarWhereWithAggregatesInput[]
     id?: IntWithAggregatesFilter<"ServiceCoupon"> | number
     uuid?: StringWithAggregatesFilter<"ServiceCoupon"> | string
+    account_uuid?: StringWithAggregatesFilter<"ServiceCoupon"> | string
     service_uuid?: StringWithAggregatesFilter<"ServiceCoupon"> | string
     coupon_uuid?: StringWithAggregatesFilter<"ServiceCoupon"> | string
     created_at?: DateTimeWithAggregatesFilter<"ServiceCoupon"> | Date | string
@@ -43683,21 +44292,45 @@ export namespace Prisma {
     NOT?: PromotionCodeWhereInput | PromotionCodeWhereInput[]
     id?: IntFilter<"PromotionCode"> | number
     uuid?: StringFilter<"PromotionCode"> | string
+    account_uuid?: StringFilter<"PromotionCode"> | string
     coupon_uuid?: StringFilter<"PromotionCode"> | string
-    stripe_promotion_code_id?: StringFilter<"PromotionCode"> | string
+    stripe_promotion_code_id?: StringNullableFilter<"PromotionCode"> | string | null
+    code?: StringFilter<"PromotionCode"> | string
+    active?: BoolFilter<"PromotionCode"> | boolean
+    max_redemptions?: IntNullableFilter<"PromotionCode"> | number | null
+    times_redeemed?: IntFilter<"PromotionCode"> | number
+    expires_at?: IntNullableFilter<"PromotionCode"> | number | null
+    first_time_transaction?: BoolFilter<"PromotionCode"> | boolean
+    minimum_amount?: IntNullableFilter<"PromotionCode"> | number | null
+    minimum_amount_currency?: StringFilter<"PromotionCode"> | string
+    metadata?: JsonNullableFilter<"PromotionCode">
     created_at?: DateTimeFilter<"PromotionCode"> | Date | string
     updated_at?: DateTimeFilter<"PromotionCode"> | Date | string
     coupon?: XOR<CouponScalarRelationFilter, CouponWhereInput>
+    account?: XOR<AccountScalarRelationFilter, AccountWhereInput>
+    bookings?: BookingListRelationFilter
   }
 
   export type PromotionCodeOrderByWithRelationInput = {
     id?: SortOrder
     uuid?: SortOrder
+    account_uuid?: SortOrder
     coupon_uuid?: SortOrder
-    stripe_promotion_code_id?: SortOrder
+    stripe_promotion_code_id?: SortOrderInput | SortOrder
+    code?: SortOrder
+    active?: SortOrder
+    max_redemptions?: SortOrderInput | SortOrder
+    times_redeemed?: SortOrder
+    expires_at?: SortOrderInput | SortOrder
+    first_time_transaction?: SortOrder
+    minimum_amount?: SortOrderInput | SortOrder
+    minimum_amount_currency?: SortOrder
+    metadata?: SortOrderInput | SortOrder
     created_at?: SortOrder
     updated_at?: SortOrder
     coupon?: CouponOrderByWithRelationInput
+    account?: AccountOrderByWithRelationInput
+    bookings?: BookingOrderByRelationAggregateInput
   }
 
   export type PromotionCodeWhereUniqueInput = Prisma.AtLeast<{
@@ -43707,17 +44340,39 @@ export namespace Prisma {
     AND?: PromotionCodeWhereInput | PromotionCodeWhereInput[]
     OR?: PromotionCodeWhereInput[]
     NOT?: PromotionCodeWhereInput | PromotionCodeWhereInput[]
+    account_uuid?: StringFilter<"PromotionCode"> | string
     coupon_uuid?: StringFilter<"PromotionCode"> | string
+    code?: StringFilter<"PromotionCode"> | string
+    active?: BoolFilter<"PromotionCode"> | boolean
+    max_redemptions?: IntNullableFilter<"PromotionCode"> | number | null
+    times_redeemed?: IntFilter<"PromotionCode"> | number
+    expires_at?: IntNullableFilter<"PromotionCode"> | number | null
+    first_time_transaction?: BoolFilter<"PromotionCode"> | boolean
+    minimum_amount?: IntNullableFilter<"PromotionCode"> | number | null
+    minimum_amount_currency?: StringFilter<"PromotionCode"> | string
+    metadata?: JsonNullableFilter<"PromotionCode">
     created_at?: DateTimeFilter<"PromotionCode"> | Date | string
     updated_at?: DateTimeFilter<"PromotionCode"> | Date | string
     coupon?: XOR<CouponScalarRelationFilter, CouponWhereInput>
+    account?: XOR<AccountScalarRelationFilter, AccountWhereInput>
+    bookings?: BookingListRelationFilter
   }, "id" | "uuid" | "stripe_promotion_code_id">
 
   export type PromotionCodeOrderByWithAggregationInput = {
     id?: SortOrder
     uuid?: SortOrder
+    account_uuid?: SortOrder
     coupon_uuid?: SortOrder
-    stripe_promotion_code_id?: SortOrder
+    stripe_promotion_code_id?: SortOrderInput | SortOrder
+    code?: SortOrder
+    active?: SortOrder
+    max_redemptions?: SortOrderInput | SortOrder
+    times_redeemed?: SortOrder
+    expires_at?: SortOrderInput | SortOrder
+    first_time_transaction?: SortOrder
+    minimum_amount?: SortOrderInput | SortOrder
+    minimum_amount_currency?: SortOrder
+    metadata?: SortOrderInput | SortOrder
     created_at?: SortOrder
     updated_at?: SortOrder
     _count?: PromotionCodeCountOrderByAggregateInput
@@ -43733,8 +44388,18 @@ export namespace Prisma {
     NOT?: PromotionCodeScalarWhereWithAggregatesInput | PromotionCodeScalarWhereWithAggregatesInput[]
     id?: IntWithAggregatesFilter<"PromotionCode"> | number
     uuid?: StringWithAggregatesFilter<"PromotionCode"> | string
+    account_uuid?: StringWithAggregatesFilter<"PromotionCode"> | string
     coupon_uuid?: StringWithAggregatesFilter<"PromotionCode"> | string
-    stripe_promotion_code_id?: StringWithAggregatesFilter<"PromotionCode"> | string
+    stripe_promotion_code_id?: StringNullableWithAggregatesFilter<"PromotionCode"> | string | null
+    code?: StringWithAggregatesFilter<"PromotionCode"> | string
+    active?: BoolWithAggregatesFilter<"PromotionCode"> | boolean
+    max_redemptions?: IntNullableWithAggregatesFilter<"PromotionCode"> | number | null
+    times_redeemed?: IntWithAggregatesFilter<"PromotionCode"> | number
+    expires_at?: IntNullableWithAggregatesFilter<"PromotionCode"> | number | null
+    first_time_transaction?: BoolWithAggregatesFilter<"PromotionCode"> | boolean
+    minimum_amount?: IntNullableWithAggregatesFilter<"PromotionCode"> | number | null
+    minimum_amount_currency?: StringWithAggregatesFilter<"PromotionCode"> | string
+    metadata?: JsonNullableWithAggregatesFilter<"PromotionCode">
     created_at?: DateTimeWithAggregatesFilter<"PromotionCode"> | Date | string
     updated_at?: DateTimeWithAggregatesFilter<"PromotionCode"> | Date | string
   }
@@ -43766,6 +44431,7 @@ export namespace Prisma {
     city?: StringNullableFilter<"Booking"> | string | null
     address?: StringNullableFilter<"Booking"> | string | null
     area?: StringNullableFilter<"Booking"> | string | null
+    promotion_code_uuid?: StringNullableFilter<"Booking"> | string | null
     confirmation_message_channel?: EnumMessageChannelFilter<"Booking"> | $Enums.MessageChannel
     provider_status_change_description?: StringNullableFilter<"Booking"> | string | null
     client_status_change_description?: StringNullableFilter<"Booking"> | string | null
@@ -43780,6 +44446,7 @@ export namespace Prisma {
     payment?: XOR<PaymentNullableScalarRelationFilter, PaymentWhereInput> | null
     rating?: XOR<RatingNullableScalarRelationFilter, RatingWhereInput> | null
     employee?: XOR<ProviderEmployeeNullableScalarRelationFilter, ProviderEmployeeWhereInput> | null
+    promotion_code?: XOR<PromotionCodeNullableScalarRelationFilter, PromotionCodeWhereInput> | null
   }
 
   export type BookingOrderByWithRelationInput = {
@@ -43806,6 +44473,7 @@ export namespace Prisma {
     city?: SortOrderInput | SortOrder
     address?: SortOrderInput | SortOrder
     area?: SortOrderInput | SortOrder
+    promotion_code_uuid?: SortOrderInput | SortOrder
     confirmation_message_channel?: SortOrder
     provider_status_change_description?: SortOrderInput | SortOrder
     client_status_change_description?: SortOrderInput | SortOrder
@@ -43820,6 +44488,7 @@ export namespace Prisma {
     payment?: PaymentOrderByWithRelationInput
     rating?: RatingOrderByWithRelationInput
     employee?: ProviderEmployeeOrderByWithRelationInput
+    promotion_code?: PromotionCodeOrderByWithRelationInput
   }
 
   export type BookingWhereUniqueInput = Prisma.AtLeast<{
@@ -43849,6 +44518,7 @@ export namespace Prisma {
     city?: StringNullableFilter<"Booking"> | string | null
     address?: StringNullableFilter<"Booking"> | string | null
     area?: StringNullableFilter<"Booking"> | string | null
+    promotion_code_uuid?: StringNullableFilter<"Booking"> | string | null
     confirmation_message_channel?: EnumMessageChannelFilter<"Booking"> | $Enums.MessageChannel
     provider_status_change_description?: StringNullableFilter<"Booking"> | string | null
     client_status_change_description?: StringNullableFilter<"Booking"> | string | null
@@ -43863,6 +44533,7 @@ export namespace Prisma {
     payment?: XOR<PaymentNullableScalarRelationFilter, PaymentWhereInput> | null
     rating?: XOR<RatingNullableScalarRelationFilter, RatingWhereInput> | null
     employee?: XOR<ProviderEmployeeNullableScalarRelationFilter, ProviderEmployeeWhereInput> | null
+    promotion_code?: XOR<PromotionCodeNullableScalarRelationFilter, PromotionCodeWhereInput> | null
   }, "id" | "uuid">
 
   export type BookingOrderByWithAggregationInput = {
@@ -43889,6 +44560,7 @@ export namespace Prisma {
     city?: SortOrderInput | SortOrder
     address?: SortOrderInput | SortOrder
     area?: SortOrderInput | SortOrder
+    promotion_code_uuid?: SortOrderInput | SortOrder
     confirmation_message_channel?: SortOrder
     provider_status_change_description?: SortOrderInput | SortOrder
     client_status_change_description?: SortOrderInput | SortOrder
@@ -43930,6 +44602,7 @@ export namespace Prisma {
     city?: StringNullableWithAggregatesFilter<"Booking"> | string | null
     address?: StringNullableWithAggregatesFilter<"Booking"> | string | null
     area?: StringNullableWithAggregatesFilter<"Booking"> | string | null
+    promotion_code_uuid?: StringNullableWithAggregatesFilter<"Booking"> | string | null
     confirmation_message_channel?: EnumMessageChannelWithAggregatesFilter<"Booking"> | $Enums.MessageChannel
     provider_status_change_description?: StringNullableWithAggregatesFilter<"Booking"> | string | null
     client_status_change_description?: StringNullableWithAggregatesFilter<"Booking"> | string | null
@@ -46091,6 +46764,8 @@ export namespace Prisma {
     client_ratings?: RatingCreateNestedManyWithoutClientInput
     provider_ratings?: RatingCreateNestedManyWithoutProviderInput
     services?: ServiceCreateNestedManyWithoutAccountInput
+    service_coupons?: ServiceCouponCreateNestedManyWithoutAccountInput
+    promotion_codes?: PromotionCodeCreateNestedManyWithoutAccountInput
     chats?: ChatCreateNestedManyWithoutProviderInput
     participants?: ChatParticipantCreateNestedManyWithoutAccountInput
     chat_messages?: ChatMessageCreateNestedManyWithoutSenderInput
@@ -46157,6 +46832,8 @@ export namespace Prisma {
     client_ratings?: RatingUncheckedCreateNestedManyWithoutClientInput
     provider_ratings?: RatingUncheckedCreateNestedManyWithoutProviderInput
     services?: ServiceUncheckedCreateNestedManyWithoutAccountInput
+    service_coupons?: ServiceCouponUncheckedCreateNestedManyWithoutAccountInput
+    promotion_codes?: PromotionCodeUncheckedCreateNestedManyWithoutAccountInput
     chats?: ChatUncheckedCreateNestedManyWithoutProviderInput
     participants?: ChatParticipantUncheckedCreateNestedManyWithoutAccountInput
     chat_messages?: ChatMessageUncheckedCreateNestedManyWithoutSenderInput
@@ -46222,6 +46899,8 @@ export namespace Prisma {
     client_ratings?: RatingUpdateManyWithoutClientNestedInput
     provider_ratings?: RatingUpdateManyWithoutProviderNestedInput
     services?: ServiceUpdateManyWithoutAccountNestedInput
+    service_coupons?: ServiceCouponUpdateManyWithoutAccountNestedInput
+    promotion_codes?: PromotionCodeUpdateManyWithoutAccountNestedInput
     chats?: ChatUpdateManyWithoutProviderNestedInput
     participants?: ChatParticipantUpdateManyWithoutAccountNestedInput
     chat_messages?: ChatMessageUpdateManyWithoutSenderNestedInput
@@ -46288,6 +46967,8 @@ export namespace Prisma {
     client_ratings?: RatingUncheckedUpdateManyWithoutClientNestedInput
     provider_ratings?: RatingUncheckedUpdateManyWithoutProviderNestedInput
     services?: ServiceUncheckedUpdateManyWithoutAccountNestedInput
+    service_coupons?: ServiceCouponUncheckedUpdateManyWithoutAccountNestedInput
+    promotion_codes?: PromotionCodeUncheckedUpdateManyWithoutAccountNestedInput
     chats?: ChatUncheckedUpdateManyWithoutProviderNestedInput
     participants?: ChatParticipantUncheckedUpdateManyWithoutAccountNestedInput
     chat_messages?: ChatMessageUncheckedUpdateManyWithoutSenderNestedInput
@@ -46785,7 +47466,17 @@ export namespace Prisma {
 
   export type CouponCreateInput = {
     uuid?: string
-    stripe_coupon_id: string
+    name: string
+    amount_off?: number | null
+    percent_off?: number | null
+    currency?: string
+    duration: $Enums.CouponDuration
+    duration_in_months?: number | null
+    max_redemptions?: number
+    redeem_by?: number | null
+    times_redeemed?: number
+    metadata?: NullableJsonNullValueInput | InputJsonValue
+    stripe_coupon_id?: string | null
     created_at?: Date | string
     updated_at?: Date | string
     account: AccountCreateNestedOneWithoutCouponsInput
@@ -46797,7 +47488,17 @@ export namespace Prisma {
     id?: number
     uuid?: string
     account_uuid: string
-    stripe_coupon_id: string
+    name: string
+    amount_off?: number | null
+    percent_off?: number | null
+    currency?: string
+    duration: $Enums.CouponDuration
+    duration_in_months?: number | null
+    max_redemptions?: number
+    redeem_by?: number | null
+    times_redeemed?: number
+    metadata?: NullableJsonNullValueInput | InputJsonValue
+    stripe_coupon_id?: string | null
     created_at?: Date | string
     updated_at?: Date | string
     service_coupons?: ServiceCouponUncheckedCreateNestedManyWithoutCouponInput
@@ -46806,7 +47507,17 @@ export namespace Prisma {
 
   export type CouponUpdateInput = {
     uuid?: StringFieldUpdateOperationsInput | string
-    stripe_coupon_id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    amount_off?: NullableIntFieldUpdateOperationsInput | number | null
+    percent_off?: NullableIntFieldUpdateOperationsInput | number | null
+    currency?: StringFieldUpdateOperationsInput | string
+    duration?: EnumCouponDurationFieldUpdateOperationsInput | $Enums.CouponDuration
+    duration_in_months?: NullableIntFieldUpdateOperationsInput | number | null
+    max_redemptions?: IntFieldUpdateOperationsInput | number
+    redeem_by?: NullableIntFieldUpdateOperationsInput | number | null
+    times_redeemed?: IntFieldUpdateOperationsInput | number
+    metadata?: NullableJsonNullValueInput | InputJsonValue
+    stripe_coupon_id?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     account?: AccountUpdateOneRequiredWithoutCouponsNestedInput
@@ -46818,7 +47529,17 @@ export namespace Prisma {
     id?: IntFieldUpdateOperationsInput | number
     uuid?: StringFieldUpdateOperationsInput | string
     account_uuid?: StringFieldUpdateOperationsInput | string
-    stripe_coupon_id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    amount_off?: NullableIntFieldUpdateOperationsInput | number | null
+    percent_off?: NullableIntFieldUpdateOperationsInput | number | null
+    currency?: StringFieldUpdateOperationsInput | string
+    duration?: EnumCouponDurationFieldUpdateOperationsInput | $Enums.CouponDuration
+    duration_in_months?: NullableIntFieldUpdateOperationsInput | number | null
+    max_redemptions?: IntFieldUpdateOperationsInput | number
+    redeem_by?: NullableIntFieldUpdateOperationsInput | number | null
+    times_redeemed?: IntFieldUpdateOperationsInput | number
+    metadata?: NullableJsonNullValueInput | InputJsonValue
+    stripe_coupon_id?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     service_coupons?: ServiceCouponUncheckedUpdateManyWithoutCouponNestedInput
@@ -46829,14 +47550,34 @@ export namespace Prisma {
     id?: number
     uuid?: string
     account_uuid: string
-    stripe_coupon_id: string
+    name: string
+    amount_off?: number | null
+    percent_off?: number | null
+    currency?: string
+    duration: $Enums.CouponDuration
+    duration_in_months?: number | null
+    max_redemptions?: number
+    redeem_by?: number | null
+    times_redeemed?: number
+    metadata?: NullableJsonNullValueInput | InputJsonValue
+    stripe_coupon_id?: string | null
     created_at?: Date | string
     updated_at?: Date | string
   }
 
   export type CouponUpdateManyMutationInput = {
     uuid?: StringFieldUpdateOperationsInput | string
-    stripe_coupon_id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    amount_off?: NullableIntFieldUpdateOperationsInput | number | null
+    percent_off?: NullableIntFieldUpdateOperationsInput | number | null
+    currency?: StringFieldUpdateOperationsInput | string
+    duration?: EnumCouponDurationFieldUpdateOperationsInput | $Enums.CouponDuration
+    duration_in_months?: NullableIntFieldUpdateOperationsInput | number | null
+    max_redemptions?: IntFieldUpdateOperationsInput | number
+    redeem_by?: NullableIntFieldUpdateOperationsInput | number | null
+    times_redeemed?: IntFieldUpdateOperationsInput | number
+    metadata?: NullableJsonNullValueInput | InputJsonValue
+    stripe_coupon_id?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -46845,7 +47586,17 @@ export namespace Prisma {
     id?: IntFieldUpdateOperationsInput | number
     uuid?: StringFieldUpdateOperationsInput | string
     account_uuid?: StringFieldUpdateOperationsInput | string
-    stripe_coupon_id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    amount_off?: NullableIntFieldUpdateOperationsInput | number | null
+    percent_off?: NullableIntFieldUpdateOperationsInput | number | null
+    currency?: StringFieldUpdateOperationsInput | string
+    duration?: EnumCouponDurationFieldUpdateOperationsInput | $Enums.CouponDuration
+    duration_in_months?: NullableIntFieldUpdateOperationsInput | number | null
+    max_redemptions?: IntFieldUpdateOperationsInput | number
+    redeem_by?: NullableIntFieldUpdateOperationsInput | number | null
+    times_redeemed?: IntFieldUpdateOperationsInput | number
+    metadata?: NullableJsonNullValueInput | InputJsonValue
+    stripe_coupon_id?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -46856,11 +47607,13 @@ export namespace Prisma {
     updated_at?: Date | string
     service: ServiceCreateNestedOneWithoutService_couponsInput
     coupon: CouponCreateNestedOneWithoutService_couponsInput
+    account: AccountCreateNestedOneWithoutService_couponsInput
   }
 
   export type ServiceCouponUncheckedCreateInput = {
     id?: number
     uuid?: string
+    account_uuid: string
     service_uuid: string
     coupon_uuid: string
     created_at?: Date | string
@@ -46873,11 +47626,13 @@ export namespace Prisma {
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     service?: ServiceUpdateOneRequiredWithoutService_couponsNestedInput
     coupon?: CouponUpdateOneRequiredWithoutService_couponsNestedInput
+    account?: AccountUpdateOneRequiredWithoutService_couponsNestedInput
   }
 
   export type ServiceCouponUncheckedUpdateInput = {
     id?: IntFieldUpdateOperationsInput | number
     uuid?: StringFieldUpdateOperationsInput | string
+    account_uuid?: StringFieldUpdateOperationsInput | string
     service_uuid?: StringFieldUpdateOperationsInput | string
     coupon_uuid?: StringFieldUpdateOperationsInput | string
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -46887,6 +47642,7 @@ export namespace Prisma {
   export type ServiceCouponCreateManyInput = {
     id?: number
     uuid?: string
+    account_uuid: string
     service_uuid: string
     coupon_uuid: string
     created_at?: Date | string
@@ -46902,6 +47658,7 @@ export namespace Prisma {
   export type ServiceCouponUncheckedUpdateManyInput = {
     id?: IntFieldUpdateOperationsInput | number
     uuid?: StringFieldUpdateOperationsInput | string
+    account_uuid?: StringFieldUpdateOperationsInput | string
     service_uuid?: StringFieldUpdateOperationsInput | string
     coupon_uuid?: StringFieldUpdateOperationsInput | string
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -46910,50 +47667,113 @@ export namespace Prisma {
 
   export type PromotionCodeCreateInput = {
     uuid?: string
-    stripe_promotion_code_id: string
+    stripe_promotion_code_id?: string | null
+    code: string
+    active?: boolean
+    max_redemptions?: number | null
+    times_redeemed?: number
+    expires_at?: number | null
+    first_time_transaction?: boolean
+    minimum_amount?: number | null
+    minimum_amount_currency?: string
+    metadata?: NullableJsonNullValueInput | InputJsonValue
     created_at?: Date | string
     updated_at?: Date | string
     coupon: CouponCreateNestedOneWithoutPromotion_codesInput
+    account: AccountCreateNestedOneWithoutPromotion_codesInput
+    bookings?: BookingCreateNestedManyWithoutPromotion_codeInput
   }
 
   export type PromotionCodeUncheckedCreateInput = {
     id?: number
     uuid?: string
+    account_uuid: string
     coupon_uuid: string
-    stripe_promotion_code_id: string
+    stripe_promotion_code_id?: string | null
+    code: string
+    active?: boolean
+    max_redemptions?: number | null
+    times_redeemed?: number
+    expires_at?: number | null
+    first_time_transaction?: boolean
+    minimum_amount?: number | null
+    minimum_amount_currency?: string
+    metadata?: NullableJsonNullValueInput | InputJsonValue
     created_at?: Date | string
     updated_at?: Date | string
+    bookings?: BookingUncheckedCreateNestedManyWithoutPromotion_codeInput
   }
 
   export type PromotionCodeUpdateInput = {
     uuid?: StringFieldUpdateOperationsInput | string
-    stripe_promotion_code_id?: StringFieldUpdateOperationsInput | string
+    stripe_promotion_code_id?: NullableStringFieldUpdateOperationsInput | string | null
+    code?: StringFieldUpdateOperationsInput | string
+    active?: BoolFieldUpdateOperationsInput | boolean
+    max_redemptions?: NullableIntFieldUpdateOperationsInput | number | null
+    times_redeemed?: IntFieldUpdateOperationsInput | number
+    expires_at?: NullableIntFieldUpdateOperationsInput | number | null
+    first_time_transaction?: BoolFieldUpdateOperationsInput | boolean
+    minimum_amount?: NullableIntFieldUpdateOperationsInput | number | null
+    minimum_amount_currency?: StringFieldUpdateOperationsInput | string
+    metadata?: NullableJsonNullValueInput | InputJsonValue
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     coupon?: CouponUpdateOneRequiredWithoutPromotion_codesNestedInput
+    account?: AccountUpdateOneRequiredWithoutPromotion_codesNestedInput
+    bookings?: BookingUpdateManyWithoutPromotion_codeNestedInput
   }
 
   export type PromotionCodeUncheckedUpdateInput = {
     id?: IntFieldUpdateOperationsInput | number
     uuid?: StringFieldUpdateOperationsInput | string
+    account_uuid?: StringFieldUpdateOperationsInput | string
     coupon_uuid?: StringFieldUpdateOperationsInput | string
-    stripe_promotion_code_id?: StringFieldUpdateOperationsInput | string
+    stripe_promotion_code_id?: NullableStringFieldUpdateOperationsInput | string | null
+    code?: StringFieldUpdateOperationsInput | string
+    active?: BoolFieldUpdateOperationsInput | boolean
+    max_redemptions?: NullableIntFieldUpdateOperationsInput | number | null
+    times_redeemed?: IntFieldUpdateOperationsInput | number
+    expires_at?: NullableIntFieldUpdateOperationsInput | number | null
+    first_time_transaction?: BoolFieldUpdateOperationsInput | boolean
+    minimum_amount?: NullableIntFieldUpdateOperationsInput | number | null
+    minimum_amount_currency?: StringFieldUpdateOperationsInput | string
+    metadata?: NullableJsonNullValueInput | InputJsonValue
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    bookings?: BookingUncheckedUpdateManyWithoutPromotion_codeNestedInput
   }
 
   export type PromotionCodeCreateManyInput = {
     id?: number
     uuid?: string
+    account_uuid: string
     coupon_uuid: string
-    stripe_promotion_code_id: string
+    stripe_promotion_code_id?: string | null
+    code: string
+    active?: boolean
+    max_redemptions?: number | null
+    times_redeemed?: number
+    expires_at?: number | null
+    first_time_transaction?: boolean
+    minimum_amount?: number | null
+    minimum_amount_currency?: string
+    metadata?: NullableJsonNullValueInput | InputJsonValue
     created_at?: Date | string
     updated_at?: Date | string
   }
 
   export type PromotionCodeUpdateManyMutationInput = {
     uuid?: StringFieldUpdateOperationsInput | string
-    stripe_promotion_code_id?: StringFieldUpdateOperationsInput | string
+    stripe_promotion_code_id?: NullableStringFieldUpdateOperationsInput | string | null
+    code?: StringFieldUpdateOperationsInput | string
+    active?: BoolFieldUpdateOperationsInput | boolean
+    max_redemptions?: NullableIntFieldUpdateOperationsInput | number | null
+    times_redeemed?: IntFieldUpdateOperationsInput | number
+    expires_at?: NullableIntFieldUpdateOperationsInput | number | null
+    first_time_transaction?: BoolFieldUpdateOperationsInput | boolean
+    minimum_amount?: NullableIntFieldUpdateOperationsInput | number | null
+    minimum_amount_currency?: StringFieldUpdateOperationsInput | string
+    metadata?: NullableJsonNullValueInput | InputJsonValue
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -46961,8 +47781,18 @@ export namespace Prisma {
   export type PromotionCodeUncheckedUpdateManyInput = {
     id?: IntFieldUpdateOperationsInput | number
     uuid?: StringFieldUpdateOperationsInput | string
+    account_uuid?: StringFieldUpdateOperationsInput | string
     coupon_uuid?: StringFieldUpdateOperationsInput | string
-    stripe_promotion_code_id?: StringFieldUpdateOperationsInput | string
+    stripe_promotion_code_id?: NullableStringFieldUpdateOperationsInput | string | null
+    code?: StringFieldUpdateOperationsInput | string
+    active?: BoolFieldUpdateOperationsInput | boolean
+    max_redemptions?: NullableIntFieldUpdateOperationsInput | number | null
+    times_redeemed?: IntFieldUpdateOperationsInput | number
+    expires_at?: NullableIntFieldUpdateOperationsInput | number | null
+    first_time_transaction?: BoolFieldUpdateOperationsInput | boolean
+    minimum_amount?: NullableIntFieldUpdateOperationsInput | number | null
+    minimum_amount_currency?: StringFieldUpdateOperationsInput | string
+    metadata?: NullableJsonNullValueInput | InputJsonValue
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -47000,6 +47830,7 @@ export namespace Prisma {
     payment?: PaymentCreateNestedOneWithoutBookingInput
     rating?: RatingCreateNestedOneWithoutBookingInput
     employee?: ProviderEmployeeCreateNestedOneWithoutBookingsInput
+    promotion_code?: PromotionCodeCreateNestedOneWithoutBookingsInput
   }
 
   export type BookingUncheckedCreateInput = {
@@ -47026,6 +47857,7 @@ export namespace Prisma {
     city?: string | null
     address?: string | null
     area?: string | null
+    promotion_code_uuid?: string | null
     confirmation_message_channel?: $Enums.MessageChannel
     provider_status_change_description?: string | null
     client_status_change_description?: string | null
@@ -47071,6 +47903,7 @@ export namespace Prisma {
     payment?: PaymentUpdateOneWithoutBookingNestedInput
     rating?: RatingUpdateOneWithoutBookingNestedInput
     employee?: ProviderEmployeeUpdateOneWithoutBookingsNestedInput
+    promotion_code?: PromotionCodeUpdateOneWithoutBookingsNestedInput
   }
 
   export type BookingUncheckedUpdateInput = {
@@ -47097,6 +47930,7 @@ export namespace Prisma {
     city?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     area?: NullableStringFieldUpdateOperationsInput | string | null
+    promotion_code_uuid?: NullableStringFieldUpdateOperationsInput | string | null
     confirmation_message_channel?: EnumMessageChannelFieldUpdateOperationsInput | $Enums.MessageChannel
     provider_status_change_description?: NullableStringFieldUpdateOperationsInput | string | null
     client_status_change_description?: NullableStringFieldUpdateOperationsInput | string | null
@@ -47133,6 +47967,7 @@ export namespace Prisma {
     city?: string | null
     address?: string | null
     area?: string | null
+    promotion_code_uuid?: string | null
     confirmation_message_channel?: $Enums.MessageChannel
     provider_status_change_description?: string | null
     client_status_change_description?: string | null
@@ -47194,6 +48029,7 @@ export namespace Prisma {
     city?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     area?: NullableStringFieldUpdateOperationsInput | string | null
+    promotion_code_uuid?: NullableStringFieldUpdateOperationsInput | string | null
     confirmation_message_channel?: EnumMessageChannelFieldUpdateOperationsInput | $Enums.MessageChannel
     provider_status_change_description?: NullableStringFieldUpdateOperationsInput | string | null
     client_status_change_description?: NullableStringFieldUpdateOperationsInput | string | null
@@ -49653,6 +50489,18 @@ export namespace Prisma {
     none?: ServiceWhereInput
   }
 
+  export type ServiceCouponListRelationFilter = {
+    every?: ServiceCouponWhereInput
+    some?: ServiceCouponWhereInput
+    none?: ServiceCouponWhereInput
+  }
+
+  export type PromotionCodeListRelationFilter = {
+    every?: PromotionCodeWhereInput
+    some?: PromotionCodeWhereInput
+    none?: PromotionCodeWhereInput
+  }
+
   export type ChatListRelationFilter = {
     every?: ChatWhereInput
     some?: ChatWhereInput
@@ -49767,6 +50615,14 @@ export namespace Prisma {
   }
 
   export type ServiceOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type ServiceCouponOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type PromotionCodeOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -50120,20 +50976,10 @@ export namespace Prisma {
     isEmpty?: boolean
   }
 
-  export type ServiceCouponListRelationFilter = {
-    every?: ServiceCouponWhereInput
-    some?: ServiceCouponWhereInput
-    none?: ServiceCouponWhereInput
-  }
-
   export type EmployeeServiceListRelationFilter = {
     every?: EmployeeServiceWhereInput
     some?: EmployeeServiceWhereInput
     none?: EmployeeServiceWhereInput
-  }
-
-  export type ServiceCouponOrderByRelationAggregateInput = {
-    _count?: SortOrder
   }
 
   export type EmployeeServiceOrderByRelationAggregateInput = {
@@ -50226,20 +51072,38 @@ export namespace Prisma {
     _max?: NestedEnumDurationUnitNullableFilter<$PrismaModel>
   }
 
-  export type PromotionCodeListRelationFilter = {
-    every?: PromotionCodeWhereInput
-    some?: PromotionCodeWhereInput
-    none?: PromotionCodeWhereInput
+  export type IntNullableFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel> | null
+    in?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntNullableFilter<$PrismaModel> | number | null
   }
 
-  export type PromotionCodeOrderByRelationAggregateInput = {
-    _count?: SortOrder
+  export type EnumCouponDurationFilter<$PrismaModel = never> = {
+    equals?: $Enums.CouponDuration | EnumCouponDurationFieldRefInput<$PrismaModel>
+    in?: $Enums.CouponDuration[] | ListEnumCouponDurationFieldRefInput<$PrismaModel>
+    notIn?: $Enums.CouponDuration[] | ListEnumCouponDurationFieldRefInput<$PrismaModel>
+    not?: NestedEnumCouponDurationFilter<$PrismaModel> | $Enums.CouponDuration
   }
 
   export type CouponCountOrderByAggregateInput = {
     id?: SortOrder
     uuid?: SortOrder
     account_uuid?: SortOrder
+    name?: SortOrder
+    amount_off?: SortOrder
+    percent_off?: SortOrder
+    currency?: SortOrder
+    duration?: SortOrder
+    duration_in_months?: SortOrder
+    max_redemptions?: SortOrder
+    redeem_by?: SortOrder
+    times_redeemed?: SortOrder
+    metadata?: SortOrder
     stripe_coupon_id?: SortOrder
     created_at?: SortOrder
     updated_at?: SortOrder
@@ -50247,12 +51111,27 @@ export namespace Prisma {
 
   export type CouponAvgOrderByAggregateInput = {
     id?: SortOrder
+    amount_off?: SortOrder
+    percent_off?: SortOrder
+    duration_in_months?: SortOrder
+    max_redemptions?: SortOrder
+    redeem_by?: SortOrder
+    times_redeemed?: SortOrder
   }
 
   export type CouponMaxOrderByAggregateInput = {
     id?: SortOrder
     uuid?: SortOrder
     account_uuid?: SortOrder
+    name?: SortOrder
+    amount_off?: SortOrder
+    percent_off?: SortOrder
+    currency?: SortOrder
+    duration?: SortOrder
+    duration_in_months?: SortOrder
+    max_redemptions?: SortOrder
+    redeem_by?: SortOrder
+    times_redeemed?: SortOrder
     stripe_coupon_id?: SortOrder
     created_at?: SortOrder
     updated_at?: SortOrder
@@ -50262,6 +51141,15 @@ export namespace Prisma {
     id?: SortOrder
     uuid?: SortOrder
     account_uuid?: SortOrder
+    name?: SortOrder
+    amount_off?: SortOrder
+    percent_off?: SortOrder
+    currency?: SortOrder
+    duration?: SortOrder
+    duration_in_months?: SortOrder
+    max_redemptions?: SortOrder
+    redeem_by?: SortOrder
+    times_redeemed?: SortOrder
     stripe_coupon_id?: SortOrder
     created_at?: SortOrder
     updated_at?: SortOrder
@@ -50269,6 +51157,38 @@ export namespace Prisma {
 
   export type CouponSumOrderByAggregateInput = {
     id?: SortOrder
+    amount_off?: SortOrder
+    percent_off?: SortOrder
+    duration_in_months?: SortOrder
+    max_redemptions?: SortOrder
+    redeem_by?: SortOrder
+    times_redeemed?: SortOrder
+  }
+
+  export type IntNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel> | null
+    in?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntNullableWithAggregatesFilter<$PrismaModel> | number | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _avg?: NestedFloatNullableFilter<$PrismaModel>
+    _sum?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedIntNullableFilter<$PrismaModel>
+    _max?: NestedIntNullableFilter<$PrismaModel>
+  }
+
+  export type EnumCouponDurationWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.CouponDuration | EnumCouponDurationFieldRefInput<$PrismaModel>
+    in?: $Enums.CouponDuration[] | ListEnumCouponDurationFieldRefInput<$PrismaModel>
+    notIn?: $Enums.CouponDuration[] | ListEnumCouponDurationFieldRefInput<$PrismaModel>
+    not?: NestedEnumCouponDurationWithAggregatesFilter<$PrismaModel> | $Enums.CouponDuration
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumCouponDurationFilter<$PrismaModel>
+    _max?: NestedEnumCouponDurationFilter<$PrismaModel>
   }
 
   export type ServiceScalarRelationFilter = {
@@ -50284,6 +51204,7 @@ export namespace Prisma {
   export type ServiceCouponCountOrderByAggregateInput = {
     id?: SortOrder
     uuid?: SortOrder
+    account_uuid?: SortOrder
     service_uuid?: SortOrder
     coupon_uuid?: SortOrder
     created_at?: SortOrder
@@ -50297,6 +51218,7 @@ export namespace Prisma {
   export type ServiceCouponMaxOrderByAggregateInput = {
     id?: SortOrder
     uuid?: SortOrder
+    account_uuid?: SortOrder
     service_uuid?: SortOrder
     coupon_uuid?: SortOrder
     created_at?: SortOrder
@@ -50306,6 +51228,7 @@ export namespace Prisma {
   export type ServiceCouponMinOrderByAggregateInput = {
     id?: SortOrder
     uuid?: SortOrder
+    account_uuid?: SortOrder
     service_uuid?: SortOrder
     coupon_uuid?: SortOrder
     created_at?: SortOrder
@@ -50319,21 +51242,44 @@ export namespace Prisma {
   export type PromotionCodeCountOrderByAggregateInput = {
     id?: SortOrder
     uuid?: SortOrder
+    account_uuid?: SortOrder
     coupon_uuid?: SortOrder
     stripe_promotion_code_id?: SortOrder
+    code?: SortOrder
+    active?: SortOrder
+    max_redemptions?: SortOrder
+    times_redeemed?: SortOrder
+    expires_at?: SortOrder
+    first_time_transaction?: SortOrder
+    minimum_amount?: SortOrder
+    minimum_amount_currency?: SortOrder
+    metadata?: SortOrder
     created_at?: SortOrder
     updated_at?: SortOrder
   }
 
   export type PromotionCodeAvgOrderByAggregateInput = {
     id?: SortOrder
+    max_redemptions?: SortOrder
+    times_redeemed?: SortOrder
+    expires_at?: SortOrder
+    minimum_amount?: SortOrder
   }
 
   export type PromotionCodeMaxOrderByAggregateInput = {
     id?: SortOrder
     uuid?: SortOrder
+    account_uuid?: SortOrder
     coupon_uuid?: SortOrder
     stripe_promotion_code_id?: SortOrder
+    code?: SortOrder
+    active?: SortOrder
+    max_redemptions?: SortOrder
+    times_redeemed?: SortOrder
+    expires_at?: SortOrder
+    first_time_transaction?: SortOrder
+    minimum_amount?: SortOrder
+    minimum_amount_currency?: SortOrder
     created_at?: SortOrder
     updated_at?: SortOrder
   }
@@ -50341,14 +51287,27 @@ export namespace Prisma {
   export type PromotionCodeMinOrderByAggregateInput = {
     id?: SortOrder
     uuid?: SortOrder
+    account_uuid?: SortOrder
     coupon_uuid?: SortOrder
     stripe_promotion_code_id?: SortOrder
+    code?: SortOrder
+    active?: SortOrder
+    max_redemptions?: SortOrder
+    times_redeemed?: SortOrder
+    expires_at?: SortOrder
+    first_time_transaction?: SortOrder
+    minimum_amount?: SortOrder
+    minimum_amount_currency?: SortOrder
     created_at?: SortOrder
     updated_at?: SortOrder
   }
 
   export type PromotionCodeSumOrderByAggregateInput = {
     id?: SortOrder
+    max_redemptions?: SortOrder
+    times_redeemed?: SortOrder
+    expires_at?: SortOrder
+    minimum_amount?: SortOrder
   }
 
   export type DateTimeNullableFilter<$PrismaModel = never> = {
@@ -50405,6 +51364,11 @@ export namespace Prisma {
     isNot?: ProviderEmployeeWhereInput | null
   }
 
+  export type PromotionCodeNullableScalarRelationFilter = {
+    is?: PromotionCodeWhereInput | null
+    isNot?: PromotionCodeWhereInput | null
+  }
+
   export type BookingCountOrderByAggregateInput = {
     id?: SortOrder
     uuid?: SortOrder
@@ -50429,6 +51393,7 @@ export namespace Prisma {
     city?: SortOrder
     address?: SortOrder
     area?: SortOrder
+    promotion_code_uuid?: SortOrder
     confirmation_message_channel?: SortOrder
     provider_status_change_description?: SortOrder
     client_status_change_description?: SortOrder
@@ -50468,6 +51433,7 @@ export namespace Prisma {
     city?: SortOrder
     address?: SortOrder
     area?: SortOrder
+    promotion_code_uuid?: SortOrder
     confirmation_message_channel?: SortOrder
     provider_status_change_description?: SortOrder
     client_status_change_description?: SortOrder
@@ -50500,6 +51466,7 @@ export namespace Prisma {
     city?: SortOrder
     address?: SortOrder
     area?: SortOrder
+    promotion_code_uuid?: SortOrder
     confirmation_message_channel?: SortOrder
     provider_status_change_description?: SortOrder
     client_status_change_description?: SortOrder
@@ -50573,17 +51540,6 @@ export namespace Prisma {
     in?: $Enums.PaymentContext[] | ListEnumPaymentContextFieldRefInput<$PrismaModel>
     notIn?: $Enums.PaymentContext[] | ListEnumPaymentContextFieldRefInput<$PrismaModel>
     not?: NestedEnumPaymentContextFilter<$PrismaModel> | $Enums.PaymentContext
-  }
-
-  export type IntNullableFilter<$PrismaModel = never> = {
-    equals?: number | IntFieldRefInput<$PrismaModel> | null
-    in?: number[] | ListIntFieldRefInput<$PrismaModel> | null
-    notIn?: number[] | ListIntFieldRefInput<$PrismaModel> | null
-    lt?: number | IntFieldRefInput<$PrismaModel>
-    lte?: number | IntFieldRefInput<$PrismaModel>
-    gt?: number | IntFieldRefInput<$PrismaModel>
-    gte?: number | IntFieldRefInput<$PrismaModel>
-    not?: NestedIntNullableFilter<$PrismaModel> | number | null
   }
 
   export type EnumPaymentStatusFilter<$PrismaModel = never> = {
@@ -50713,22 +51669,6 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedEnumPaymentContextFilter<$PrismaModel>
     _max?: NestedEnumPaymentContextFilter<$PrismaModel>
-  }
-
-  export type IntNullableWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: number | IntFieldRefInput<$PrismaModel> | null
-    in?: number[] | ListIntFieldRefInput<$PrismaModel> | null
-    notIn?: number[] | ListIntFieldRefInput<$PrismaModel> | null
-    lt?: number | IntFieldRefInput<$PrismaModel>
-    lte?: number | IntFieldRefInput<$PrismaModel>
-    gt?: number | IntFieldRefInput<$PrismaModel>
-    gte?: number | IntFieldRefInput<$PrismaModel>
-    not?: NestedIntNullableWithAggregatesFilter<$PrismaModel> | number | null
-    _count?: NestedIntNullableFilter<$PrismaModel>
-    _avg?: NestedFloatNullableFilter<$PrismaModel>
-    _sum?: NestedIntNullableFilter<$PrismaModel>
-    _min?: NestedIntNullableFilter<$PrismaModel>
-    _max?: NestedIntNullableFilter<$PrismaModel>
   }
 
   export type EnumPaymentStatusWithAggregatesFilter<$PrismaModel = never> = {
@@ -52347,6 +53287,20 @@ export namespace Prisma {
     connect?: ServiceWhereUniqueInput | ServiceWhereUniqueInput[]
   }
 
+  export type ServiceCouponCreateNestedManyWithoutAccountInput = {
+    create?: XOR<ServiceCouponCreateWithoutAccountInput, ServiceCouponUncheckedCreateWithoutAccountInput> | ServiceCouponCreateWithoutAccountInput[] | ServiceCouponUncheckedCreateWithoutAccountInput[]
+    connectOrCreate?: ServiceCouponCreateOrConnectWithoutAccountInput | ServiceCouponCreateOrConnectWithoutAccountInput[]
+    createMany?: ServiceCouponCreateManyAccountInputEnvelope
+    connect?: ServiceCouponWhereUniqueInput | ServiceCouponWhereUniqueInput[]
+  }
+
+  export type PromotionCodeCreateNestedManyWithoutAccountInput = {
+    create?: XOR<PromotionCodeCreateWithoutAccountInput, PromotionCodeUncheckedCreateWithoutAccountInput> | PromotionCodeCreateWithoutAccountInput[] | PromotionCodeUncheckedCreateWithoutAccountInput[]
+    connectOrCreate?: PromotionCodeCreateOrConnectWithoutAccountInput | PromotionCodeCreateOrConnectWithoutAccountInput[]
+    createMany?: PromotionCodeCreateManyAccountInputEnvelope
+    connect?: PromotionCodeWhereUniqueInput | PromotionCodeWhereUniqueInput[]
+  }
+
   export type ChatCreateNestedManyWithoutProviderInput = {
     create?: XOR<ChatCreateWithoutProviderInput, ChatUncheckedCreateWithoutProviderInput> | ChatCreateWithoutProviderInput[] | ChatUncheckedCreateWithoutProviderInput[]
     connectOrCreate?: ChatCreateOrConnectWithoutProviderInput | ChatCreateOrConnectWithoutProviderInput[]
@@ -52546,6 +53500,20 @@ export namespace Prisma {
     connectOrCreate?: ServiceCreateOrConnectWithoutAccountInput | ServiceCreateOrConnectWithoutAccountInput[]
     createMany?: ServiceCreateManyAccountInputEnvelope
     connect?: ServiceWhereUniqueInput | ServiceWhereUniqueInput[]
+  }
+
+  export type ServiceCouponUncheckedCreateNestedManyWithoutAccountInput = {
+    create?: XOR<ServiceCouponCreateWithoutAccountInput, ServiceCouponUncheckedCreateWithoutAccountInput> | ServiceCouponCreateWithoutAccountInput[] | ServiceCouponUncheckedCreateWithoutAccountInput[]
+    connectOrCreate?: ServiceCouponCreateOrConnectWithoutAccountInput | ServiceCouponCreateOrConnectWithoutAccountInput[]
+    createMany?: ServiceCouponCreateManyAccountInputEnvelope
+    connect?: ServiceCouponWhereUniqueInput | ServiceCouponWhereUniqueInput[]
+  }
+
+  export type PromotionCodeUncheckedCreateNestedManyWithoutAccountInput = {
+    create?: XOR<PromotionCodeCreateWithoutAccountInput, PromotionCodeUncheckedCreateWithoutAccountInput> | PromotionCodeCreateWithoutAccountInput[] | PromotionCodeUncheckedCreateWithoutAccountInput[]
+    connectOrCreate?: PromotionCodeCreateOrConnectWithoutAccountInput | PromotionCodeCreateOrConnectWithoutAccountInput[]
+    createMany?: PromotionCodeCreateManyAccountInputEnvelope
+    connect?: PromotionCodeWhereUniqueInput | PromotionCodeWhereUniqueInput[]
   }
 
   export type ChatUncheckedCreateNestedManyWithoutProviderInput = {
@@ -52889,6 +53857,34 @@ export namespace Prisma {
     update?: ServiceUpdateWithWhereUniqueWithoutAccountInput | ServiceUpdateWithWhereUniqueWithoutAccountInput[]
     updateMany?: ServiceUpdateManyWithWhereWithoutAccountInput | ServiceUpdateManyWithWhereWithoutAccountInput[]
     deleteMany?: ServiceScalarWhereInput | ServiceScalarWhereInput[]
+  }
+
+  export type ServiceCouponUpdateManyWithoutAccountNestedInput = {
+    create?: XOR<ServiceCouponCreateWithoutAccountInput, ServiceCouponUncheckedCreateWithoutAccountInput> | ServiceCouponCreateWithoutAccountInput[] | ServiceCouponUncheckedCreateWithoutAccountInput[]
+    connectOrCreate?: ServiceCouponCreateOrConnectWithoutAccountInput | ServiceCouponCreateOrConnectWithoutAccountInput[]
+    upsert?: ServiceCouponUpsertWithWhereUniqueWithoutAccountInput | ServiceCouponUpsertWithWhereUniqueWithoutAccountInput[]
+    createMany?: ServiceCouponCreateManyAccountInputEnvelope
+    set?: ServiceCouponWhereUniqueInput | ServiceCouponWhereUniqueInput[]
+    disconnect?: ServiceCouponWhereUniqueInput | ServiceCouponWhereUniqueInput[]
+    delete?: ServiceCouponWhereUniqueInput | ServiceCouponWhereUniqueInput[]
+    connect?: ServiceCouponWhereUniqueInput | ServiceCouponWhereUniqueInput[]
+    update?: ServiceCouponUpdateWithWhereUniqueWithoutAccountInput | ServiceCouponUpdateWithWhereUniqueWithoutAccountInput[]
+    updateMany?: ServiceCouponUpdateManyWithWhereWithoutAccountInput | ServiceCouponUpdateManyWithWhereWithoutAccountInput[]
+    deleteMany?: ServiceCouponScalarWhereInput | ServiceCouponScalarWhereInput[]
+  }
+
+  export type PromotionCodeUpdateManyWithoutAccountNestedInput = {
+    create?: XOR<PromotionCodeCreateWithoutAccountInput, PromotionCodeUncheckedCreateWithoutAccountInput> | PromotionCodeCreateWithoutAccountInput[] | PromotionCodeUncheckedCreateWithoutAccountInput[]
+    connectOrCreate?: PromotionCodeCreateOrConnectWithoutAccountInput | PromotionCodeCreateOrConnectWithoutAccountInput[]
+    upsert?: PromotionCodeUpsertWithWhereUniqueWithoutAccountInput | PromotionCodeUpsertWithWhereUniqueWithoutAccountInput[]
+    createMany?: PromotionCodeCreateManyAccountInputEnvelope
+    set?: PromotionCodeWhereUniqueInput | PromotionCodeWhereUniqueInput[]
+    disconnect?: PromotionCodeWhereUniqueInput | PromotionCodeWhereUniqueInput[]
+    delete?: PromotionCodeWhereUniqueInput | PromotionCodeWhereUniqueInput[]
+    connect?: PromotionCodeWhereUniqueInput | PromotionCodeWhereUniqueInput[]
+    update?: PromotionCodeUpdateWithWhereUniqueWithoutAccountInput | PromotionCodeUpdateWithWhereUniqueWithoutAccountInput[]
+    updateMany?: PromotionCodeUpdateManyWithWhereWithoutAccountInput | PromotionCodeUpdateManyWithWhereWithoutAccountInput[]
+    deleteMany?: PromotionCodeScalarWhereInput | PromotionCodeScalarWhereInput[]
   }
 
   export type ChatUpdateManyWithoutProviderNestedInput = {
@@ -53287,6 +54283,34 @@ export namespace Prisma {
     update?: ServiceUpdateWithWhereUniqueWithoutAccountInput | ServiceUpdateWithWhereUniqueWithoutAccountInput[]
     updateMany?: ServiceUpdateManyWithWhereWithoutAccountInput | ServiceUpdateManyWithWhereWithoutAccountInput[]
     deleteMany?: ServiceScalarWhereInput | ServiceScalarWhereInput[]
+  }
+
+  export type ServiceCouponUncheckedUpdateManyWithoutAccountNestedInput = {
+    create?: XOR<ServiceCouponCreateWithoutAccountInput, ServiceCouponUncheckedCreateWithoutAccountInput> | ServiceCouponCreateWithoutAccountInput[] | ServiceCouponUncheckedCreateWithoutAccountInput[]
+    connectOrCreate?: ServiceCouponCreateOrConnectWithoutAccountInput | ServiceCouponCreateOrConnectWithoutAccountInput[]
+    upsert?: ServiceCouponUpsertWithWhereUniqueWithoutAccountInput | ServiceCouponUpsertWithWhereUniqueWithoutAccountInput[]
+    createMany?: ServiceCouponCreateManyAccountInputEnvelope
+    set?: ServiceCouponWhereUniqueInput | ServiceCouponWhereUniqueInput[]
+    disconnect?: ServiceCouponWhereUniqueInput | ServiceCouponWhereUniqueInput[]
+    delete?: ServiceCouponWhereUniqueInput | ServiceCouponWhereUniqueInput[]
+    connect?: ServiceCouponWhereUniqueInput | ServiceCouponWhereUniqueInput[]
+    update?: ServiceCouponUpdateWithWhereUniqueWithoutAccountInput | ServiceCouponUpdateWithWhereUniqueWithoutAccountInput[]
+    updateMany?: ServiceCouponUpdateManyWithWhereWithoutAccountInput | ServiceCouponUpdateManyWithWhereWithoutAccountInput[]
+    deleteMany?: ServiceCouponScalarWhereInput | ServiceCouponScalarWhereInput[]
+  }
+
+  export type PromotionCodeUncheckedUpdateManyWithoutAccountNestedInput = {
+    create?: XOR<PromotionCodeCreateWithoutAccountInput, PromotionCodeUncheckedCreateWithoutAccountInput> | PromotionCodeCreateWithoutAccountInput[] | PromotionCodeUncheckedCreateWithoutAccountInput[]
+    connectOrCreate?: PromotionCodeCreateOrConnectWithoutAccountInput | PromotionCodeCreateOrConnectWithoutAccountInput[]
+    upsert?: PromotionCodeUpsertWithWhereUniqueWithoutAccountInput | PromotionCodeUpsertWithWhereUniqueWithoutAccountInput[]
+    createMany?: PromotionCodeCreateManyAccountInputEnvelope
+    set?: PromotionCodeWhereUniqueInput | PromotionCodeWhereUniqueInput[]
+    disconnect?: PromotionCodeWhereUniqueInput | PromotionCodeWhereUniqueInput[]
+    delete?: PromotionCodeWhereUniqueInput | PromotionCodeWhereUniqueInput[]
+    connect?: PromotionCodeWhereUniqueInput | PromotionCodeWhereUniqueInput[]
+    update?: PromotionCodeUpdateWithWhereUniqueWithoutAccountInput | PromotionCodeUpdateWithWhereUniqueWithoutAccountInput[]
+    updateMany?: PromotionCodeUpdateManyWithWhereWithoutAccountInput | PromotionCodeUpdateManyWithWhereWithoutAccountInput[]
+    deleteMany?: PromotionCodeScalarWhereInput | PromotionCodeScalarWhereInput[]
   }
 
   export type ChatUncheckedUpdateManyWithoutProviderNestedInput = {
@@ -53989,6 +55013,18 @@ export namespace Prisma {
     connect?: PromotionCodeWhereUniqueInput | PromotionCodeWhereUniqueInput[]
   }
 
+  export type NullableIntFieldUpdateOperationsInput = {
+    set?: number | null
+    increment?: number
+    decrement?: number
+    multiply?: number
+    divide?: number
+  }
+
+  export type EnumCouponDurationFieldUpdateOperationsInput = {
+    set?: $Enums.CouponDuration
+  }
+
   export type AccountUpdateOneRequiredWithoutCouponsNestedInput = {
     create?: XOR<AccountCreateWithoutCouponsInput, AccountUncheckedCreateWithoutCouponsInput>
     connectOrCreate?: AccountCreateOrConnectWithoutCouponsInput
@@ -54065,6 +55101,12 @@ export namespace Prisma {
     connect?: CouponWhereUniqueInput
   }
 
+  export type AccountCreateNestedOneWithoutService_couponsInput = {
+    create?: XOR<AccountCreateWithoutService_couponsInput, AccountUncheckedCreateWithoutService_couponsInput>
+    connectOrCreate?: AccountCreateOrConnectWithoutService_couponsInput
+    connect?: AccountWhereUniqueInput
+  }
+
   export type ServiceUpdateOneRequiredWithoutService_couponsNestedInput = {
     create?: XOR<ServiceCreateWithoutService_couponsInput, ServiceUncheckedCreateWithoutService_couponsInput>
     connectOrCreate?: ServiceCreateOrConnectWithoutService_couponsInput
@@ -54081,10 +55123,38 @@ export namespace Prisma {
     update?: XOR<XOR<CouponUpdateToOneWithWhereWithoutService_couponsInput, CouponUpdateWithoutService_couponsInput>, CouponUncheckedUpdateWithoutService_couponsInput>
   }
 
+  export type AccountUpdateOneRequiredWithoutService_couponsNestedInput = {
+    create?: XOR<AccountCreateWithoutService_couponsInput, AccountUncheckedCreateWithoutService_couponsInput>
+    connectOrCreate?: AccountCreateOrConnectWithoutService_couponsInput
+    upsert?: AccountUpsertWithoutService_couponsInput
+    connect?: AccountWhereUniqueInput
+    update?: XOR<XOR<AccountUpdateToOneWithWhereWithoutService_couponsInput, AccountUpdateWithoutService_couponsInput>, AccountUncheckedUpdateWithoutService_couponsInput>
+  }
+
   export type CouponCreateNestedOneWithoutPromotion_codesInput = {
     create?: XOR<CouponCreateWithoutPromotion_codesInput, CouponUncheckedCreateWithoutPromotion_codesInput>
     connectOrCreate?: CouponCreateOrConnectWithoutPromotion_codesInput
     connect?: CouponWhereUniqueInput
+  }
+
+  export type AccountCreateNestedOneWithoutPromotion_codesInput = {
+    create?: XOR<AccountCreateWithoutPromotion_codesInput, AccountUncheckedCreateWithoutPromotion_codesInput>
+    connectOrCreate?: AccountCreateOrConnectWithoutPromotion_codesInput
+    connect?: AccountWhereUniqueInput
+  }
+
+  export type BookingCreateNestedManyWithoutPromotion_codeInput = {
+    create?: XOR<BookingCreateWithoutPromotion_codeInput, BookingUncheckedCreateWithoutPromotion_codeInput> | BookingCreateWithoutPromotion_codeInput[] | BookingUncheckedCreateWithoutPromotion_codeInput[]
+    connectOrCreate?: BookingCreateOrConnectWithoutPromotion_codeInput | BookingCreateOrConnectWithoutPromotion_codeInput[]
+    createMany?: BookingCreateManyPromotion_codeInputEnvelope
+    connect?: BookingWhereUniqueInput | BookingWhereUniqueInput[]
+  }
+
+  export type BookingUncheckedCreateNestedManyWithoutPromotion_codeInput = {
+    create?: XOR<BookingCreateWithoutPromotion_codeInput, BookingUncheckedCreateWithoutPromotion_codeInput> | BookingCreateWithoutPromotion_codeInput[] | BookingUncheckedCreateWithoutPromotion_codeInput[]
+    connectOrCreate?: BookingCreateOrConnectWithoutPromotion_codeInput | BookingCreateOrConnectWithoutPromotion_codeInput[]
+    createMany?: BookingCreateManyPromotion_codeInputEnvelope
+    connect?: BookingWhereUniqueInput | BookingWhereUniqueInput[]
   }
 
   export type CouponUpdateOneRequiredWithoutPromotion_codesNestedInput = {
@@ -54093,6 +55163,42 @@ export namespace Prisma {
     upsert?: CouponUpsertWithoutPromotion_codesInput
     connect?: CouponWhereUniqueInput
     update?: XOR<XOR<CouponUpdateToOneWithWhereWithoutPromotion_codesInput, CouponUpdateWithoutPromotion_codesInput>, CouponUncheckedUpdateWithoutPromotion_codesInput>
+  }
+
+  export type AccountUpdateOneRequiredWithoutPromotion_codesNestedInput = {
+    create?: XOR<AccountCreateWithoutPromotion_codesInput, AccountUncheckedCreateWithoutPromotion_codesInput>
+    connectOrCreate?: AccountCreateOrConnectWithoutPromotion_codesInput
+    upsert?: AccountUpsertWithoutPromotion_codesInput
+    connect?: AccountWhereUniqueInput
+    update?: XOR<XOR<AccountUpdateToOneWithWhereWithoutPromotion_codesInput, AccountUpdateWithoutPromotion_codesInput>, AccountUncheckedUpdateWithoutPromotion_codesInput>
+  }
+
+  export type BookingUpdateManyWithoutPromotion_codeNestedInput = {
+    create?: XOR<BookingCreateWithoutPromotion_codeInput, BookingUncheckedCreateWithoutPromotion_codeInput> | BookingCreateWithoutPromotion_codeInput[] | BookingUncheckedCreateWithoutPromotion_codeInput[]
+    connectOrCreate?: BookingCreateOrConnectWithoutPromotion_codeInput | BookingCreateOrConnectWithoutPromotion_codeInput[]
+    upsert?: BookingUpsertWithWhereUniqueWithoutPromotion_codeInput | BookingUpsertWithWhereUniqueWithoutPromotion_codeInput[]
+    createMany?: BookingCreateManyPromotion_codeInputEnvelope
+    set?: BookingWhereUniqueInput | BookingWhereUniqueInput[]
+    disconnect?: BookingWhereUniqueInput | BookingWhereUniqueInput[]
+    delete?: BookingWhereUniqueInput | BookingWhereUniqueInput[]
+    connect?: BookingWhereUniqueInput | BookingWhereUniqueInput[]
+    update?: BookingUpdateWithWhereUniqueWithoutPromotion_codeInput | BookingUpdateWithWhereUniqueWithoutPromotion_codeInput[]
+    updateMany?: BookingUpdateManyWithWhereWithoutPromotion_codeInput | BookingUpdateManyWithWhereWithoutPromotion_codeInput[]
+    deleteMany?: BookingScalarWhereInput | BookingScalarWhereInput[]
+  }
+
+  export type BookingUncheckedUpdateManyWithoutPromotion_codeNestedInput = {
+    create?: XOR<BookingCreateWithoutPromotion_codeInput, BookingUncheckedCreateWithoutPromotion_codeInput> | BookingCreateWithoutPromotion_codeInput[] | BookingUncheckedCreateWithoutPromotion_codeInput[]
+    connectOrCreate?: BookingCreateOrConnectWithoutPromotion_codeInput | BookingCreateOrConnectWithoutPromotion_codeInput[]
+    upsert?: BookingUpsertWithWhereUniqueWithoutPromotion_codeInput | BookingUpsertWithWhereUniqueWithoutPromotion_codeInput[]
+    createMany?: BookingCreateManyPromotion_codeInputEnvelope
+    set?: BookingWhereUniqueInput | BookingWhereUniqueInput[]
+    disconnect?: BookingWhereUniqueInput | BookingWhereUniqueInput[]
+    delete?: BookingWhereUniqueInput | BookingWhereUniqueInput[]
+    connect?: BookingWhereUniqueInput | BookingWhereUniqueInput[]
+    update?: BookingUpdateWithWhereUniqueWithoutPromotion_codeInput | BookingUpdateWithWhereUniqueWithoutPromotion_codeInput[]
+    updateMany?: BookingUpdateManyWithWhereWithoutPromotion_codeInput | BookingUpdateManyWithWhereWithoutPromotion_codeInput[]
+    deleteMany?: BookingScalarWhereInput | BookingScalarWhereInput[]
   }
 
   export type AnalyticsEventCreateNestedManyWithoutBookingInput = {
@@ -54136,6 +55242,12 @@ export namespace Prisma {
     create?: XOR<ProviderEmployeeCreateWithoutBookingsInput, ProviderEmployeeUncheckedCreateWithoutBookingsInput>
     connectOrCreate?: ProviderEmployeeCreateOrConnectWithoutBookingsInput
     connect?: ProviderEmployeeWhereUniqueInput
+  }
+
+  export type PromotionCodeCreateNestedOneWithoutBookingsInput = {
+    create?: XOR<PromotionCodeCreateWithoutBookingsInput, PromotionCodeUncheckedCreateWithoutBookingsInput>
+    connectOrCreate?: PromotionCodeCreateOrConnectWithoutBookingsInput
+    connect?: PromotionCodeWhereUniqueInput
   }
 
   export type AnalyticsEventUncheckedCreateNestedManyWithoutBookingInput = {
@@ -54247,6 +55359,16 @@ export namespace Prisma {
     update?: XOR<XOR<ProviderEmployeeUpdateToOneWithWhereWithoutBookingsInput, ProviderEmployeeUpdateWithoutBookingsInput>, ProviderEmployeeUncheckedUpdateWithoutBookingsInput>
   }
 
+  export type PromotionCodeUpdateOneWithoutBookingsNestedInput = {
+    create?: XOR<PromotionCodeCreateWithoutBookingsInput, PromotionCodeUncheckedCreateWithoutBookingsInput>
+    connectOrCreate?: PromotionCodeCreateOrConnectWithoutBookingsInput
+    upsert?: PromotionCodeUpsertWithoutBookingsInput
+    disconnect?: PromotionCodeWhereInput | boolean
+    delete?: PromotionCodeWhereInput | boolean
+    connect?: PromotionCodeWhereUniqueInput
+    update?: XOR<XOR<PromotionCodeUpdateToOneWithWhereWithoutBookingsInput, PromotionCodeUpdateWithoutBookingsInput>, PromotionCodeUncheckedUpdateWithoutBookingsInput>
+  }
+
   export type AnalyticsEventUncheckedUpdateManyWithoutBookingNestedInput = {
     create?: XOR<AnalyticsEventCreateWithoutBookingInput, AnalyticsEventUncheckedCreateWithoutBookingInput> | AnalyticsEventCreateWithoutBookingInput[] | AnalyticsEventUncheckedCreateWithoutBookingInput[]
     connectOrCreate?: AnalyticsEventCreateOrConnectWithoutBookingInput | AnalyticsEventCreateOrConnectWithoutBookingInput[]
@@ -54301,14 +55423,6 @@ export namespace Prisma {
 
   export type EnumPaymentContextFieldUpdateOperationsInput = {
     set?: $Enums.PaymentContext
-  }
-
-  export type NullableIntFieldUpdateOperationsInput = {
-    set?: number | null
-    increment?: number
-    decrement?: number
-    multiply?: number
-    divide?: number
   }
 
   export type EnumPaymentStatusFieldUpdateOperationsInput = {
@@ -55913,6 +57027,50 @@ export namespace Prisma {
     _max?: NestedEnumDurationUnitNullableFilter<$PrismaModel>
   }
 
+  export type NestedEnumCouponDurationFilter<$PrismaModel = never> = {
+    equals?: $Enums.CouponDuration | EnumCouponDurationFieldRefInput<$PrismaModel>
+    in?: $Enums.CouponDuration[] | ListEnumCouponDurationFieldRefInput<$PrismaModel>
+    notIn?: $Enums.CouponDuration[] | ListEnumCouponDurationFieldRefInput<$PrismaModel>
+    not?: NestedEnumCouponDurationFilter<$PrismaModel> | $Enums.CouponDuration
+  }
+
+  export type NestedIntNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel> | null
+    in?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntNullableWithAggregatesFilter<$PrismaModel> | number | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _avg?: NestedFloatNullableFilter<$PrismaModel>
+    _sum?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedIntNullableFilter<$PrismaModel>
+    _max?: NestedIntNullableFilter<$PrismaModel>
+  }
+
+  export type NestedFloatNullableFilter<$PrismaModel = never> = {
+    equals?: number | FloatFieldRefInput<$PrismaModel> | null
+    in?: number[] | ListFloatFieldRefInput<$PrismaModel> | null
+    notIn?: number[] | ListFloatFieldRefInput<$PrismaModel> | null
+    lt?: number | FloatFieldRefInput<$PrismaModel>
+    lte?: number | FloatFieldRefInput<$PrismaModel>
+    gt?: number | FloatFieldRefInput<$PrismaModel>
+    gte?: number | FloatFieldRefInput<$PrismaModel>
+    not?: NestedFloatNullableFilter<$PrismaModel> | number | null
+  }
+
+  export type NestedEnumCouponDurationWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.CouponDuration | EnumCouponDurationFieldRefInput<$PrismaModel>
+    in?: $Enums.CouponDuration[] | ListEnumCouponDurationFieldRefInput<$PrismaModel>
+    notIn?: $Enums.CouponDuration[] | ListEnumCouponDurationFieldRefInput<$PrismaModel>
+    not?: NestedEnumCouponDurationWithAggregatesFilter<$PrismaModel> | $Enums.CouponDuration
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumCouponDurationFilter<$PrismaModel>
+    _max?: NestedEnumCouponDurationFilter<$PrismaModel>
+  }
+
   export type NestedDateTimeNullableFilter<$PrismaModel = never> = {
     equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
     in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
@@ -56028,33 +57186,6 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedEnumPaymentContextFilter<$PrismaModel>
     _max?: NestedEnumPaymentContextFilter<$PrismaModel>
-  }
-
-  export type NestedIntNullableWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: number | IntFieldRefInput<$PrismaModel> | null
-    in?: number[] | ListIntFieldRefInput<$PrismaModel> | null
-    notIn?: number[] | ListIntFieldRefInput<$PrismaModel> | null
-    lt?: number | IntFieldRefInput<$PrismaModel>
-    lte?: number | IntFieldRefInput<$PrismaModel>
-    gt?: number | IntFieldRefInput<$PrismaModel>
-    gte?: number | IntFieldRefInput<$PrismaModel>
-    not?: NestedIntNullableWithAggregatesFilter<$PrismaModel> | number | null
-    _count?: NestedIntNullableFilter<$PrismaModel>
-    _avg?: NestedFloatNullableFilter<$PrismaModel>
-    _sum?: NestedIntNullableFilter<$PrismaModel>
-    _min?: NestedIntNullableFilter<$PrismaModel>
-    _max?: NestedIntNullableFilter<$PrismaModel>
-  }
-
-  export type NestedFloatNullableFilter<$PrismaModel = never> = {
-    equals?: number | FloatFieldRefInput<$PrismaModel> | null
-    in?: number[] | ListFloatFieldRefInput<$PrismaModel> | null
-    notIn?: number[] | ListFloatFieldRefInput<$PrismaModel> | null
-    lt?: number | FloatFieldRefInput<$PrismaModel>
-    lte?: number | FloatFieldRefInput<$PrismaModel>
-    gt?: number | FloatFieldRefInput<$PrismaModel>
-    gte?: number | FloatFieldRefInput<$PrismaModel>
-    not?: NestedFloatNullableFilter<$PrismaModel> | number | null
   }
 
   export type NestedEnumPaymentStatusWithAggregatesFilter<$PrismaModel = never> = {
@@ -56431,6 +57562,8 @@ export namespace Prisma {
     client_ratings?: RatingCreateNestedManyWithoutClientInput
     provider_ratings?: RatingCreateNestedManyWithoutProviderInput
     services?: ServiceCreateNestedManyWithoutAccountInput
+    service_coupons?: ServiceCouponCreateNestedManyWithoutAccountInput
+    promotion_codes?: PromotionCodeCreateNestedManyWithoutAccountInput
     chats?: ChatCreateNestedManyWithoutProviderInput
     participants?: ChatParticipantCreateNestedManyWithoutAccountInput
     chat_messages?: ChatMessageCreateNestedManyWithoutSenderInput
@@ -56496,6 +57629,8 @@ export namespace Prisma {
     client_ratings?: RatingUncheckedCreateNestedManyWithoutClientInput
     provider_ratings?: RatingUncheckedCreateNestedManyWithoutProviderInput
     services?: ServiceUncheckedCreateNestedManyWithoutAccountInput
+    service_coupons?: ServiceCouponUncheckedCreateNestedManyWithoutAccountInput
+    promotion_codes?: PromotionCodeUncheckedCreateNestedManyWithoutAccountInput
     chats?: ChatUncheckedCreateNestedManyWithoutProviderInput
     participants?: ChatParticipantUncheckedCreateNestedManyWithoutAccountInput
     chat_messages?: ChatMessageUncheckedCreateNestedManyWithoutSenderInput
@@ -56801,6 +57936,7 @@ export namespace Prisma {
     payment?: PaymentCreateNestedOneWithoutBookingInput
     rating?: RatingCreateNestedOneWithoutBookingInput
     employee?: ProviderEmployeeCreateNestedOneWithoutBookingsInput
+    promotion_code?: PromotionCodeCreateNestedOneWithoutBookingsInput
   }
 
   export type BookingUncheckedCreateWithoutClientInput = {
@@ -56826,6 +57962,7 @@ export namespace Prisma {
     city?: string | null
     address?: string | null
     area?: string | null
+    promotion_code_uuid?: string | null
     confirmation_message_channel?: $Enums.MessageChannel
     provider_status_change_description?: string | null
     client_status_change_description?: string | null
@@ -56880,6 +58017,7 @@ export namespace Prisma {
     payment?: PaymentCreateNestedOneWithoutBookingInput
     rating?: RatingCreateNestedOneWithoutBookingInput
     employee?: ProviderEmployeeCreateNestedOneWithoutBookingsInput
+    promotion_code?: PromotionCodeCreateNestedOneWithoutBookingsInput
   }
 
   export type BookingUncheckedCreateWithoutProviderInput = {
@@ -56905,6 +58043,7 @@ export namespace Prisma {
     city?: string | null
     address?: string | null
     area?: string | null
+    promotion_code_uuid?: string | null
     confirmation_message_channel?: $Enums.MessageChannel
     provider_status_change_description?: string | null
     client_status_change_description?: string | null
@@ -57434,6 +58573,80 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type ServiceCouponCreateWithoutAccountInput = {
+    uuid?: string
+    created_at?: Date | string
+    updated_at?: Date | string
+    service: ServiceCreateNestedOneWithoutService_couponsInput
+    coupon: CouponCreateNestedOneWithoutService_couponsInput
+  }
+
+  export type ServiceCouponUncheckedCreateWithoutAccountInput = {
+    id?: number
+    uuid?: string
+    service_uuid: string
+    coupon_uuid: string
+    created_at?: Date | string
+    updated_at?: Date | string
+  }
+
+  export type ServiceCouponCreateOrConnectWithoutAccountInput = {
+    where: ServiceCouponWhereUniqueInput
+    create: XOR<ServiceCouponCreateWithoutAccountInput, ServiceCouponUncheckedCreateWithoutAccountInput>
+  }
+
+  export type ServiceCouponCreateManyAccountInputEnvelope = {
+    data: ServiceCouponCreateManyAccountInput | ServiceCouponCreateManyAccountInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type PromotionCodeCreateWithoutAccountInput = {
+    uuid?: string
+    stripe_promotion_code_id?: string | null
+    code: string
+    active?: boolean
+    max_redemptions?: number | null
+    times_redeemed?: number
+    expires_at?: number | null
+    first_time_transaction?: boolean
+    minimum_amount?: number | null
+    minimum_amount_currency?: string
+    metadata?: NullableJsonNullValueInput | InputJsonValue
+    created_at?: Date | string
+    updated_at?: Date | string
+    coupon: CouponCreateNestedOneWithoutPromotion_codesInput
+    bookings?: BookingCreateNestedManyWithoutPromotion_codeInput
+  }
+
+  export type PromotionCodeUncheckedCreateWithoutAccountInput = {
+    id?: number
+    uuid?: string
+    coupon_uuid: string
+    stripe_promotion_code_id?: string | null
+    code: string
+    active?: boolean
+    max_redemptions?: number | null
+    times_redeemed?: number
+    expires_at?: number | null
+    first_time_transaction?: boolean
+    minimum_amount?: number | null
+    minimum_amount_currency?: string
+    metadata?: NullableJsonNullValueInput | InputJsonValue
+    created_at?: Date | string
+    updated_at?: Date | string
+    bookings?: BookingUncheckedCreateNestedManyWithoutPromotion_codeInput
+  }
+
+  export type PromotionCodeCreateOrConnectWithoutAccountInput = {
+    where: PromotionCodeWhereUniqueInput
+    create: XOR<PromotionCodeCreateWithoutAccountInput, PromotionCodeUncheckedCreateWithoutAccountInput>
+  }
+
+  export type PromotionCodeCreateManyAccountInputEnvelope = {
+    data: PromotionCodeCreateManyAccountInput | PromotionCodeCreateManyAccountInput[]
+    skipDuplicates?: boolean
+  }
+
   export type ChatCreateWithoutProviderInput = {
     uuid?: string
     title?: string | null
@@ -57788,7 +59001,17 @@ export namespace Prisma {
 
   export type CouponCreateWithoutAccountInput = {
     uuid?: string
-    stripe_coupon_id: string
+    name: string
+    amount_off?: number | null
+    percent_off?: number | null
+    currency?: string
+    duration: $Enums.CouponDuration
+    duration_in_months?: number | null
+    max_redemptions?: number
+    redeem_by?: number | null
+    times_redeemed?: number
+    metadata?: NullableJsonNullValueInput | InputJsonValue
+    stripe_coupon_id?: string | null
     created_at?: Date | string
     updated_at?: Date | string
     service_coupons?: ServiceCouponCreateNestedManyWithoutCouponInput
@@ -57798,7 +59021,17 @@ export namespace Prisma {
   export type CouponUncheckedCreateWithoutAccountInput = {
     id?: number
     uuid?: string
-    stripe_coupon_id: string
+    name: string
+    amount_off?: number | null
+    percent_off?: number | null
+    currency?: string
+    duration: $Enums.CouponDuration
+    duration_in_months?: number | null
+    max_redemptions?: number
+    redeem_by?: number | null
+    times_redeemed?: number
+    metadata?: NullableJsonNullValueInput | InputJsonValue
+    stripe_coupon_id?: string | null
     created_at?: Date | string
     updated_at?: Date | string
     service_coupons?: ServiceCouponUncheckedCreateNestedManyWithoutCouponInput
@@ -58206,6 +59439,7 @@ export namespace Prisma {
     city?: StringNullableFilter<"Booking"> | string | null
     address?: StringNullableFilter<"Booking"> | string | null
     area?: StringNullableFilter<"Booking"> | string | null
+    promotion_code_uuid?: StringNullableFilter<"Booking"> | string | null
     confirmation_message_channel?: EnumMessageChannelFilter<"Booking"> | $Enums.MessageChannel
     provider_status_change_description?: StringNullableFilter<"Booking"> | string | null
     client_status_change_description?: StringNullableFilter<"Booking"> | string | null
@@ -58572,6 +59806,73 @@ export namespace Prisma {
     updated_at?: DateTimeFilter<"Service"> | Date | string
   }
 
+  export type ServiceCouponUpsertWithWhereUniqueWithoutAccountInput = {
+    where: ServiceCouponWhereUniqueInput
+    update: XOR<ServiceCouponUpdateWithoutAccountInput, ServiceCouponUncheckedUpdateWithoutAccountInput>
+    create: XOR<ServiceCouponCreateWithoutAccountInput, ServiceCouponUncheckedCreateWithoutAccountInput>
+  }
+
+  export type ServiceCouponUpdateWithWhereUniqueWithoutAccountInput = {
+    where: ServiceCouponWhereUniqueInput
+    data: XOR<ServiceCouponUpdateWithoutAccountInput, ServiceCouponUncheckedUpdateWithoutAccountInput>
+  }
+
+  export type ServiceCouponUpdateManyWithWhereWithoutAccountInput = {
+    where: ServiceCouponScalarWhereInput
+    data: XOR<ServiceCouponUpdateManyMutationInput, ServiceCouponUncheckedUpdateManyWithoutAccountInput>
+  }
+
+  export type ServiceCouponScalarWhereInput = {
+    AND?: ServiceCouponScalarWhereInput | ServiceCouponScalarWhereInput[]
+    OR?: ServiceCouponScalarWhereInput[]
+    NOT?: ServiceCouponScalarWhereInput | ServiceCouponScalarWhereInput[]
+    id?: IntFilter<"ServiceCoupon"> | number
+    uuid?: StringFilter<"ServiceCoupon"> | string
+    account_uuid?: StringFilter<"ServiceCoupon"> | string
+    service_uuid?: StringFilter<"ServiceCoupon"> | string
+    coupon_uuid?: StringFilter<"ServiceCoupon"> | string
+    created_at?: DateTimeFilter<"ServiceCoupon"> | Date | string
+    updated_at?: DateTimeFilter<"ServiceCoupon"> | Date | string
+  }
+
+  export type PromotionCodeUpsertWithWhereUniqueWithoutAccountInput = {
+    where: PromotionCodeWhereUniqueInput
+    update: XOR<PromotionCodeUpdateWithoutAccountInput, PromotionCodeUncheckedUpdateWithoutAccountInput>
+    create: XOR<PromotionCodeCreateWithoutAccountInput, PromotionCodeUncheckedCreateWithoutAccountInput>
+  }
+
+  export type PromotionCodeUpdateWithWhereUniqueWithoutAccountInput = {
+    where: PromotionCodeWhereUniqueInput
+    data: XOR<PromotionCodeUpdateWithoutAccountInput, PromotionCodeUncheckedUpdateWithoutAccountInput>
+  }
+
+  export type PromotionCodeUpdateManyWithWhereWithoutAccountInput = {
+    where: PromotionCodeScalarWhereInput
+    data: XOR<PromotionCodeUpdateManyMutationInput, PromotionCodeUncheckedUpdateManyWithoutAccountInput>
+  }
+
+  export type PromotionCodeScalarWhereInput = {
+    AND?: PromotionCodeScalarWhereInput | PromotionCodeScalarWhereInput[]
+    OR?: PromotionCodeScalarWhereInput[]
+    NOT?: PromotionCodeScalarWhereInput | PromotionCodeScalarWhereInput[]
+    id?: IntFilter<"PromotionCode"> | number
+    uuid?: StringFilter<"PromotionCode"> | string
+    account_uuid?: StringFilter<"PromotionCode"> | string
+    coupon_uuid?: StringFilter<"PromotionCode"> | string
+    stripe_promotion_code_id?: StringNullableFilter<"PromotionCode"> | string | null
+    code?: StringFilter<"PromotionCode"> | string
+    active?: BoolFilter<"PromotionCode"> | boolean
+    max_redemptions?: IntNullableFilter<"PromotionCode"> | number | null
+    times_redeemed?: IntFilter<"PromotionCode"> | number
+    expires_at?: IntNullableFilter<"PromotionCode"> | number | null
+    first_time_transaction?: BoolFilter<"PromotionCode"> | boolean
+    minimum_amount?: IntNullableFilter<"PromotionCode"> | number | null
+    minimum_amount_currency?: StringFilter<"PromotionCode"> | string
+    metadata?: JsonNullableFilter<"PromotionCode">
+    created_at?: DateTimeFilter<"PromotionCode"> | Date | string
+    updated_at?: DateTimeFilter<"PromotionCode"> | Date | string
+  }
+
   export type ChatUpsertWithWhereUniqueWithoutProviderInput = {
     where: ChatWhereUniqueInput
     update: XOR<ChatUpdateWithoutProviderInput, ChatUncheckedUpdateWithoutProviderInput>
@@ -58920,7 +60221,17 @@ export namespace Prisma {
     id?: IntFilter<"Coupon"> | number
     uuid?: StringFilter<"Coupon"> | string
     account_uuid?: StringFilter<"Coupon"> | string
-    stripe_coupon_id?: StringFilter<"Coupon"> | string
+    name?: StringFilter<"Coupon"> | string
+    amount_off?: IntNullableFilter<"Coupon"> | number | null
+    percent_off?: IntNullableFilter<"Coupon"> | number | null
+    currency?: StringFilter<"Coupon"> | string
+    duration?: EnumCouponDurationFilter<"Coupon"> | $Enums.CouponDuration
+    duration_in_months?: IntNullableFilter<"Coupon"> | number | null
+    max_redemptions?: IntFilter<"Coupon"> | number
+    redeem_by?: IntNullableFilter<"Coupon"> | number | null
+    times_redeemed?: IntFilter<"Coupon"> | number
+    metadata?: JsonNullableFilter<"Coupon">
+    stripe_coupon_id?: StringNullableFilter<"Coupon"> | string | null
     created_at?: DateTimeFilter<"Coupon"> | Date | string
     updated_at?: DateTimeFilter<"Coupon"> | Date | string
   }
@@ -59082,6 +60393,8 @@ export namespace Prisma {
     client_ratings?: RatingCreateNestedManyWithoutClientInput
     provider_ratings?: RatingCreateNestedManyWithoutProviderInput
     services?: ServiceCreateNestedManyWithoutAccountInput
+    service_coupons?: ServiceCouponCreateNestedManyWithoutAccountInput
+    promotion_codes?: PromotionCodeCreateNestedManyWithoutAccountInput
     chats?: ChatCreateNestedManyWithoutProviderInput
     participants?: ChatParticipantCreateNestedManyWithoutAccountInput
     chat_messages?: ChatMessageCreateNestedManyWithoutSenderInput
@@ -59147,6 +60460,8 @@ export namespace Prisma {
     client_ratings?: RatingUncheckedCreateNestedManyWithoutClientInput
     provider_ratings?: RatingUncheckedCreateNestedManyWithoutProviderInput
     services?: ServiceUncheckedCreateNestedManyWithoutAccountInput
+    service_coupons?: ServiceCouponUncheckedCreateNestedManyWithoutAccountInput
+    promotion_codes?: PromotionCodeUncheckedCreateNestedManyWithoutAccountInput
     chats?: ChatUncheckedCreateNestedManyWithoutProviderInput
     participants?: ChatParticipantUncheckedCreateNestedManyWithoutAccountInput
     chat_messages?: ChatMessageUncheckedCreateNestedManyWithoutSenderInput
@@ -59291,6 +60606,8 @@ export namespace Prisma {
     client_ratings?: RatingUpdateManyWithoutClientNestedInput
     provider_ratings?: RatingUpdateManyWithoutProviderNestedInput
     services?: ServiceUpdateManyWithoutAccountNestedInput
+    service_coupons?: ServiceCouponUpdateManyWithoutAccountNestedInput
+    promotion_codes?: PromotionCodeUpdateManyWithoutAccountNestedInput
     chats?: ChatUpdateManyWithoutProviderNestedInput
     participants?: ChatParticipantUpdateManyWithoutAccountNestedInput
     chat_messages?: ChatMessageUpdateManyWithoutSenderNestedInput
@@ -59356,6 +60673,8 @@ export namespace Prisma {
     client_ratings?: RatingUncheckedUpdateManyWithoutClientNestedInput
     provider_ratings?: RatingUncheckedUpdateManyWithoutProviderNestedInput
     services?: ServiceUncheckedUpdateManyWithoutAccountNestedInput
+    service_coupons?: ServiceCouponUncheckedUpdateManyWithoutAccountNestedInput
+    promotion_codes?: PromotionCodeUncheckedUpdateManyWithoutAccountNestedInput
     chats?: ChatUncheckedUpdateManyWithoutProviderNestedInput
     participants?: ChatParticipantUncheckedUpdateManyWithoutAccountNestedInput
     chat_messages?: ChatMessageUncheckedUpdateManyWithoutSenderNestedInput
@@ -59490,6 +60809,8 @@ export namespace Prisma {
     client_ratings?: RatingCreateNestedManyWithoutClientInput
     provider_ratings?: RatingCreateNestedManyWithoutProviderInput
     services?: ServiceCreateNestedManyWithoutAccountInput
+    service_coupons?: ServiceCouponCreateNestedManyWithoutAccountInput
+    promotion_codes?: PromotionCodeCreateNestedManyWithoutAccountInput
     chats?: ChatCreateNestedManyWithoutProviderInput
     participants?: ChatParticipantCreateNestedManyWithoutAccountInput
     chat_messages?: ChatMessageCreateNestedManyWithoutSenderInput
@@ -59555,6 +60876,8 @@ export namespace Prisma {
     client_ratings?: RatingUncheckedCreateNestedManyWithoutClientInput
     provider_ratings?: RatingUncheckedCreateNestedManyWithoutProviderInput
     services?: ServiceUncheckedCreateNestedManyWithoutAccountInput
+    service_coupons?: ServiceCouponUncheckedCreateNestedManyWithoutAccountInput
+    promotion_codes?: PromotionCodeUncheckedCreateNestedManyWithoutAccountInput
     chats?: ChatUncheckedCreateNestedManyWithoutProviderInput
     participants?: ChatParticipantUncheckedCreateNestedManyWithoutAccountInput
     chat_messages?: ChatMessageUncheckedCreateNestedManyWithoutSenderInput
@@ -59699,6 +61022,8 @@ export namespace Prisma {
     client_ratings?: RatingUpdateManyWithoutClientNestedInput
     provider_ratings?: RatingUpdateManyWithoutProviderNestedInput
     services?: ServiceUpdateManyWithoutAccountNestedInput
+    service_coupons?: ServiceCouponUpdateManyWithoutAccountNestedInput
+    promotion_codes?: PromotionCodeUpdateManyWithoutAccountNestedInput
     chats?: ChatUpdateManyWithoutProviderNestedInput
     participants?: ChatParticipantUpdateManyWithoutAccountNestedInput
     chat_messages?: ChatMessageUpdateManyWithoutSenderNestedInput
@@ -59764,6 +61089,8 @@ export namespace Prisma {
     client_ratings?: RatingUncheckedUpdateManyWithoutClientNestedInput
     provider_ratings?: RatingUncheckedUpdateManyWithoutProviderNestedInput
     services?: ServiceUncheckedUpdateManyWithoutAccountNestedInput
+    service_coupons?: ServiceCouponUncheckedUpdateManyWithoutAccountNestedInput
+    promotion_codes?: PromotionCodeUncheckedUpdateManyWithoutAccountNestedInput
     chats?: ChatUncheckedUpdateManyWithoutProviderNestedInput
     participants?: ChatParticipantUncheckedUpdateManyWithoutAccountNestedInput
     chat_messages?: ChatMessageUncheckedUpdateManyWithoutSenderNestedInput
@@ -59915,6 +61242,7 @@ export namespace Prisma {
     payment?: PaymentCreateNestedOneWithoutBookingInput
     rating?: RatingCreateNestedOneWithoutBookingInput
     employee?: ProviderEmployeeCreateNestedOneWithoutBookingsInput
+    promotion_code?: PromotionCodeCreateNestedOneWithoutBookingsInput
   }
 
   export type BookingUncheckedCreateWithoutServiceInput = {
@@ -59940,6 +61268,7 @@ export namespace Prisma {
     city?: string | null
     address?: string | null
     area?: string | null
+    promotion_code_uuid?: string | null
     confirmation_message_channel?: $Enums.MessageChannel
     provider_status_change_description?: string | null
     client_status_change_description?: string | null
@@ -60174,6 +61503,8 @@ export namespace Prisma {
     provider_payments?: PaymentCreateNestedManyWithoutProviderInput
     client_ratings?: RatingCreateNestedManyWithoutClientInput
     provider_ratings?: RatingCreateNestedManyWithoutProviderInput
+    service_coupons?: ServiceCouponCreateNestedManyWithoutAccountInput
+    promotion_codes?: PromotionCodeCreateNestedManyWithoutAccountInput
     chats?: ChatCreateNestedManyWithoutProviderInput
     participants?: ChatParticipantCreateNestedManyWithoutAccountInput
     chat_messages?: ChatMessageCreateNestedManyWithoutSenderInput
@@ -60239,6 +61570,8 @@ export namespace Prisma {
     provider_payments?: PaymentUncheckedCreateNestedManyWithoutProviderInput
     client_ratings?: RatingUncheckedCreateNestedManyWithoutClientInput
     provider_ratings?: RatingUncheckedCreateNestedManyWithoutProviderInput
+    service_coupons?: ServiceCouponUncheckedCreateNestedManyWithoutAccountInput
+    promotion_codes?: PromotionCodeUncheckedCreateNestedManyWithoutAccountInput
     chats?: ChatUncheckedCreateNestedManyWithoutProviderInput
     participants?: ChatParticipantUncheckedCreateNestedManyWithoutAccountInput
     chat_messages?: ChatMessageUncheckedCreateNestedManyWithoutSenderInput
@@ -60338,11 +61671,13 @@ export namespace Prisma {
     created_at?: Date | string
     updated_at?: Date | string
     coupon: CouponCreateNestedOneWithoutService_couponsInput
+    account: AccountCreateNestedOneWithoutService_couponsInput
   }
 
   export type ServiceCouponUncheckedCreateWithoutServiceInput = {
     id?: number
     uuid?: string
+    account_uuid: string
     coupon_uuid: string
     created_at?: Date | string
     updated_at?: Date | string
@@ -60538,6 +61873,8 @@ export namespace Prisma {
     provider_payments?: PaymentUpdateManyWithoutProviderNestedInput
     client_ratings?: RatingUpdateManyWithoutClientNestedInput
     provider_ratings?: RatingUpdateManyWithoutProviderNestedInput
+    service_coupons?: ServiceCouponUpdateManyWithoutAccountNestedInput
+    promotion_codes?: PromotionCodeUpdateManyWithoutAccountNestedInput
     chats?: ChatUpdateManyWithoutProviderNestedInput
     participants?: ChatParticipantUpdateManyWithoutAccountNestedInput
     chat_messages?: ChatMessageUpdateManyWithoutSenderNestedInput
@@ -60603,6 +61940,8 @@ export namespace Prisma {
     provider_payments?: PaymentUncheckedUpdateManyWithoutProviderNestedInput
     client_ratings?: RatingUncheckedUpdateManyWithoutClientNestedInput
     provider_ratings?: RatingUncheckedUpdateManyWithoutProviderNestedInput
+    service_coupons?: ServiceCouponUncheckedUpdateManyWithoutAccountNestedInput
+    promotion_codes?: PromotionCodeUncheckedUpdateManyWithoutAccountNestedInput
     chats?: ChatUncheckedUpdateManyWithoutProviderNestedInput
     participants?: ChatParticipantUncheckedUpdateManyWithoutAccountNestedInput
     chat_messages?: ChatMessageUncheckedUpdateManyWithoutSenderNestedInput
@@ -60649,18 +61988,6 @@ export namespace Prisma {
   export type ServiceCouponUpdateManyWithWhereWithoutServiceInput = {
     where: ServiceCouponScalarWhereInput
     data: XOR<ServiceCouponUpdateManyMutationInput, ServiceCouponUncheckedUpdateManyWithoutServiceInput>
-  }
-
-  export type ServiceCouponScalarWhereInput = {
-    AND?: ServiceCouponScalarWhereInput | ServiceCouponScalarWhereInput[]
-    OR?: ServiceCouponScalarWhereInput[]
-    NOT?: ServiceCouponScalarWhereInput | ServiceCouponScalarWhereInput[]
-    id?: IntFilter<"ServiceCoupon"> | number
-    uuid?: StringFilter<"ServiceCoupon"> | string
-    service_uuid?: StringFilter<"ServiceCoupon"> | string
-    coupon_uuid?: StringFilter<"ServiceCoupon"> | string
-    created_at?: DateTimeFilter<"ServiceCoupon"> | Date | string
-    updated_at?: DateTimeFilter<"ServiceCoupon"> | Date | string
   }
 
   export type EmployeeServiceUpsertWithWhereUniqueWithoutServiceInput = {
@@ -60740,6 +62067,8 @@ export namespace Prisma {
     client_ratings?: RatingCreateNestedManyWithoutClientInput
     provider_ratings?: RatingCreateNestedManyWithoutProviderInput
     services?: ServiceCreateNestedManyWithoutAccountInput
+    service_coupons?: ServiceCouponCreateNestedManyWithoutAccountInput
+    promotion_codes?: PromotionCodeCreateNestedManyWithoutAccountInput
     chats?: ChatCreateNestedManyWithoutProviderInput
     participants?: ChatParticipantCreateNestedManyWithoutAccountInput
     chat_messages?: ChatMessageCreateNestedManyWithoutSenderInput
@@ -60805,6 +62134,8 @@ export namespace Prisma {
     client_ratings?: RatingUncheckedCreateNestedManyWithoutClientInput
     provider_ratings?: RatingUncheckedCreateNestedManyWithoutProviderInput
     services?: ServiceUncheckedCreateNestedManyWithoutAccountInput
+    service_coupons?: ServiceCouponUncheckedCreateNestedManyWithoutAccountInput
+    promotion_codes?: PromotionCodeUncheckedCreateNestedManyWithoutAccountInput
     chats?: ChatUncheckedCreateNestedManyWithoutProviderInput
     participants?: ChatParticipantUncheckedCreateNestedManyWithoutAccountInput
     chat_messages?: ChatMessageUncheckedCreateNestedManyWithoutSenderInput
@@ -60830,11 +62161,13 @@ export namespace Prisma {
     created_at?: Date | string
     updated_at?: Date | string
     service: ServiceCreateNestedOneWithoutService_couponsInput
+    account: AccountCreateNestedOneWithoutService_couponsInput
   }
 
   export type ServiceCouponUncheckedCreateWithoutCouponInput = {
     id?: number
     uuid?: string
+    account_uuid: string
     service_uuid: string
     created_at?: Date | string
     updated_at?: Date | string
@@ -60852,17 +62185,39 @@ export namespace Prisma {
 
   export type PromotionCodeCreateWithoutCouponInput = {
     uuid?: string
-    stripe_promotion_code_id: string
+    stripe_promotion_code_id?: string | null
+    code: string
+    active?: boolean
+    max_redemptions?: number | null
+    times_redeemed?: number
+    expires_at?: number | null
+    first_time_transaction?: boolean
+    minimum_amount?: number | null
+    minimum_amount_currency?: string
+    metadata?: NullableJsonNullValueInput | InputJsonValue
     created_at?: Date | string
     updated_at?: Date | string
+    account: AccountCreateNestedOneWithoutPromotion_codesInput
+    bookings?: BookingCreateNestedManyWithoutPromotion_codeInput
   }
 
   export type PromotionCodeUncheckedCreateWithoutCouponInput = {
     id?: number
     uuid?: string
-    stripe_promotion_code_id: string
+    account_uuid: string
+    stripe_promotion_code_id?: string | null
+    code: string
+    active?: boolean
+    max_redemptions?: number | null
+    times_redeemed?: number
+    expires_at?: number | null
+    first_time_transaction?: boolean
+    minimum_amount?: number | null
+    minimum_amount_currency?: string
+    metadata?: NullableJsonNullValueInput | InputJsonValue
     created_at?: Date | string
     updated_at?: Date | string
+    bookings?: BookingUncheckedCreateNestedManyWithoutPromotion_codeInput
   }
 
   export type PromotionCodeCreateOrConnectWithoutCouponInput = {
@@ -60935,6 +62290,8 @@ export namespace Prisma {
     client_ratings?: RatingUpdateManyWithoutClientNestedInput
     provider_ratings?: RatingUpdateManyWithoutProviderNestedInput
     services?: ServiceUpdateManyWithoutAccountNestedInput
+    service_coupons?: ServiceCouponUpdateManyWithoutAccountNestedInput
+    promotion_codes?: PromotionCodeUpdateManyWithoutAccountNestedInput
     chats?: ChatUpdateManyWithoutProviderNestedInput
     participants?: ChatParticipantUpdateManyWithoutAccountNestedInput
     chat_messages?: ChatMessageUpdateManyWithoutSenderNestedInput
@@ -61000,6 +62357,8 @@ export namespace Prisma {
     client_ratings?: RatingUncheckedUpdateManyWithoutClientNestedInput
     provider_ratings?: RatingUncheckedUpdateManyWithoutProviderNestedInput
     services?: ServiceUncheckedUpdateManyWithoutAccountNestedInput
+    service_coupons?: ServiceCouponUncheckedUpdateManyWithoutAccountNestedInput
+    promotion_codes?: PromotionCodeUncheckedUpdateManyWithoutAccountNestedInput
     chats?: ChatUncheckedUpdateManyWithoutProviderNestedInput
     participants?: ChatParticipantUncheckedUpdateManyWithoutAccountNestedInput
     chat_messages?: ChatMessageUncheckedUpdateManyWithoutSenderNestedInput
@@ -61045,18 +62404,6 @@ export namespace Prisma {
   export type PromotionCodeUpdateManyWithWhereWithoutCouponInput = {
     where: PromotionCodeScalarWhereInput
     data: XOR<PromotionCodeUpdateManyMutationInput, PromotionCodeUncheckedUpdateManyWithoutCouponInput>
-  }
-
-  export type PromotionCodeScalarWhereInput = {
-    AND?: PromotionCodeScalarWhereInput | PromotionCodeScalarWhereInput[]
-    OR?: PromotionCodeScalarWhereInput[]
-    NOT?: PromotionCodeScalarWhereInput | PromotionCodeScalarWhereInput[]
-    id?: IntFilter<"PromotionCode"> | number
-    uuid?: StringFilter<"PromotionCode"> | string
-    coupon_uuid?: StringFilter<"PromotionCode"> | string
-    stripe_promotion_code_id?: StringFilter<"PromotionCode"> | string
-    created_at?: DateTimeFilter<"PromotionCode"> | Date | string
-    updated_at?: DateTimeFilter<"PromotionCode"> | Date | string
   }
 
   export type ServiceCreateWithoutService_couponsInput = {
@@ -61125,7 +62472,17 @@ export namespace Prisma {
 
   export type CouponCreateWithoutService_couponsInput = {
     uuid?: string
-    stripe_coupon_id: string
+    name: string
+    amount_off?: number | null
+    percent_off?: number | null
+    currency?: string
+    duration: $Enums.CouponDuration
+    duration_in_months?: number | null
+    max_redemptions?: number
+    redeem_by?: number | null
+    times_redeemed?: number
+    metadata?: NullableJsonNullValueInput | InputJsonValue
+    stripe_coupon_id?: string | null
     created_at?: Date | string
     updated_at?: Date | string
     account: AccountCreateNestedOneWithoutCouponsInput
@@ -61136,7 +62493,17 @@ export namespace Prisma {
     id?: number
     uuid?: string
     account_uuid: string
-    stripe_coupon_id: string
+    name: string
+    amount_off?: number | null
+    percent_off?: number | null
+    currency?: string
+    duration: $Enums.CouponDuration
+    duration_in_months?: number | null
+    max_redemptions?: number
+    redeem_by?: number | null
+    times_redeemed?: number
+    metadata?: NullableJsonNullValueInput | InputJsonValue
+    stripe_coupon_id?: string | null
     created_at?: Date | string
     updated_at?: Date | string
     promotion_codes?: PromotionCodeUncheckedCreateNestedManyWithoutCouponInput
@@ -61145,6 +62512,144 @@ export namespace Prisma {
   export type CouponCreateOrConnectWithoutService_couponsInput = {
     where: CouponWhereUniqueInput
     create: XOR<CouponCreateWithoutService_couponsInput, CouponUncheckedCreateWithoutService_couponsInput>
+  }
+
+  export type AccountCreateWithoutService_couponsInput = {
+    uuid?: string
+    first_name?: string | null
+    last_name?: string | null
+    email?: string | null
+    phone?: string | null
+    phone_country_code?: string | null
+    account_type: $Enums.AccountType
+    date_of_birth?: string | null
+    gender?: string | null
+    slug?: string | null
+    category?: string | null
+    title?: string | null
+    description?: string | null
+    country?: string | null
+    city?: string | null
+    address?: string | null
+    area?: string | null
+    zip_code?: string | null
+    coordinates?: NullableJsonNullValueInput | InputJsonValue
+    timezone?: string | null
+    active?: boolean
+    verified?: boolean
+    archived?: boolean
+    stripe_account_id?: string | null
+    stripe_customer_id?: string | null
+    stripe_payment_method_id?: string | null
+    credits?: Decimal | DecimalJsLike | number | string | null
+    metadata?: NullableJsonNullValueInput | InputJsonValue
+    created_at?: Date | string
+    updated_at?: Date | string
+    account_theme?: AccountThemeCreateNestedOneWithoutAccountInput
+    banner?: DocumentCreateNestedOneWithoutAccount_bannerInput
+    logo?: DocumentCreateNestedOneWithoutAccount_logoInput
+    user: UserCreateNestedOneWithoutAccountsInput
+    analytics_events?: AnalyticsEventCreateNestedManyWithoutProviderInput
+    client_bookings?: BookingCreateNestedManyWithoutClientInput
+    provider_bookings?: BookingCreateNestedManyWithoutProviderInput
+    closure_periods?: ClosurePeriodCreateNestedManyWithoutAccountInput
+    provider_notes?: CustomerNoteCreateNestedManyWithoutProviderInput
+    client_customers?: CustomerCreateNestedManyWithoutClientInput
+    provider_customers?: CustomerCreateNestedManyWithoutProviderInput
+    images?: DocumentCreateNestedManyWithoutAccount_imagesInput
+    oppening_hours?: OpeningHourCreateNestedManyWithoutAccountInput
+    client_payments?: PaymentCreateNestedManyWithoutClientInput
+    provider_payments?: PaymentCreateNestedManyWithoutProviderInput
+    client_ratings?: RatingCreateNestedManyWithoutClientInput
+    provider_ratings?: RatingCreateNestedManyWithoutProviderInput
+    services?: ServiceCreateNestedManyWithoutAccountInput
+    promotion_codes?: PromotionCodeCreateNestedManyWithoutAccountInput
+    chats?: ChatCreateNestedManyWithoutProviderInput
+    participants?: ChatParticipantCreateNestedManyWithoutAccountInput
+    chat_messages?: ChatMessageCreateNestedManyWithoutSenderInput
+    campaigns?: CampaignCreateNestedManyWithoutAccountInput
+    message_templates?: MessageTemplateCreateNestedManyWithoutAccountInput
+    automated_messages?: AutomatedMessageCreateNestedManyWithoutAccountInput
+    helper_documents?: HelperDocumentCreateNestedManyWithoutAccountInput
+    faqs?: FaqCreateNestedManyWithoutAccountInput
+    provider_analytics?: ProviderAnalyticsCreateNestedOneWithoutAccountInput
+    coupons?: CouponCreateNestedManyWithoutAccountInput
+    credits_usage?: CreditsUsageCreateNestedManyWithoutAccountInput
+    voices?: VoicesCreateNestedManyWithoutAccountInput
+    providers?: ProviderEmployeeCreateNestedManyWithoutEmployeeInput
+    employees?: ProviderEmployeeCreateNestedManyWithoutProviderInput
+  }
+
+  export type AccountUncheckedCreateWithoutService_couponsInput = {
+    id?: number
+    uuid?: string
+    user_uuid: string
+    first_name?: string | null
+    last_name?: string | null
+    email?: string | null
+    phone?: string | null
+    phone_country_code?: string | null
+    account_type: $Enums.AccountType
+    date_of_birth?: string | null
+    gender?: string | null
+    slug?: string | null
+    category?: string | null
+    title?: string | null
+    description?: string | null
+    logo_uuid?: string | null
+    banner_uuid?: string | null
+    country?: string | null
+    city?: string | null
+    address?: string | null
+    area?: string | null
+    zip_code?: string | null
+    coordinates?: NullableJsonNullValueInput | InputJsonValue
+    timezone?: string | null
+    active?: boolean
+    verified?: boolean
+    archived?: boolean
+    stripe_account_id?: string | null
+    stripe_customer_id?: string | null
+    stripe_payment_method_id?: string | null
+    credits?: Decimal | DecimalJsLike | number | string | null
+    metadata?: NullableJsonNullValueInput | InputJsonValue
+    created_at?: Date | string
+    updated_at?: Date | string
+    account_theme?: AccountThemeUncheckedCreateNestedOneWithoutAccountInput
+    analytics_events?: AnalyticsEventUncheckedCreateNestedManyWithoutProviderInput
+    client_bookings?: BookingUncheckedCreateNestedManyWithoutClientInput
+    provider_bookings?: BookingUncheckedCreateNestedManyWithoutProviderInput
+    closure_periods?: ClosurePeriodUncheckedCreateNestedManyWithoutAccountInput
+    provider_notes?: CustomerNoteUncheckedCreateNestedManyWithoutProviderInput
+    client_customers?: CustomerUncheckedCreateNestedManyWithoutClientInput
+    provider_customers?: CustomerUncheckedCreateNestedManyWithoutProviderInput
+    images?: DocumentUncheckedCreateNestedManyWithoutAccount_imagesInput
+    oppening_hours?: OpeningHourUncheckedCreateNestedManyWithoutAccountInput
+    client_payments?: PaymentUncheckedCreateNestedManyWithoutClientInput
+    provider_payments?: PaymentUncheckedCreateNestedManyWithoutProviderInput
+    client_ratings?: RatingUncheckedCreateNestedManyWithoutClientInput
+    provider_ratings?: RatingUncheckedCreateNestedManyWithoutProviderInput
+    services?: ServiceUncheckedCreateNestedManyWithoutAccountInput
+    promotion_codes?: PromotionCodeUncheckedCreateNestedManyWithoutAccountInput
+    chats?: ChatUncheckedCreateNestedManyWithoutProviderInput
+    participants?: ChatParticipantUncheckedCreateNestedManyWithoutAccountInput
+    chat_messages?: ChatMessageUncheckedCreateNestedManyWithoutSenderInput
+    campaigns?: CampaignUncheckedCreateNestedManyWithoutAccountInput
+    message_templates?: MessageTemplateUncheckedCreateNestedManyWithoutAccountInput
+    automated_messages?: AutomatedMessageUncheckedCreateNestedManyWithoutAccountInput
+    helper_documents?: HelperDocumentUncheckedCreateNestedManyWithoutAccountInput
+    faqs?: FaqUncheckedCreateNestedManyWithoutAccountInput
+    provider_analytics?: ProviderAnalyticsUncheckedCreateNestedOneWithoutAccountInput
+    coupons?: CouponUncheckedCreateNestedManyWithoutAccountInput
+    credits_usage?: CreditsUsageUncheckedCreateNestedManyWithoutAccountInput
+    voices?: VoicesUncheckedCreateNestedManyWithoutAccountInput
+    providers?: ProviderEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
+    employees?: ProviderEmployeeUncheckedCreateNestedManyWithoutProviderInput
+  }
+
+  export type AccountCreateOrConnectWithoutService_couponsInput = {
+    where: AccountWhereUniqueInput
+    create: XOR<AccountCreateWithoutService_couponsInput, AccountUncheckedCreateWithoutService_couponsInput>
   }
 
   export type ServiceUpsertWithoutService_couponsInput = {
@@ -61230,7 +62735,17 @@ export namespace Prisma {
 
   export type CouponUpdateWithoutService_couponsInput = {
     uuid?: StringFieldUpdateOperationsInput | string
-    stripe_coupon_id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    amount_off?: NullableIntFieldUpdateOperationsInput | number | null
+    percent_off?: NullableIntFieldUpdateOperationsInput | number | null
+    currency?: StringFieldUpdateOperationsInput | string
+    duration?: EnumCouponDurationFieldUpdateOperationsInput | $Enums.CouponDuration
+    duration_in_months?: NullableIntFieldUpdateOperationsInput | number | null
+    max_redemptions?: IntFieldUpdateOperationsInput | number
+    redeem_by?: NullableIntFieldUpdateOperationsInput | number | null
+    times_redeemed?: IntFieldUpdateOperationsInput | number
+    metadata?: NullableJsonNullValueInput | InputJsonValue
+    stripe_coupon_id?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     account?: AccountUpdateOneRequiredWithoutCouponsNestedInput
@@ -61241,15 +62756,179 @@ export namespace Prisma {
     id?: IntFieldUpdateOperationsInput | number
     uuid?: StringFieldUpdateOperationsInput | string
     account_uuid?: StringFieldUpdateOperationsInput | string
-    stripe_coupon_id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    amount_off?: NullableIntFieldUpdateOperationsInput | number | null
+    percent_off?: NullableIntFieldUpdateOperationsInput | number | null
+    currency?: StringFieldUpdateOperationsInput | string
+    duration?: EnumCouponDurationFieldUpdateOperationsInput | $Enums.CouponDuration
+    duration_in_months?: NullableIntFieldUpdateOperationsInput | number | null
+    max_redemptions?: IntFieldUpdateOperationsInput | number
+    redeem_by?: NullableIntFieldUpdateOperationsInput | number | null
+    times_redeemed?: IntFieldUpdateOperationsInput | number
+    metadata?: NullableJsonNullValueInput | InputJsonValue
+    stripe_coupon_id?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     promotion_codes?: PromotionCodeUncheckedUpdateManyWithoutCouponNestedInput
   }
 
+  export type AccountUpsertWithoutService_couponsInput = {
+    update: XOR<AccountUpdateWithoutService_couponsInput, AccountUncheckedUpdateWithoutService_couponsInput>
+    create: XOR<AccountCreateWithoutService_couponsInput, AccountUncheckedCreateWithoutService_couponsInput>
+    where?: AccountWhereInput
+  }
+
+  export type AccountUpdateToOneWithWhereWithoutService_couponsInput = {
+    where?: AccountWhereInput
+    data: XOR<AccountUpdateWithoutService_couponsInput, AccountUncheckedUpdateWithoutService_couponsInput>
+  }
+
+  export type AccountUpdateWithoutService_couponsInput = {
+    uuid?: StringFieldUpdateOperationsInput | string
+    first_name?: NullableStringFieldUpdateOperationsInput | string | null
+    last_name?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    phone_country_code?: NullableStringFieldUpdateOperationsInput | string | null
+    account_type?: EnumAccountTypeFieldUpdateOperationsInput | $Enums.AccountType
+    date_of_birth?: NullableStringFieldUpdateOperationsInput | string | null
+    gender?: NullableStringFieldUpdateOperationsInput | string | null
+    slug?: NullableStringFieldUpdateOperationsInput | string | null
+    category?: NullableStringFieldUpdateOperationsInput | string | null
+    title?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    country?: NullableStringFieldUpdateOperationsInput | string | null
+    city?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    area?: NullableStringFieldUpdateOperationsInput | string | null
+    zip_code?: NullableStringFieldUpdateOperationsInput | string | null
+    coordinates?: NullableJsonNullValueInput | InputJsonValue
+    timezone?: NullableStringFieldUpdateOperationsInput | string | null
+    active?: BoolFieldUpdateOperationsInput | boolean
+    verified?: BoolFieldUpdateOperationsInput | boolean
+    archived?: BoolFieldUpdateOperationsInput | boolean
+    stripe_account_id?: NullableStringFieldUpdateOperationsInput | string | null
+    stripe_customer_id?: NullableStringFieldUpdateOperationsInput | string | null
+    stripe_payment_method_id?: NullableStringFieldUpdateOperationsInput | string | null
+    credits?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    metadata?: NullableJsonNullValueInput | InputJsonValue
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    account_theme?: AccountThemeUpdateOneWithoutAccountNestedInput
+    banner?: DocumentUpdateOneWithoutAccount_bannerNestedInput
+    logo?: DocumentUpdateOneWithoutAccount_logoNestedInput
+    user?: UserUpdateOneRequiredWithoutAccountsNestedInput
+    analytics_events?: AnalyticsEventUpdateManyWithoutProviderNestedInput
+    client_bookings?: BookingUpdateManyWithoutClientNestedInput
+    provider_bookings?: BookingUpdateManyWithoutProviderNestedInput
+    closure_periods?: ClosurePeriodUpdateManyWithoutAccountNestedInput
+    provider_notes?: CustomerNoteUpdateManyWithoutProviderNestedInput
+    client_customers?: CustomerUpdateManyWithoutClientNestedInput
+    provider_customers?: CustomerUpdateManyWithoutProviderNestedInput
+    images?: DocumentUpdateManyWithoutAccount_imagesNestedInput
+    oppening_hours?: OpeningHourUpdateManyWithoutAccountNestedInput
+    client_payments?: PaymentUpdateManyWithoutClientNestedInput
+    provider_payments?: PaymentUpdateManyWithoutProviderNestedInput
+    client_ratings?: RatingUpdateManyWithoutClientNestedInput
+    provider_ratings?: RatingUpdateManyWithoutProviderNestedInput
+    services?: ServiceUpdateManyWithoutAccountNestedInput
+    promotion_codes?: PromotionCodeUpdateManyWithoutAccountNestedInput
+    chats?: ChatUpdateManyWithoutProviderNestedInput
+    participants?: ChatParticipantUpdateManyWithoutAccountNestedInput
+    chat_messages?: ChatMessageUpdateManyWithoutSenderNestedInput
+    campaigns?: CampaignUpdateManyWithoutAccountNestedInput
+    message_templates?: MessageTemplateUpdateManyWithoutAccountNestedInput
+    automated_messages?: AutomatedMessageUpdateManyWithoutAccountNestedInput
+    helper_documents?: HelperDocumentUpdateManyWithoutAccountNestedInput
+    faqs?: FaqUpdateManyWithoutAccountNestedInput
+    provider_analytics?: ProviderAnalyticsUpdateOneWithoutAccountNestedInput
+    coupons?: CouponUpdateManyWithoutAccountNestedInput
+    credits_usage?: CreditsUsageUpdateManyWithoutAccountNestedInput
+    voices?: VoicesUpdateManyWithoutAccountNestedInput
+    providers?: ProviderEmployeeUpdateManyWithoutEmployeeNestedInput
+    employees?: ProviderEmployeeUpdateManyWithoutProviderNestedInput
+  }
+
+  export type AccountUncheckedUpdateWithoutService_couponsInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    uuid?: StringFieldUpdateOperationsInput | string
+    user_uuid?: StringFieldUpdateOperationsInput | string
+    first_name?: NullableStringFieldUpdateOperationsInput | string | null
+    last_name?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    phone_country_code?: NullableStringFieldUpdateOperationsInput | string | null
+    account_type?: EnumAccountTypeFieldUpdateOperationsInput | $Enums.AccountType
+    date_of_birth?: NullableStringFieldUpdateOperationsInput | string | null
+    gender?: NullableStringFieldUpdateOperationsInput | string | null
+    slug?: NullableStringFieldUpdateOperationsInput | string | null
+    category?: NullableStringFieldUpdateOperationsInput | string | null
+    title?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    logo_uuid?: NullableStringFieldUpdateOperationsInput | string | null
+    banner_uuid?: NullableStringFieldUpdateOperationsInput | string | null
+    country?: NullableStringFieldUpdateOperationsInput | string | null
+    city?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    area?: NullableStringFieldUpdateOperationsInput | string | null
+    zip_code?: NullableStringFieldUpdateOperationsInput | string | null
+    coordinates?: NullableJsonNullValueInput | InputJsonValue
+    timezone?: NullableStringFieldUpdateOperationsInput | string | null
+    active?: BoolFieldUpdateOperationsInput | boolean
+    verified?: BoolFieldUpdateOperationsInput | boolean
+    archived?: BoolFieldUpdateOperationsInput | boolean
+    stripe_account_id?: NullableStringFieldUpdateOperationsInput | string | null
+    stripe_customer_id?: NullableStringFieldUpdateOperationsInput | string | null
+    stripe_payment_method_id?: NullableStringFieldUpdateOperationsInput | string | null
+    credits?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    metadata?: NullableJsonNullValueInput | InputJsonValue
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    account_theme?: AccountThemeUncheckedUpdateOneWithoutAccountNestedInput
+    analytics_events?: AnalyticsEventUncheckedUpdateManyWithoutProviderNestedInput
+    client_bookings?: BookingUncheckedUpdateManyWithoutClientNestedInput
+    provider_bookings?: BookingUncheckedUpdateManyWithoutProviderNestedInput
+    closure_periods?: ClosurePeriodUncheckedUpdateManyWithoutAccountNestedInput
+    provider_notes?: CustomerNoteUncheckedUpdateManyWithoutProviderNestedInput
+    client_customers?: CustomerUncheckedUpdateManyWithoutClientNestedInput
+    provider_customers?: CustomerUncheckedUpdateManyWithoutProviderNestedInput
+    images?: DocumentUncheckedUpdateManyWithoutAccount_imagesNestedInput
+    oppening_hours?: OpeningHourUncheckedUpdateManyWithoutAccountNestedInput
+    client_payments?: PaymentUncheckedUpdateManyWithoutClientNestedInput
+    provider_payments?: PaymentUncheckedUpdateManyWithoutProviderNestedInput
+    client_ratings?: RatingUncheckedUpdateManyWithoutClientNestedInput
+    provider_ratings?: RatingUncheckedUpdateManyWithoutProviderNestedInput
+    services?: ServiceUncheckedUpdateManyWithoutAccountNestedInput
+    promotion_codes?: PromotionCodeUncheckedUpdateManyWithoutAccountNestedInput
+    chats?: ChatUncheckedUpdateManyWithoutProviderNestedInput
+    participants?: ChatParticipantUncheckedUpdateManyWithoutAccountNestedInput
+    chat_messages?: ChatMessageUncheckedUpdateManyWithoutSenderNestedInput
+    campaigns?: CampaignUncheckedUpdateManyWithoutAccountNestedInput
+    message_templates?: MessageTemplateUncheckedUpdateManyWithoutAccountNestedInput
+    automated_messages?: AutomatedMessageUncheckedUpdateManyWithoutAccountNestedInput
+    helper_documents?: HelperDocumentUncheckedUpdateManyWithoutAccountNestedInput
+    faqs?: FaqUncheckedUpdateManyWithoutAccountNestedInput
+    provider_analytics?: ProviderAnalyticsUncheckedUpdateOneWithoutAccountNestedInput
+    coupons?: CouponUncheckedUpdateManyWithoutAccountNestedInput
+    credits_usage?: CreditsUsageUncheckedUpdateManyWithoutAccountNestedInput
+    voices?: VoicesUncheckedUpdateManyWithoutAccountNestedInput
+    providers?: ProviderEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
+    employees?: ProviderEmployeeUncheckedUpdateManyWithoutProviderNestedInput
+  }
+
   export type CouponCreateWithoutPromotion_codesInput = {
     uuid?: string
-    stripe_coupon_id: string
+    name: string
+    amount_off?: number | null
+    percent_off?: number | null
+    currency?: string
+    duration: $Enums.CouponDuration
+    duration_in_months?: number | null
+    max_redemptions?: number
+    redeem_by?: number | null
+    times_redeemed?: number
+    metadata?: NullableJsonNullValueInput | InputJsonValue
+    stripe_coupon_id?: string | null
     created_at?: Date | string
     updated_at?: Date | string
     account: AccountCreateNestedOneWithoutCouponsInput
@@ -61260,7 +62939,17 @@ export namespace Prisma {
     id?: number
     uuid?: string
     account_uuid: string
-    stripe_coupon_id: string
+    name: string
+    amount_off?: number | null
+    percent_off?: number | null
+    currency?: string
+    duration: $Enums.CouponDuration
+    duration_in_months?: number | null
+    max_redemptions?: number
+    redeem_by?: number | null
+    times_redeemed?: number
+    metadata?: NullableJsonNullValueInput | InputJsonValue
+    stripe_coupon_id?: string | null
     created_at?: Date | string
     updated_at?: Date | string
     service_coupons?: ServiceCouponUncheckedCreateNestedManyWithoutCouponInput
@@ -61269,6 +62958,225 @@ export namespace Prisma {
   export type CouponCreateOrConnectWithoutPromotion_codesInput = {
     where: CouponWhereUniqueInput
     create: XOR<CouponCreateWithoutPromotion_codesInput, CouponUncheckedCreateWithoutPromotion_codesInput>
+  }
+
+  export type AccountCreateWithoutPromotion_codesInput = {
+    uuid?: string
+    first_name?: string | null
+    last_name?: string | null
+    email?: string | null
+    phone?: string | null
+    phone_country_code?: string | null
+    account_type: $Enums.AccountType
+    date_of_birth?: string | null
+    gender?: string | null
+    slug?: string | null
+    category?: string | null
+    title?: string | null
+    description?: string | null
+    country?: string | null
+    city?: string | null
+    address?: string | null
+    area?: string | null
+    zip_code?: string | null
+    coordinates?: NullableJsonNullValueInput | InputJsonValue
+    timezone?: string | null
+    active?: boolean
+    verified?: boolean
+    archived?: boolean
+    stripe_account_id?: string | null
+    stripe_customer_id?: string | null
+    stripe_payment_method_id?: string | null
+    credits?: Decimal | DecimalJsLike | number | string | null
+    metadata?: NullableJsonNullValueInput | InputJsonValue
+    created_at?: Date | string
+    updated_at?: Date | string
+    account_theme?: AccountThemeCreateNestedOneWithoutAccountInput
+    banner?: DocumentCreateNestedOneWithoutAccount_bannerInput
+    logo?: DocumentCreateNestedOneWithoutAccount_logoInput
+    user: UserCreateNestedOneWithoutAccountsInput
+    analytics_events?: AnalyticsEventCreateNestedManyWithoutProviderInput
+    client_bookings?: BookingCreateNestedManyWithoutClientInput
+    provider_bookings?: BookingCreateNestedManyWithoutProviderInput
+    closure_periods?: ClosurePeriodCreateNestedManyWithoutAccountInput
+    provider_notes?: CustomerNoteCreateNestedManyWithoutProviderInput
+    client_customers?: CustomerCreateNestedManyWithoutClientInput
+    provider_customers?: CustomerCreateNestedManyWithoutProviderInput
+    images?: DocumentCreateNestedManyWithoutAccount_imagesInput
+    oppening_hours?: OpeningHourCreateNestedManyWithoutAccountInput
+    client_payments?: PaymentCreateNestedManyWithoutClientInput
+    provider_payments?: PaymentCreateNestedManyWithoutProviderInput
+    client_ratings?: RatingCreateNestedManyWithoutClientInput
+    provider_ratings?: RatingCreateNestedManyWithoutProviderInput
+    services?: ServiceCreateNestedManyWithoutAccountInput
+    service_coupons?: ServiceCouponCreateNestedManyWithoutAccountInput
+    chats?: ChatCreateNestedManyWithoutProviderInput
+    participants?: ChatParticipantCreateNestedManyWithoutAccountInput
+    chat_messages?: ChatMessageCreateNestedManyWithoutSenderInput
+    campaigns?: CampaignCreateNestedManyWithoutAccountInput
+    message_templates?: MessageTemplateCreateNestedManyWithoutAccountInput
+    automated_messages?: AutomatedMessageCreateNestedManyWithoutAccountInput
+    helper_documents?: HelperDocumentCreateNestedManyWithoutAccountInput
+    faqs?: FaqCreateNestedManyWithoutAccountInput
+    provider_analytics?: ProviderAnalyticsCreateNestedOneWithoutAccountInput
+    coupons?: CouponCreateNestedManyWithoutAccountInput
+    credits_usage?: CreditsUsageCreateNestedManyWithoutAccountInput
+    voices?: VoicesCreateNestedManyWithoutAccountInput
+    providers?: ProviderEmployeeCreateNestedManyWithoutEmployeeInput
+    employees?: ProviderEmployeeCreateNestedManyWithoutProviderInput
+  }
+
+  export type AccountUncheckedCreateWithoutPromotion_codesInput = {
+    id?: number
+    uuid?: string
+    user_uuid: string
+    first_name?: string | null
+    last_name?: string | null
+    email?: string | null
+    phone?: string | null
+    phone_country_code?: string | null
+    account_type: $Enums.AccountType
+    date_of_birth?: string | null
+    gender?: string | null
+    slug?: string | null
+    category?: string | null
+    title?: string | null
+    description?: string | null
+    logo_uuid?: string | null
+    banner_uuid?: string | null
+    country?: string | null
+    city?: string | null
+    address?: string | null
+    area?: string | null
+    zip_code?: string | null
+    coordinates?: NullableJsonNullValueInput | InputJsonValue
+    timezone?: string | null
+    active?: boolean
+    verified?: boolean
+    archived?: boolean
+    stripe_account_id?: string | null
+    stripe_customer_id?: string | null
+    stripe_payment_method_id?: string | null
+    credits?: Decimal | DecimalJsLike | number | string | null
+    metadata?: NullableJsonNullValueInput | InputJsonValue
+    created_at?: Date | string
+    updated_at?: Date | string
+    account_theme?: AccountThemeUncheckedCreateNestedOneWithoutAccountInput
+    analytics_events?: AnalyticsEventUncheckedCreateNestedManyWithoutProviderInput
+    client_bookings?: BookingUncheckedCreateNestedManyWithoutClientInput
+    provider_bookings?: BookingUncheckedCreateNestedManyWithoutProviderInput
+    closure_periods?: ClosurePeriodUncheckedCreateNestedManyWithoutAccountInput
+    provider_notes?: CustomerNoteUncheckedCreateNestedManyWithoutProviderInput
+    client_customers?: CustomerUncheckedCreateNestedManyWithoutClientInput
+    provider_customers?: CustomerUncheckedCreateNestedManyWithoutProviderInput
+    images?: DocumentUncheckedCreateNestedManyWithoutAccount_imagesInput
+    oppening_hours?: OpeningHourUncheckedCreateNestedManyWithoutAccountInput
+    client_payments?: PaymentUncheckedCreateNestedManyWithoutClientInput
+    provider_payments?: PaymentUncheckedCreateNestedManyWithoutProviderInput
+    client_ratings?: RatingUncheckedCreateNestedManyWithoutClientInput
+    provider_ratings?: RatingUncheckedCreateNestedManyWithoutProviderInput
+    services?: ServiceUncheckedCreateNestedManyWithoutAccountInput
+    service_coupons?: ServiceCouponUncheckedCreateNestedManyWithoutAccountInput
+    chats?: ChatUncheckedCreateNestedManyWithoutProviderInput
+    participants?: ChatParticipantUncheckedCreateNestedManyWithoutAccountInput
+    chat_messages?: ChatMessageUncheckedCreateNestedManyWithoutSenderInput
+    campaigns?: CampaignUncheckedCreateNestedManyWithoutAccountInput
+    message_templates?: MessageTemplateUncheckedCreateNestedManyWithoutAccountInput
+    automated_messages?: AutomatedMessageUncheckedCreateNestedManyWithoutAccountInput
+    helper_documents?: HelperDocumentUncheckedCreateNestedManyWithoutAccountInput
+    faqs?: FaqUncheckedCreateNestedManyWithoutAccountInput
+    provider_analytics?: ProviderAnalyticsUncheckedCreateNestedOneWithoutAccountInput
+    coupons?: CouponUncheckedCreateNestedManyWithoutAccountInput
+    credits_usage?: CreditsUsageUncheckedCreateNestedManyWithoutAccountInput
+    voices?: VoicesUncheckedCreateNestedManyWithoutAccountInput
+    providers?: ProviderEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
+    employees?: ProviderEmployeeUncheckedCreateNestedManyWithoutProviderInput
+  }
+
+  export type AccountCreateOrConnectWithoutPromotion_codesInput = {
+    where: AccountWhereUniqueInput
+    create: XOR<AccountCreateWithoutPromotion_codesInput, AccountUncheckedCreateWithoutPromotion_codesInput>
+  }
+
+  export type BookingCreateWithoutPromotion_codeInput = {
+    uuid?: string
+    date: string
+    start_time: string
+    end_time: string
+    start_at?: Date | string | null
+    end_at?: Date | string | null
+    client_timezone?: string
+    provider_timezone?: string
+    status?: $Enums.BookingStatus
+    client_notes?: string | null
+    provider_notes?: string | null
+    price: number
+    duration: number
+    location_type: $Enums.LocationType
+    payment_type: $Enums.PaymentType
+    city?: string | null
+    address?: string | null
+    area?: string | null
+    confirmation_message_channel?: $Enums.MessageChannel
+    provider_status_change_description?: string | null
+    client_status_change_description?: string | null
+    creator_type?: $Enums.AccountType
+    created_at?: Date | string
+    updated_at?: Date | string
+    metadata?: NullableJsonNullValueInput | InputJsonValue
+    analytics_events?: AnalyticsEventCreateNestedManyWithoutBookingInput
+    client: AccountCreateNestedOneWithoutClient_bookingsInput
+    provider: AccountCreateNestedOneWithoutProvider_bookingsInput
+    service?: ServiceCreateNestedOneWithoutBookingsInput
+    payment?: PaymentCreateNestedOneWithoutBookingInput
+    rating?: RatingCreateNestedOneWithoutBookingInput
+    employee?: ProviderEmployeeCreateNestedOneWithoutBookingsInput
+  }
+
+  export type BookingUncheckedCreateWithoutPromotion_codeInput = {
+    id?: number
+    uuid?: string
+    service_uuid?: string | null
+    provider_uuid: string
+    employee_uuid?: string | null
+    client_uuid: string
+    date: string
+    start_time: string
+    end_time: string
+    start_at?: Date | string | null
+    end_at?: Date | string | null
+    client_timezone?: string
+    provider_timezone?: string
+    status?: $Enums.BookingStatus
+    client_notes?: string | null
+    provider_notes?: string | null
+    price: number
+    duration: number
+    location_type: $Enums.LocationType
+    payment_type: $Enums.PaymentType
+    city?: string | null
+    address?: string | null
+    area?: string | null
+    confirmation_message_channel?: $Enums.MessageChannel
+    provider_status_change_description?: string | null
+    client_status_change_description?: string | null
+    creator_type?: $Enums.AccountType
+    created_at?: Date | string
+    updated_at?: Date | string
+    metadata?: NullableJsonNullValueInput | InputJsonValue
+    analytics_events?: AnalyticsEventUncheckedCreateNestedManyWithoutBookingInput
+    payment?: PaymentUncheckedCreateNestedOneWithoutBookingInput
+    rating?: RatingUncheckedCreateNestedOneWithoutBookingInput
+  }
+
+  export type BookingCreateOrConnectWithoutPromotion_codeInput = {
+    where: BookingWhereUniqueInput
+    create: XOR<BookingCreateWithoutPromotion_codeInput, BookingUncheckedCreateWithoutPromotion_codeInput>
+  }
+
+  export type BookingCreateManyPromotion_codeInputEnvelope = {
+    data: BookingCreateManyPromotion_codeInput | BookingCreateManyPromotion_codeInput[]
+    skipDuplicates?: boolean
   }
 
   export type CouponUpsertWithoutPromotion_codesInput = {
@@ -61284,7 +63192,17 @@ export namespace Prisma {
 
   export type CouponUpdateWithoutPromotion_codesInput = {
     uuid?: StringFieldUpdateOperationsInput | string
-    stripe_coupon_id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    amount_off?: NullableIntFieldUpdateOperationsInput | number | null
+    percent_off?: NullableIntFieldUpdateOperationsInput | number | null
+    currency?: StringFieldUpdateOperationsInput | string
+    duration?: EnumCouponDurationFieldUpdateOperationsInput | $Enums.CouponDuration
+    duration_in_months?: NullableIntFieldUpdateOperationsInput | number | null
+    max_redemptions?: IntFieldUpdateOperationsInput | number
+    redeem_by?: NullableIntFieldUpdateOperationsInput | number | null
+    times_redeemed?: IntFieldUpdateOperationsInput | number
+    metadata?: NullableJsonNullValueInput | InputJsonValue
+    stripe_coupon_id?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     account?: AccountUpdateOneRequiredWithoutCouponsNestedInput
@@ -61295,10 +63213,180 @@ export namespace Prisma {
     id?: IntFieldUpdateOperationsInput | number
     uuid?: StringFieldUpdateOperationsInput | string
     account_uuid?: StringFieldUpdateOperationsInput | string
-    stripe_coupon_id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    amount_off?: NullableIntFieldUpdateOperationsInput | number | null
+    percent_off?: NullableIntFieldUpdateOperationsInput | number | null
+    currency?: StringFieldUpdateOperationsInput | string
+    duration?: EnumCouponDurationFieldUpdateOperationsInput | $Enums.CouponDuration
+    duration_in_months?: NullableIntFieldUpdateOperationsInput | number | null
+    max_redemptions?: IntFieldUpdateOperationsInput | number
+    redeem_by?: NullableIntFieldUpdateOperationsInput | number | null
+    times_redeemed?: IntFieldUpdateOperationsInput | number
+    metadata?: NullableJsonNullValueInput | InputJsonValue
+    stripe_coupon_id?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     service_coupons?: ServiceCouponUncheckedUpdateManyWithoutCouponNestedInput
+  }
+
+  export type AccountUpsertWithoutPromotion_codesInput = {
+    update: XOR<AccountUpdateWithoutPromotion_codesInput, AccountUncheckedUpdateWithoutPromotion_codesInput>
+    create: XOR<AccountCreateWithoutPromotion_codesInput, AccountUncheckedCreateWithoutPromotion_codesInput>
+    where?: AccountWhereInput
+  }
+
+  export type AccountUpdateToOneWithWhereWithoutPromotion_codesInput = {
+    where?: AccountWhereInput
+    data: XOR<AccountUpdateWithoutPromotion_codesInput, AccountUncheckedUpdateWithoutPromotion_codesInput>
+  }
+
+  export type AccountUpdateWithoutPromotion_codesInput = {
+    uuid?: StringFieldUpdateOperationsInput | string
+    first_name?: NullableStringFieldUpdateOperationsInput | string | null
+    last_name?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    phone_country_code?: NullableStringFieldUpdateOperationsInput | string | null
+    account_type?: EnumAccountTypeFieldUpdateOperationsInput | $Enums.AccountType
+    date_of_birth?: NullableStringFieldUpdateOperationsInput | string | null
+    gender?: NullableStringFieldUpdateOperationsInput | string | null
+    slug?: NullableStringFieldUpdateOperationsInput | string | null
+    category?: NullableStringFieldUpdateOperationsInput | string | null
+    title?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    country?: NullableStringFieldUpdateOperationsInput | string | null
+    city?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    area?: NullableStringFieldUpdateOperationsInput | string | null
+    zip_code?: NullableStringFieldUpdateOperationsInput | string | null
+    coordinates?: NullableJsonNullValueInput | InputJsonValue
+    timezone?: NullableStringFieldUpdateOperationsInput | string | null
+    active?: BoolFieldUpdateOperationsInput | boolean
+    verified?: BoolFieldUpdateOperationsInput | boolean
+    archived?: BoolFieldUpdateOperationsInput | boolean
+    stripe_account_id?: NullableStringFieldUpdateOperationsInput | string | null
+    stripe_customer_id?: NullableStringFieldUpdateOperationsInput | string | null
+    stripe_payment_method_id?: NullableStringFieldUpdateOperationsInput | string | null
+    credits?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    metadata?: NullableJsonNullValueInput | InputJsonValue
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    account_theme?: AccountThemeUpdateOneWithoutAccountNestedInput
+    banner?: DocumentUpdateOneWithoutAccount_bannerNestedInput
+    logo?: DocumentUpdateOneWithoutAccount_logoNestedInput
+    user?: UserUpdateOneRequiredWithoutAccountsNestedInput
+    analytics_events?: AnalyticsEventUpdateManyWithoutProviderNestedInput
+    client_bookings?: BookingUpdateManyWithoutClientNestedInput
+    provider_bookings?: BookingUpdateManyWithoutProviderNestedInput
+    closure_periods?: ClosurePeriodUpdateManyWithoutAccountNestedInput
+    provider_notes?: CustomerNoteUpdateManyWithoutProviderNestedInput
+    client_customers?: CustomerUpdateManyWithoutClientNestedInput
+    provider_customers?: CustomerUpdateManyWithoutProviderNestedInput
+    images?: DocumentUpdateManyWithoutAccount_imagesNestedInput
+    oppening_hours?: OpeningHourUpdateManyWithoutAccountNestedInput
+    client_payments?: PaymentUpdateManyWithoutClientNestedInput
+    provider_payments?: PaymentUpdateManyWithoutProviderNestedInput
+    client_ratings?: RatingUpdateManyWithoutClientNestedInput
+    provider_ratings?: RatingUpdateManyWithoutProviderNestedInput
+    services?: ServiceUpdateManyWithoutAccountNestedInput
+    service_coupons?: ServiceCouponUpdateManyWithoutAccountNestedInput
+    chats?: ChatUpdateManyWithoutProviderNestedInput
+    participants?: ChatParticipantUpdateManyWithoutAccountNestedInput
+    chat_messages?: ChatMessageUpdateManyWithoutSenderNestedInput
+    campaigns?: CampaignUpdateManyWithoutAccountNestedInput
+    message_templates?: MessageTemplateUpdateManyWithoutAccountNestedInput
+    automated_messages?: AutomatedMessageUpdateManyWithoutAccountNestedInput
+    helper_documents?: HelperDocumentUpdateManyWithoutAccountNestedInput
+    faqs?: FaqUpdateManyWithoutAccountNestedInput
+    provider_analytics?: ProviderAnalyticsUpdateOneWithoutAccountNestedInput
+    coupons?: CouponUpdateManyWithoutAccountNestedInput
+    credits_usage?: CreditsUsageUpdateManyWithoutAccountNestedInput
+    voices?: VoicesUpdateManyWithoutAccountNestedInput
+    providers?: ProviderEmployeeUpdateManyWithoutEmployeeNestedInput
+    employees?: ProviderEmployeeUpdateManyWithoutProviderNestedInput
+  }
+
+  export type AccountUncheckedUpdateWithoutPromotion_codesInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    uuid?: StringFieldUpdateOperationsInput | string
+    user_uuid?: StringFieldUpdateOperationsInput | string
+    first_name?: NullableStringFieldUpdateOperationsInput | string | null
+    last_name?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    phone_country_code?: NullableStringFieldUpdateOperationsInput | string | null
+    account_type?: EnumAccountTypeFieldUpdateOperationsInput | $Enums.AccountType
+    date_of_birth?: NullableStringFieldUpdateOperationsInput | string | null
+    gender?: NullableStringFieldUpdateOperationsInput | string | null
+    slug?: NullableStringFieldUpdateOperationsInput | string | null
+    category?: NullableStringFieldUpdateOperationsInput | string | null
+    title?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    logo_uuid?: NullableStringFieldUpdateOperationsInput | string | null
+    banner_uuid?: NullableStringFieldUpdateOperationsInput | string | null
+    country?: NullableStringFieldUpdateOperationsInput | string | null
+    city?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    area?: NullableStringFieldUpdateOperationsInput | string | null
+    zip_code?: NullableStringFieldUpdateOperationsInput | string | null
+    coordinates?: NullableJsonNullValueInput | InputJsonValue
+    timezone?: NullableStringFieldUpdateOperationsInput | string | null
+    active?: BoolFieldUpdateOperationsInput | boolean
+    verified?: BoolFieldUpdateOperationsInput | boolean
+    archived?: BoolFieldUpdateOperationsInput | boolean
+    stripe_account_id?: NullableStringFieldUpdateOperationsInput | string | null
+    stripe_customer_id?: NullableStringFieldUpdateOperationsInput | string | null
+    stripe_payment_method_id?: NullableStringFieldUpdateOperationsInput | string | null
+    credits?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    metadata?: NullableJsonNullValueInput | InputJsonValue
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    account_theme?: AccountThemeUncheckedUpdateOneWithoutAccountNestedInput
+    analytics_events?: AnalyticsEventUncheckedUpdateManyWithoutProviderNestedInput
+    client_bookings?: BookingUncheckedUpdateManyWithoutClientNestedInput
+    provider_bookings?: BookingUncheckedUpdateManyWithoutProviderNestedInput
+    closure_periods?: ClosurePeriodUncheckedUpdateManyWithoutAccountNestedInput
+    provider_notes?: CustomerNoteUncheckedUpdateManyWithoutProviderNestedInput
+    client_customers?: CustomerUncheckedUpdateManyWithoutClientNestedInput
+    provider_customers?: CustomerUncheckedUpdateManyWithoutProviderNestedInput
+    images?: DocumentUncheckedUpdateManyWithoutAccount_imagesNestedInput
+    oppening_hours?: OpeningHourUncheckedUpdateManyWithoutAccountNestedInput
+    client_payments?: PaymentUncheckedUpdateManyWithoutClientNestedInput
+    provider_payments?: PaymentUncheckedUpdateManyWithoutProviderNestedInput
+    client_ratings?: RatingUncheckedUpdateManyWithoutClientNestedInput
+    provider_ratings?: RatingUncheckedUpdateManyWithoutProviderNestedInput
+    services?: ServiceUncheckedUpdateManyWithoutAccountNestedInput
+    service_coupons?: ServiceCouponUncheckedUpdateManyWithoutAccountNestedInput
+    chats?: ChatUncheckedUpdateManyWithoutProviderNestedInput
+    participants?: ChatParticipantUncheckedUpdateManyWithoutAccountNestedInput
+    chat_messages?: ChatMessageUncheckedUpdateManyWithoutSenderNestedInput
+    campaigns?: CampaignUncheckedUpdateManyWithoutAccountNestedInput
+    message_templates?: MessageTemplateUncheckedUpdateManyWithoutAccountNestedInput
+    automated_messages?: AutomatedMessageUncheckedUpdateManyWithoutAccountNestedInput
+    helper_documents?: HelperDocumentUncheckedUpdateManyWithoutAccountNestedInput
+    faqs?: FaqUncheckedUpdateManyWithoutAccountNestedInput
+    provider_analytics?: ProviderAnalyticsUncheckedUpdateOneWithoutAccountNestedInput
+    coupons?: CouponUncheckedUpdateManyWithoutAccountNestedInput
+    credits_usage?: CreditsUsageUncheckedUpdateManyWithoutAccountNestedInput
+    voices?: VoicesUncheckedUpdateManyWithoutAccountNestedInput
+    providers?: ProviderEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
+    employees?: ProviderEmployeeUncheckedUpdateManyWithoutProviderNestedInput
+  }
+
+  export type BookingUpsertWithWhereUniqueWithoutPromotion_codeInput = {
+    where: BookingWhereUniqueInput
+    update: XOR<BookingUpdateWithoutPromotion_codeInput, BookingUncheckedUpdateWithoutPromotion_codeInput>
+    create: XOR<BookingCreateWithoutPromotion_codeInput, BookingUncheckedCreateWithoutPromotion_codeInput>
+  }
+
+  export type BookingUpdateWithWhereUniqueWithoutPromotion_codeInput = {
+    where: BookingWhereUniqueInput
+    data: XOR<BookingUpdateWithoutPromotion_codeInput, BookingUncheckedUpdateWithoutPromotion_codeInput>
+  }
+
+  export type BookingUpdateManyWithWhereWithoutPromotion_codeInput = {
+    where: BookingScalarWhereInput
+    data: XOR<BookingUpdateManyMutationInput, BookingUncheckedUpdateManyWithoutPromotion_codeInput>
   }
 
   export type AnalyticsEventCreateWithoutBookingInput = {
@@ -61382,6 +63470,8 @@ export namespace Prisma {
     client_ratings?: RatingCreateNestedManyWithoutClientInput
     provider_ratings?: RatingCreateNestedManyWithoutProviderInput
     services?: ServiceCreateNestedManyWithoutAccountInput
+    service_coupons?: ServiceCouponCreateNestedManyWithoutAccountInput
+    promotion_codes?: PromotionCodeCreateNestedManyWithoutAccountInput
     chats?: ChatCreateNestedManyWithoutProviderInput
     participants?: ChatParticipantCreateNestedManyWithoutAccountInput
     chat_messages?: ChatMessageCreateNestedManyWithoutSenderInput
@@ -61447,6 +63537,8 @@ export namespace Prisma {
     client_ratings?: RatingUncheckedCreateNestedManyWithoutClientInput
     provider_ratings?: RatingUncheckedCreateNestedManyWithoutProviderInput
     services?: ServiceUncheckedCreateNestedManyWithoutAccountInput
+    service_coupons?: ServiceCouponUncheckedCreateNestedManyWithoutAccountInput
+    promotion_codes?: PromotionCodeUncheckedCreateNestedManyWithoutAccountInput
     chats?: ChatUncheckedCreateNestedManyWithoutProviderInput
     participants?: ChatParticipantUncheckedCreateNestedManyWithoutAccountInput
     chat_messages?: ChatMessageUncheckedCreateNestedManyWithoutSenderInput
@@ -61516,6 +63608,8 @@ export namespace Prisma {
     client_ratings?: RatingCreateNestedManyWithoutClientInput
     provider_ratings?: RatingCreateNestedManyWithoutProviderInput
     services?: ServiceCreateNestedManyWithoutAccountInput
+    service_coupons?: ServiceCouponCreateNestedManyWithoutAccountInput
+    promotion_codes?: PromotionCodeCreateNestedManyWithoutAccountInput
     chats?: ChatCreateNestedManyWithoutProviderInput
     participants?: ChatParticipantCreateNestedManyWithoutAccountInput
     chat_messages?: ChatMessageCreateNestedManyWithoutSenderInput
@@ -61581,6 +63675,8 @@ export namespace Prisma {
     client_ratings?: RatingUncheckedCreateNestedManyWithoutClientInput
     provider_ratings?: RatingUncheckedCreateNestedManyWithoutProviderInput
     services?: ServiceUncheckedCreateNestedManyWithoutAccountInput
+    service_coupons?: ServiceCouponUncheckedCreateNestedManyWithoutAccountInput
+    promotion_codes?: PromotionCodeUncheckedCreateNestedManyWithoutAccountInput
     chats?: ChatUncheckedCreateNestedManyWithoutProviderInput
     participants?: ChatParticipantUncheckedCreateNestedManyWithoutAccountInput
     chat_messages?: ChatMessageUncheckedCreateNestedManyWithoutSenderInput
@@ -61792,6 +63888,48 @@ export namespace Prisma {
     create: XOR<ProviderEmployeeCreateWithoutBookingsInput, ProviderEmployeeUncheckedCreateWithoutBookingsInput>
   }
 
+  export type PromotionCodeCreateWithoutBookingsInput = {
+    uuid?: string
+    stripe_promotion_code_id?: string | null
+    code: string
+    active?: boolean
+    max_redemptions?: number | null
+    times_redeemed?: number
+    expires_at?: number | null
+    first_time_transaction?: boolean
+    minimum_amount?: number | null
+    minimum_amount_currency?: string
+    metadata?: NullableJsonNullValueInput | InputJsonValue
+    created_at?: Date | string
+    updated_at?: Date | string
+    coupon: CouponCreateNestedOneWithoutPromotion_codesInput
+    account: AccountCreateNestedOneWithoutPromotion_codesInput
+  }
+
+  export type PromotionCodeUncheckedCreateWithoutBookingsInput = {
+    id?: number
+    uuid?: string
+    account_uuid: string
+    coupon_uuid: string
+    stripe_promotion_code_id?: string | null
+    code: string
+    active?: boolean
+    max_redemptions?: number | null
+    times_redeemed?: number
+    expires_at?: number | null
+    first_time_transaction?: boolean
+    minimum_amount?: number | null
+    minimum_amount_currency?: string
+    metadata?: NullableJsonNullValueInput | InputJsonValue
+    created_at?: Date | string
+    updated_at?: Date | string
+  }
+
+  export type PromotionCodeCreateOrConnectWithoutBookingsInput = {
+    where: PromotionCodeWhereUniqueInput
+    create: XOR<PromotionCodeCreateWithoutBookingsInput, PromotionCodeUncheckedCreateWithoutBookingsInput>
+  }
+
   export type AnalyticsEventUpsertWithWhereUniqueWithoutBookingInput = {
     where: AnalyticsEventWhereUniqueInput
     update: XOR<AnalyticsEventUpdateWithoutBookingInput, AnalyticsEventUncheckedUpdateWithoutBookingInput>
@@ -61867,6 +64005,8 @@ export namespace Prisma {
     client_ratings?: RatingUpdateManyWithoutClientNestedInput
     provider_ratings?: RatingUpdateManyWithoutProviderNestedInput
     services?: ServiceUpdateManyWithoutAccountNestedInput
+    service_coupons?: ServiceCouponUpdateManyWithoutAccountNestedInput
+    promotion_codes?: PromotionCodeUpdateManyWithoutAccountNestedInput
     chats?: ChatUpdateManyWithoutProviderNestedInput
     participants?: ChatParticipantUpdateManyWithoutAccountNestedInput
     chat_messages?: ChatMessageUpdateManyWithoutSenderNestedInput
@@ -61932,6 +64072,8 @@ export namespace Prisma {
     client_ratings?: RatingUncheckedUpdateManyWithoutClientNestedInput
     provider_ratings?: RatingUncheckedUpdateManyWithoutProviderNestedInput
     services?: ServiceUncheckedUpdateManyWithoutAccountNestedInput
+    service_coupons?: ServiceCouponUncheckedUpdateManyWithoutAccountNestedInput
+    promotion_codes?: PromotionCodeUncheckedUpdateManyWithoutAccountNestedInput
     chats?: ChatUncheckedUpdateManyWithoutProviderNestedInput
     participants?: ChatParticipantUncheckedUpdateManyWithoutAccountNestedInput
     chat_messages?: ChatMessageUncheckedUpdateManyWithoutSenderNestedInput
@@ -62007,6 +64149,8 @@ export namespace Prisma {
     client_ratings?: RatingUpdateManyWithoutClientNestedInput
     provider_ratings?: RatingUpdateManyWithoutProviderNestedInput
     services?: ServiceUpdateManyWithoutAccountNestedInput
+    service_coupons?: ServiceCouponUpdateManyWithoutAccountNestedInput
+    promotion_codes?: PromotionCodeUpdateManyWithoutAccountNestedInput
     chats?: ChatUpdateManyWithoutProviderNestedInput
     participants?: ChatParticipantUpdateManyWithoutAccountNestedInput
     chat_messages?: ChatMessageUpdateManyWithoutSenderNestedInput
@@ -62072,6 +64216,8 @@ export namespace Prisma {
     client_ratings?: RatingUncheckedUpdateManyWithoutClientNestedInput
     provider_ratings?: RatingUncheckedUpdateManyWithoutProviderNestedInput
     services?: ServiceUncheckedUpdateManyWithoutAccountNestedInput
+    service_coupons?: ServiceCouponUncheckedUpdateManyWithoutAccountNestedInput
+    promotion_codes?: PromotionCodeUncheckedUpdateManyWithoutAccountNestedInput
     chats?: ChatUncheckedUpdateManyWithoutProviderNestedInput
     participants?: ChatParticipantUncheckedUpdateManyWithoutAccountNestedInput
     chat_messages?: ChatMessageUncheckedUpdateManyWithoutSenderNestedInput
@@ -62302,6 +64448,54 @@ export namespace Prisma {
     assigned_services?: EmployeeServiceUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
+  export type PromotionCodeUpsertWithoutBookingsInput = {
+    update: XOR<PromotionCodeUpdateWithoutBookingsInput, PromotionCodeUncheckedUpdateWithoutBookingsInput>
+    create: XOR<PromotionCodeCreateWithoutBookingsInput, PromotionCodeUncheckedCreateWithoutBookingsInput>
+    where?: PromotionCodeWhereInput
+  }
+
+  export type PromotionCodeUpdateToOneWithWhereWithoutBookingsInput = {
+    where?: PromotionCodeWhereInput
+    data: XOR<PromotionCodeUpdateWithoutBookingsInput, PromotionCodeUncheckedUpdateWithoutBookingsInput>
+  }
+
+  export type PromotionCodeUpdateWithoutBookingsInput = {
+    uuid?: StringFieldUpdateOperationsInput | string
+    stripe_promotion_code_id?: NullableStringFieldUpdateOperationsInput | string | null
+    code?: StringFieldUpdateOperationsInput | string
+    active?: BoolFieldUpdateOperationsInput | boolean
+    max_redemptions?: NullableIntFieldUpdateOperationsInput | number | null
+    times_redeemed?: IntFieldUpdateOperationsInput | number
+    expires_at?: NullableIntFieldUpdateOperationsInput | number | null
+    first_time_transaction?: BoolFieldUpdateOperationsInput | boolean
+    minimum_amount?: NullableIntFieldUpdateOperationsInput | number | null
+    minimum_amount_currency?: StringFieldUpdateOperationsInput | string
+    metadata?: NullableJsonNullValueInput | InputJsonValue
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    coupon?: CouponUpdateOneRequiredWithoutPromotion_codesNestedInput
+    account?: AccountUpdateOneRequiredWithoutPromotion_codesNestedInput
+  }
+
+  export type PromotionCodeUncheckedUpdateWithoutBookingsInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    uuid?: StringFieldUpdateOperationsInput | string
+    account_uuid?: StringFieldUpdateOperationsInput | string
+    coupon_uuid?: StringFieldUpdateOperationsInput | string
+    stripe_promotion_code_id?: NullableStringFieldUpdateOperationsInput | string | null
+    code?: StringFieldUpdateOperationsInput | string
+    active?: BoolFieldUpdateOperationsInput | boolean
+    max_redemptions?: NullableIntFieldUpdateOperationsInput | number | null
+    times_redeemed?: IntFieldUpdateOperationsInput | number
+    expires_at?: NullableIntFieldUpdateOperationsInput | number | null
+    first_time_transaction?: BoolFieldUpdateOperationsInput | boolean
+    minimum_amount?: NullableIntFieldUpdateOperationsInput | number | null
+    minimum_amount_currency?: StringFieldUpdateOperationsInput | string
+    metadata?: NullableJsonNullValueInput | InputJsonValue
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type BookingCreateWithoutPaymentInput = {
     uuid?: string
     date: string
@@ -62334,6 +64528,7 @@ export namespace Prisma {
     service?: ServiceCreateNestedOneWithoutBookingsInput
     rating?: RatingCreateNestedOneWithoutBookingInput
     employee?: ProviderEmployeeCreateNestedOneWithoutBookingsInput
+    promotion_code?: PromotionCodeCreateNestedOneWithoutBookingsInput
   }
 
   export type BookingUncheckedCreateWithoutPaymentInput = {
@@ -62360,6 +64555,7 @@ export namespace Prisma {
     city?: string | null
     address?: string | null
     area?: string | null
+    promotion_code_uuid?: string | null
     confirmation_message_channel?: $Enums.MessageChannel
     provider_status_change_description?: string | null
     client_status_change_description?: string | null
@@ -62424,6 +64620,8 @@ export namespace Prisma {
     client_ratings?: RatingCreateNestedManyWithoutClientInput
     provider_ratings?: RatingCreateNestedManyWithoutProviderInput
     services?: ServiceCreateNestedManyWithoutAccountInput
+    service_coupons?: ServiceCouponCreateNestedManyWithoutAccountInput
+    promotion_codes?: PromotionCodeCreateNestedManyWithoutAccountInput
     chats?: ChatCreateNestedManyWithoutProviderInput
     participants?: ChatParticipantCreateNestedManyWithoutAccountInput
     chat_messages?: ChatMessageCreateNestedManyWithoutSenderInput
@@ -62489,6 +64687,8 @@ export namespace Prisma {
     client_ratings?: RatingUncheckedCreateNestedManyWithoutClientInput
     provider_ratings?: RatingUncheckedCreateNestedManyWithoutProviderInput
     services?: ServiceUncheckedCreateNestedManyWithoutAccountInput
+    service_coupons?: ServiceCouponUncheckedCreateNestedManyWithoutAccountInput
+    promotion_codes?: PromotionCodeUncheckedCreateNestedManyWithoutAccountInput
     chats?: ChatUncheckedCreateNestedManyWithoutProviderInput
     participants?: ChatParticipantUncheckedCreateNestedManyWithoutAccountInput
     chat_messages?: ChatMessageUncheckedCreateNestedManyWithoutSenderInput
@@ -62558,6 +64758,8 @@ export namespace Prisma {
     client_ratings?: RatingCreateNestedManyWithoutClientInput
     provider_ratings?: RatingCreateNestedManyWithoutProviderInput
     services?: ServiceCreateNestedManyWithoutAccountInput
+    service_coupons?: ServiceCouponCreateNestedManyWithoutAccountInput
+    promotion_codes?: PromotionCodeCreateNestedManyWithoutAccountInput
     chats?: ChatCreateNestedManyWithoutProviderInput
     participants?: ChatParticipantCreateNestedManyWithoutAccountInput
     chat_messages?: ChatMessageCreateNestedManyWithoutSenderInput
@@ -62623,6 +64825,8 @@ export namespace Prisma {
     client_ratings?: RatingUncheckedCreateNestedManyWithoutClientInput
     provider_ratings?: RatingUncheckedCreateNestedManyWithoutProviderInput
     services?: ServiceUncheckedCreateNestedManyWithoutAccountInput
+    service_coupons?: ServiceCouponUncheckedCreateNestedManyWithoutAccountInput
+    promotion_codes?: PromotionCodeUncheckedCreateNestedManyWithoutAccountInput
     chats?: ChatUncheckedCreateNestedManyWithoutProviderInput
     participants?: ChatParticipantUncheckedCreateNestedManyWithoutAccountInput
     chat_messages?: ChatMessageUncheckedCreateNestedManyWithoutSenderInput
@@ -62687,6 +64891,7 @@ export namespace Prisma {
     service?: ServiceUpdateOneWithoutBookingsNestedInput
     rating?: RatingUpdateOneWithoutBookingNestedInput
     employee?: ProviderEmployeeUpdateOneWithoutBookingsNestedInput
+    promotion_code?: PromotionCodeUpdateOneWithoutBookingsNestedInput
   }
 
   export type BookingUncheckedUpdateWithoutPaymentInput = {
@@ -62713,6 +64918,7 @@ export namespace Prisma {
     city?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     area?: NullableStringFieldUpdateOperationsInput | string | null
+    promotion_code_uuid?: NullableStringFieldUpdateOperationsInput | string | null
     confirmation_message_channel?: EnumMessageChannelFieldUpdateOperationsInput | $Enums.MessageChannel
     provider_status_change_description?: NullableStringFieldUpdateOperationsInput | string | null
     client_status_change_description?: NullableStringFieldUpdateOperationsInput | string | null
@@ -62783,6 +64989,8 @@ export namespace Prisma {
     client_ratings?: RatingUpdateManyWithoutClientNestedInput
     provider_ratings?: RatingUpdateManyWithoutProviderNestedInput
     services?: ServiceUpdateManyWithoutAccountNestedInput
+    service_coupons?: ServiceCouponUpdateManyWithoutAccountNestedInput
+    promotion_codes?: PromotionCodeUpdateManyWithoutAccountNestedInput
     chats?: ChatUpdateManyWithoutProviderNestedInput
     participants?: ChatParticipantUpdateManyWithoutAccountNestedInput
     chat_messages?: ChatMessageUpdateManyWithoutSenderNestedInput
@@ -62848,6 +65056,8 @@ export namespace Prisma {
     client_ratings?: RatingUncheckedUpdateManyWithoutClientNestedInput
     provider_ratings?: RatingUncheckedUpdateManyWithoutProviderNestedInput
     services?: ServiceUncheckedUpdateManyWithoutAccountNestedInput
+    service_coupons?: ServiceCouponUncheckedUpdateManyWithoutAccountNestedInput
+    promotion_codes?: PromotionCodeUncheckedUpdateManyWithoutAccountNestedInput
     chats?: ChatUncheckedUpdateManyWithoutProviderNestedInput
     participants?: ChatParticipantUncheckedUpdateManyWithoutAccountNestedInput
     chat_messages?: ChatMessageUncheckedUpdateManyWithoutSenderNestedInput
@@ -62923,6 +65133,8 @@ export namespace Prisma {
     client_ratings?: RatingUpdateManyWithoutClientNestedInput
     provider_ratings?: RatingUpdateManyWithoutProviderNestedInput
     services?: ServiceUpdateManyWithoutAccountNestedInput
+    service_coupons?: ServiceCouponUpdateManyWithoutAccountNestedInput
+    promotion_codes?: PromotionCodeUpdateManyWithoutAccountNestedInput
     chats?: ChatUpdateManyWithoutProviderNestedInput
     participants?: ChatParticipantUpdateManyWithoutAccountNestedInput
     chat_messages?: ChatMessageUpdateManyWithoutSenderNestedInput
@@ -62988,6 +65200,8 @@ export namespace Prisma {
     client_ratings?: RatingUncheckedUpdateManyWithoutClientNestedInput
     provider_ratings?: RatingUncheckedUpdateManyWithoutProviderNestedInput
     services?: ServiceUncheckedUpdateManyWithoutAccountNestedInput
+    service_coupons?: ServiceCouponUncheckedUpdateManyWithoutAccountNestedInput
+    promotion_codes?: PromotionCodeUncheckedUpdateManyWithoutAccountNestedInput
     chats?: ChatUncheckedUpdateManyWithoutProviderNestedInput
     participants?: ChatParticipantUncheckedUpdateManyWithoutAccountNestedInput
     chat_messages?: ChatMessageUncheckedUpdateManyWithoutSenderNestedInput
@@ -63093,6 +65307,8 @@ export namespace Prisma {
     client_ratings?: RatingCreateNestedManyWithoutClientInput
     provider_ratings?: RatingCreateNestedManyWithoutProviderInput
     services?: ServiceCreateNestedManyWithoutAccountInput
+    service_coupons?: ServiceCouponCreateNestedManyWithoutAccountInput
+    promotion_codes?: PromotionCodeCreateNestedManyWithoutAccountInput
     chats?: ChatCreateNestedManyWithoutProviderInput
     participants?: ChatParticipantCreateNestedManyWithoutAccountInput
     chat_messages?: ChatMessageCreateNestedManyWithoutSenderInput
@@ -63158,6 +65374,8 @@ export namespace Prisma {
     client_ratings?: RatingUncheckedCreateNestedManyWithoutClientInput
     provider_ratings?: RatingUncheckedCreateNestedManyWithoutProviderInput
     services?: ServiceUncheckedCreateNestedManyWithoutAccountInput
+    service_coupons?: ServiceCouponUncheckedCreateNestedManyWithoutAccountInput
+    promotion_codes?: PromotionCodeUncheckedCreateNestedManyWithoutAccountInput
     chats?: ChatUncheckedCreateNestedManyWithoutProviderInput
     participants?: ChatParticipantUncheckedCreateNestedManyWithoutAccountInput
     chat_messages?: ChatMessageUncheckedCreateNestedManyWithoutSenderInput
@@ -63227,6 +65445,8 @@ export namespace Prisma {
     client_ratings?: RatingCreateNestedManyWithoutClientInput
     provider_ratings?: RatingCreateNestedManyWithoutProviderInput
     services?: ServiceCreateNestedManyWithoutAccountInput
+    service_coupons?: ServiceCouponCreateNestedManyWithoutAccountInput
+    promotion_codes?: PromotionCodeCreateNestedManyWithoutAccountInput
     chats?: ChatCreateNestedManyWithoutProviderInput
     participants?: ChatParticipantCreateNestedManyWithoutAccountInput
     chat_messages?: ChatMessageCreateNestedManyWithoutSenderInput
@@ -63292,6 +65512,8 @@ export namespace Prisma {
     client_ratings?: RatingUncheckedCreateNestedManyWithoutClientInput
     provider_ratings?: RatingUncheckedCreateNestedManyWithoutProviderInput
     services?: ServiceUncheckedCreateNestedManyWithoutAccountInput
+    service_coupons?: ServiceCouponUncheckedCreateNestedManyWithoutAccountInput
+    promotion_codes?: PromotionCodeUncheckedCreateNestedManyWithoutAccountInput
     chats?: ChatUncheckedCreateNestedManyWithoutProviderInput
     participants?: ChatParticipantUncheckedCreateNestedManyWithoutAccountInput
     chat_messages?: ChatMessageUncheckedCreateNestedManyWithoutSenderInput
@@ -63421,6 +65643,8 @@ export namespace Prisma {
     client_ratings?: RatingUpdateManyWithoutClientNestedInput
     provider_ratings?: RatingUpdateManyWithoutProviderNestedInput
     services?: ServiceUpdateManyWithoutAccountNestedInput
+    service_coupons?: ServiceCouponUpdateManyWithoutAccountNestedInput
+    promotion_codes?: PromotionCodeUpdateManyWithoutAccountNestedInput
     chats?: ChatUpdateManyWithoutProviderNestedInput
     participants?: ChatParticipantUpdateManyWithoutAccountNestedInput
     chat_messages?: ChatMessageUpdateManyWithoutSenderNestedInput
@@ -63486,6 +65710,8 @@ export namespace Prisma {
     client_ratings?: RatingUncheckedUpdateManyWithoutClientNestedInput
     provider_ratings?: RatingUncheckedUpdateManyWithoutProviderNestedInput
     services?: ServiceUncheckedUpdateManyWithoutAccountNestedInput
+    service_coupons?: ServiceCouponUncheckedUpdateManyWithoutAccountNestedInput
+    promotion_codes?: PromotionCodeUncheckedUpdateManyWithoutAccountNestedInput
     chats?: ChatUncheckedUpdateManyWithoutProviderNestedInput
     participants?: ChatParticipantUncheckedUpdateManyWithoutAccountNestedInput
     chat_messages?: ChatMessageUncheckedUpdateManyWithoutSenderNestedInput
@@ -63561,6 +65787,8 @@ export namespace Prisma {
     client_ratings?: RatingUpdateManyWithoutClientNestedInput
     provider_ratings?: RatingUpdateManyWithoutProviderNestedInput
     services?: ServiceUpdateManyWithoutAccountNestedInput
+    service_coupons?: ServiceCouponUpdateManyWithoutAccountNestedInput
+    promotion_codes?: PromotionCodeUpdateManyWithoutAccountNestedInput
     chats?: ChatUpdateManyWithoutProviderNestedInput
     participants?: ChatParticipantUpdateManyWithoutAccountNestedInput
     chat_messages?: ChatMessageUpdateManyWithoutSenderNestedInput
@@ -63626,6 +65854,8 @@ export namespace Prisma {
     client_ratings?: RatingUncheckedUpdateManyWithoutClientNestedInput
     provider_ratings?: RatingUncheckedUpdateManyWithoutProviderNestedInput
     services?: ServiceUncheckedUpdateManyWithoutAccountNestedInput
+    service_coupons?: ServiceCouponUncheckedUpdateManyWithoutAccountNestedInput
+    promotion_codes?: PromotionCodeUncheckedUpdateManyWithoutAccountNestedInput
     chats?: ChatUncheckedUpdateManyWithoutProviderNestedInput
     participants?: ChatParticipantUncheckedUpdateManyWithoutAccountNestedInput
     chat_messages?: ChatMessageUncheckedUpdateManyWithoutSenderNestedInput
@@ -63707,6 +65937,8 @@ export namespace Prisma {
     client_ratings?: RatingCreateNestedManyWithoutClientInput
     provider_ratings?: RatingCreateNestedManyWithoutProviderInput
     services?: ServiceCreateNestedManyWithoutAccountInput
+    service_coupons?: ServiceCouponCreateNestedManyWithoutAccountInput
+    promotion_codes?: PromotionCodeCreateNestedManyWithoutAccountInput
     chats?: ChatCreateNestedManyWithoutProviderInput
     participants?: ChatParticipantCreateNestedManyWithoutAccountInput
     chat_messages?: ChatMessageCreateNestedManyWithoutSenderInput
@@ -63772,6 +66004,8 @@ export namespace Prisma {
     client_ratings?: RatingUncheckedCreateNestedManyWithoutClientInput
     provider_ratings?: RatingUncheckedCreateNestedManyWithoutProviderInput
     services?: ServiceUncheckedCreateNestedManyWithoutAccountInput
+    service_coupons?: ServiceCouponUncheckedCreateNestedManyWithoutAccountInput
+    promotion_codes?: PromotionCodeUncheckedCreateNestedManyWithoutAccountInput
     chats?: ChatUncheckedCreateNestedManyWithoutProviderInput
     participants?: ChatParticipantUncheckedCreateNestedManyWithoutAccountInput
     chat_messages?: ChatMessageUncheckedCreateNestedManyWithoutSenderInput
@@ -63841,6 +66075,8 @@ export namespace Prisma {
     client_ratings?: RatingCreateNestedManyWithoutClientInput
     provider_ratings?: RatingCreateNestedManyWithoutProviderInput
     services?: ServiceCreateNestedManyWithoutAccountInput
+    service_coupons?: ServiceCouponCreateNestedManyWithoutAccountInput
+    promotion_codes?: PromotionCodeCreateNestedManyWithoutAccountInput
     chats?: ChatCreateNestedManyWithoutProviderInput
     participants?: ChatParticipantCreateNestedManyWithoutAccountInput
     chat_messages?: ChatMessageCreateNestedManyWithoutSenderInput
@@ -63906,6 +66142,8 @@ export namespace Prisma {
     client_ratings?: RatingUncheckedCreateNestedManyWithoutClientInput
     provider_ratings?: RatingUncheckedCreateNestedManyWithoutProviderInput
     services?: ServiceUncheckedCreateNestedManyWithoutAccountInput
+    service_coupons?: ServiceCouponUncheckedCreateNestedManyWithoutAccountInput
+    promotion_codes?: PromotionCodeUncheckedCreateNestedManyWithoutAccountInput
     chats?: ChatUncheckedCreateNestedManyWithoutProviderInput
     participants?: ChatParticipantUncheckedCreateNestedManyWithoutAccountInput
     chat_messages?: ChatMessageUncheckedCreateNestedManyWithoutSenderInput
@@ -63983,6 +66221,7 @@ export namespace Prisma {
     service?: ServiceCreateNestedOneWithoutBookingsInput
     payment?: PaymentCreateNestedOneWithoutBookingInput
     rating?: RatingCreateNestedOneWithoutBookingInput
+    promotion_code?: PromotionCodeCreateNestedOneWithoutBookingsInput
   }
 
   export type BookingUncheckedCreateWithoutEmployeeInput = {
@@ -64008,6 +66247,7 @@ export namespace Prisma {
     city?: string | null
     address?: string | null
     area?: string | null
+    promotion_code_uuid?: string | null
     confirmation_message_channel?: $Enums.MessageChannel
     provider_status_change_description?: string | null
     client_status_change_description?: string | null
@@ -64090,6 +66330,8 @@ export namespace Prisma {
     client_ratings?: RatingUpdateManyWithoutClientNestedInput
     provider_ratings?: RatingUpdateManyWithoutProviderNestedInput
     services?: ServiceUpdateManyWithoutAccountNestedInput
+    service_coupons?: ServiceCouponUpdateManyWithoutAccountNestedInput
+    promotion_codes?: PromotionCodeUpdateManyWithoutAccountNestedInput
     chats?: ChatUpdateManyWithoutProviderNestedInput
     participants?: ChatParticipantUpdateManyWithoutAccountNestedInput
     chat_messages?: ChatMessageUpdateManyWithoutSenderNestedInput
@@ -64155,6 +66397,8 @@ export namespace Prisma {
     client_ratings?: RatingUncheckedUpdateManyWithoutClientNestedInput
     provider_ratings?: RatingUncheckedUpdateManyWithoutProviderNestedInput
     services?: ServiceUncheckedUpdateManyWithoutAccountNestedInput
+    service_coupons?: ServiceCouponUncheckedUpdateManyWithoutAccountNestedInput
+    promotion_codes?: PromotionCodeUncheckedUpdateManyWithoutAccountNestedInput
     chats?: ChatUncheckedUpdateManyWithoutProviderNestedInput
     participants?: ChatParticipantUncheckedUpdateManyWithoutAccountNestedInput
     chat_messages?: ChatMessageUncheckedUpdateManyWithoutSenderNestedInput
@@ -64230,6 +66474,8 @@ export namespace Prisma {
     client_ratings?: RatingUpdateManyWithoutClientNestedInput
     provider_ratings?: RatingUpdateManyWithoutProviderNestedInput
     services?: ServiceUpdateManyWithoutAccountNestedInput
+    service_coupons?: ServiceCouponUpdateManyWithoutAccountNestedInput
+    promotion_codes?: PromotionCodeUpdateManyWithoutAccountNestedInput
     chats?: ChatUpdateManyWithoutProviderNestedInput
     participants?: ChatParticipantUpdateManyWithoutAccountNestedInput
     chat_messages?: ChatMessageUpdateManyWithoutSenderNestedInput
@@ -64295,6 +66541,8 @@ export namespace Prisma {
     client_ratings?: RatingUncheckedUpdateManyWithoutClientNestedInput
     provider_ratings?: RatingUncheckedUpdateManyWithoutProviderNestedInput
     services?: ServiceUncheckedUpdateManyWithoutAccountNestedInput
+    service_coupons?: ServiceCouponUncheckedUpdateManyWithoutAccountNestedInput
+    promotion_codes?: PromotionCodeUncheckedUpdateManyWithoutAccountNestedInput
     chats?: ChatUncheckedUpdateManyWithoutProviderNestedInput
     participants?: ChatParticipantUncheckedUpdateManyWithoutAccountNestedInput
     chat_messages?: ChatMessageUncheckedUpdateManyWithoutSenderNestedInput
@@ -64612,6 +66860,8 @@ export namespace Prisma {
     client_ratings?: RatingCreateNestedManyWithoutClientInput
     provider_ratings?: RatingCreateNestedManyWithoutProviderInput
     services?: ServiceCreateNestedManyWithoutAccountInput
+    service_coupons?: ServiceCouponCreateNestedManyWithoutAccountInput
+    promotion_codes?: PromotionCodeCreateNestedManyWithoutAccountInput
     chats?: ChatCreateNestedManyWithoutProviderInput
     participants?: ChatParticipantCreateNestedManyWithoutAccountInput
     chat_messages?: ChatMessageCreateNestedManyWithoutSenderInput
@@ -64677,6 +66927,8 @@ export namespace Prisma {
     client_ratings?: RatingUncheckedCreateNestedManyWithoutClientInput
     provider_ratings?: RatingUncheckedCreateNestedManyWithoutProviderInput
     services?: ServiceUncheckedCreateNestedManyWithoutAccountInput
+    service_coupons?: ServiceCouponUncheckedCreateNestedManyWithoutAccountInput
+    promotion_codes?: PromotionCodeUncheckedCreateNestedManyWithoutAccountInput
     chats?: ChatUncheckedCreateNestedManyWithoutProviderInput
     participants?: ChatParticipantUncheckedCreateNestedManyWithoutAccountInput
     chat_messages?: ChatMessageUncheckedCreateNestedManyWithoutSenderInput
@@ -64838,6 +67090,8 @@ export namespace Prisma {
     client_ratings?: RatingUpdateManyWithoutClientNestedInput
     provider_ratings?: RatingUpdateManyWithoutProviderNestedInput
     services?: ServiceUpdateManyWithoutAccountNestedInput
+    service_coupons?: ServiceCouponUpdateManyWithoutAccountNestedInput
+    promotion_codes?: PromotionCodeUpdateManyWithoutAccountNestedInput
     chats?: ChatUpdateManyWithoutProviderNestedInput
     participants?: ChatParticipantUpdateManyWithoutAccountNestedInput
     chat_messages?: ChatMessageUpdateManyWithoutSenderNestedInput
@@ -64903,6 +67157,8 @@ export namespace Prisma {
     client_ratings?: RatingUncheckedUpdateManyWithoutClientNestedInput
     provider_ratings?: RatingUncheckedUpdateManyWithoutProviderNestedInput
     services?: ServiceUncheckedUpdateManyWithoutAccountNestedInput
+    service_coupons?: ServiceCouponUncheckedUpdateManyWithoutAccountNestedInput
+    promotion_codes?: PromotionCodeUncheckedUpdateManyWithoutAccountNestedInput
     chats?: ChatUncheckedUpdateManyWithoutProviderNestedInput
     participants?: ChatParticipantUncheckedUpdateManyWithoutAccountNestedInput
     chat_messages?: ChatMessageUncheckedUpdateManyWithoutSenderNestedInput
@@ -64967,6 +67223,7 @@ export namespace Prisma {
     service?: ServiceCreateNestedOneWithoutBookingsInput
     payment?: PaymentCreateNestedOneWithoutBookingInput
     employee?: ProviderEmployeeCreateNestedOneWithoutBookingsInput
+    promotion_code?: PromotionCodeCreateNestedOneWithoutBookingsInput
   }
 
   export type BookingUncheckedCreateWithoutRatingInput = {
@@ -64993,6 +67250,7 @@ export namespace Prisma {
     city?: string | null
     address?: string | null
     area?: string | null
+    promotion_code_uuid?: string | null
     confirmation_message_channel?: $Enums.MessageChannel
     provider_status_change_description?: string | null
     client_status_change_description?: string | null
@@ -65057,6 +67315,8 @@ export namespace Prisma {
     provider_payments?: PaymentCreateNestedManyWithoutProviderInput
     provider_ratings?: RatingCreateNestedManyWithoutProviderInput
     services?: ServiceCreateNestedManyWithoutAccountInput
+    service_coupons?: ServiceCouponCreateNestedManyWithoutAccountInput
+    promotion_codes?: PromotionCodeCreateNestedManyWithoutAccountInput
     chats?: ChatCreateNestedManyWithoutProviderInput
     participants?: ChatParticipantCreateNestedManyWithoutAccountInput
     chat_messages?: ChatMessageCreateNestedManyWithoutSenderInput
@@ -65122,6 +67382,8 @@ export namespace Prisma {
     provider_payments?: PaymentUncheckedCreateNestedManyWithoutProviderInput
     provider_ratings?: RatingUncheckedCreateNestedManyWithoutProviderInput
     services?: ServiceUncheckedCreateNestedManyWithoutAccountInput
+    service_coupons?: ServiceCouponUncheckedCreateNestedManyWithoutAccountInput
+    promotion_codes?: PromotionCodeUncheckedCreateNestedManyWithoutAccountInput
     chats?: ChatUncheckedCreateNestedManyWithoutProviderInput
     participants?: ChatParticipantUncheckedCreateNestedManyWithoutAccountInput
     chat_messages?: ChatMessageUncheckedCreateNestedManyWithoutSenderInput
@@ -65191,6 +67453,8 @@ export namespace Prisma {
     provider_payments?: PaymentCreateNestedManyWithoutProviderInput
     client_ratings?: RatingCreateNestedManyWithoutClientInput
     services?: ServiceCreateNestedManyWithoutAccountInput
+    service_coupons?: ServiceCouponCreateNestedManyWithoutAccountInput
+    promotion_codes?: PromotionCodeCreateNestedManyWithoutAccountInput
     chats?: ChatCreateNestedManyWithoutProviderInput
     participants?: ChatParticipantCreateNestedManyWithoutAccountInput
     chat_messages?: ChatMessageCreateNestedManyWithoutSenderInput
@@ -65256,6 +67520,8 @@ export namespace Prisma {
     provider_payments?: PaymentUncheckedCreateNestedManyWithoutProviderInput
     client_ratings?: RatingUncheckedCreateNestedManyWithoutClientInput
     services?: ServiceUncheckedCreateNestedManyWithoutAccountInput
+    service_coupons?: ServiceCouponUncheckedCreateNestedManyWithoutAccountInput
+    promotion_codes?: PromotionCodeUncheckedCreateNestedManyWithoutAccountInput
     chats?: ChatUncheckedCreateNestedManyWithoutProviderInput
     participants?: ChatParticipantUncheckedCreateNestedManyWithoutAccountInput
     chat_messages?: ChatMessageUncheckedCreateNestedManyWithoutSenderInput
@@ -65384,6 +67650,7 @@ export namespace Prisma {
     service?: ServiceUpdateOneWithoutBookingsNestedInput
     payment?: PaymentUpdateOneWithoutBookingNestedInput
     employee?: ProviderEmployeeUpdateOneWithoutBookingsNestedInput
+    promotion_code?: PromotionCodeUpdateOneWithoutBookingsNestedInput
   }
 
   export type BookingUncheckedUpdateWithoutRatingInput = {
@@ -65410,6 +67677,7 @@ export namespace Prisma {
     city?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     area?: NullableStringFieldUpdateOperationsInput | string | null
+    promotion_code_uuid?: NullableStringFieldUpdateOperationsInput | string | null
     confirmation_message_channel?: EnumMessageChannelFieldUpdateOperationsInput | $Enums.MessageChannel
     provider_status_change_description?: NullableStringFieldUpdateOperationsInput | string | null
     client_status_change_description?: NullableStringFieldUpdateOperationsInput | string | null
@@ -65480,6 +67748,8 @@ export namespace Prisma {
     provider_payments?: PaymentUpdateManyWithoutProviderNestedInput
     provider_ratings?: RatingUpdateManyWithoutProviderNestedInput
     services?: ServiceUpdateManyWithoutAccountNestedInput
+    service_coupons?: ServiceCouponUpdateManyWithoutAccountNestedInput
+    promotion_codes?: PromotionCodeUpdateManyWithoutAccountNestedInput
     chats?: ChatUpdateManyWithoutProviderNestedInput
     participants?: ChatParticipantUpdateManyWithoutAccountNestedInput
     chat_messages?: ChatMessageUpdateManyWithoutSenderNestedInput
@@ -65545,6 +67815,8 @@ export namespace Prisma {
     provider_payments?: PaymentUncheckedUpdateManyWithoutProviderNestedInput
     provider_ratings?: RatingUncheckedUpdateManyWithoutProviderNestedInput
     services?: ServiceUncheckedUpdateManyWithoutAccountNestedInput
+    service_coupons?: ServiceCouponUncheckedUpdateManyWithoutAccountNestedInput
+    promotion_codes?: PromotionCodeUncheckedUpdateManyWithoutAccountNestedInput
     chats?: ChatUncheckedUpdateManyWithoutProviderNestedInput
     participants?: ChatParticipantUncheckedUpdateManyWithoutAccountNestedInput
     chat_messages?: ChatMessageUncheckedUpdateManyWithoutSenderNestedInput
@@ -65620,6 +67892,8 @@ export namespace Prisma {
     provider_payments?: PaymentUpdateManyWithoutProviderNestedInput
     client_ratings?: RatingUpdateManyWithoutClientNestedInput
     services?: ServiceUpdateManyWithoutAccountNestedInput
+    service_coupons?: ServiceCouponUpdateManyWithoutAccountNestedInput
+    promotion_codes?: PromotionCodeUpdateManyWithoutAccountNestedInput
     chats?: ChatUpdateManyWithoutProviderNestedInput
     participants?: ChatParticipantUpdateManyWithoutAccountNestedInput
     chat_messages?: ChatMessageUpdateManyWithoutSenderNestedInput
@@ -65685,6 +67959,8 @@ export namespace Prisma {
     provider_payments?: PaymentUncheckedUpdateManyWithoutProviderNestedInput
     client_ratings?: RatingUncheckedUpdateManyWithoutClientNestedInput
     services?: ServiceUncheckedUpdateManyWithoutAccountNestedInput
+    service_coupons?: ServiceCouponUncheckedUpdateManyWithoutAccountNestedInput
+    promotion_codes?: PromotionCodeUncheckedUpdateManyWithoutAccountNestedInput
     chats?: ChatUncheckedUpdateManyWithoutProviderNestedInput
     participants?: ChatParticipantUncheckedUpdateManyWithoutAccountNestedInput
     chat_messages?: ChatMessageUncheckedUpdateManyWithoutSenderNestedInput
@@ -65888,6 +68164,8 @@ export namespace Prisma {
     client_ratings?: RatingCreateNestedManyWithoutClientInput
     provider_ratings?: RatingCreateNestedManyWithoutProviderInput
     services?: ServiceCreateNestedManyWithoutAccountInput
+    service_coupons?: ServiceCouponCreateNestedManyWithoutAccountInput
+    promotion_codes?: PromotionCodeCreateNestedManyWithoutAccountInput
     participants?: ChatParticipantCreateNestedManyWithoutAccountInput
     chat_messages?: ChatMessageCreateNestedManyWithoutSenderInput
     campaigns?: CampaignCreateNestedManyWithoutAccountInput
@@ -65953,6 +68231,8 @@ export namespace Prisma {
     client_ratings?: RatingUncheckedCreateNestedManyWithoutClientInput
     provider_ratings?: RatingUncheckedCreateNestedManyWithoutProviderInput
     services?: ServiceUncheckedCreateNestedManyWithoutAccountInput
+    service_coupons?: ServiceCouponUncheckedCreateNestedManyWithoutAccountInput
+    promotion_codes?: PromotionCodeUncheckedCreateNestedManyWithoutAccountInput
     participants?: ChatParticipantUncheckedCreateNestedManyWithoutAccountInput
     chat_messages?: ChatMessageUncheckedCreateNestedManyWithoutSenderInput
     campaigns?: CampaignUncheckedCreateNestedManyWithoutAccountInput
@@ -66065,6 +68345,8 @@ export namespace Prisma {
     client_ratings?: RatingUpdateManyWithoutClientNestedInput
     provider_ratings?: RatingUpdateManyWithoutProviderNestedInput
     services?: ServiceUpdateManyWithoutAccountNestedInput
+    service_coupons?: ServiceCouponUpdateManyWithoutAccountNestedInput
+    promotion_codes?: PromotionCodeUpdateManyWithoutAccountNestedInput
     participants?: ChatParticipantUpdateManyWithoutAccountNestedInput
     chat_messages?: ChatMessageUpdateManyWithoutSenderNestedInput
     campaigns?: CampaignUpdateManyWithoutAccountNestedInput
@@ -66130,6 +68412,8 @@ export namespace Prisma {
     client_ratings?: RatingUncheckedUpdateManyWithoutClientNestedInput
     provider_ratings?: RatingUncheckedUpdateManyWithoutProviderNestedInput
     services?: ServiceUncheckedUpdateManyWithoutAccountNestedInput
+    service_coupons?: ServiceCouponUncheckedUpdateManyWithoutAccountNestedInput
+    promotion_codes?: PromotionCodeUncheckedUpdateManyWithoutAccountNestedInput
     participants?: ChatParticipantUncheckedUpdateManyWithoutAccountNestedInput
     chat_messages?: ChatMessageUncheckedUpdateManyWithoutSenderNestedInput
     campaigns?: CampaignUncheckedUpdateManyWithoutAccountNestedInput
@@ -66220,6 +68504,8 @@ export namespace Prisma {
     client_ratings?: RatingCreateNestedManyWithoutClientInput
     provider_ratings?: RatingCreateNestedManyWithoutProviderInput
     services?: ServiceCreateNestedManyWithoutAccountInput
+    service_coupons?: ServiceCouponCreateNestedManyWithoutAccountInput
+    promotion_codes?: PromotionCodeCreateNestedManyWithoutAccountInput
     chats?: ChatCreateNestedManyWithoutProviderInput
     chat_messages?: ChatMessageCreateNestedManyWithoutSenderInput
     campaigns?: CampaignCreateNestedManyWithoutAccountInput
@@ -66285,6 +68571,8 @@ export namespace Prisma {
     client_ratings?: RatingUncheckedCreateNestedManyWithoutClientInput
     provider_ratings?: RatingUncheckedCreateNestedManyWithoutProviderInput
     services?: ServiceUncheckedCreateNestedManyWithoutAccountInput
+    service_coupons?: ServiceCouponUncheckedCreateNestedManyWithoutAccountInput
+    promotion_codes?: PromotionCodeUncheckedCreateNestedManyWithoutAccountInput
     chats?: ChatUncheckedCreateNestedManyWithoutProviderInput
     chat_messages?: ChatMessageUncheckedCreateNestedManyWithoutSenderInput
     campaigns?: CampaignUncheckedCreateNestedManyWithoutAccountInput
@@ -66423,6 +68711,8 @@ export namespace Prisma {
     client_ratings?: RatingUpdateManyWithoutClientNestedInput
     provider_ratings?: RatingUpdateManyWithoutProviderNestedInput
     services?: ServiceUpdateManyWithoutAccountNestedInput
+    service_coupons?: ServiceCouponUpdateManyWithoutAccountNestedInput
+    promotion_codes?: PromotionCodeUpdateManyWithoutAccountNestedInput
     chats?: ChatUpdateManyWithoutProviderNestedInput
     chat_messages?: ChatMessageUpdateManyWithoutSenderNestedInput
     campaigns?: CampaignUpdateManyWithoutAccountNestedInput
@@ -66488,6 +68778,8 @@ export namespace Prisma {
     client_ratings?: RatingUncheckedUpdateManyWithoutClientNestedInput
     provider_ratings?: RatingUncheckedUpdateManyWithoutProviderNestedInput
     services?: ServiceUncheckedUpdateManyWithoutAccountNestedInput
+    service_coupons?: ServiceCouponUncheckedUpdateManyWithoutAccountNestedInput
+    promotion_codes?: PromotionCodeUncheckedUpdateManyWithoutAccountNestedInput
     chats?: ChatUncheckedUpdateManyWithoutProviderNestedInput
     chat_messages?: ChatMessageUncheckedUpdateManyWithoutSenderNestedInput
     campaigns?: CampaignUncheckedUpdateManyWithoutAccountNestedInput
@@ -66610,6 +68902,8 @@ export namespace Prisma {
     client_ratings?: RatingCreateNestedManyWithoutClientInput
     provider_ratings?: RatingCreateNestedManyWithoutProviderInput
     services?: ServiceCreateNestedManyWithoutAccountInput
+    service_coupons?: ServiceCouponCreateNestedManyWithoutAccountInput
+    promotion_codes?: PromotionCodeCreateNestedManyWithoutAccountInput
     chats?: ChatCreateNestedManyWithoutProviderInput
     participants?: ChatParticipantCreateNestedManyWithoutAccountInput
     campaigns?: CampaignCreateNestedManyWithoutAccountInput
@@ -66675,6 +68969,8 @@ export namespace Prisma {
     client_ratings?: RatingUncheckedCreateNestedManyWithoutClientInput
     provider_ratings?: RatingUncheckedCreateNestedManyWithoutProviderInput
     services?: ServiceUncheckedCreateNestedManyWithoutAccountInput
+    service_coupons?: ServiceCouponUncheckedCreateNestedManyWithoutAccountInput
+    promotion_codes?: PromotionCodeUncheckedCreateNestedManyWithoutAccountInput
     chats?: ChatUncheckedCreateNestedManyWithoutProviderInput
     participants?: ChatParticipantUncheckedCreateNestedManyWithoutAccountInput
     campaigns?: CampaignUncheckedCreateNestedManyWithoutAccountInput
@@ -66836,6 +69132,8 @@ export namespace Prisma {
     client_ratings?: RatingUpdateManyWithoutClientNestedInput
     provider_ratings?: RatingUpdateManyWithoutProviderNestedInput
     services?: ServiceUpdateManyWithoutAccountNestedInput
+    service_coupons?: ServiceCouponUpdateManyWithoutAccountNestedInput
+    promotion_codes?: PromotionCodeUpdateManyWithoutAccountNestedInput
     chats?: ChatUpdateManyWithoutProviderNestedInput
     participants?: ChatParticipantUpdateManyWithoutAccountNestedInput
     campaigns?: CampaignUpdateManyWithoutAccountNestedInput
@@ -66901,6 +69199,8 @@ export namespace Prisma {
     client_ratings?: RatingUncheckedUpdateManyWithoutClientNestedInput
     provider_ratings?: RatingUncheckedUpdateManyWithoutProviderNestedInput
     services?: ServiceUncheckedUpdateManyWithoutAccountNestedInput
+    service_coupons?: ServiceCouponUncheckedUpdateManyWithoutAccountNestedInput
+    promotion_codes?: PromotionCodeUncheckedUpdateManyWithoutAccountNestedInput
     chats?: ChatUncheckedUpdateManyWithoutProviderNestedInput
     participants?: ChatParticipantUncheckedUpdateManyWithoutAccountNestedInput
     campaigns?: CampaignUncheckedUpdateManyWithoutAccountNestedInput
@@ -66981,6 +69281,8 @@ export namespace Prisma {
     client_ratings?: RatingCreateNestedManyWithoutClientInput
     provider_ratings?: RatingCreateNestedManyWithoutProviderInput
     services?: ServiceCreateNestedManyWithoutAccountInput
+    service_coupons?: ServiceCouponCreateNestedManyWithoutAccountInput
+    promotion_codes?: PromotionCodeCreateNestedManyWithoutAccountInput
     chats?: ChatCreateNestedManyWithoutProviderInput
     participants?: ChatParticipantCreateNestedManyWithoutAccountInput
     chat_messages?: ChatMessageCreateNestedManyWithoutSenderInput
@@ -67046,6 +69348,8 @@ export namespace Prisma {
     client_ratings?: RatingUncheckedCreateNestedManyWithoutClientInput
     provider_ratings?: RatingUncheckedCreateNestedManyWithoutProviderInput
     services?: ServiceUncheckedCreateNestedManyWithoutAccountInput
+    service_coupons?: ServiceCouponUncheckedCreateNestedManyWithoutAccountInput
+    promotion_codes?: PromotionCodeUncheckedCreateNestedManyWithoutAccountInput
     chats?: ChatUncheckedCreateNestedManyWithoutProviderInput
     participants?: ChatParticipantUncheckedCreateNestedManyWithoutAccountInput
     chat_messages?: ChatMessageUncheckedCreateNestedManyWithoutSenderInput
@@ -67289,6 +69593,8 @@ export namespace Prisma {
     client_ratings?: RatingUpdateManyWithoutClientNestedInput
     provider_ratings?: RatingUpdateManyWithoutProviderNestedInput
     services?: ServiceUpdateManyWithoutAccountNestedInput
+    service_coupons?: ServiceCouponUpdateManyWithoutAccountNestedInput
+    promotion_codes?: PromotionCodeUpdateManyWithoutAccountNestedInput
     chats?: ChatUpdateManyWithoutProviderNestedInput
     participants?: ChatParticipantUpdateManyWithoutAccountNestedInput
     chat_messages?: ChatMessageUpdateManyWithoutSenderNestedInput
@@ -67354,6 +69660,8 @@ export namespace Prisma {
     client_ratings?: RatingUncheckedUpdateManyWithoutClientNestedInput
     provider_ratings?: RatingUncheckedUpdateManyWithoutProviderNestedInput
     services?: ServiceUncheckedUpdateManyWithoutAccountNestedInput
+    service_coupons?: ServiceCouponUncheckedUpdateManyWithoutAccountNestedInput
+    promotion_codes?: PromotionCodeUncheckedUpdateManyWithoutAccountNestedInput
     chats?: ChatUncheckedUpdateManyWithoutProviderNestedInput
     participants?: ChatParticipantUncheckedUpdateManyWithoutAccountNestedInput
     chat_messages?: ChatMessageUncheckedUpdateManyWithoutSenderNestedInput
@@ -67582,6 +69890,8 @@ export namespace Prisma {
     client_ratings?: RatingCreateNestedManyWithoutClientInput
     provider_ratings?: RatingCreateNestedManyWithoutProviderInput
     services?: ServiceCreateNestedManyWithoutAccountInput
+    service_coupons?: ServiceCouponCreateNestedManyWithoutAccountInput
+    promotion_codes?: PromotionCodeCreateNestedManyWithoutAccountInput
     chats?: ChatCreateNestedManyWithoutProviderInput
     participants?: ChatParticipantCreateNestedManyWithoutAccountInput
     chat_messages?: ChatMessageCreateNestedManyWithoutSenderInput
@@ -67647,6 +69957,8 @@ export namespace Prisma {
     client_ratings?: RatingUncheckedCreateNestedManyWithoutClientInput
     provider_ratings?: RatingUncheckedCreateNestedManyWithoutProviderInput
     services?: ServiceUncheckedCreateNestedManyWithoutAccountInput
+    service_coupons?: ServiceCouponUncheckedCreateNestedManyWithoutAccountInput
+    promotion_codes?: PromotionCodeUncheckedCreateNestedManyWithoutAccountInput
     chats?: ChatUncheckedCreateNestedManyWithoutProviderInput
     participants?: ChatParticipantUncheckedCreateNestedManyWithoutAccountInput
     chat_messages?: ChatMessageUncheckedCreateNestedManyWithoutSenderInput
@@ -67867,6 +70179,8 @@ export namespace Prisma {
     client_ratings?: RatingUpdateManyWithoutClientNestedInput
     provider_ratings?: RatingUpdateManyWithoutProviderNestedInput
     services?: ServiceUpdateManyWithoutAccountNestedInput
+    service_coupons?: ServiceCouponUpdateManyWithoutAccountNestedInput
+    promotion_codes?: PromotionCodeUpdateManyWithoutAccountNestedInput
     chats?: ChatUpdateManyWithoutProviderNestedInput
     participants?: ChatParticipantUpdateManyWithoutAccountNestedInput
     chat_messages?: ChatMessageUpdateManyWithoutSenderNestedInput
@@ -67932,6 +70246,8 @@ export namespace Prisma {
     client_ratings?: RatingUncheckedUpdateManyWithoutClientNestedInput
     provider_ratings?: RatingUncheckedUpdateManyWithoutProviderNestedInput
     services?: ServiceUncheckedUpdateManyWithoutAccountNestedInput
+    service_coupons?: ServiceCouponUncheckedUpdateManyWithoutAccountNestedInput
+    promotion_codes?: PromotionCodeUncheckedUpdateManyWithoutAccountNestedInput
     chats?: ChatUncheckedUpdateManyWithoutProviderNestedInput
     participants?: ChatParticipantUncheckedUpdateManyWithoutAccountNestedInput
     chat_messages?: ChatMessageUncheckedUpdateManyWithoutSenderNestedInput
@@ -68066,6 +70382,8 @@ export namespace Prisma {
     client_ratings?: RatingCreateNestedManyWithoutClientInput
     provider_ratings?: RatingCreateNestedManyWithoutProviderInput
     services?: ServiceCreateNestedManyWithoutAccountInput
+    service_coupons?: ServiceCouponCreateNestedManyWithoutAccountInput
+    promotion_codes?: PromotionCodeCreateNestedManyWithoutAccountInput
     chats?: ChatCreateNestedManyWithoutProviderInput
     participants?: ChatParticipantCreateNestedManyWithoutAccountInput
     chat_messages?: ChatMessageCreateNestedManyWithoutSenderInput
@@ -68131,6 +70449,8 @@ export namespace Prisma {
     client_ratings?: RatingUncheckedCreateNestedManyWithoutClientInput
     provider_ratings?: RatingUncheckedCreateNestedManyWithoutProviderInput
     services?: ServiceUncheckedCreateNestedManyWithoutAccountInput
+    service_coupons?: ServiceCouponUncheckedCreateNestedManyWithoutAccountInput
+    promotion_codes?: PromotionCodeUncheckedCreateNestedManyWithoutAccountInput
     chats?: ChatUncheckedCreateNestedManyWithoutProviderInput
     participants?: ChatParticipantUncheckedCreateNestedManyWithoutAccountInput
     chat_messages?: ChatMessageUncheckedCreateNestedManyWithoutSenderInput
@@ -68245,6 +70565,8 @@ export namespace Prisma {
     client_ratings?: RatingUpdateManyWithoutClientNestedInput
     provider_ratings?: RatingUpdateManyWithoutProviderNestedInput
     services?: ServiceUpdateManyWithoutAccountNestedInput
+    service_coupons?: ServiceCouponUpdateManyWithoutAccountNestedInput
+    promotion_codes?: PromotionCodeUpdateManyWithoutAccountNestedInput
     chats?: ChatUpdateManyWithoutProviderNestedInput
     participants?: ChatParticipantUpdateManyWithoutAccountNestedInput
     chat_messages?: ChatMessageUpdateManyWithoutSenderNestedInput
@@ -68310,6 +70632,8 @@ export namespace Prisma {
     client_ratings?: RatingUncheckedUpdateManyWithoutClientNestedInput
     provider_ratings?: RatingUncheckedUpdateManyWithoutProviderNestedInput
     services?: ServiceUncheckedUpdateManyWithoutAccountNestedInput
+    service_coupons?: ServiceCouponUncheckedUpdateManyWithoutAccountNestedInput
+    promotion_codes?: PromotionCodeUncheckedUpdateManyWithoutAccountNestedInput
     chats?: ChatUncheckedUpdateManyWithoutProviderNestedInput
     participants?: ChatParticipantUncheckedUpdateManyWithoutAccountNestedInput
     chat_messages?: ChatMessageUncheckedUpdateManyWithoutSenderNestedInput
@@ -68414,6 +70738,8 @@ export namespace Prisma {
     client_ratings?: RatingCreateNestedManyWithoutClientInput
     provider_ratings?: RatingCreateNestedManyWithoutProviderInput
     services?: ServiceCreateNestedManyWithoutAccountInput
+    service_coupons?: ServiceCouponCreateNestedManyWithoutAccountInput
+    promotion_codes?: PromotionCodeCreateNestedManyWithoutAccountInput
     chats?: ChatCreateNestedManyWithoutProviderInput
     participants?: ChatParticipantCreateNestedManyWithoutAccountInput
     chat_messages?: ChatMessageCreateNestedManyWithoutSenderInput
@@ -68479,6 +70805,8 @@ export namespace Prisma {
     client_ratings?: RatingUncheckedCreateNestedManyWithoutClientInput
     provider_ratings?: RatingUncheckedCreateNestedManyWithoutProviderInput
     services?: ServiceUncheckedCreateNestedManyWithoutAccountInput
+    service_coupons?: ServiceCouponUncheckedCreateNestedManyWithoutAccountInput
+    promotion_codes?: PromotionCodeUncheckedCreateNestedManyWithoutAccountInput
     chats?: ChatUncheckedCreateNestedManyWithoutProviderInput
     participants?: ChatParticipantUncheckedCreateNestedManyWithoutAccountInput
     chat_messages?: ChatMessageUncheckedCreateNestedManyWithoutSenderInput
@@ -68603,6 +70931,8 @@ export namespace Prisma {
     client_ratings?: RatingUpdateManyWithoutClientNestedInput
     provider_ratings?: RatingUpdateManyWithoutProviderNestedInput
     services?: ServiceUpdateManyWithoutAccountNestedInput
+    service_coupons?: ServiceCouponUpdateManyWithoutAccountNestedInput
+    promotion_codes?: PromotionCodeUpdateManyWithoutAccountNestedInput
     chats?: ChatUpdateManyWithoutProviderNestedInput
     participants?: ChatParticipantUpdateManyWithoutAccountNestedInput
     chat_messages?: ChatMessageUpdateManyWithoutSenderNestedInput
@@ -68668,6 +70998,8 @@ export namespace Prisma {
     client_ratings?: RatingUncheckedUpdateManyWithoutClientNestedInput
     provider_ratings?: RatingUncheckedUpdateManyWithoutProviderNestedInput
     services?: ServiceUncheckedUpdateManyWithoutAccountNestedInput
+    service_coupons?: ServiceCouponUncheckedUpdateManyWithoutAccountNestedInput
+    promotion_codes?: PromotionCodeUncheckedUpdateManyWithoutAccountNestedInput
     chats?: ChatUncheckedUpdateManyWithoutProviderNestedInput
     participants?: ChatParticipantUncheckedUpdateManyWithoutAccountNestedInput
     chat_messages?: ChatMessageUncheckedUpdateManyWithoutSenderNestedInput
@@ -68782,6 +71114,8 @@ export namespace Prisma {
     client_ratings?: RatingCreateNestedManyWithoutClientInput
     provider_ratings?: RatingCreateNestedManyWithoutProviderInput
     services?: ServiceCreateNestedManyWithoutAccountInput
+    service_coupons?: ServiceCouponCreateNestedManyWithoutAccountInput
+    promotion_codes?: PromotionCodeCreateNestedManyWithoutAccountInput
     chats?: ChatCreateNestedManyWithoutProviderInput
     participants?: ChatParticipantCreateNestedManyWithoutAccountInput
     chat_messages?: ChatMessageCreateNestedManyWithoutSenderInput
@@ -68847,6 +71181,8 @@ export namespace Prisma {
     client_ratings?: RatingUncheckedCreateNestedManyWithoutClientInput
     provider_ratings?: RatingUncheckedCreateNestedManyWithoutProviderInput
     services?: ServiceUncheckedCreateNestedManyWithoutAccountInput
+    service_coupons?: ServiceCouponUncheckedCreateNestedManyWithoutAccountInput
+    promotion_codes?: PromotionCodeUncheckedCreateNestedManyWithoutAccountInput
     chats?: ChatUncheckedCreateNestedManyWithoutProviderInput
     participants?: ChatParticipantUncheckedCreateNestedManyWithoutAccountInput
     chat_messages?: ChatMessageUncheckedCreateNestedManyWithoutSenderInput
@@ -68927,6 +71263,8 @@ export namespace Prisma {
     client_ratings?: RatingUpdateManyWithoutClientNestedInput
     provider_ratings?: RatingUpdateManyWithoutProviderNestedInput
     services?: ServiceUpdateManyWithoutAccountNestedInput
+    service_coupons?: ServiceCouponUpdateManyWithoutAccountNestedInput
+    promotion_codes?: PromotionCodeUpdateManyWithoutAccountNestedInput
     chats?: ChatUpdateManyWithoutProviderNestedInput
     participants?: ChatParticipantUpdateManyWithoutAccountNestedInput
     chat_messages?: ChatMessageUpdateManyWithoutSenderNestedInput
@@ -68992,6 +71330,8 @@ export namespace Prisma {
     client_ratings?: RatingUncheckedUpdateManyWithoutClientNestedInput
     provider_ratings?: RatingUncheckedUpdateManyWithoutProviderNestedInput
     services?: ServiceUncheckedUpdateManyWithoutAccountNestedInput
+    service_coupons?: ServiceCouponUncheckedUpdateManyWithoutAccountNestedInput
+    promotion_codes?: PromotionCodeUncheckedUpdateManyWithoutAccountNestedInput
     chats?: ChatUncheckedUpdateManyWithoutProviderNestedInput
     participants?: ChatParticipantUncheckedUpdateManyWithoutAccountNestedInput
     chat_messages?: ChatMessageUncheckedUpdateManyWithoutSenderNestedInput
@@ -69056,6 +71396,8 @@ export namespace Prisma {
     client_ratings?: RatingCreateNestedManyWithoutClientInput
     provider_ratings?: RatingCreateNestedManyWithoutProviderInput
     services?: ServiceCreateNestedManyWithoutAccountInput
+    service_coupons?: ServiceCouponCreateNestedManyWithoutAccountInput
+    promotion_codes?: PromotionCodeCreateNestedManyWithoutAccountInput
     chats?: ChatCreateNestedManyWithoutProviderInput
     participants?: ChatParticipantCreateNestedManyWithoutAccountInput
     chat_messages?: ChatMessageCreateNestedManyWithoutSenderInput
@@ -69121,6 +71463,8 @@ export namespace Prisma {
     client_ratings?: RatingUncheckedCreateNestedManyWithoutClientInput
     provider_ratings?: RatingUncheckedCreateNestedManyWithoutProviderInput
     services?: ServiceUncheckedCreateNestedManyWithoutAccountInput
+    service_coupons?: ServiceCouponUncheckedCreateNestedManyWithoutAccountInput
+    promotion_codes?: PromotionCodeUncheckedCreateNestedManyWithoutAccountInput
     chats?: ChatUncheckedCreateNestedManyWithoutProviderInput
     participants?: ChatParticipantUncheckedCreateNestedManyWithoutAccountInput
     chat_messages?: ChatMessageUncheckedCreateNestedManyWithoutSenderInput
@@ -69201,6 +71545,8 @@ export namespace Prisma {
     client_ratings?: RatingUpdateManyWithoutClientNestedInput
     provider_ratings?: RatingUpdateManyWithoutProviderNestedInput
     services?: ServiceUpdateManyWithoutAccountNestedInput
+    service_coupons?: ServiceCouponUpdateManyWithoutAccountNestedInput
+    promotion_codes?: PromotionCodeUpdateManyWithoutAccountNestedInput
     chats?: ChatUpdateManyWithoutProviderNestedInput
     participants?: ChatParticipantUpdateManyWithoutAccountNestedInput
     chat_messages?: ChatMessageUpdateManyWithoutSenderNestedInput
@@ -69266,6 +71612,8 @@ export namespace Prisma {
     client_ratings?: RatingUncheckedUpdateManyWithoutClientNestedInput
     provider_ratings?: RatingUncheckedUpdateManyWithoutProviderNestedInput
     services?: ServiceUncheckedUpdateManyWithoutAccountNestedInput
+    service_coupons?: ServiceCouponUncheckedUpdateManyWithoutAccountNestedInput
+    promotion_codes?: PromotionCodeUncheckedUpdateManyWithoutAccountNestedInput
     chats?: ChatUncheckedUpdateManyWithoutProviderNestedInput
     participants?: ChatParticipantUncheckedUpdateManyWithoutAccountNestedInput
     chat_messages?: ChatMessageUncheckedUpdateManyWithoutSenderNestedInput
@@ -69330,6 +71678,8 @@ export namespace Prisma {
     client_ratings?: RatingCreateNestedManyWithoutClientInput
     provider_ratings?: RatingCreateNestedManyWithoutProviderInput
     services?: ServiceCreateNestedManyWithoutAccountInput
+    service_coupons?: ServiceCouponCreateNestedManyWithoutAccountInput
+    promotion_codes?: PromotionCodeCreateNestedManyWithoutAccountInput
     chats?: ChatCreateNestedManyWithoutProviderInput
     participants?: ChatParticipantCreateNestedManyWithoutAccountInput
     chat_messages?: ChatMessageCreateNestedManyWithoutSenderInput
@@ -69395,6 +71745,8 @@ export namespace Prisma {
     client_ratings?: RatingUncheckedCreateNestedManyWithoutClientInput
     provider_ratings?: RatingUncheckedCreateNestedManyWithoutProviderInput
     services?: ServiceUncheckedCreateNestedManyWithoutAccountInput
+    service_coupons?: ServiceCouponUncheckedCreateNestedManyWithoutAccountInput
+    promotion_codes?: PromotionCodeUncheckedCreateNestedManyWithoutAccountInput
     chats?: ChatUncheckedCreateNestedManyWithoutProviderInput
     participants?: ChatParticipantUncheckedCreateNestedManyWithoutAccountInput
     chat_messages?: ChatMessageUncheckedCreateNestedManyWithoutSenderInput
@@ -69475,6 +71827,8 @@ export namespace Prisma {
     client_ratings?: RatingUpdateManyWithoutClientNestedInput
     provider_ratings?: RatingUpdateManyWithoutProviderNestedInput
     services?: ServiceUpdateManyWithoutAccountNestedInput
+    service_coupons?: ServiceCouponUpdateManyWithoutAccountNestedInput
+    promotion_codes?: PromotionCodeUpdateManyWithoutAccountNestedInput
     chats?: ChatUpdateManyWithoutProviderNestedInput
     participants?: ChatParticipantUpdateManyWithoutAccountNestedInput
     chat_messages?: ChatMessageUpdateManyWithoutSenderNestedInput
@@ -69540,6 +71894,8 @@ export namespace Prisma {
     client_ratings?: RatingUncheckedUpdateManyWithoutClientNestedInput
     provider_ratings?: RatingUncheckedUpdateManyWithoutProviderNestedInput
     services?: ServiceUncheckedUpdateManyWithoutAccountNestedInput
+    service_coupons?: ServiceCouponUncheckedUpdateManyWithoutAccountNestedInput
+    promotion_codes?: PromotionCodeUncheckedUpdateManyWithoutAccountNestedInput
     chats?: ChatUncheckedUpdateManyWithoutProviderNestedInput
     participants?: ChatParticipantUncheckedUpdateManyWithoutAccountNestedInput
     chat_messages?: ChatMessageUncheckedUpdateManyWithoutSenderNestedInput
@@ -69604,6 +71960,8 @@ export namespace Prisma {
     client_ratings?: RatingCreateNestedManyWithoutClientInput
     provider_ratings?: RatingCreateNestedManyWithoutProviderInput
     services?: ServiceCreateNestedManyWithoutAccountInput
+    service_coupons?: ServiceCouponCreateNestedManyWithoutAccountInput
+    promotion_codes?: PromotionCodeCreateNestedManyWithoutAccountInput
     chats?: ChatCreateNestedManyWithoutProviderInput
     participants?: ChatParticipantCreateNestedManyWithoutAccountInput
     chat_messages?: ChatMessageCreateNestedManyWithoutSenderInput
@@ -69669,6 +72027,8 @@ export namespace Prisma {
     client_ratings?: RatingUncheckedCreateNestedManyWithoutClientInput
     provider_ratings?: RatingUncheckedCreateNestedManyWithoutProviderInput
     services?: ServiceUncheckedCreateNestedManyWithoutAccountInput
+    service_coupons?: ServiceCouponUncheckedCreateNestedManyWithoutAccountInput
+    promotion_codes?: PromotionCodeUncheckedCreateNestedManyWithoutAccountInput
     chats?: ChatUncheckedCreateNestedManyWithoutProviderInput
     participants?: ChatParticipantUncheckedCreateNestedManyWithoutAccountInput
     chat_messages?: ChatMessageUncheckedCreateNestedManyWithoutSenderInput
@@ -69861,6 +72221,8 @@ export namespace Prisma {
     client_ratings?: RatingUpdateManyWithoutClientNestedInput
     provider_ratings?: RatingUpdateManyWithoutProviderNestedInput
     services?: ServiceUpdateManyWithoutAccountNestedInput
+    service_coupons?: ServiceCouponUpdateManyWithoutAccountNestedInput
+    promotion_codes?: PromotionCodeUpdateManyWithoutAccountNestedInput
     chats?: ChatUpdateManyWithoutProviderNestedInput
     participants?: ChatParticipantUpdateManyWithoutAccountNestedInput
     chat_messages?: ChatMessageUpdateManyWithoutSenderNestedInput
@@ -69926,6 +72288,8 @@ export namespace Prisma {
     client_ratings?: RatingUncheckedUpdateManyWithoutClientNestedInput
     provider_ratings?: RatingUncheckedUpdateManyWithoutProviderNestedInput
     services?: ServiceUncheckedUpdateManyWithoutAccountNestedInput
+    service_coupons?: ServiceCouponUncheckedUpdateManyWithoutAccountNestedInput
+    promotion_codes?: PromotionCodeUncheckedUpdateManyWithoutAccountNestedInput
     chats?: ChatUncheckedUpdateManyWithoutProviderNestedInput
     participants?: ChatParticipantUncheckedUpdateManyWithoutAccountNestedInput
     chat_messages?: ChatMessageUncheckedUpdateManyWithoutSenderNestedInput
@@ -70021,6 +72385,8 @@ export namespace Prisma {
     client_ratings?: RatingCreateNestedManyWithoutClientInput
     provider_ratings?: RatingCreateNestedManyWithoutProviderInput
     services?: ServiceCreateNestedManyWithoutAccountInput
+    service_coupons?: ServiceCouponCreateNestedManyWithoutAccountInput
+    promotion_codes?: PromotionCodeCreateNestedManyWithoutAccountInput
     chats?: ChatCreateNestedManyWithoutProviderInput
     participants?: ChatParticipantCreateNestedManyWithoutAccountInput
     chat_messages?: ChatMessageCreateNestedManyWithoutSenderInput
@@ -70086,6 +72452,8 @@ export namespace Prisma {
     client_ratings?: RatingUncheckedCreateNestedManyWithoutClientInput
     provider_ratings?: RatingUncheckedCreateNestedManyWithoutProviderInput
     services?: ServiceUncheckedCreateNestedManyWithoutAccountInput
+    service_coupons?: ServiceCouponUncheckedCreateNestedManyWithoutAccountInput
+    promotion_codes?: PromotionCodeUncheckedCreateNestedManyWithoutAccountInput
     chats?: ChatUncheckedCreateNestedManyWithoutProviderInput
     participants?: ChatParticipantUncheckedCreateNestedManyWithoutAccountInput
     chat_messages?: ChatMessageUncheckedCreateNestedManyWithoutSenderInput
@@ -70166,6 +72534,8 @@ export namespace Prisma {
     client_ratings?: RatingUpdateManyWithoutClientNestedInput
     provider_ratings?: RatingUpdateManyWithoutProviderNestedInput
     services?: ServiceUpdateManyWithoutAccountNestedInput
+    service_coupons?: ServiceCouponUpdateManyWithoutAccountNestedInput
+    promotion_codes?: PromotionCodeUpdateManyWithoutAccountNestedInput
     chats?: ChatUpdateManyWithoutProviderNestedInput
     participants?: ChatParticipantUpdateManyWithoutAccountNestedInput
     chat_messages?: ChatMessageUpdateManyWithoutSenderNestedInput
@@ -70231,6 +72601,8 @@ export namespace Prisma {
     client_ratings?: RatingUncheckedUpdateManyWithoutClientNestedInput
     provider_ratings?: RatingUncheckedUpdateManyWithoutProviderNestedInput
     services?: ServiceUncheckedUpdateManyWithoutAccountNestedInput
+    service_coupons?: ServiceCouponUncheckedUpdateManyWithoutAccountNestedInput
+    promotion_codes?: PromotionCodeUncheckedUpdateManyWithoutAccountNestedInput
     chats?: ChatUncheckedUpdateManyWithoutProviderNestedInput
     participants?: ChatParticipantUncheckedUpdateManyWithoutAccountNestedInput
     chat_messages?: ChatMessageUncheckedUpdateManyWithoutSenderNestedInput
@@ -70279,6 +72651,7 @@ export namespace Prisma {
     payment?: PaymentCreateNestedOneWithoutBookingInput
     rating?: RatingCreateNestedOneWithoutBookingInput
     employee?: ProviderEmployeeCreateNestedOneWithoutBookingsInput
+    promotion_code?: PromotionCodeCreateNestedOneWithoutBookingsInput
   }
 
   export type BookingUncheckedCreateWithoutAnalytics_eventsInput = {
@@ -70305,6 +72678,7 @@ export namespace Prisma {
     city?: string | null
     address?: string | null
     area?: string | null
+    promotion_code_uuid?: string | null
     confirmation_message_channel?: $Enums.MessageChannel
     provider_status_change_description?: string | null
     client_status_change_description?: string | null
@@ -70369,6 +72743,8 @@ export namespace Prisma {
     client_ratings?: RatingCreateNestedManyWithoutClientInput
     provider_ratings?: RatingCreateNestedManyWithoutProviderInput
     services?: ServiceCreateNestedManyWithoutAccountInput
+    service_coupons?: ServiceCouponCreateNestedManyWithoutAccountInput
+    promotion_codes?: PromotionCodeCreateNestedManyWithoutAccountInput
     chats?: ChatCreateNestedManyWithoutProviderInput
     participants?: ChatParticipantCreateNestedManyWithoutAccountInput
     chat_messages?: ChatMessageCreateNestedManyWithoutSenderInput
@@ -70434,6 +72810,8 @@ export namespace Prisma {
     client_ratings?: RatingUncheckedCreateNestedManyWithoutClientInput
     provider_ratings?: RatingUncheckedCreateNestedManyWithoutProviderInput
     services?: ServiceUncheckedCreateNestedManyWithoutAccountInput
+    service_coupons?: ServiceCouponUncheckedCreateNestedManyWithoutAccountInput
+    promotion_codes?: PromotionCodeUncheckedCreateNestedManyWithoutAccountInput
     chats?: ChatUncheckedCreateNestedManyWithoutProviderInput
     participants?: ChatParticipantUncheckedCreateNestedManyWithoutAccountInput
     chat_messages?: ChatMessageUncheckedCreateNestedManyWithoutSenderInput
@@ -70630,6 +73008,7 @@ export namespace Prisma {
     payment?: PaymentUpdateOneWithoutBookingNestedInput
     rating?: RatingUpdateOneWithoutBookingNestedInput
     employee?: ProviderEmployeeUpdateOneWithoutBookingsNestedInput
+    promotion_code?: PromotionCodeUpdateOneWithoutBookingsNestedInput
   }
 
   export type BookingUncheckedUpdateWithoutAnalytics_eventsInput = {
@@ -70656,6 +73035,7 @@ export namespace Prisma {
     city?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     area?: NullableStringFieldUpdateOperationsInput | string | null
+    promotion_code_uuid?: NullableStringFieldUpdateOperationsInput | string | null
     confirmation_message_channel?: EnumMessageChannelFieldUpdateOperationsInput | $Enums.MessageChannel
     provider_status_change_description?: NullableStringFieldUpdateOperationsInput | string | null
     client_status_change_description?: NullableStringFieldUpdateOperationsInput | string | null
@@ -70726,6 +73106,8 @@ export namespace Prisma {
     client_ratings?: RatingUpdateManyWithoutClientNestedInput
     provider_ratings?: RatingUpdateManyWithoutProviderNestedInput
     services?: ServiceUpdateManyWithoutAccountNestedInput
+    service_coupons?: ServiceCouponUpdateManyWithoutAccountNestedInput
+    promotion_codes?: PromotionCodeUpdateManyWithoutAccountNestedInput
     chats?: ChatUpdateManyWithoutProviderNestedInput
     participants?: ChatParticipantUpdateManyWithoutAccountNestedInput
     chat_messages?: ChatMessageUpdateManyWithoutSenderNestedInput
@@ -70791,6 +73173,8 @@ export namespace Prisma {
     client_ratings?: RatingUncheckedUpdateManyWithoutClientNestedInput
     provider_ratings?: RatingUncheckedUpdateManyWithoutProviderNestedInput
     services?: ServiceUncheckedUpdateManyWithoutAccountNestedInput
+    service_coupons?: ServiceCouponUncheckedUpdateManyWithoutAccountNestedInput
+    promotion_codes?: PromotionCodeUncheckedUpdateManyWithoutAccountNestedInput
     chats?: ChatUncheckedUpdateManyWithoutProviderNestedInput
     participants?: ChatParticipantUncheckedUpdateManyWithoutAccountNestedInput
     chat_messages?: ChatMessageUncheckedUpdateManyWithoutSenderNestedInput
@@ -70999,6 +73383,8 @@ export namespace Prisma {
     client_ratings?: RatingCreateNestedManyWithoutClientInput
     provider_ratings?: RatingCreateNestedManyWithoutProviderInput
     services?: ServiceCreateNestedManyWithoutAccountInput
+    service_coupons?: ServiceCouponCreateNestedManyWithoutAccountInput
+    promotion_codes?: PromotionCodeCreateNestedManyWithoutAccountInput
     chats?: ChatCreateNestedManyWithoutProviderInput
     participants?: ChatParticipantCreateNestedManyWithoutAccountInput
     chat_messages?: ChatMessageCreateNestedManyWithoutSenderInput
@@ -71064,6 +73450,8 @@ export namespace Prisma {
     client_ratings?: RatingUncheckedCreateNestedManyWithoutClientInput
     provider_ratings?: RatingUncheckedCreateNestedManyWithoutProviderInput
     services?: ServiceUncheckedCreateNestedManyWithoutAccountInput
+    service_coupons?: ServiceCouponUncheckedCreateNestedManyWithoutAccountInput
+    promotion_codes?: PromotionCodeUncheckedCreateNestedManyWithoutAccountInput
     chats?: ChatUncheckedCreateNestedManyWithoutProviderInput
     participants?: ChatParticipantUncheckedCreateNestedManyWithoutAccountInput
     chat_messages?: ChatMessageUncheckedCreateNestedManyWithoutSenderInput
@@ -71133,6 +73521,8 @@ export namespace Prisma {
     client_ratings?: RatingCreateNestedManyWithoutClientInput
     provider_ratings?: RatingCreateNestedManyWithoutProviderInput
     services?: ServiceCreateNestedManyWithoutAccountInput
+    service_coupons?: ServiceCouponCreateNestedManyWithoutAccountInput
+    promotion_codes?: PromotionCodeCreateNestedManyWithoutAccountInput
     chats?: ChatCreateNestedManyWithoutProviderInput
     participants?: ChatParticipantCreateNestedManyWithoutAccountInput
     chat_messages?: ChatMessageCreateNestedManyWithoutSenderInput
@@ -71198,6 +73588,8 @@ export namespace Prisma {
     client_ratings?: RatingUncheckedCreateNestedManyWithoutClientInput
     provider_ratings?: RatingUncheckedCreateNestedManyWithoutProviderInput
     services?: ServiceUncheckedCreateNestedManyWithoutAccountInput
+    service_coupons?: ServiceCouponUncheckedCreateNestedManyWithoutAccountInput
+    promotion_codes?: PromotionCodeUncheckedCreateNestedManyWithoutAccountInput
     chats?: ChatUncheckedCreateNestedManyWithoutProviderInput
     participants?: ChatParticipantUncheckedCreateNestedManyWithoutAccountInput
     chat_messages?: ChatMessageUncheckedCreateNestedManyWithoutSenderInput
@@ -71267,6 +73659,8 @@ export namespace Prisma {
     client_ratings?: RatingCreateNestedManyWithoutClientInput
     provider_ratings?: RatingCreateNestedManyWithoutProviderInput
     services?: ServiceCreateNestedManyWithoutAccountInput
+    service_coupons?: ServiceCouponCreateNestedManyWithoutAccountInput
+    promotion_codes?: PromotionCodeCreateNestedManyWithoutAccountInput
     chats?: ChatCreateNestedManyWithoutProviderInput
     participants?: ChatParticipantCreateNestedManyWithoutAccountInput
     chat_messages?: ChatMessageCreateNestedManyWithoutSenderInput
@@ -71332,6 +73726,8 @@ export namespace Prisma {
     client_ratings?: RatingUncheckedCreateNestedManyWithoutClientInput
     provider_ratings?: RatingUncheckedCreateNestedManyWithoutProviderInput
     services?: ServiceUncheckedCreateNestedManyWithoutAccountInput
+    service_coupons?: ServiceCouponUncheckedCreateNestedManyWithoutAccountInput
+    promotion_codes?: PromotionCodeUncheckedCreateNestedManyWithoutAccountInput
     chats?: ChatUncheckedCreateNestedManyWithoutProviderInput
     participants?: ChatParticipantUncheckedCreateNestedManyWithoutAccountInput
     chat_messages?: ChatMessageUncheckedCreateNestedManyWithoutSenderInput
@@ -71564,6 +73960,8 @@ export namespace Prisma {
     client_ratings?: RatingUpdateManyWithoutClientNestedInput
     provider_ratings?: RatingUpdateManyWithoutProviderNestedInput
     services?: ServiceUpdateManyWithoutAccountNestedInput
+    service_coupons?: ServiceCouponUpdateManyWithoutAccountNestedInput
+    promotion_codes?: PromotionCodeUpdateManyWithoutAccountNestedInput
     chats?: ChatUpdateManyWithoutProviderNestedInput
     participants?: ChatParticipantUpdateManyWithoutAccountNestedInput
     chat_messages?: ChatMessageUpdateManyWithoutSenderNestedInput
@@ -71629,6 +74027,8 @@ export namespace Prisma {
     client_ratings?: RatingUncheckedUpdateManyWithoutClientNestedInput
     provider_ratings?: RatingUncheckedUpdateManyWithoutProviderNestedInput
     services?: ServiceUncheckedUpdateManyWithoutAccountNestedInput
+    service_coupons?: ServiceCouponUncheckedUpdateManyWithoutAccountNestedInput
+    promotion_codes?: PromotionCodeUncheckedUpdateManyWithoutAccountNestedInput
     chats?: ChatUncheckedUpdateManyWithoutProviderNestedInput
     participants?: ChatParticipantUncheckedUpdateManyWithoutAccountNestedInput
     chat_messages?: ChatMessageUncheckedUpdateManyWithoutSenderNestedInput
@@ -71704,6 +74104,8 @@ export namespace Prisma {
     client_ratings?: RatingUpdateManyWithoutClientNestedInput
     provider_ratings?: RatingUpdateManyWithoutProviderNestedInput
     services?: ServiceUpdateManyWithoutAccountNestedInput
+    service_coupons?: ServiceCouponUpdateManyWithoutAccountNestedInput
+    promotion_codes?: PromotionCodeUpdateManyWithoutAccountNestedInput
     chats?: ChatUpdateManyWithoutProviderNestedInput
     participants?: ChatParticipantUpdateManyWithoutAccountNestedInput
     chat_messages?: ChatMessageUpdateManyWithoutSenderNestedInput
@@ -71769,6 +74171,8 @@ export namespace Prisma {
     client_ratings?: RatingUncheckedUpdateManyWithoutClientNestedInput
     provider_ratings?: RatingUncheckedUpdateManyWithoutProviderNestedInput
     services?: ServiceUncheckedUpdateManyWithoutAccountNestedInput
+    service_coupons?: ServiceCouponUncheckedUpdateManyWithoutAccountNestedInput
+    promotion_codes?: PromotionCodeUncheckedUpdateManyWithoutAccountNestedInput
     chats?: ChatUncheckedUpdateManyWithoutProviderNestedInput
     participants?: ChatParticipantUncheckedUpdateManyWithoutAccountNestedInput
     chat_messages?: ChatMessageUncheckedUpdateManyWithoutSenderNestedInput
@@ -71844,6 +74248,8 @@ export namespace Prisma {
     client_ratings?: RatingUpdateManyWithoutClientNestedInput
     provider_ratings?: RatingUpdateManyWithoutProviderNestedInput
     services?: ServiceUpdateManyWithoutAccountNestedInput
+    service_coupons?: ServiceCouponUpdateManyWithoutAccountNestedInput
+    promotion_codes?: PromotionCodeUpdateManyWithoutAccountNestedInput
     chats?: ChatUpdateManyWithoutProviderNestedInput
     participants?: ChatParticipantUpdateManyWithoutAccountNestedInput
     chat_messages?: ChatMessageUpdateManyWithoutSenderNestedInput
@@ -71909,6 +74315,8 @@ export namespace Prisma {
     client_ratings?: RatingUncheckedUpdateManyWithoutClientNestedInput
     provider_ratings?: RatingUncheckedUpdateManyWithoutProviderNestedInput
     services?: ServiceUncheckedUpdateManyWithoutAccountNestedInput
+    service_coupons?: ServiceCouponUncheckedUpdateManyWithoutAccountNestedInput
+    promotion_codes?: PromotionCodeUncheckedUpdateManyWithoutAccountNestedInput
     chats?: ChatUncheckedUpdateManyWithoutProviderNestedInput
     participants?: ChatParticipantUncheckedUpdateManyWithoutAccountNestedInput
     chat_messages?: ChatMessageUncheckedUpdateManyWithoutSenderNestedInput
@@ -72185,6 +74593,8 @@ export namespace Prisma {
     client_ratings?: RatingUpdateManyWithoutClientNestedInput
     provider_ratings?: RatingUpdateManyWithoutProviderNestedInput
     services?: ServiceUpdateManyWithoutAccountNestedInput
+    service_coupons?: ServiceCouponUpdateManyWithoutAccountNestedInput
+    promotion_codes?: PromotionCodeUpdateManyWithoutAccountNestedInput
     chats?: ChatUpdateManyWithoutProviderNestedInput
     participants?: ChatParticipantUpdateManyWithoutAccountNestedInput
     chat_messages?: ChatMessageUpdateManyWithoutSenderNestedInput
@@ -72250,6 +74660,8 @@ export namespace Prisma {
     client_ratings?: RatingUncheckedUpdateManyWithoutClientNestedInput
     provider_ratings?: RatingUncheckedUpdateManyWithoutProviderNestedInput
     services?: ServiceUncheckedUpdateManyWithoutAccountNestedInput
+    service_coupons?: ServiceCouponUncheckedUpdateManyWithoutAccountNestedInput
+    promotion_codes?: PromotionCodeUncheckedUpdateManyWithoutAccountNestedInput
     chats?: ChatUncheckedUpdateManyWithoutProviderNestedInput
     participants?: ChatParticipantUncheckedUpdateManyWithoutAccountNestedInput
     chat_messages?: ChatMessageUncheckedUpdateManyWithoutSenderNestedInput
@@ -72337,6 +74749,7 @@ export namespace Prisma {
     city?: string | null
     address?: string | null
     area?: string | null
+    promotion_code_uuid?: string | null
     confirmation_message_channel?: $Enums.MessageChannel
     provider_status_change_description?: string | null
     client_status_change_description?: string | null
@@ -72369,6 +74782,7 @@ export namespace Prisma {
     city?: string | null
     address?: string | null
     area?: string | null
+    promotion_code_uuid?: string | null
     confirmation_message_channel?: $Enums.MessageChannel
     provider_status_change_description?: string | null
     client_status_change_description?: string | null
@@ -72565,6 +74979,33 @@ export namespace Prisma {
     updated_at?: Date | string
   }
 
+  export type ServiceCouponCreateManyAccountInput = {
+    id?: number
+    uuid?: string
+    service_uuid: string
+    coupon_uuid: string
+    created_at?: Date | string
+    updated_at?: Date | string
+  }
+
+  export type PromotionCodeCreateManyAccountInput = {
+    id?: number
+    uuid?: string
+    coupon_uuid: string
+    stripe_promotion_code_id?: string | null
+    code: string
+    active?: boolean
+    max_redemptions?: number | null
+    times_redeemed?: number
+    expires_at?: number | null
+    first_time_transaction?: boolean
+    minimum_amount?: number | null
+    minimum_amount_currency?: string
+    metadata?: NullableJsonNullValueInput | InputJsonValue
+    created_at?: Date | string
+    updated_at?: Date | string
+  }
+
   export type ChatCreateManyProviderInput = {
     id?: number
     uuid?: string
@@ -72677,7 +75118,17 @@ export namespace Prisma {
   export type CouponCreateManyAccountInput = {
     id?: number
     uuid?: string
-    stripe_coupon_id: string
+    name: string
+    amount_off?: number | null
+    percent_off?: number | null
+    currency?: string
+    duration: $Enums.CouponDuration
+    duration_in_months?: number | null
+    max_redemptions?: number
+    redeem_by?: number | null
+    times_redeemed?: number
+    metadata?: NullableJsonNullValueInput | InputJsonValue
+    stripe_coupon_id?: string | null
     created_at?: Date | string
     updated_at?: Date | string
   }
@@ -72792,6 +75243,7 @@ export namespace Prisma {
     payment?: PaymentUpdateOneWithoutBookingNestedInput
     rating?: RatingUpdateOneWithoutBookingNestedInput
     employee?: ProviderEmployeeUpdateOneWithoutBookingsNestedInput
+    promotion_code?: PromotionCodeUpdateOneWithoutBookingsNestedInput
   }
 
   export type BookingUncheckedUpdateWithoutClientInput = {
@@ -72817,6 +75269,7 @@ export namespace Prisma {
     city?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     area?: NullableStringFieldUpdateOperationsInput | string | null
+    promotion_code_uuid?: NullableStringFieldUpdateOperationsInput | string | null
     confirmation_message_channel?: EnumMessageChannelFieldUpdateOperationsInput | $Enums.MessageChannel
     provider_status_change_description?: NullableStringFieldUpdateOperationsInput | string | null
     client_status_change_description?: NullableStringFieldUpdateOperationsInput | string | null
@@ -72852,6 +75305,7 @@ export namespace Prisma {
     city?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     area?: NullableStringFieldUpdateOperationsInput | string | null
+    promotion_code_uuid?: NullableStringFieldUpdateOperationsInput | string | null
     confirmation_message_channel?: EnumMessageChannelFieldUpdateOperationsInput | $Enums.MessageChannel
     provider_status_change_description?: NullableStringFieldUpdateOperationsInput | string | null
     client_status_change_description?: NullableStringFieldUpdateOperationsInput | string | null
@@ -72893,6 +75347,7 @@ export namespace Prisma {
     payment?: PaymentUpdateOneWithoutBookingNestedInput
     rating?: RatingUpdateOneWithoutBookingNestedInput
     employee?: ProviderEmployeeUpdateOneWithoutBookingsNestedInput
+    promotion_code?: PromotionCodeUpdateOneWithoutBookingsNestedInput
   }
 
   export type BookingUncheckedUpdateWithoutProviderInput = {
@@ -72918,6 +75373,7 @@ export namespace Prisma {
     city?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     area?: NullableStringFieldUpdateOperationsInput | string | null
+    promotion_code_uuid?: NullableStringFieldUpdateOperationsInput | string | null
     confirmation_message_channel?: EnumMessageChannelFieldUpdateOperationsInput | $Enums.MessageChannel
     provider_status_change_description?: NullableStringFieldUpdateOperationsInput | string | null
     client_status_change_description?: NullableStringFieldUpdateOperationsInput | string | null
@@ -72953,6 +75409,7 @@ export namespace Prisma {
     city?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     area?: NullableStringFieldUpdateOperationsInput | string | null
+    promotion_code_uuid?: NullableStringFieldUpdateOperationsInput | string | null
     confirmation_message_channel?: EnumMessageChannelFieldUpdateOperationsInput | $Enums.MessageChannel
     provider_status_change_description?: NullableStringFieldUpdateOperationsInput | string | null
     client_status_change_description?: NullableStringFieldUpdateOperationsInput | string | null
@@ -73546,6 +76003,87 @@ export namespace Prisma {
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type ServiceCouponUpdateWithoutAccountInput = {
+    uuid?: StringFieldUpdateOperationsInput | string
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    service?: ServiceUpdateOneRequiredWithoutService_couponsNestedInput
+    coupon?: CouponUpdateOneRequiredWithoutService_couponsNestedInput
+  }
+
+  export type ServiceCouponUncheckedUpdateWithoutAccountInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    uuid?: StringFieldUpdateOperationsInput | string
+    service_uuid?: StringFieldUpdateOperationsInput | string
+    coupon_uuid?: StringFieldUpdateOperationsInput | string
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ServiceCouponUncheckedUpdateManyWithoutAccountInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    uuid?: StringFieldUpdateOperationsInput | string
+    service_uuid?: StringFieldUpdateOperationsInput | string
+    coupon_uuid?: StringFieldUpdateOperationsInput | string
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PromotionCodeUpdateWithoutAccountInput = {
+    uuid?: StringFieldUpdateOperationsInput | string
+    stripe_promotion_code_id?: NullableStringFieldUpdateOperationsInput | string | null
+    code?: StringFieldUpdateOperationsInput | string
+    active?: BoolFieldUpdateOperationsInput | boolean
+    max_redemptions?: NullableIntFieldUpdateOperationsInput | number | null
+    times_redeemed?: IntFieldUpdateOperationsInput | number
+    expires_at?: NullableIntFieldUpdateOperationsInput | number | null
+    first_time_transaction?: BoolFieldUpdateOperationsInput | boolean
+    minimum_amount?: NullableIntFieldUpdateOperationsInput | number | null
+    minimum_amount_currency?: StringFieldUpdateOperationsInput | string
+    metadata?: NullableJsonNullValueInput | InputJsonValue
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    coupon?: CouponUpdateOneRequiredWithoutPromotion_codesNestedInput
+    bookings?: BookingUpdateManyWithoutPromotion_codeNestedInput
+  }
+
+  export type PromotionCodeUncheckedUpdateWithoutAccountInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    uuid?: StringFieldUpdateOperationsInput | string
+    coupon_uuid?: StringFieldUpdateOperationsInput | string
+    stripe_promotion_code_id?: NullableStringFieldUpdateOperationsInput | string | null
+    code?: StringFieldUpdateOperationsInput | string
+    active?: BoolFieldUpdateOperationsInput | boolean
+    max_redemptions?: NullableIntFieldUpdateOperationsInput | number | null
+    times_redeemed?: IntFieldUpdateOperationsInput | number
+    expires_at?: NullableIntFieldUpdateOperationsInput | number | null
+    first_time_transaction?: BoolFieldUpdateOperationsInput | boolean
+    minimum_amount?: NullableIntFieldUpdateOperationsInput | number | null
+    minimum_amount_currency?: StringFieldUpdateOperationsInput | string
+    metadata?: NullableJsonNullValueInput | InputJsonValue
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    bookings?: BookingUncheckedUpdateManyWithoutPromotion_codeNestedInput
+  }
+
+  export type PromotionCodeUncheckedUpdateManyWithoutAccountInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    uuid?: StringFieldUpdateOperationsInput | string
+    coupon_uuid?: StringFieldUpdateOperationsInput | string
+    stripe_promotion_code_id?: NullableStringFieldUpdateOperationsInput | string | null
+    code?: StringFieldUpdateOperationsInput | string
+    active?: BoolFieldUpdateOperationsInput | boolean
+    max_redemptions?: NullableIntFieldUpdateOperationsInput | number | null
+    times_redeemed?: IntFieldUpdateOperationsInput | number
+    expires_at?: NullableIntFieldUpdateOperationsInput | number | null
+    first_time_transaction?: BoolFieldUpdateOperationsInput | boolean
+    minimum_amount?: NullableIntFieldUpdateOperationsInput | number | null
+    minimum_amount_currency?: StringFieldUpdateOperationsInput | string
+    metadata?: NullableJsonNullValueInput | InputJsonValue
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type ChatUpdateWithoutProviderInput = {
     uuid?: StringFieldUpdateOperationsInput | string
     title?: NullableStringFieldUpdateOperationsInput | string | null
@@ -73879,7 +76417,17 @@ export namespace Prisma {
 
   export type CouponUpdateWithoutAccountInput = {
     uuid?: StringFieldUpdateOperationsInput | string
-    stripe_coupon_id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    amount_off?: NullableIntFieldUpdateOperationsInput | number | null
+    percent_off?: NullableIntFieldUpdateOperationsInput | number | null
+    currency?: StringFieldUpdateOperationsInput | string
+    duration?: EnumCouponDurationFieldUpdateOperationsInput | $Enums.CouponDuration
+    duration_in_months?: NullableIntFieldUpdateOperationsInput | number | null
+    max_redemptions?: IntFieldUpdateOperationsInput | number
+    redeem_by?: NullableIntFieldUpdateOperationsInput | number | null
+    times_redeemed?: IntFieldUpdateOperationsInput | number
+    metadata?: NullableJsonNullValueInput | InputJsonValue
+    stripe_coupon_id?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     service_coupons?: ServiceCouponUpdateManyWithoutCouponNestedInput
@@ -73889,7 +76437,17 @@ export namespace Prisma {
   export type CouponUncheckedUpdateWithoutAccountInput = {
     id?: IntFieldUpdateOperationsInput | number
     uuid?: StringFieldUpdateOperationsInput | string
-    stripe_coupon_id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    amount_off?: NullableIntFieldUpdateOperationsInput | number | null
+    percent_off?: NullableIntFieldUpdateOperationsInput | number | null
+    currency?: StringFieldUpdateOperationsInput | string
+    duration?: EnumCouponDurationFieldUpdateOperationsInput | $Enums.CouponDuration
+    duration_in_months?: NullableIntFieldUpdateOperationsInput | number | null
+    max_redemptions?: IntFieldUpdateOperationsInput | number
+    redeem_by?: NullableIntFieldUpdateOperationsInput | number | null
+    times_redeemed?: IntFieldUpdateOperationsInput | number
+    metadata?: NullableJsonNullValueInput | InputJsonValue
+    stripe_coupon_id?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     service_coupons?: ServiceCouponUncheckedUpdateManyWithoutCouponNestedInput
@@ -73899,7 +76457,17 @@ export namespace Prisma {
   export type CouponUncheckedUpdateManyWithoutAccountInput = {
     id?: IntFieldUpdateOperationsInput | number
     uuid?: StringFieldUpdateOperationsInput | string
-    stripe_coupon_id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    amount_off?: NullableIntFieldUpdateOperationsInput | number | null
+    percent_off?: NullableIntFieldUpdateOperationsInput | number | null
+    currency?: StringFieldUpdateOperationsInput | string
+    duration?: EnumCouponDurationFieldUpdateOperationsInput | $Enums.CouponDuration
+    duration_in_months?: NullableIntFieldUpdateOperationsInput | number | null
+    max_redemptions?: IntFieldUpdateOperationsInput | number
+    redeem_by?: NullableIntFieldUpdateOperationsInput | number | null
+    times_redeemed?: IntFieldUpdateOperationsInput | number
+    metadata?: NullableJsonNullValueInput | InputJsonValue
+    stripe_coupon_id?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -74076,6 +76644,7 @@ export namespace Prisma {
     city?: string | null
     address?: string | null
     area?: string | null
+    promotion_code_uuid?: string | null
     confirmation_message_channel?: $Enums.MessageChannel
     provider_status_change_description?: string | null
     client_status_change_description?: string | null
@@ -74180,6 +76749,7 @@ export namespace Prisma {
   export type ServiceCouponCreateManyServiceInput = {
     id?: number
     uuid?: string
+    account_uuid: string
     coupon_uuid: string
     created_at?: Date | string
     updated_at?: Date | string
@@ -74260,6 +76830,7 @@ export namespace Prisma {
     payment?: PaymentUpdateOneWithoutBookingNestedInput
     rating?: RatingUpdateOneWithoutBookingNestedInput
     employee?: ProviderEmployeeUpdateOneWithoutBookingsNestedInput
+    promotion_code?: PromotionCodeUpdateOneWithoutBookingsNestedInput
   }
 
   export type BookingUncheckedUpdateWithoutServiceInput = {
@@ -74285,6 +76856,7 @@ export namespace Prisma {
     city?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     area?: NullableStringFieldUpdateOperationsInput | string | null
+    promotion_code_uuid?: NullableStringFieldUpdateOperationsInput | string | null
     confirmation_message_channel?: EnumMessageChannelFieldUpdateOperationsInput | $Enums.MessageChannel
     provider_status_change_description?: NullableStringFieldUpdateOperationsInput | string | null
     client_status_change_description?: NullableStringFieldUpdateOperationsInput | string | null
@@ -74320,6 +76892,7 @@ export namespace Prisma {
     city?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     area?: NullableStringFieldUpdateOperationsInput | string | null
+    promotion_code_uuid?: NullableStringFieldUpdateOperationsInput | string | null
     confirmation_message_channel?: EnumMessageChannelFieldUpdateOperationsInput | $Enums.MessageChannel
     provider_status_change_description?: NullableStringFieldUpdateOperationsInput | string | null
     client_status_change_description?: NullableStringFieldUpdateOperationsInput | string | null
@@ -74613,11 +77186,13 @@ export namespace Prisma {
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     coupon?: CouponUpdateOneRequiredWithoutService_couponsNestedInput
+    account?: AccountUpdateOneRequiredWithoutService_couponsNestedInput
   }
 
   export type ServiceCouponUncheckedUpdateWithoutServiceInput = {
     id?: IntFieldUpdateOperationsInput | number
     uuid?: StringFieldUpdateOperationsInput | string
+    account_uuid?: StringFieldUpdateOperationsInput | string
     coupon_uuid?: StringFieldUpdateOperationsInput | string
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -74626,6 +77201,7 @@ export namespace Prisma {
   export type ServiceCouponUncheckedUpdateManyWithoutServiceInput = {
     id?: IntFieldUpdateOperationsInput | number
     uuid?: StringFieldUpdateOperationsInput | string
+    account_uuid?: StringFieldUpdateOperationsInput | string
     coupon_uuid?: StringFieldUpdateOperationsInput | string
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -74657,6 +77233,7 @@ export namespace Prisma {
   export type ServiceCouponCreateManyCouponInput = {
     id?: number
     uuid?: string
+    account_uuid: string
     service_uuid: string
     created_at?: Date | string
     updated_at?: Date | string
@@ -74665,7 +77242,17 @@ export namespace Prisma {
   export type PromotionCodeCreateManyCouponInput = {
     id?: number
     uuid?: string
-    stripe_promotion_code_id: string
+    account_uuid: string
+    stripe_promotion_code_id?: string | null
+    code: string
+    active?: boolean
+    max_redemptions?: number | null
+    times_redeemed?: number
+    expires_at?: number | null
+    first_time_transaction?: boolean
+    minimum_amount?: number | null
+    minimum_amount_currency?: string
+    metadata?: NullableJsonNullValueInput | InputJsonValue
     created_at?: Date | string
     updated_at?: Date | string
   }
@@ -74675,11 +77262,13 @@ export namespace Prisma {
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     service?: ServiceUpdateOneRequiredWithoutService_couponsNestedInput
+    account?: AccountUpdateOneRequiredWithoutService_couponsNestedInput
   }
 
   export type ServiceCouponUncheckedUpdateWithoutCouponInput = {
     id?: IntFieldUpdateOperationsInput | number
     uuid?: StringFieldUpdateOperationsInput | string
+    account_uuid?: StringFieldUpdateOperationsInput | string
     service_uuid?: StringFieldUpdateOperationsInput | string
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -74688,6 +77277,7 @@ export namespace Prisma {
   export type ServiceCouponUncheckedUpdateManyWithoutCouponInput = {
     id?: IntFieldUpdateOperationsInput | number
     uuid?: StringFieldUpdateOperationsInput | string
+    account_uuid?: StringFieldUpdateOperationsInput | string
     service_uuid?: StringFieldUpdateOperationsInput | string
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -74695,25 +77285,194 @@ export namespace Prisma {
 
   export type PromotionCodeUpdateWithoutCouponInput = {
     uuid?: StringFieldUpdateOperationsInput | string
-    stripe_promotion_code_id?: StringFieldUpdateOperationsInput | string
+    stripe_promotion_code_id?: NullableStringFieldUpdateOperationsInput | string | null
+    code?: StringFieldUpdateOperationsInput | string
+    active?: BoolFieldUpdateOperationsInput | boolean
+    max_redemptions?: NullableIntFieldUpdateOperationsInput | number | null
+    times_redeemed?: IntFieldUpdateOperationsInput | number
+    expires_at?: NullableIntFieldUpdateOperationsInput | number | null
+    first_time_transaction?: BoolFieldUpdateOperationsInput | boolean
+    minimum_amount?: NullableIntFieldUpdateOperationsInput | number | null
+    minimum_amount_currency?: StringFieldUpdateOperationsInput | string
+    metadata?: NullableJsonNullValueInput | InputJsonValue
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    account?: AccountUpdateOneRequiredWithoutPromotion_codesNestedInput
+    bookings?: BookingUpdateManyWithoutPromotion_codeNestedInput
   }
 
   export type PromotionCodeUncheckedUpdateWithoutCouponInput = {
     id?: IntFieldUpdateOperationsInput | number
     uuid?: StringFieldUpdateOperationsInput | string
-    stripe_promotion_code_id?: StringFieldUpdateOperationsInput | string
+    account_uuid?: StringFieldUpdateOperationsInput | string
+    stripe_promotion_code_id?: NullableStringFieldUpdateOperationsInput | string | null
+    code?: StringFieldUpdateOperationsInput | string
+    active?: BoolFieldUpdateOperationsInput | boolean
+    max_redemptions?: NullableIntFieldUpdateOperationsInput | number | null
+    times_redeemed?: IntFieldUpdateOperationsInput | number
+    expires_at?: NullableIntFieldUpdateOperationsInput | number | null
+    first_time_transaction?: BoolFieldUpdateOperationsInput | boolean
+    minimum_amount?: NullableIntFieldUpdateOperationsInput | number | null
+    minimum_amount_currency?: StringFieldUpdateOperationsInput | string
+    metadata?: NullableJsonNullValueInput | InputJsonValue
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    bookings?: BookingUncheckedUpdateManyWithoutPromotion_codeNestedInput
   }
 
   export type PromotionCodeUncheckedUpdateManyWithoutCouponInput = {
     id?: IntFieldUpdateOperationsInput | number
     uuid?: StringFieldUpdateOperationsInput | string
-    stripe_promotion_code_id?: StringFieldUpdateOperationsInput | string
+    account_uuid?: StringFieldUpdateOperationsInput | string
+    stripe_promotion_code_id?: NullableStringFieldUpdateOperationsInput | string | null
+    code?: StringFieldUpdateOperationsInput | string
+    active?: BoolFieldUpdateOperationsInput | boolean
+    max_redemptions?: NullableIntFieldUpdateOperationsInput | number | null
+    times_redeemed?: IntFieldUpdateOperationsInput | number
+    expires_at?: NullableIntFieldUpdateOperationsInput | number | null
+    first_time_transaction?: BoolFieldUpdateOperationsInput | boolean
+    minimum_amount?: NullableIntFieldUpdateOperationsInput | number | null
+    minimum_amount_currency?: StringFieldUpdateOperationsInput | string
+    metadata?: NullableJsonNullValueInput | InputJsonValue
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type BookingCreateManyPromotion_codeInput = {
+    id?: number
+    uuid?: string
+    service_uuid?: string | null
+    provider_uuid: string
+    employee_uuid?: string | null
+    client_uuid: string
+    date: string
+    start_time: string
+    end_time: string
+    start_at?: Date | string | null
+    end_at?: Date | string | null
+    client_timezone?: string
+    provider_timezone?: string
+    status?: $Enums.BookingStatus
+    client_notes?: string | null
+    provider_notes?: string | null
+    price: number
+    duration: number
+    location_type: $Enums.LocationType
+    payment_type: $Enums.PaymentType
+    city?: string | null
+    address?: string | null
+    area?: string | null
+    confirmation_message_channel?: $Enums.MessageChannel
+    provider_status_change_description?: string | null
+    client_status_change_description?: string | null
+    creator_type?: $Enums.AccountType
+    created_at?: Date | string
+    updated_at?: Date | string
+    metadata?: NullableJsonNullValueInput | InputJsonValue
+  }
+
+  export type BookingUpdateWithoutPromotion_codeInput = {
+    uuid?: StringFieldUpdateOperationsInput | string
+    date?: StringFieldUpdateOperationsInput | string
+    start_time?: StringFieldUpdateOperationsInput | string
+    end_time?: StringFieldUpdateOperationsInput | string
+    start_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    end_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    client_timezone?: StringFieldUpdateOperationsInput | string
+    provider_timezone?: StringFieldUpdateOperationsInput | string
+    status?: EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
+    client_notes?: NullableStringFieldUpdateOperationsInput | string | null
+    provider_notes?: NullableStringFieldUpdateOperationsInput | string | null
+    price?: IntFieldUpdateOperationsInput | number
+    duration?: IntFieldUpdateOperationsInput | number
+    location_type?: EnumLocationTypeFieldUpdateOperationsInput | $Enums.LocationType
+    payment_type?: EnumPaymentTypeFieldUpdateOperationsInput | $Enums.PaymentType
+    city?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    area?: NullableStringFieldUpdateOperationsInput | string | null
+    confirmation_message_channel?: EnumMessageChannelFieldUpdateOperationsInput | $Enums.MessageChannel
+    provider_status_change_description?: NullableStringFieldUpdateOperationsInput | string | null
+    client_status_change_description?: NullableStringFieldUpdateOperationsInput | string | null
+    creator_type?: EnumAccountTypeFieldUpdateOperationsInput | $Enums.AccountType
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    metadata?: NullableJsonNullValueInput | InputJsonValue
+    analytics_events?: AnalyticsEventUpdateManyWithoutBookingNestedInput
+    client?: AccountUpdateOneRequiredWithoutClient_bookingsNestedInput
+    provider?: AccountUpdateOneRequiredWithoutProvider_bookingsNestedInput
+    service?: ServiceUpdateOneWithoutBookingsNestedInput
+    payment?: PaymentUpdateOneWithoutBookingNestedInput
+    rating?: RatingUpdateOneWithoutBookingNestedInput
+    employee?: ProviderEmployeeUpdateOneWithoutBookingsNestedInput
+  }
+
+  export type BookingUncheckedUpdateWithoutPromotion_codeInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    uuid?: StringFieldUpdateOperationsInput | string
+    service_uuid?: NullableStringFieldUpdateOperationsInput | string | null
+    provider_uuid?: StringFieldUpdateOperationsInput | string
+    employee_uuid?: NullableStringFieldUpdateOperationsInput | string | null
+    client_uuid?: StringFieldUpdateOperationsInput | string
+    date?: StringFieldUpdateOperationsInput | string
+    start_time?: StringFieldUpdateOperationsInput | string
+    end_time?: StringFieldUpdateOperationsInput | string
+    start_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    end_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    client_timezone?: StringFieldUpdateOperationsInput | string
+    provider_timezone?: StringFieldUpdateOperationsInput | string
+    status?: EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
+    client_notes?: NullableStringFieldUpdateOperationsInput | string | null
+    provider_notes?: NullableStringFieldUpdateOperationsInput | string | null
+    price?: IntFieldUpdateOperationsInput | number
+    duration?: IntFieldUpdateOperationsInput | number
+    location_type?: EnumLocationTypeFieldUpdateOperationsInput | $Enums.LocationType
+    payment_type?: EnumPaymentTypeFieldUpdateOperationsInput | $Enums.PaymentType
+    city?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    area?: NullableStringFieldUpdateOperationsInput | string | null
+    confirmation_message_channel?: EnumMessageChannelFieldUpdateOperationsInput | $Enums.MessageChannel
+    provider_status_change_description?: NullableStringFieldUpdateOperationsInput | string | null
+    client_status_change_description?: NullableStringFieldUpdateOperationsInput | string | null
+    creator_type?: EnumAccountTypeFieldUpdateOperationsInput | $Enums.AccountType
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    metadata?: NullableJsonNullValueInput | InputJsonValue
+    analytics_events?: AnalyticsEventUncheckedUpdateManyWithoutBookingNestedInput
+    payment?: PaymentUncheckedUpdateOneWithoutBookingNestedInput
+    rating?: RatingUncheckedUpdateOneWithoutBookingNestedInput
+  }
+
+  export type BookingUncheckedUpdateManyWithoutPromotion_codeInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    uuid?: StringFieldUpdateOperationsInput | string
+    service_uuid?: NullableStringFieldUpdateOperationsInput | string | null
+    provider_uuid?: StringFieldUpdateOperationsInput | string
+    employee_uuid?: NullableStringFieldUpdateOperationsInput | string | null
+    client_uuid?: StringFieldUpdateOperationsInput | string
+    date?: StringFieldUpdateOperationsInput | string
+    start_time?: StringFieldUpdateOperationsInput | string
+    end_time?: StringFieldUpdateOperationsInput | string
+    start_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    end_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    client_timezone?: StringFieldUpdateOperationsInput | string
+    provider_timezone?: StringFieldUpdateOperationsInput | string
+    status?: EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
+    client_notes?: NullableStringFieldUpdateOperationsInput | string | null
+    provider_notes?: NullableStringFieldUpdateOperationsInput | string | null
+    price?: IntFieldUpdateOperationsInput | number
+    duration?: IntFieldUpdateOperationsInput | number
+    location_type?: EnumLocationTypeFieldUpdateOperationsInput | $Enums.LocationType
+    payment_type?: EnumPaymentTypeFieldUpdateOperationsInput | $Enums.PaymentType
+    city?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    area?: NullableStringFieldUpdateOperationsInput | string | null
+    confirmation_message_channel?: EnumMessageChannelFieldUpdateOperationsInput | $Enums.MessageChannel
+    provider_status_change_description?: NullableStringFieldUpdateOperationsInput | string | null
+    client_status_change_description?: NullableStringFieldUpdateOperationsInput | string | null
+    creator_type?: EnumAccountTypeFieldUpdateOperationsInput | $Enums.AccountType
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    metadata?: NullableJsonNullValueInput | InputJsonValue
   }
 
   export type AnalyticsEventCreateManyBookingInput = {
@@ -74902,6 +77661,7 @@ export namespace Prisma {
     city?: string | null
     address?: string | null
     area?: string | null
+    promotion_code_uuid?: string | null
     confirmation_message_channel?: $Enums.MessageChannel
     provider_status_change_description?: string | null
     client_status_change_description?: string | null
@@ -74966,6 +77726,7 @@ export namespace Prisma {
     service?: ServiceUpdateOneWithoutBookingsNestedInput
     payment?: PaymentUpdateOneWithoutBookingNestedInput
     rating?: RatingUpdateOneWithoutBookingNestedInput
+    promotion_code?: PromotionCodeUpdateOneWithoutBookingsNestedInput
   }
 
   export type BookingUncheckedUpdateWithoutEmployeeInput = {
@@ -74991,6 +77752,7 @@ export namespace Prisma {
     city?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     area?: NullableStringFieldUpdateOperationsInput | string | null
+    promotion_code_uuid?: NullableStringFieldUpdateOperationsInput | string | null
     confirmation_message_channel?: EnumMessageChannelFieldUpdateOperationsInput | $Enums.MessageChannel
     provider_status_change_description?: NullableStringFieldUpdateOperationsInput | string | null
     client_status_change_description?: NullableStringFieldUpdateOperationsInput | string | null
@@ -75026,6 +77788,7 @@ export namespace Prisma {
     city?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     area?: NullableStringFieldUpdateOperationsInput | string | null
+    promotion_code_uuid?: NullableStringFieldUpdateOperationsInput | string | null
     confirmation_message_channel?: EnumMessageChannelFieldUpdateOperationsInput | $Enums.MessageChannel
     provider_status_change_description?: NullableStringFieldUpdateOperationsInput | string | null
     client_status_change_description?: NullableStringFieldUpdateOperationsInput | string | null

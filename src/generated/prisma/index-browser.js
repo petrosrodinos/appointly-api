@@ -225,6 +225,16 @@ exports.Prisma.CouponScalarFieldEnum = {
   id: 'id',
   uuid: 'uuid',
   account_uuid: 'account_uuid',
+  name: 'name',
+  amount_off: 'amount_off',
+  percent_off: 'percent_off',
+  currency: 'currency',
+  duration: 'duration',
+  duration_in_months: 'duration_in_months',
+  max_redemptions: 'max_redemptions',
+  redeem_by: 'redeem_by',
+  times_redeemed: 'times_redeemed',
+  metadata: 'metadata',
   stripe_coupon_id: 'stripe_coupon_id',
   created_at: 'created_at',
   updated_at: 'updated_at'
@@ -233,6 +243,7 @@ exports.Prisma.CouponScalarFieldEnum = {
 exports.Prisma.ServiceCouponScalarFieldEnum = {
   id: 'id',
   uuid: 'uuid',
+  account_uuid: 'account_uuid',
   service_uuid: 'service_uuid',
   coupon_uuid: 'coupon_uuid',
   created_at: 'created_at',
@@ -242,8 +253,18 @@ exports.Prisma.ServiceCouponScalarFieldEnum = {
 exports.Prisma.PromotionCodeScalarFieldEnum = {
   id: 'id',
   uuid: 'uuid',
+  account_uuid: 'account_uuid',
   coupon_uuid: 'coupon_uuid',
   stripe_promotion_code_id: 'stripe_promotion_code_id',
+  code: 'code',
+  active: 'active',
+  max_redemptions: 'max_redemptions',
+  times_redeemed: 'times_redeemed',
+  expires_at: 'expires_at',
+  first_time_transaction: 'first_time_transaction',
+  minimum_amount: 'minimum_amount',
+  minimum_amount_currency: 'minimum_amount_currency',
+  metadata: 'metadata',
   created_at: 'created_at',
   updated_at: 'updated_at'
 };
@@ -272,6 +293,7 @@ exports.Prisma.BookingScalarFieldEnum = {
   city: 'city',
   address: 'address',
   area: 'area',
+  promotion_code_uuid: 'promotion_code_uuid',
   confirmation_message_channel: 'confirmation_message_channel',
   provider_status_change_description: 'provider_status_change_description',
   client_status_change_description: 'client_status_change_description',
@@ -649,6 +671,12 @@ exports.PaymentType = exports.$Enums.PaymentType = {
   CARD: 'CARD',
   BANK_TRANSFER: 'BANK_TRANSFER',
   ONLINE_PAYMENT: 'ONLINE_PAYMENT'
+};
+
+exports.CouponDuration = exports.$Enums.CouponDuration = {
+  ONCE: 'ONCE',
+  FOREVER: 'FOREVER',
+  REPEATING: 'REPEATING'
 };
 
 exports.BookingStatus = exports.$Enums.BookingStatus = {
