@@ -6,15 +6,13 @@ import {
     IsInt,
     IsArray,
     IsObject,
-    ValidateNested,
     IsPositive,
     IsDefined,
-    ValidateIf,
     ValidationArguments,
     registerDecorator,
     ValidationOptions,
 } from 'class-validator';
-import { Type } from 'class-transformer';
+import { CouponDuration } from 'generated/prisma';
 
 function IsOnlyOneDefined(property1: string, property2: string, validationOptions?: ValidationOptions) {
     return function (object: Record<string, any>, propertyName: string) {
@@ -57,9 +55,9 @@ export class CreateCouponDto {
     @IsString()
     currency?: string;
 
-    @IsDefined()
-    @IsIn(['forever', 'once', 'repeating'])
-    duration!: 'forever' | 'once' | 'repeating';
+    @IsOptional()
+    @IsIn(Object.values(CouponDuration))
+    duration?: CouponDuration;
 
     @IsOptional()
     @IsInt()

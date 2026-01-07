@@ -675,8 +675,8 @@ exports.PaymentType = exports.$Enums.PaymentType = {
 
 exports.CouponDuration = exports.$Enums.CouponDuration = {
   ONCE: 'ONCE',
-  FOREVER: 'FOREVER',
-  REPEATING: 'REPEATING'
+  REPEATING: 'REPEATING',
+  FOREVER: 'FOREVER'
 };
 
 exports.BookingStatus = exports.$Enums.BookingStatus = {

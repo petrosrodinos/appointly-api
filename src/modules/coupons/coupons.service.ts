@@ -8,6 +8,7 @@ import { CreatePromotionCodeDto } from './dto/create-promotion-code.dto';
 import { UpdatePromotionCodeDto } from './dto/update-promotion-code.dto';
 import { ValidatePromotionCodeType } from './dto/validate-promotion-code.schema';
 import { DateTime } from 'luxon';
+import { StripeCouponDuration } from '@/integrations/stripe/interfaces/stripe-coupons.interface';
 
 
 @Injectable()
@@ -49,10 +50,6 @@ export class CouponsService {
           amount_off: createCouponDto.amount_off,
           percent_off: createCouponDto.percent_off,
           currency: createCouponDto.currency,
-          duration: createCouponDto.duration,
-          duration_in_months: createCouponDto.duration_in_months,
-          max_redemptions: createCouponDto.max_redemptions,
-          redeem_by: createCouponDto.redeem_by,
           applies_to: {
             products: onlinePaymentServicesProductIds,
           },
@@ -71,7 +68,7 @@ export class CouponsService {
         stripe_coupon_id: coupon_id,
         account_uuid: account_uuid,
         name: createCouponDto.name,
-        duration: createCouponDto.duration.toUpperCase() as any,
+        ...(createCouponDto.duration != null && { duration: createCouponDto.duration.toUpperCase() as CouponDuration }),
         ...(createCouponDto.amount_off != null && { amount_off: createCouponDto.amount_off }),
         ...(createCouponDto.percent_off != null && { percent_off: createCouponDto.percent_off }),
         ...(createCouponDto.currency != null && { currency: createCouponDto.currency }),
@@ -281,7 +278,7 @@ export class CouponsService {
       return createdPromotionCode;
 
     } catch (error) {
-      throw new BadRequestException(`Failed to create promotion code: ${error.message}`);
+      throw new BadRequestException(`${error.message || 'Failed to create promotion code'}`);
     }
 
   }
@@ -466,11 +463,6 @@ export class CouponsService {
         throw new BadRequestException('Promotion code has expired');
       }
 
-      if (coupon.duration === CouponDuration.ONCE) {
-        if (coupon.times_redeemed > 0) {
-          throw new BadRequestException('Coupon has already been used and can only be used once');
-        }
-      }
 
       if (promotionCode.minimum_amount != null) {
         if (service.price < promotionCode.minimum_amount) {
@@ -497,6 +489,8 @@ export class CouponsService {
         promotion_code: promotionCode,
         original_price: service.price,
         discount_amount: discountAmount,
+        discount_percent: coupon.percent_off,
+        discount_amount_off: coupon.amount_off,
         discount_type: discountType.toUpperCase(),
         final_price: finalPrice,
       };

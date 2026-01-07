@@ -6,7 +6,7 @@ export interface StripeCoupon {
     amount_off?: number;
     percent_off?: number;
     currency?: string;
-    duration: 'forever' | 'once' | 'repeating';
+    duration: StripeCouponDuration;
     duration_in_months?: number;
     max_redemptions?: number;
     redeem_by?: number;
@@ -24,7 +24,7 @@ export interface CreateCouponRequest {
     amount_off?: number;
     percent_off?: number;
     currency?: string;
-    duration: 'forever' | 'once' | 'repeating';
+    duration?: StripeCouponDuration;
     duration_in_months?: number;
     max_redemptions?: number;
     redeem_by?: number;
@@ -66,4 +66,12 @@ export interface UpdatePromotionCodeRequest {
     metadata?: Record<string, string>;
     restrictions?: Partial<Stripe.PromotionCode.Restrictions>;
 }
+
+export const StripeCouponDurations = {
+    FOREVER: 'forever',
+    ONCE: 'once',
+    REPEATING: 'repeating',
+} as const;
+
+export type StripeCouponDuration = typeof StripeCouponDurations[keyof typeof StripeCouponDurations];
 

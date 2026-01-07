@@ -485,8 +485,8 @@ export type CreditsUsageContext = (typeof CreditsUsageContext)[keyof typeof Cred
 
 export const CouponDuration: {
   ONCE: 'ONCE',
-  FOREVER: 'FOREVER',
-  REPEATING: 'REPEATING'
+  REPEATING: 'REPEATING',
+  FOREVER: 'FOREVER'
 };
 
 export type CouponDuration = (typeof CouponDuration)[keyof typeof CouponDuration]
@@ -12409,11 +12409,11 @@ export namespace Prisma {
     amount_off: number | null
     percent_off: number | null
     currency: string
-    duration: $Enums.CouponDuration
+    duration: $Enums.CouponDuration | null
     duration_in_months: number | null
-    max_redemptions: number
+    max_redemptions: number | null
     redeem_by: number | null
-    times_redeemed: number
+    times_redeemed: number | null
     metadata: JsonValue | null
     stripe_coupon_id: string | null
     created_at: Date
@@ -12550,11 +12550,11 @@ export namespace Prisma {
       amount_off: number | null
       percent_off: number | null
       currency: string
-      duration: $Enums.CouponDuration
+      duration: $Enums.CouponDuration | null
       duration_in_months: number | null
-      max_redemptions: number
+      max_redemptions: number | null
       redeem_by: number | null
-      times_redeemed: number
+      times_redeemed: number | null
       metadata: Prisma.JsonValue | null
       stripe_coupon_id: string | null
       created_at: Date
@@ -44106,11 +44106,11 @@ export namespace Prisma {
     amount_off?: IntNullableFilter<"Coupon"> | number | null
     percent_off?: IntNullableFilter<"Coupon"> | number | null
     currency?: StringFilter<"Coupon"> | string
-    duration?: EnumCouponDurationFilter<"Coupon"> | $Enums.CouponDuration
+    duration?: EnumCouponDurationNullableFilter<"Coupon"> | $Enums.CouponDuration | null
     duration_in_months?: IntNullableFilter<"Coupon"> | number | null
-    max_redemptions?: IntFilter<"Coupon"> | number
+    max_redemptions?: IntNullableFilter<"Coupon"> | number | null
     redeem_by?: IntNullableFilter<"Coupon"> | number | null
-    times_redeemed?: IntFilter<"Coupon"> | number
+    times_redeemed?: IntNullableFilter<"Coupon"> | number | null
     metadata?: JsonNullableFilter<"Coupon">
     stripe_coupon_id?: StringNullableFilter<"Coupon"> | string | null
     created_at?: DateTimeFilter<"Coupon"> | Date | string
@@ -44128,11 +44128,11 @@ export namespace Prisma {
     amount_off?: SortOrderInput | SortOrder
     percent_off?: SortOrderInput | SortOrder
     currency?: SortOrder
-    duration?: SortOrder
+    duration?: SortOrderInput | SortOrder
     duration_in_months?: SortOrderInput | SortOrder
-    max_redemptions?: SortOrder
+    max_redemptions?: SortOrderInput | SortOrder
     redeem_by?: SortOrderInput | SortOrder
-    times_redeemed?: SortOrder
+    times_redeemed?: SortOrderInput | SortOrder
     metadata?: SortOrderInput | SortOrder
     stripe_coupon_id?: SortOrderInput | SortOrder
     created_at?: SortOrder
@@ -44154,11 +44154,11 @@ export namespace Prisma {
     amount_off?: IntNullableFilter<"Coupon"> | number | null
     percent_off?: IntNullableFilter<"Coupon"> | number | null
     currency?: StringFilter<"Coupon"> | string
-    duration?: EnumCouponDurationFilter<"Coupon"> | $Enums.CouponDuration
+    duration?: EnumCouponDurationNullableFilter<"Coupon"> | $Enums.CouponDuration | null
     duration_in_months?: IntNullableFilter<"Coupon"> | number | null
-    max_redemptions?: IntFilter<"Coupon"> | number
+    max_redemptions?: IntNullableFilter<"Coupon"> | number | null
     redeem_by?: IntNullableFilter<"Coupon"> | number | null
-    times_redeemed?: IntFilter<"Coupon"> | number
+    times_redeemed?: IntNullableFilter<"Coupon"> | number | null
     metadata?: JsonNullableFilter<"Coupon">
     created_at?: DateTimeFilter<"Coupon"> | Date | string
     updated_at?: DateTimeFilter<"Coupon"> | Date | string
@@ -44175,11 +44175,11 @@ export namespace Prisma {
     amount_off?: SortOrderInput | SortOrder
     percent_off?: SortOrderInput | SortOrder
     currency?: SortOrder
-    duration?: SortOrder
+    duration?: SortOrderInput | SortOrder
     duration_in_months?: SortOrderInput | SortOrder
-    max_redemptions?: SortOrder
+    max_redemptions?: SortOrderInput | SortOrder
     redeem_by?: SortOrderInput | SortOrder
-    times_redeemed?: SortOrder
+    times_redeemed?: SortOrderInput | SortOrder
     metadata?: SortOrderInput | SortOrder
     stripe_coupon_id?: SortOrderInput | SortOrder
     created_at?: SortOrder
@@ -44202,11 +44202,11 @@ export namespace Prisma {
     amount_off?: IntNullableWithAggregatesFilter<"Coupon"> | number | null
     percent_off?: IntNullableWithAggregatesFilter<"Coupon"> | number | null
     currency?: StringWithAggregatesFilter<"Coupon"> | string
-    duration?: EnumCouponDurationWithAggregatesFilter<"Coupon"> | $Enums.CouponDuration
+    duration?: EnumCouponDurationNullableWithAggregatesFilter<"Coupon"> | $Enums.CouponDuration | null
     duration_in_months?: IntNullableWithAggregatesFilter<"Coupon"> | number | null
-    max_redemptions?: IntWithAggregatesFilter<"Coupon"> | number
+    max_redemptions?: IntNullableWithAggregatesFilter<"Coupon"> | number | null
     redeem_by?: IntNullableWithAggregatesFilter<"Coupon"> | number | null
-    times_redeemed?: IntWithAggregatesFilter<"Coupon"> | number
+    times_redeemed?: IntNullableWithAggregatesFilter<"Coupon"> | number | null
     metadata?: JsonNullableWithAggregatesFilter<"Coupon">
     stripe_coupon_id?: StringNullableWithAggregatesFilter<"Coupon"> | string | null
     created_at?: DateTimeWithAggregatesFilter<"Coupon"> | Date | string
@@ -47470,11 +47470,11 @@ export namespace Prisma {
     amount_off?: number | null
     percent_off?: number | null
     currency?: string
-    duration: $Enums.CouponDuration
+    duration?: $Enums.CouponDuration | null
     duration_in_months?: number | null
-    max_redemptions?: number
+    max_redemptions?: number | null
     redeem_by?: number | null
-    times_redeemed?: number
+    times_redeemed?: number | null
     metadata?: NullableJsonNullValueInput | InputJsonValue
     stripe_coupon_id?: string | null
     created_at?: Date | string
@@ -47492,11 +47492,11 @@ export namespace Prisma {
     amount_off?: number | null
     percent_off?: number | null
     currency?: string
-    duration: $Enums.CouponDuration
+    duration?: $Enums.CouponDuration | null
     duration_in_months?: number | null
-    max_redemptions?: number
+    max_redemptions?: number | null
     redeem_by?: number | null
-    times_redeemed?: number
+    times_redeemed?: number | null
     metadata?: NullableJsonNullValueInput | InputJsonValue
     stripe_coupon_id?: string | null
     created_at?: Date | string
@@ -47511,11 +47511,11 @@ export namespace Prisma {
     amount_off?: NullableIntFieldUpdateOperationsInput | number | null
     percent_off?: NullableIntFieldUpdateOperationsInput | number | null
     currency?: StringFieldUpdateOperationsInput | string
-    duration?: EnumCouponDurationFieldUpdateOperationsInput | $Enums.CouponDuration
+    duration?: NullableEnumCouponDurationFieldUpdateOperationsInput | $Enums.CouponDuration | null
     duration_in_months?: NullableIntFieldUpdateOperationsInput | number | null
-    max_redemptions?: IntFieldUpdateOperationsInput | number
+    max_redemptions?: NullableIntFieldUpdateOperationsInput | number | null
     redeem_by?: NullableIntFieldUpdateOperationsInput | number | null
-    times_redeemed?: IntFieldUpdateOperationsInput | number
+    times_redeemed?: NullableIntFieldUpdateOperationsInput | number | null
     metadata?: NullableJsonNullValueInput | InputJsonValue
     stripe_coupon_id?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -47533,11 +47533,11 @@ export namespace Prisma {
     amount_off?: NullableIntFieldUpdateOperationsInput | number | null
     percent_off?: NullableIntFieldUpdateOperationsInput | number | null
     currency?: StringFieldUpdateOperationsInput | string
-    duration?: EnumCouponDurationFieldUpdateOperationsInput | $Enums.CouponDuration
+    duration?: NullableEnumCouponDurationFieldUpdateOperationsInput | $Enums.CouponDuration | null
     duration_in_months?: NullableIntFieldUpdateOperationsInput | number | null
-    max_redemptions?: IntFieldUpdateOperationsInput | number
+    max_redemptions?: NullableIntFieldUpdateOperationsInput | number | null
     redeem_by?: NullableIntFieldUpdateOperationsInput | number | null
-    times_redeemed?: IntFieldUpdateOperationsInput | number
+    times_redeemed?: NullableIntFieldUpdateOperationsInput | number | null
     metadata?: NullableJsonNullValueInput | InputJsonValue
     stripe_coupon_id?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -47554,11 +47554,11 @@ export namespace Prisma {
     amount_off?: number | null
     percent_off?: number | null
     currency?: string
-    duration: $Enums.CouponDuration
+    duration?: $Enums.CouponDuration | null
     duration_in_months?: number | null
-    max_redemptions?: number
+    max_redemptions?: number | null
     redeem_by?: number | null
-    times_redeemed?: number
+    times_redeemed?: number | null
     metadata?: NullableJsonNullValueInput | InputJsonValue
     stripe_coupon_id?: string | null
     created_at?: Date | string
@@ -47571,11 +47571,11 @@ export namespace Prisma {
     amount_off?: NullableIntFieldUpdateOperationsInput | number | null
     percent_off?: NullableIntFieldUpdateOperationsInput | number | null
     currency?: StringFieldUpdateOperationsInput | string
-    duration?: EnumCouponDurationFieldUpdateOperationsInput | $Enums.CouponDuration
+    duration?: NullableEnumCouponDurationFieldUpdateOperationsInput | $Enums.CouponDuration | null
     duration_in_months?: NullableIntFieldUpdateOperationsInput | number | null
-    max_redemptions?: IntFieldUpdateOperationsInput | number
+    max_redemptions?: NullableIntFieldUpdateOperationsInput | number | null
     redeem_by?: NullableIntFieldUpdateOperationsInput | number | null
-    times_redeemed?: IntFieldUpdateOperationsInput | number
+    times_redeemed?: NullableIntFieldUpdateOperationsInput | number | null
     metadata?: NullableJsonNullValueInput | InputJsonValue
     stripe_coupon_id?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -47590,11 +47590,11 @@ export namespace Prisma {
     amount_off?: NullableIntFieldUpdateOperationsInput | number | null
     percent_off?: NullableIntFieldUpdateOperationsInput | number | null
     currency?: StringFieldUpdateOperationsInput | string
-    duration?: EnumCouponDurationFieldUpdateOperationsInput | $Enums.CouponDuration
+    duration?: NullableEnumCouponDurationFieldUpdateOperationsInput | $Enums.CouponDuration | null
     duration_in_months?: NullableIntFieldUpdateOperationsInput | number | null
-    max_redemptions?: IntFieldUpdateOperationsInput | number
+    max_redemptions?: NullableIntFieldUpdateOperationsInput | number | null
     redeem_by?: NullableIntFieldUpdateOperationsInput | number | null
-    times_redeemed?: IntFieldUpdateOperationsInput | number
+    times_redeemed?: NullableIntFieldUpdateOperationsInput | number | null
     metadata?: NullableJsonNullValueInput | InputJsonValue
     stripe_coupon_id?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -51083,11 +51083,11 @@ export namespace Prisma {
     not?: NestedIntNullableFilter<$PrismaModel> | number | null
   }
 
-  export type EnumCouponDurationFilter<$PrismaModel = never> = {
-    equals?: $Enums.CouponDuration | EnumCouponDurationFieldRefInput<$PrismaModel>
-    in?: $Enums.CouponDuration[] | ListEnumCouponDurationFieldRefInput<$PrismaModel>
-    notIn?: $Enums.CouponDuration[] | ListEnumCouponDurationFieldRefInput<$PrismaModel>
-    not?: NestedEnumCouponDurationFilter<$PrismaModel> | $Enums.CouponDuration
+  export type EnumCouponDurationNullableFilter<$PrismaModel = never> = {
+    equals?: $Enums.CouponDuration | EnumCouponDurationFieldRefInput<$PrismaModel> | null
+    in?: $Enums.CouponDuration[] | ListEnumCouponDurationFieldRefInput<$PrismaModel> | null
+    notIn?: $Enums.CouponDuration[] | ListEnumCouponDurationFieldRefInput<$PrismaModel> | null
+    not?: NestedEnumCouponDurationNullableFilter<$PrismaModel> | $Enums.CouponDuration | null
   }
 
   export type CouponCountOrderByAggregateInput = {
@@ -51181,14 +51181,14 @@ export namespace Prisma {
     _max?: NestedIntNullableFilter<$PrismaModel>
   }
 
-  export type EnumCouponDurationWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: $Enums.CouponDuration | EnumCouponDurationFieldRefInput<$PrismaModel>
-    in?: $Enums.CouponDuration[] | ListEnumCouponDurationFieldRefInput<$PrismaModel>
-    notIn?: $Enums.CouponDuration[] | ListEnumCouponDurationFieldRefInput<$PrismaModel>
-    not?: NestedEnumCouponDurationWithAggregatesFilter<$PrismaModel> | $Enums.CouponDuration
-    _count?: NestedIntFilter<$PrismaModel>
-    _min?: NestedEnumCouponDurationFilter<$PrismaModel>
-    _max?: NestedEnumCouponDurationFilter<$PrismaModel>
+  export type EnumCouponDurationNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.CouponDuration | EnumCouponDurationFieldRefInput<$PrismaModel> | null
+    in?: $Enums.CouponDuration[] | ListEnumCouponDurationFieldRefInput<$PrismaModel> | null
+    notIn?: $Enums.CouponDuration[] | ListEnumCouponDurationFieldRefInput<$PrismaModel> | null
+    not?: NestedEnumCouponDurationNullableWithAggregatesFilter<$PrismaModel> | $Enums.CouponDuration | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedEnumCouponDurationNullableFilter<$PrismaModel>
+    _max?: NestedEnumCouponDurationNullableFilter<$PrismaModel>
   }
 
   export type ServiceScalarRelationFilter = {
@@ -55021,8 +55021,8 @@ export namespace Prisma {
     divide?: number
   }
 
-  export type EnumCouponDurationFieldUpdateOperationsInput = {
-    set?: $Enums.CouponDuration
+  export type NullableEnumCouponDurationFieldUpdateOperationsInput = {
+    set?: $Enums.CouponDuration | null
   }
 
   export type AccountUpdateOneRequiredWithoutCouponsNestedInput = {
@@ -57027,11 +57027,11 @@ export namespace Prisma {
     _max?: NestedEnumDurationUnitNullableFilter<$PrismaModel>
   }
 
-  export type NestedEnumCouponDurationFilter<$PrismaModel = never> = {
-    equals?: $Enums.CouponDuration | EnumCouponDurationFieldRefInput<$PrismaModel>
-    in?: $Enums.CouponDuration[] | ListEnumCouponDurationFieldRefInput<$PrismaModel>
-    notIn?: $Enums.CouponDuration[] | ListEnumCouponDurationFieldRefInput<$PrismaModel>
-    not?: NestedEnumCouponDurationFilter<$PrismaModel> | $Enums.CouponDuration
+  export type NestedEnumCouponDurationNullableFilter<$PrismaModel = never> = {
+    equals?: $Enums.CouponDuration | EnumCouponDurationFieldRefInput<$PrismaModel> | null
+    in?: $Enums.CouponDuration[] | ListEnumCouponDurationFieldRefInput<$PrismaModel> | null
+    notIn?: $Enums.CouponDuration[] | ListEnumCouponDurationFieldRefInput<$PrismaModel> | null
+    not?: NestedEnumCouponDurationNullableFilter<$PrismaModel> | $Enums.CouponDuration | null
   }
 
   export type NestedIntNullableWithAggregatesFilter<$PrismaModel = never> = {
@@ -57061,14 +57061,14 @@ export namespace Prisma {
     not?: NestedFloatNullableFilter<$PrismaModel> | number | null
   }
 
-  export type NestedEnumCouponDurationWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: $Enums.CouponDuration | EnumCouponDurationFieldRefInput<$PrismaModel>
-    in?: $Enums.CouponDuration[] | ListEnumCouponDurationFieldRefInput<$PrismaModel>
-    notIn?: $Enums.CouponDuration[] | ListEnumCouponDurationFieldRefInput<$PrismaModel>
-    not?: NestedEnumCouponDurationWithAggregatesFilter<$PrismaModel> | $Enums.CouponDuration
-    _count?: NestedIntFilter<$PrismaModel>
-    _min?: NestedEnumCouponDurationFilter<$PrismaModel>
-    _max?: NestedEnumCouponDurationFilter<$PrismaModel>
+  export type NestedEnumCouponDurationNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.CouponDuration | EnumCouponDurationFieldRefInput<$PrismaModel> | null
+    in?: $Enums.CouponDuration[] | ListEnumCouponDurationFieldRefInput<$PrismaModel> | null
+    notIn?: $Enums.CouponDuration[] | ListEnumCouponDurationFieldRefInput<$PrismaModel> | null
+    not?: NestedEnumCouponDurationNullableWithAggregatesFilter<$PrismaModel> | $Enums.CouponDuration | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedEnumCouponDurationNullableFilter<$PrismaModel>
+    _max?: NestedEnumCouponDurationNullableFilter<$PrismaModel>
   }
 
   export type NestedDateTimeNullableFilter<$PrismaModel = never> = {
@@ -59005,11 +59005,11 @@ export namespace Prisma {
     amount_off?: number | null
     percent_off?: number | null
     currency?: string
-    duration: $Enums.CouponDuration
+    duration?: $Enums.CouponDuration | null
     duration_in_months?: number | null
-    max_redemptions?: number
+    max_redemptions?: number | null
     redeem_by?: number | null
-    times_redeemed?: number
+    times_redeemed?: number | null
     metadata?: NullableJsonNullValueInput | InputJsonValue
     stripe_coupon_id?: string | null
     created_at?: Date | string
@@ -59025,11 +59025,11 @@ export namespace Prisma {
     amount_off?: number | null
     percent_off?: number | null
     currency?: string
-    duration: $Enums.CouponDuration
+    duration?: $Enums.CouponDuration | null
     duration_in_months?: number | null
-    max_redemptions?: number
+    max_redemptions?: number | null
     redeem_by?: number | null
-    times_redeemed?: number
+    times_redeemed?: number | null
     metadata?: NullableJsonNullValueInput | InputJsonValue
     stripe_coupon_id?: string | null
     created_at?: Date | string
@@ -60225,11 +60225,11 @@ export namespace Prisma {
     amount_off?: IntNullableFilter<"Coupon"> | number | null
     percent_off?: IntNullableFilter<"Coupon"> | number | null
     currency?: StringFilter<"Coupon"> | string
-    duration?: EnumCouponDurationFilter<"Coupon"> | $Enums.CouponDuration
+    duration?: EnumCouponDurationNullableFilter<"Coupon"> | $Enums.CouponDuration | null
     duration_in_months?: IntNullableFilter<"Coupon"> | number | null
-    max_redemptions?: IntFilter<"Coupon"> | number
+    max_redemptions?: IntNullableFilter<"Coupon"> | number | null
     redeem_by?: IntNullableFilter<"Coupon"> | number | null
-    times_redeemed?: IntFilter<"Coupon"> | number
+    times_redeemed?: IntNullableFilter<"Coupon"> | number | null
     metadata?: JsonNullableFilter<"Coupon">
     stripe_coupon_id?: StringNullableFilter<"Coupon"> | string | null
     created_at?: DateTimeFilter<"Coupon"> | Date | string
@@ -62476,11 +62476,11 @@ export namespace Prisma {
     amount_off?: number | null
     percent_off?: number | null
     currency?: string
-    duration: $Enums.CouponDuration
+    duration?: $Enums.CouponDuration | null
     duration_in_months?: number | null
-    max_redemptions?: number
+    max_redemptions?: number | null
     redeem_by?: number | null
-    times_redeemed?: number
+    times_redeemed?: number | null
     metadata?: NullableJsonNullValueInput | InputJsonValue
     stripe_coupon_id?: string | null
     created_at?: Date | string
@@ -62497,11 +62497,11 @@ export namespace Prisma {
     amount_off?: number | null
     percent_off?: number | null
     currency?: string
-    duration: $Enums.CouponDuration
+    duration?: $Enums.CouponDuration | null
     duration_in_months?: number | null
-    max_redemptions?: number
+    max_redemptions?: number | null
     redeem_by?: number | null
-    times_redeemed?: number
+    times_redeemed?: number | null
     metadata?: NullableJsonNullValueInput | InputJsonValue
     stripe_coupon_id?: string | null
     created_at?: Date | string
@@ -62739,11 +62739,11 @@ export namespace Prisma {
     amount_off?: NullableIntFieldUpdateOperationsInput | number | null
     percent_off?: NullableIntFieldUpdateOperationsInput | number | null
     currency?: StringFieldUpdateOperationsInput | string
-    duration?: EnumCouponDurationFieldUpdateOperationsInput | $Enums.CouponDuration
+    duration?: NullableEnumCouponDurationFieldUpdateOperationsInput | $Enums.CouponDuration | null
     duration_in_months?: NullableIntFieldUpdateOperationsInput | number | null
-    max_redemptions?: IntFieldUpdateOperationsInput | number
+    max_redemptions?: NullableIntFieldUpdateOperationsInput | number | null
     redeem_by?: NullableIntFieldUpdateOperationsInput | number | null
-    times_redeemed?: IntFieldUpdateOperationsInput | number
+    times_redeemed?: NullableIntFieldUpdateOperationsInput | number | null
     metadata?: NullableJsonNullValueInput | InputJsonValue
     stripe_coupon_id?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -62760,11 +62760,11 @@ export namespace Prisma {
     amount_off?: NullableIntFieldUpdateOperationsInput | number | null
     percent_off?: NullableIntFieldUpdateOperationsInput | number | null
     currency?: StringFieldUpdateOperationsInput | string
-    duration?: EnumCouponDurationFieldUpdateOperationsInput | $Enums.CouponDuration
+    duration?: NullableEnumCouponDurationFieldUpdateOperationsInput | $Enums.CouponDuration | null
     duration_in_months?: NullableIntFieldUpdateOperationsInput | number | null
-    max_redemptions?: IntFieldUpdateOperationsInput | number
+    max_redemptions?: NullableIntFieldUpdateOperationsInput | number | null
     redeem_by?: NullableIntFieldUpdateOperationsInput | number | null
-    times_redeemed?: IntFieldUpdateOperationsInput | number
+    times_redeemed?: NullableIntFieldUpdateOperationsInput | number | null
     metadata?: NullableJsonNullValueInput | InputJsonValue
     stripe_coupon_id?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -62922,11 +62922,11 @@ export namespace Prisma {
     amount_off?: number | null
     percent_off?: number | null
     currency?: string
-    duration: $Enums.CouponDuration
+    duration?: $Enums.CouponDuration | null
     duration_in_months?: number | null
-    max_redemptions?: number
+    max_redemptions?: number | null
     redeem_by?: number | null
-    times_redeemed?: number
+    times_redeemed?: number | null
     metadata?: NullableJsonNullValueInput | InputJsonValue
     stripe_coupon_id?: string | null
     created_at?: Date | string
@@ -62943,11 +62943,11 @@ export namespace Prisma {
     amount_off?: number | null
     percent_off?: number | null
     currency?: string
-    duration: $Enums.CouponDuration
+    duration?: $Enums.CouponDuration | null
     duration_in_months?: number | null
-    max_redemptions?: number
+    max_redemptions?: number | null
     redeem_by?: number | null
-    times_redeemed?: number
+    times_redeemed?: number | null
     metadata?: NullableJsonNullValueInput | InputJsonValue
     stripe_coupon_id?: string | null
     created_at?: Date | string
@@ -63196,11 +63196,11 @@ export namespace Prisma {
     amount_off?: NullableIntFieldUpdateOperationsInput | number | null
     percent_off?: NullableIntFieldUpdateOperationsInput | number | null
     currency?: StringFieldUpdateOperationsInput | string
-    duration?: EnumCouponDurationFieldUpdateOperationsInput | $Enums.CouponDuration
+    duration?: NullableEnumCouponDurationFieldUpdateOperationsInput | $Enums.CouponDuration | null
     duration_in_months?: NullableIntFieldUpdateOperationsInput | number | null
-    max_redemptions?: IntFieldUpdateOperationsInput | number
+    max_redemptions?: NullableIntFieldUpdateOperationsInput | number | null
     redeem_by?: NullableIntFieldUpdateOperationsInput | number | null
-    times_redeemed?: IntFieldUpdateOperationsInput | number
+    times_redeemed?: NullableIntFieldUpdateOperationsInput | number | null
     metadata?: NullableJsonNullValueInput | InputJsonValue
     stripe_coupon_id?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -63217,11 +63217,11 @@ export namespace Prisma {
     amount_off?: NullableIntFieldUpdateOperationsInput | number | null
     percent_off?: NullableIntFieldUpdateOperationsInput | number | null
     currency?: StringFieldUpdateOperationsInput | string
-    duration?: EnumCouponDurationFieldUpdateOperationsInput | $Enums.CouponDuration
+    duration?: NullableEnumCouponDurationFieldUpdateOperationsInput | $Enums.CouponDuration | null
     duration_in_months?: NullableIntFieldUpdateOperationsInput | number | null
-    max_redemptions?: IntFieldUpdateOperationsInput | number
+    max_redemptions?: NullableIntFieldUpdateOperationsInput | number | null
     redeem_by?: NullableIntFieldUpdateOperationsInput | number | null
-    times_redeemed?: IntFieldUpdateOperationsInput | number
+    times_redeemed?: NullableIntFieldUpdateOperationsInput | number | null
     metadata?: NullableJsonNullValueInput | InputJsonValue
     stripe_coupon_id?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -75122,11 +75122,11 @@ export namespace Prisma {
     amount_off?: number | null
     percent_off?: number | null
     currency?: string
-    duration: $Enums.CouponDuration
+    duration?: $Enums.CouponDuration | null
     duration_in_months?: number | null
-    max_redemptions?: number
+    max_redemptions?: number | null
     redeem_by?: number | null
-    times_redeemed?: number
+    times_redeemed?: number | null
     metadata?: NullableJsonNullValueInput | InputJsonValue
     stripe_coupon_id?: string | null
     created_at?: Date | string
@@ -76421,11 +76421,11 @@ export namespace Prisma {
     amount_off?: NullableIntFieldUpdateOperationsInput | number | null
     percent_off?: NullableIntFieldUpdateOperationsInput | number | null
     currency?: StringFieldUpdateOperationsInput | string
-    duration?: EnumCouponDurationFieldUpdateOperationsInput | $Enums.CouponDuration
+    duration?: NullableEnumCouponDurationFieldUpdateOperationsInput | $Enums.CouponDuration | null
     duration_in_months?: NullableIntFieldUpdateOperationsInput | number | null
-    max_redemptions?: IntFieldUpdateOperationsInput | number
+    max_redemptions?: NullableIntFieldUpdateOperationsInput | number | null
     redeem_by?: NullableIntFieldUpdateOperationsInput | number | null
-    times_redeemed?: IntFieldUpdateOperationsInput | number
+    times_redeemed?: NullableIntFieldUpdateOperationsInput | number | null
     metadata?: NullableJsonNullValueInput | InputJsonValue
     stripe_coupon_id?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -76441,11 +76441,11 @@ export namespace Prisma {
     amount_off?: NullableIntFieldUpdateOperationsInput | number | null
     percent_off?: NullableIntFieldUpdateOperationsInput | number | null
     currency?: StringFieldUpdateOperationsInput | string
-    duration?: EnumCouponDurationFieldUpdateOperationsInput | $Enums.CouponDuration
+    duration?: NullableEnumCouponDurationFieldUpdateOperationsInput | $Enums.CouponDuration | null
     duration_in_months?: NullableIntFieldUpdateOperationsInput | number | null
-    max_redemptions?: IntFieldUpdateOperationsInput | number
+    max_redemptions?: NullableIntFieldUpdateOperationsInput | number | null
     redeem_by?: NullableIntFieldUpdateOperationsInput | number | null
-    times_redeemed?: IntFieldUpdateOperationsInput | number
+    times_redeemed?: NullableIntFieldUpdateOperationsInput | number | null
     metadata?: NullableJsonNullValueInput | InputJsonValue
     stripe_coupon_id?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -76461,11 +76461,11 @@ export namespace Prisma {
     amount_off?: NullableIntFieldUpdateOperationsInput | number | null
     percent_off?: NullableIntFieldUpdateOperationsInput | number | null
     currency?: StringFieldUpdateOperationsInput | string
-    duration?: EnumCouponDurationFieldUpdateOperationsInput | $Enums.CouponDuration
+    duration?: NullableEnumCouponDurationFieldUpdateOperationsInput | $Enums.CouponDuration | null
     duration_in_months?: NullableIntFieldUpdateOperationsInput | number | null
-    max_redemptions?: IntFieldUpdateOperationsInput | number
+    max_redemptions?: NullableIntFieldUpdateOperationsInput | number | null
     redeem_by?: NullableIntFieldUpdateOperationsInput | number | null
-    times_redeemed?: IntFieldUpdateOperationsInput | number
+    times_redeemed?: NullableIntFieldUpdateOperationsInput | number | null
     metadata?: NullableJsonNullValueInput | InputJsonValue
     stripe_coupon_id?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string

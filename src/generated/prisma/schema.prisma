@@ -188,11 +188,11 @@ model Coupon {
   amount_off         Int?
   percent_off        Int?
   currency           String          @default("eur")
-  duration           CouponDuration
+  duration           CouponDuration?
   duration_in_months Int?
-  max_redemptions    Int             @default(1)
+  max_redemptions    Int?
   redeem_by          Int?
-  times_redeemed     Int             @default(0)
+  times_redeemed     Int?            @default(0)
   metadata           Json?
   stripe_coupon_id   String?         @unique
   created_at         DateTime        @default(now())
@@ -995,6 +995,6 @@ enum CreditsUsageContext {
 
 enum CouponDuration {
   ONCE
-  FOREVER
   REPEATING
+  FOREVER
 }
