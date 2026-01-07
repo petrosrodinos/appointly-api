@@ -4,12 +4,11 @@ import { StripeConfig } from '../stripe.config';
 import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '@/core/databases/prisma/prisma.service';
 import { PaymentIntentWithCharges } from '../interfaces/stripe-webhooks.interface';
-import { BookingStatus, MessageChannel, PaymentContext, PaymentStatus } from 'generated/prisma';
+import { BookingStatus, PaymentContext, PaymentStatus } from 'generated/prisma';
 import { StripePaymentsService } from './stripe-payments.service';
 import { StripePaymentContext } from '../interfaces/stripe-payments.interface';
 import { BookingNotificationsService } from '@/shared/services/notifications/services/booking-notifications.service';
 import { CreditsCosts } from '@/shared/config/credits';
-import { BookingFees } from '@/shared/config/booking-fees';
 
 @Injectable()
 export class StripePaymentsWebhooksService {
@@ -196,9 +195,9 @@ export class StripePaymentsWebhooksService {
                     // Bookings flow
                     if (charge.metadata?.context === StripePaymentContext.BOOKING_PAYMENT) {
 
-                        const bookingUuid = charge.metadata?.booking_uuid;
+                        const { booking_uuid, promotion_code_uuid } = charge.metadata;
 
-                        if (!bookingUuid) break;
+                        if (!booking_uuid) break;
 
                         await this.prisma.payment.updateMany({
                             where: { booking_uuid: charge.metadata?.booking_uuid as string },
@@ -212,7 +211,7 @@ export class StripePaymentsWebhooksService {
 
 
                         const booking = await this.prisma.booking.update({
-                            where: { uuid: bookingUuid },
+                            where: { uuid: booking_uuid },
                             data: { status: BookingStatus.CONFIRMED },
                             include: {
                                 service: true,
@@ -220,6 +219,18 @@ export class StripePaymentsWebhooksService {
                                 client: true,
                             },
                         });
+
+                        if (promotion_code_uuid) {
+                            const promotionCode = await this.prisma.promotionCode.update({
+                                where: { uuid: promotion_code_uuid },
+                                data: { times_redeemed: { increment: 1 } },
+                            });
+
+                            await this.prisma.coupon.update({
+                                where: { uuid: promotionCode.coupon_uuid },
+                                data: { times_redeemed: { increment: 1 } },
+                            });
+                        }
 
                         try {
                             await this.bookingNotificationsService.sendClientBookingConfirmation({

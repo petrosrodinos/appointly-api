@@ -1,12 +1,15 @@
 import Stripe from "stripe";
 
 export interface CreateStripeCheckoutSession {
+  account_uuid: string;
   stripe_account_id: string;
   price_id: string;
   booking_uuid: string;
   client_email: string;
   platform_fee?: number | null;
   allow_promotion_codes?: boolean;
+  promotion_code?: string;
+  promotion_code_uuid?: string;
 }
 
 export interface CheckoutSessionDTO {

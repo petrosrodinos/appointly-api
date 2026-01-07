@@ -225,7 +225,7 @@ export const updateBookingOverlapQuery = (
 
 export const bookingFeesUtils = (price: number, plan: string): BookingFees => {
     return {
-        platform_stripe_fee_amount: Math.round((price * 100) * (BookingFeesConfig.platform_fees.free)),
+        platform_stripe_fee_amount: Math.round((price * 100) * (BookingFeesConfig.platform_fees[plan])),
         platform_fee_amount: price * BookingFeesConfig.platform_fees[plan],
         stripe_fee_amount: price * BookingFeesConfig.stripe_fee,
         payout_amount: price - (price * BookingFeesConfig.stripe_fee) - (price * BookingFeesConfig.platform_fees[plan]),

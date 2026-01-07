@@ -5,7 +5,7 @@ import { UpdateBookingDto } from './dto/update-booking.dto';
 import { BookingQueryType, BookingsChartQueryType, ClientBookingsQueryType, ServiceAvailabilityQueryType } from './dto/booking-query.dto';
 import { BookingsChart, BookingStatuses, PeakData } from './interfaces/booking.interface';
 import { ErrorCodes } from '../../shared/config/error-codes';
-import { Prisma, PaymentType, PaymentStatus, BookingStatus, MessageChannel, OpeningHour, ClosurePeriod, ProviderEmployee, EmployeeService } from 'generated/prisma';
+import { Prisma, PaymentType, PaymentStatus, BookingStatus, MessageChannel, OpeningHour, ClosurePeriod, ProviderEmployee, EmployeeService, PromotionCode } from 'generated/prisma';
 import { DateTime } from 'luxon';
 import { AuthRoles } from '../auth/interfaces/auth.interface';
 import { AccountType } from 'generated/prisma';
@@ -185,10 +185,11 @@ export class BookingsService {
       }
 
       let finalPrice = service.price;
-      let validatedPromotionCodeUuid: string | null = null;
+      let promotionCode: PromotionCode | null = null;
 
-      if (promotion_code_uuid && createBookingDto.payment_type !== PaymentType.ONLINE_PAYMENT) {
-        const promotionCode = await this.prisma.promotionCode.findUnique({
+      if (promotion_code_uuid) {
+
+        promotionCode = await this.prisma.promotionCode.findUnique({
           where: { uuid: promotion_code_uuid, account_uuid: service.account_uuid },
         });
 
@@ -196,17 +197,13 @@ export class BookingsService {
           throw new NotFoundException('Promotion code not found');
         }
 
-        const validationResult = await this.couponsService.validatePromotionCode({
+        const { final_price, promotion_code, valid } = await this.couponsService.validatePromotionCode({
           service_uuid,
           code: promotionCode.code,
         });
 
-        if (!validationResult.valid) {
-          throw new BadRequestException('Promotion code is not valid');
-        }
-
-        finalPrice = validationResult.final_price;
-        validatedPromotionCodeUuid = promotion_code_uuid;
+        finalPrice = final_price;
+        promotionCode = promotion_code;
       }
 
       const accountTimezone = client_timezone || service?.account?.timezone || 'UTC';
@@ -325,28 +322,22 @@ export class BookingsService {
           payment_type: createBookingDto.payment_type,
           client_notes: createBookingDto.client_notes,
           creator_type: AccountType.CLIENT,
-          promotion_code_uuid: validatedPromotionCodeUuid,
+          promotion_code_uuid: promotionCode?.uuid || null,
         }
       });
 
-      if (validatedPromotionCodeUuid) {
-        const promotionCode = await this.prisma.promotionCode.findUnique({
-          where: { uuid: validatedPromotionCodeUuid },
-          include: { coupon: true },
-        });
+      if (promotionCode && createBookingDto.payment_type !== PaymentType.ONLINE_PAYMENT) {
 
-        if (promotionCode) {
-          await Promise.all([
-            this.prisma.promotionCode.update({
-              where: { uuid: validatedPromotionCodeUuid },
-              data: { times_redeemed: { increment: 1 } },
-            }),
-            this.prisma.coupon.update({
-              where: { uuid: promotionCode.coupon_uuid },
-              data: { times_redeemed: { increment: 1 } },
-            }),
-          ]);
-        }
+        await Promise.all([
+          this.prisma.promotionCode.update({
+            where: { uuid: promotionCode.uuid },
+            data: { times_redeemed: { increment: 1 } },
+          }),
+          this.prisma.coupon.update({
+            where: { uuid: promotionCode.coupon_uuid },
+            data: { times_redeemed: { increment: 1 } },
+          }),
+        ]);
       }
 
       let session = null;
@@ -356,11 +347,13 @@ export class BookingsService {
         const { platform_fee_amount, payout_amount } = bookingFeesUtils(service.price, 'free');
 
         session = await this.stripePaymentsService.createCheckoutSession({
+          account_uuid: service.account_uuid,
           stripe_account_id: service.account.stripe_account_id,
           price_id: service.stripe_price_id,
           booking_uuid: booking.uuid,
           client_email: clientAccount.email,
-          allow_promotion_codes: service.service_coupons.length > 0,
+          promotion_code: promotionCode?.code || null,
+          promotion_code_uuid: promotionCode?.uuid || null,
         });
 
         await this.prisma.payment.create({

@@ -177,7 +177,8 @@ export class ServicesService {
                 },
               },
             },
-          }
+          },
+          service_coupons: true,
         },
       });
 
