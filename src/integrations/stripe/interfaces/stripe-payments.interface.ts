@@ -8,7 +8,7 @@ export interface CreateStripeCheckoutSession {
   client_email: string;
   platform_fee?: number | null;
   allow_promotion_codes?: boolean;
-  promotion_code?: string;
+  stripe_promotion_code_id?: string;
   promotion_code_uuid?: string;
 }
 

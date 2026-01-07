@@ -352,7 +352,7 @@ export class BookingsService {
           price_id: service.stripe_price_id,
           booking_uuid: booking.uuid,
           client_email: clientAccount.email,
-          promotion_code: promotionCode?.code || null,
+          stripe_promotion_code_id: promotionCode?.stripe_promotion_code_id || null,
           promotion_code_uuid: promotionCode?.uuid || null,
         });
 
@@ -406,7 +406,6 @@ export class BookingsService {
       };
 
     } catch (error) {
-      console.error(error);
       if (error instanceof Prisma.PrismaClientKnownRequestError) {
         throw new BadRequestException('Could not create booking');
       }

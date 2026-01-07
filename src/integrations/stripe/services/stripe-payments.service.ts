@@ -14,7 +14,7 @@ export class StripePaymentsService {
 
     async createCheckoutSession(payload: CreateStripeCheckoutSession): Promise<Stripe.Response<Stripe.Checkout.Session>> {
 
-        const { stripe_account_id, price_id, booking_uuid, client_email, platform_fee, allow_promotion_codes, promotion_code, promotion_code_uuid } = payload;
+        const { stripe_account_id, price_id, booking_uuid, client_email, platform_fee, allow_promotion_codes, stripe_promotion_code_id, promotion_code_uuid } = payload;
 
         const session = await this.stripe.checkout.sessions.create(
             {
@@ -26,10 +26,9 @@ export class StripePaymentsService {
                         quantity: 1,
                     },
                 ],
-                allow_promotion_codes: allow_promotion_codes ? true : false,
-                discounts: promotion_code ? [
+                discounts: stripe_promotion_code_id ? [
                     {
-                        promotion_code: promotion_code,
+                        promotion_code: stripe_promotion_code_id,
                     },
                 ] : undefined,
                 mode: "payment",
