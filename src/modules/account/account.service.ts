@@ -8,7 +8,7 @@ import { CreateJwtService } from '@/shared/utils/jwt/jwt.service';
 import { DocumentsService } from '../documents/documents.service';
 import { groupBy } from 'lodash';
 import { AccountType, DocumentType, OpeningHour } from 'generated/prisma';
-import { SeoResponse } from './interfaces/account.interface';
+import { SeoResponse, OnboardingStatus } from './interfaces/account.interface';
 import { getBusinessType } from '@/shared/config/account/account-categories';
 import { ProviderdAnalytics } from '../provider-analytics/interfaces/provider-analytics.service';
 import { ProviderAnalyticsService } from '../provider-analytics/provider-analytics.service';
@@ -720,6 +720,45 @@ export class AccountService {
 
     return { metatags, jsonLd };
 
+  }
+
+  async checkOnboardingStatus(account_uuid: string): Promise<OnboardingStatus> {
+    try {
+      const account = await this.prisma.account.findUnique({
+        where: { uuid: account_uuid },
+        include: {
+          oppening_hours: true,
+          services: true,
+          account_theme: true,
+        },
+      });
+
+      if (!account) {
+        throw new NotFoundException('Account not found');
+      }
+
+      const openingHoursCount = account.oppening_hours?.length || 0;
+
+      const servicesCount = account.services?.length || 0;
+
+      const customersCount = await this.prisma.customer.count({
+        where: { provider_uuid: account_uuid },
+      });
+
+      return {
+        has_opening_hours: openingHoursCount > 0,
+        has_service: servicesCount >= 1,
+        has_logo: !!account.logo_uuid,
+        has_theme: !!account.account_theme,
+        has_customer: customersCount >= 1,
+        has_stripe_account: !!account.stripe_account_id,
+      };
+    } catch (error) {
+      if (error instanceof NotFoundException) {
+        throw error;
+      }
+      throw new BadRequestException('Failed to check onboarding status');
+    }
   }
 
 }

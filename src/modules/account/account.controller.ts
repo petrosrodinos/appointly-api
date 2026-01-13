@@ -57,6 +57,11 @@ export class AccountController {
     return this.accountService.getAnalytics(account_uuid);
   }
 
+  @Get('onboarding-status')
+  @UseGuards(JwtGuard)
+  checkOnboardingStatus(@CurrentUser('account_uuid') account_uuid: string) {
+    return this.accountService.checkOnboardingStatus(account_uuid);
+  }
 
   @Get('seo/:uuid_or_slag')
   getSeo(@Param('uuid_or_slag') uuid_or_slag: string) {

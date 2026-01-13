@@ -89,3 +89,12 @@ export interface JsonLd {
         reviewCount: number;
     };
 }
+
+export interface OnboardingStatus {
+    has_opening_hours: boolean;
+    has_service: boolean;
+    has_logo: boolean;
+    has_theme: boolean;
+    has_customer: boolean;
+    has_stripe_account: boolean;
+}
