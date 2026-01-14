@@ -13,6 +13,8 @@ import { getBusinessType } from '@/shared/config/account/account-categories';
 import { ProviderdAnalytics } from '../provider-analytics/interfaces/provider-analytics.service';
 import { ProviderAnalyticsService } from '../provider-analytics/provider-analytics.service';
 import { ConfigService } from '@nestjs/config';
+import { CountryCurrencies, CountryLocales } from '@/shared/config/account/account-countries';
+import { AppUrls } from '@/shared/config/app-urls';
 
 @Injectable()
 export class AccountService {
@@ -602,13 +604,13 @@ export class AccountService {
 
     const groupedOpeningHours = groupBy(account.oppening_hours, 'day');
 
-    const servicesTitles = account.services.map(service => service.name);
-    const serviceDescriptions = account.services.map(service => service.description);
+    const servicesTitles = account.services.map(service => service.name).join(', ');
+    const serviceDescriptions = account.services.map(service => service.description).join(', ');
 
     const metatags = {
       title: account.title,
       description: account.description,
-      keywords: `${getBusinessType(account.category)}, ${account.city}, ${account.country}, appointment booking, ${account.first_name}, ${account.last_name}, ${account.title}, ${account.slug} ${servicesTitles ? `, ${servicesTitles}` : ""} ${serviceDescriptions ? `, ${serviceDescriptions}` : ""}`,
+      keywords: `${getBusinessType(account.category)}, ${account.city}, ${account.country}, appointment booking, ${account.first_name}, ${account.last_name}, ${account.title}, ${account.slug} ${servicesTitles ? `${servicesTitles}` : ""} ${serviceDescriptions ? `${serviceDescriptions}` : ""}`,
       authors: [{ name: account.title }, { name: `${account.first_name} ${account.last_name}` }],
       icons: {
         icon: [
@@ -625,8 +627,8 @@ export class AccountService {
         title: account.title,
         description: account.description,
         type: "website",
-        locale: "el_GR",
-        siteName: "Appointly",
+        locale: CountryLocales[account.country],
+        siteName: account.title,
         images: account.logo?.url
           ? [
             {
@@ -670,9 +672,9 @@ export class AccountService {
         postalCode: account.zip_code,
       },
       telephone: account.phone,
-      url: `${this.configService.get('LANDING_URL')}/${account.slug}`,
+      url: AppUrls.provider_page(account.slug),
       description: account.description,
-      priceRange: "$",
+      priceRange: CountryCurrencies[account.country].currency_sumbol,
       geo: account.coordinates
         ? {
           "@type": "GeoCoordinates" as const,
@@ -691,7 +693,7 @@ export class AccountService {
         )
         : undefined,
       hasOfferCatalog:
-        account.services && account.services.length > 0
+        account?.services?.length
           ? {
             "@type": "OfferCatalog" as const,
             name: "Available Services",
@@ -705,7 +707,7 @@ export class AccountService {
               ...(service.price
                 ? {
                   price: service.price,
-                  priceCurrency: "EUR",
+                  priceCurrency: CountryCurrencies[account.country].currency.toUpperCase(),
                 }
                 : {}),
             })),
@@ -714,7 +716,7 @@ export class AccountService {
       aggregateRating: {
         "@type": "AggregateRating" as const,
         ratingValue: averageRating || 5,
-        reviewCount: reviewCount || 120,
+        reviewCount: reviewCount || 25,
       },
     };
 
