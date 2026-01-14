@@ -1,4 +1,4 @@
-const EmailAddress = "info@logiqdev.com"
+const EmailAddress = "info@appointmy.com"
 
 export const EmailConfig = {
     email_addresses: {
