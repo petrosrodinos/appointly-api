@@ -751,6 +751,24 @@ model Document {
   @@map("documents")
 }
 
+model FeatureFlag {
+  id              Int       @id @default(autoincrement())
+  uuid            String    @unique @default(uuid())
+  key             String    @unique
+  name            String
+  description     String?
+  enabled         Boolean   @default(true)
+  maintenance     Boolean   @default(false)
+  message         String?
+  start_date_time DateTime?
+  end_date_time   DateTime?
+  metadata        Json?
+  created_at      DateTime  @default(now())
+  updated_at      DateTime  @updatedAt
+
+  @@map("feature_flags")
+}
+
 enum AuthRole {
   USER
   ADMIN

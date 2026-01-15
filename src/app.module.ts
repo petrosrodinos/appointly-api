@@ -40,6 +40,7 @@ import { MessageTemplatesModule } from './modules/message-templates/message-temp
 import { ProviderEmployeesModule } from './modules/provider-employees/provider-employees.module';
 import { QueuesModule } from './core/queues/queues.module';
 import { BullBoardModule } from './core/queues/bull-board.module';
+import { FeatureFlagsModule } from './modules/feature-flags/feature-flags.module';
 
 @Module({
   imports: [
@@ -82,7 +83,8 @@ import { BullBoardModule } from './core/queues/bull-board.module';
     ProviderIndexingBackgroundModule,
     ProviderAnalyticsBackgroundModule,
     MessageTemplatesModule,
-    ProviderEmployeesModule
+    ProviderEmployeesModule,
+    FeatureFlagsModule
   ],
   controllers: [AppController],
   providers: [AppService],

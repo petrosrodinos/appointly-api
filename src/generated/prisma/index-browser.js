@@ -611,6 +611,22 @@ exports.Prisma.DocumentScalarFieldEnum = {
   helper_document_uuid: 'helper_document_uuid'
 };
 
+exports.Prisma.FeatureFlagScalarFieldEnum = {
+  id: 'id',
+  uuid: 'uuid',
+  key: 'key',
+  name: 'name',
+  description: 'description',
+  enabled: 'enabled',
+  maintenance: 'maintenance',
+  message: 'message',
+  start_date_time: 'start_date_time',
+  end_date_time: 'end_date_time',
+  metadata: 'metadata',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -913,7 +929,8 @@ exports.Prisma.ModelName = {
   Voices: 'Voices',
   AccountTheme: 'AccountTheme',
   AnalyticsEvent: 'AnalyticsEvent',
-  Document: 'Document'
+  Document: 'Document',
+  FeatureFlag: 'FeatureFlag'
 };
 
 /**
