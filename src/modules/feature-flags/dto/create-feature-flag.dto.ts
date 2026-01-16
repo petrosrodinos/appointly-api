@@ -1,4 +1,4 @@
-import { IsString, IsOptional, IsBoolean, IsDateString, IsObject, MinLength, IsArray, IsIn } from 'class-validator';
+import { IsString, IsOptional, IsBoolean, IsDateString, IsObject, MinLength, IsArray, IsIn, ValidateIf } from 'class-validator';
 import { AuthRole } from 'generated/prisma';
 
 export class CreateFeatureFlagDto {
@@ -27,12 +27,14 @@ export class CreateFeatureFlagDto {
     message?: string;
 
     @IsOptional()
+    @ValidateIf((o) => o.start_date_time !== null)
     @IsDateString()
-    start_date_time?: string;
+    start_date_time?: string | null;
 
     @IsOptional()
+    @ValidateIf((o) => o.end_date_time !== null)
     @IsDateString()
-    end_date_time?: string;
+    end_date_time?: string | null;
 
     @IsOptional()
     @IsObject()
