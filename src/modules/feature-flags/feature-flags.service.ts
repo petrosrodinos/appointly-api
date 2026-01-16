@@ -29,6 +29,7 @@ export class FeatureFlagsService {
           start_date_time: createFeatureFlagDto.start_date_time ? new Date(createFeatureFlagDto.start_date_time) : null,
           end_date_time: createFeatureFlagDto.end_date_time ? new Date(createFeatureFlagDto.end_date_time) : null,
           metadata: createFeatureFlagDto.metadata,
+          roles: createFeatureFlagDto.roles,
         },
       });
 
@@ -151,6 +152,7 @@ export class FeatureFlagsService {
         updateData.end_date_time = updateFeatureFlagDto.end_date_time ? new Date(updateFeatureFlagDto.end_date_time) : null;
       }
       if (updateFeatureFlagDto.metadata !== undefined) updateData.metadata = updateFeatureFlagDto.metadata;
+      if (updateFeatureFlagDto.roles !== undefined) updateData.roles = updateFeatureFlagDto.roles;
 
       const featureFlag = await this.prisma.featureFlag.update({
         where: { uuid },

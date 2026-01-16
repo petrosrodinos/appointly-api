@@ -42415,6 +42415,7 @@ export namespace Prisma {
     start_date_time: number
     end_date_time: number
     metadata: number
+    roles: number
     created_at: number
     updated_at: number
     _all: number
@@ -42471,6 +42472,7 @@ export namespace Prisma {
     start_date_time?: true
     end_date_time?: true
     metadata?: true
+    roles?: true
     created_at?: true
     updated_at?: true
     _all?: true
@@ -42574,6 +42576,7 @@ export namespace Prisma {
     start_date_time: Date | null
     end_date_time: Date | null
     metadata: JsonValue | null
+    roles: JsonValue | null
     created_at: Date
     updated_at: Date
     _count: FeatureFlagCountAggregateOutputType | null
@@ -42609,6 +42612,7 @@ export namespace Prisma {
     start_date_time?: boolean
     end_date_time?: boolean
     metadata?: boolean
+    roles?: boolean
     created_at?: boolean
     updated_at?: boolean
   }, ExtArgs["result"]["featureFlag"]>
@@ -42625,6 +42629,7 @@ export namespace Prisma {
     start_date_time?: boolean
     end_date_time?: boolean
     metadata?: boolean
+    roles?: boolean
     created_at?: boolean
     updated_at?: boolean
   }, ExtArgs["result"]["featureFlag"]>
@@ -42641,6 +42646,7 @@ export namespace Prisma {
     start_date_time?: boolean
     end_date_time?: boolean
     metadata?: boolean
+    roles?: boolean
     created_at?: boolean
     updated_at?: boolean
   }, ExtArgs["result"]["featureFlag"]>
@@ -42657,11 +42663,12 @@ export namespace Prisma {
     start_date_time?: boolean
     end_date_time?: boolean
     metadata?: boolean
+    roles?: boolean
     created_at?: boolean
     updated_at?: boolean
   }
 
-  export type FeatureFlagOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "uuid" | "key" | "name" | "description" | "enabled" | "maintenance" | "message" | "start_date_time" | "end_date_time" | "metadata" | "created_at" | "updated_at", ExtArgs["result"]["featureFlag"]>
+  export type FeatureFlagOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "uuid" | "key" | "name" | "description" | "enabled" | "maintenance" | "message" | "start_date_time" | "end_date_time" | "metadata" | "roles" | "created_at" | "updated_at", ExtArgs["result"]["featureFlag"]>
 
   export type $FeatureFlagPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "FeatureFlag"
@@ -42678,6 +42685,7 @@ export namespace Prisma {
       start_date_time: Date | null
       end_date_time: Date | null
       metadata: Prisma.JsonValue | null
+      roles: Prisma.JsonValue | null
       created_at: Date
       updated_at: Date
     }, ExtArgs["result"]["featureFlag"]>
@@ -43114,6 +43122,7 @@ export namespace Prisma {
     readonly start_date_time: FieldRef<"FeatureFlag", 'DateTime'>
     readonly end_date_time: FieldRef<"FeatureFlag", 'DateTime'>
     readonly metadata: FieldRef<"FeatureFlag", 'Json'>
+    readonly roles: FieldRef<"FeatureFlag", 'Json'>
     readonly created_at: FieldRef<"FeatureFlag", 'DateTime'>
     readonly updated_at: FieldRef<"FeatureFlag", 'DateTime'>
   }
@@ -44086,6 +44095,7 @@ export namespace Prisma {
     start_date_time: 'start_date_time',
     end_date_time: 'end_date_time',
     metadata: 'metadata',
+    roles: 'roles',
     created_at: 'created_at',
     updated_at: 'updated_at'
   };
@@ -47870,6 +47880,7 @@ export namespace Prisma {
     start_date_time?: DateTimeNullableFilter<"FeatureFlag"> | Date | string | null
     end_date_time?: DateTimeNullableFilter<"FeatureFlag"> | Date | string | null
     metadata?: JsonNullableFilter<"FeatureFlag">
+    roles?: JsonNullableFilter<"FeatureFlag">
     created_at?: DateTimeFilter<"FeatureFlag"> | Date | string
     updated_at?: DateTimeFilter<"FeatureFlag"> | Date | string
   }
@@ -47886,6 +47897,7 @@ export namespace Prisma {
     start_date_time?: SortOrderInput | SortOrder
     end_date_time?: SortOrderInput | SortOrder
     metadata?: SortOrderInput | SortOrder
+    roles?: SortOrderInput | SortOrder
     created_at?: SortOrder
     updated_at?: SortOrder
   }
@@ -47905,6 +47917,7 @@ export namespace Prisma {
     start_date_time?: DateTimeNullableFilter<"FeatureFlag"> | Date | string | null
     end_date_time?: DateTimeNullableFilter<"FeatureFlag"> | Date | string | null
     metadata?: JsonNullableFilter<"FeatureFlag">
+    roles?: JsonNullableFilter<"FeatureFlag">
     created_at?: DateTimeFilter<"FeatureFlag"> | Date | string
     updated_at?: DateTimeFilter<"FeatureFlag"> | Date | string
   }, "id" | "uuid" | "key">
@@ -47921,6 +47934,7 @@ export namespace Prisma {
     start_date_time?: SortOrderInput | SortOrder
     end_date_time?: SortOrderInput | SortOrder
     metadata?: SortOrderInput | SortOrder
+    roles?: SortOrderInput | SortOrder
     created_at?: SortOrder
     updated_at?: SortOrder
     _count?: FeatureFlagCountOrderByAggregateInput
@@ -47945,6 +47959,7 @@ export namespace Prisma {
     start_date_time?: DateTimeNullableWithAggregatesFilter<"FeatureFlag"> | Date | string | null
     end_date_time?: DateTimeNullableWithAggregatesFilter<"FeatureFlag"> | Date | string | null
     metadata?: JsonNullableWithAggregatesFilter<"FeatureFlag">
+    roles?: JsonNullableWithAggregatesFilter<"FeatureFlag">
     created_at?: DateTimeWithAggregatesFilter<"FeatureFlag"> | Date | string
     updated_at?: DateTimeWithAggregatesFilter<"FeatureFlag"> | Date | string
   }
@@ -51499,6 +51514,7 @@ export namespace Prisma {
     start_date_time?: Date | string | null
     end_date_time?: Date | string | null
     metadata?: NullableJsonNullValueInput | InputJsonValue
+    roles?: NullableJsonNullValueInput | InputJsonValue
     created_at?: Date | string
     updated_at?: Date | string
   }
@@ -51515,6 +51531,7 @@ export namespace Prisma {
     start_date_time?: Date | string | null
     end_date_time?: Date | string | null
     metadata?: NullableJsonNullValueInput | InputJsonValue
+    roles?: NullableJsonNullValueInput | InputJsonValue
     created_at?: Date | string
     updated_at?: Date | string
   }
@@ -51530,6 +51547,7 @@ export namespace Prisma {
     start_date_time?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     end_date_time?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     metadata?: NullableJsonNullValueInput | InputJsonValue
+    roles?: NullableJsonNullValueInput | InputJsonValue
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -51546,6 +51564,7 @@ export namespace Prisma {
     start_date_time?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     end_date_time?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     metadata?: NullableJsonNullValueInput | InputJsonValue
+    roles?: NullableJsonNullValueInput | InputJsonValue
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -51562,6 +51581,7 @@ export namespace Prisma {
     start_date_time?: Date | string | null
     end_date_time?: Date | string | null
     metadata?: NullableJsonNullValueInput | InputJsonValue
+    roles?: NullableJsonNullValueInput | InputJsonValue
     created_at?: Date | string
     updated_at?: Date | string
   }
@@ -51577,6 +51597,7 @@ export namespace Prisma {
     start_date_time?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     end_date_time?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     metadata?: NullableJsonNullValueInput | InputJsonValue
+    roles?: NullableJsonNullValueInput | InputJsonValue
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -51593,6 +51614,7 @@ export namespace Prisma {
     start_date_time?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     end_date_time?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     metadata?: NullableJsonNullValueInput | InputJsonValue
+    roles?: NullableJsonNullValueInput | InputJsonValue
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -54549,6 +54571,7 @@ export namespace Prisma {
     start_date_time?: SortOrder
     end_date_time?: SortOrder
     metadata?: SortOrder
+    roles?: SortOrder
     created_at?: SortOrder
     updated_at?: SortOrder
   }

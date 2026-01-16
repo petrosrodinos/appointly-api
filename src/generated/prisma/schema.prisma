@@ -763,6 +763,7 @@ model FeatureFlag {
   start_date_time DateTime?
   end_date_time   DateTime?
   metadata        Json?
+  roles           Json?
   created_at      DateTime  @default(now())
   updated_at      DateTime  @updatedAt
 

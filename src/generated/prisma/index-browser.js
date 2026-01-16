@@ -623,6 +623,7 @@ exports.Prisma.FeatureFlagScalarFieldEnum = {
   start_date_time: 'start_date_time',
   end_date_time: 'end_date_time',
   metadata: 'metadata',
+  roles: 'roles',
   created_at: 'created_at',
   updated_at: 'updated_at'
 };

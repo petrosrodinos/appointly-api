@@ -1,4 +1,5 @@
-import { IsString, IsOptional, IsBoolean, IsDateString, IsObject, MinLength } from 'class-validator';
+import { IsString, IsOptional, IsBoolean, IsDateString, IsObject, MinLength, IsArray, IsIn } from 'class-validator';
+import { AuthRole } from 'generated/prisma';
 
 export class CreateFeatureFlagDto {
     @IsString()
@@ -36,4 +37,9 @@ export class CreateFeatureFlagDto {
     @IsOptional()
     @IsObject()
     metadata?: any;
+
+    @IsOptional()
+    @IsArray()
+    @IsIn(Object.values(AuthRole), { each: true })
+    roles?: AuthRole[];
 }
