@@ -6,7 +6,7 @@ import { CustomerQueryType } from './dto/customer-query.schema';
 import { Customer, CustomerAnalytics, CustomerListResponse } from './interfaces/customer.interface';
 import { DateTime } from 'luxon';
 import { BookingStatuses } from '../bookings/interfaces/booking.interface';
-import { AccountType } from 'generated/prisma';
+import { Account, AccountType } from 'generated/prisma';
 
 @Injectable()
 export class CustomersService {
@@ -60,7 +60,6 @@ export class CustomersService {
                   provider_uuid: account_uuid
                 }
               },
-              include: { client_customer: true }
             }
           }
         });
@@ -86,12 +85,20 @@ export class CustomersService {
               }
             }
           },
-          include: { accounts: { where: { client_customer: { provider_uuid: account_uuid } }, include: { client_customer: true } } }
+          include: { accounts: { where: { client_customer: { provider_uuid: account_uuid } } } }
         });
       }
 
 
-      const clientCustomer = (user?.accounts?.[0] as any)?.client_customer;
+      const clientCustomer = this.prisma.customer.findFirst({
+        where: {
+          client_uuid: user?.accounts?.[0]?.uuid,
+          provider_uuid: account_uuid,
+        },
+        include: {
+          client: true,
+        },
+      });
 
       return clientCustomer;
 
@@ -147,10 +154,17 @@ export class CustomersService {
               include: {
                 _count: {
                   select: {
-                    client_bookings: true,
+                    client_bookings: {
+                      where: {
+                        status: BookingStatuses.COMPLETED,
+                      },
+                    },
                   },
                 },
                 client_bookings: {
+                  where: {
+                    status: BookingStatuses.COMPLETED,
+                  },
                   select: {
                     price: true,
                   },
@@ -378,8 +392,8 @@ export class CustomersService {
       const bookings = customer.client.client_bookings;
 
       const total_bookings = bookings.length;
-      const total_amount = bookings.reduce((sum, b) => sum + (b.price ?? 0), 0);
       const completed_bookings = bookings.filter(b => b.status === BookingStatuses.COMPLETED);
+      const total_amount = completed_bookings.reduce((sum, b) => sum + (b.price ?? 0), 0);
       const cancelled_bookings = bookings.filter(b => b.status === BookingStatuses.CANCELLED);
       const no_show_bookings = bookings.filter(b => b.status === BookingStatuses.NO_SHOW);
 
@@ -393,7 +407,7 @@ export class CustomersService {
         total_bookings > 0 ? (no_show_bookings.length / total_bookings) * 100 : 0;
 
       const average_spend =
-        total_bookings > 0 ? total_amount / total_bookings : 0;
+        completed_bookings?.length > 0 ? total_amount / completed_bookings?.length : 0;
 
       // Count favorite services
       const service_counts: Record<string, number> = {};

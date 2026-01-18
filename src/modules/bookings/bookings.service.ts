@@ -113,27 +113,22 @@ export class BookingsService {
         end_at: endAtUTC,
         client_timezone: providerTimezone,
         provider_timezone: providerTimezone,
+        service: {
+          connect: { uuid: service_uuid }
+        },
         provider: {
           connect: { uuid: account_uuid }
         },
         client: {
           connect: { uuid: client_uuid }
         },
-        employee: {
-          connect: { uuid: employee_uuid }
-        },
+        ...(employee_uuid && { employee: { connect: { uuid: employee_uuid } } }),
         price: service.price,
         duration: service.duration,
         status: bookingData.status || BookingStatuses.CONFIRMED,
         confirmation_message_channel: confirmation_message_channel || MessageChannel.EMAIL,
         creator_type: AccountType.PROVIDER,
       };
-
-      if (service_uuid) {
-        bookingDataInput.service = {
-          connect: { uuid: service_uuid }
-        };
-      }
 
       const booking = await this.prisma.booking.create({
         data: bookingDataInput
@@ -197,7 +192,7 @@ export class BookingsService {
           throw new NotFoundException('Promotion code not found');
         }
 
-        const { final_price, promotion_code, valid } = await this.couponsService.validatePromotionCode({
+        const { final_price, promotion_code } = await this.couponsService.validatePromotionCode({
           service_uuid,
           code: promotionCode.code,
         });

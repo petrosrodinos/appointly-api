@@ -166,6 +166,11 @@ export class ServicesService {
             },
           },
           employees_services: {
+            where: {
+              employee: {
+                active: true,
+              },
+            },
             include: {
               employee: {
                 include: {
