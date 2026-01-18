@@ -24,17 +24,6 @@ export class EmailAuthService {
 
         try {
 
-            const existingAccount = await this.prisma.account.findFirst({
-                where: {
-                    email: dto.email,
-                    account_type: AccountType.PROVIDER,
-                },
-            });
-
-            if (existingAccount) {
-                throw new ConflictException('Account with this email already exists');
-            }
-
             let user = await this.prisma.user.findUnique({
                 where: {
                     email: dto.email,
@@ -43,15 +32,12 @@ export class EmailAuthService {
 
             const hashedPassword = await bcrypt.hash(dto.password, 10);
 
-            if (!user) {
-                user = await this.prisma.user.create({
-                    data: {
-                        email: dto.email,
-                        password: hashedPassword,
-                        role: AuthRoles.USER,
-                    },
-                });
-            } else {
+            if (user) {
+
+                if (!!user?.password) {
+                    throw new ConflictException('User with this email already exists');
+                }
+
                 user = await this.prisma.user.update({
                     where: {
                         uuid: user.uuid,
@@ -60,7 +46,30 @@ export class EmailAuthService {
                         password: hashedPassword,
                     },
                 });
+
+            } else {
+
+                user = await this.prisma.user.create({
+                    data: {
+                        email: dto.email,
+                        password: hashedPassword,
+                        role: AuthRoles.USER,
+                    },
+                });
+
             }
+
+            // const existingAccount = await this.prisma.account.findFirst({
+            //     where: {
+            //         email: dto.email,
+            //         account_type: AccountType.PROVIDER,
+            //     },
+            // });
+
+            // if (existingAccount) {
+            //     throw new ConflictException('Account with this email already exists');
+            // }
+
 
             const token = await this.jwtService.signToken({
                 uuid: user.uuid,
@@ -73,7 +82,6 @@ export class EmailAuthService {
 
             return { access_token: token, expires_in: expires_in, user: user };
         } catch (error) {
-            console.log(error);
             throw new BadRequestException(error.message);
         }
     }
@@ -87,6 +95,13 @@ export class EmailAuthService {
                 },
                 include: {
                     accounts: {
+                        where: {
+                            account_type: {
+                                not: {
+                                    in: [AccountType.CUSTOMER],
+                                }
+                            },
+                        },
                         include: {
                             logo: true,
                         },

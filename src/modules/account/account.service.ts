@@ -13,7 +13,7 @@ import { getBusinessType } from '@/shared/config/account/account-categories';
 import { ProviderdAnalytics } from '../provider-analytics/interfaces/provider-analytics.service';
 import { ProviderAnalyticsService } from '../provider-analytics/provider-analytics.service';
 import { ConfigService } from '@nestjs/config';
-import { CountryCurrencies, CountryLocales } from '@/shared/config/account/account-countries';
+import { CountryData, CountryLocales } from '@/shared/config/account/account-countries';
 import { AppUrls } from '@/shared/config/app-urls';
 
 @Injectable()
@@ -58,7 +58,6 @@ export class AccountService {
         where: { uuid: user_uuid },
         data: {
           phone_country_code: createAccountDto.phone_country_code,
-          phone: createAccountDto.phone,
         },
       });
 
@@ -96,7 +95,7 @@ export class AccountService {
       if (error instanceof ConflictException) {
         throw error;
       }
-      throw new BadRequestException('Failed to create account');
+      throw new BadRequestException(error.message || 'Failed to create account');
     }
   }
 
@@ -674,7 +673,7 @@ export class AccountService {
       telephone: account.phone,
       url: AppUrls.provider_page(account.slug),
       description: account.description,
-      priceRange: CountryCurrencies[account.country].currency_sumbol,
+      priceRange: CountryData[account.country].currency_sumbol,
       geo: account.coordinates
         ? {
           "@type": "GeoCoordinates" as const,
@@ -707,7 +706,7 @@ export class AccountService {
               ...(service.price
                 ? {
                   price: service.price,
-                  priceCurrency: CountryCurrencies[account.country].currency.toUpperCase(),
+                  priceCurrency: CountryData[account.country].currency.toUpperCase(),
                 }
                 : {}),
             })),
