@@ -770,6 +770,7 @@ export class AccountService {
           oppening_hours: true,
           services: true,
           account_theme: true,
+          images: true,
         },
       });
 
@@ -792,6 +793,7 @@ export class AccountService {
         has_theme: !!account.account_theme,
         has_customer: customersCount >= 1,
         has_stripe_account: !!account.stripe_account_id,
+        has_images: account.images?.length > 0,
       };
     } catch (error) {
       if (error instanceof NotFoundException) {
