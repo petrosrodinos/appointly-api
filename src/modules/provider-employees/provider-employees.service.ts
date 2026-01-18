@@ -274,11 +274,7 @@ export class ProviderEmployeesService {
           provider_uuid,
         },
         include: {
-          employee: {
-            include: {
-              logo: true,
-            },
-          },
+          employee: true,
         },
       });
 
@@ -292,6 +288,10 @@ export class ProviderEmployeesService {
 
       await this.prisma.providerEmployee.delete({
         where: { uuid },
+      });
+
+      await this.prisma.account.delete({
+        where: { uuid: existingEmployee.employee_uuid },
       });
 
       return { message: 'Provider employee deleted successfully' };

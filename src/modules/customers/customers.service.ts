@@ -52,7 +52,17 @@ export class CustomersService {
               create: { ...accountData, account_type: AccountType.CUSTOMER, phone_country_code: accountData.phone_country_code, client_customer: { create: { provider_uuid: account_uuid, tag: tag } } }
             }
           },
-          include: { accounts: { include: { client_customer: true } } }
+          include: {
+            accounts: {
+              where: {
+                client_customer:
+                {
+                  provider_uuid: account_uuid
+                }
+              },
+              include: { client_customer: true }
+            }
+          }
         });
       }
 
@@ -76,15 +86,12 @@ export class CustomersService {
               }
             }
           },
-          include: { accounts: { include: { client_customer: true } } }
+          include: { accounts: { where: { client_customer: { provider_uuid: account_uuid } }, include: { client_customer: true } } }
         });
       }
 
-      const clientCustomer = user?.accounts[0] && (user.accounts[0] as any).client_customer;
 
-      if (!clientCustomer) {
-        throw new BadRequestException('Failed to create customer');
-      }
+      const clientCustomer = (user?.accounts?.[0] as any)?.client_customer;
 
       return clientCustomer;
 
@@ -461,6 +468,10 @@ export class CustomersService {
 
       await this.prisma.customer.delete({
         where: { uuid },
+      });
+
+      await this.prisma.account.delete({
+        where: { uuid: existingCustomer.client_uuid },
       });
 
       return { message: 'Customer deleted successfully' };
