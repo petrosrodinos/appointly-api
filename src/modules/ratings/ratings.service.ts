@@ -102,11 +102,11 @@ export class RatingsService {
           include: {
             client: {
               include: {
-                client_customers: {
+                client_customer: {
                   where: {
-                    provider_uuid: provider_uuid,
+                    provider_uuid: provider_uuid
                   },
-                },
+                }
               },
             },
             service: true,

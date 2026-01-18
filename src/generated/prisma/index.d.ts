@@ -3979,7 +3979,6 @@ export namespace Prisma {
     provider_bookings: number
     closure_periods: number
     provider_notes: number
-    client_customers: number
     provider_customers: number
     images: number
     oppening_hours: number
@@ -4011,7 +4010,6 @@ export namespace Prisma {
     provider_bookings?: boolean | AccountCountOutputTypeCountProvider_bookingsArgs
     closure_periods?: boolean | AccountCountOutputTypeCountClosure_periodsArgs
     provider_notes?: boolean | AccountCountOutputTypeCountProvider_notesArgs
-    client_customers?: boolean | AccountCountOutputTypeCountClient_customersArgs
     provider_customers?: boolean | AccountCountOutputTypeCountProvider_customersArgs
     images?: boolean | AccountCountOutputTypeCountImagesArgs
     oppening_hours?: boolean | AccountCountOutputTypeCountOppening_hoursArgs
@@ -4081,13 +4079,6 @@ export namespace Prisma {
    */
   export type AccountCountOutputTypeCountProvider_notesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: CustomerNoteWhereInput
-  }
-
-  /**
-   * AccountCountOutputType without action
-   */
-  export type AccountCountOutputTypeCountClient_customersArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    where?: CustomerWhereInput
   }
 
   /**
@@ -6371,7 +6362,7 @@ export namespace Prisma {
     provider_bookings?: boolean | Account$provider_bookingsArgs<ExtArgs>
     closure_periods?: boolean | Account$closure_periodsArgs<ExtArgs>
     provider_notes?: boolean | Account$provider_notesArgs<ExtArgs>
-    client_customers?: boolean | Account$client_customersArgs<ExtArgs>
+    client_customer?: boolean | Account$client_customerArgs<ExtArgs>
     provider_customers?: boolean | Account$provider_customersArgs<ExtArgs>
     images?: boolean | Account$imagesArgs<ExtArgs>
     oppening_hours?: boolean | Account$oppening_hoursArgs<ExtArgs>
@@ -6527,7 +6518,7 @@ export namespace Prisma {
     provider_bookings?: boolean | Account$provider_bookingsArgs<ExtArgs>
     closure_periods?: boolean | Account$closure_periodsArgs<ExtArgs>
     provider_notes?: boolean | Account$provider_notesArgs<ExtArgs>
-    client_customers?: boolean | Account$client_customersArgs<ExtArgs>
+    client_customer?: boolean | Account$client_customerArgs<ExtArgs>
     provider_customers?: boolean | Account$provider_customersArgs<ExtArgs>
     images?: boolean | Account$imagesArgs<ExtArgs>
     oppening_hours?: boolean | Account$oppening_hoursArgs<ExtArgs>
@@ -6577,7 +6568,7 @@ export namespace Prisma {
       provider_bookings: Prisma.$BookingPayload<ExtArgs>[]
       closure_periods: Prisma.$ClosurePeriodPayload<ExtArgs>[]
       provider_notes: Prisma.$CustomerNotePayload<ExtArgs>[]
-      client_customers: Prisma.$CustomerPayload<ExtArgs>[]
+      client_customer: Prisma.$CustomerPayload<ExtArgs> | null
       provider_customers: Prisma.$CustomerPayload<ExtArgs>[]
       images: Prisma.$DocumentPayload<ExtArgs>[]
       oppening_hours: Prisma.$OpeningHourPayload<ExtArgs>[]
@@ -7041,7 +7032,7 @@ export namespace Prisma {
     provider_bookings<T extends Account$provider_bookingsArgs<ExtArgs> = {}>(args?: Subset<T, Account$provider_bookingsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$BookingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     closure_periods<T extends Account$closure_periodsArgs<ExtArgs> = {}>(args?: Subset<T, Account$closure_periodsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ClosurePeriodPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     provider_notes<T extends Account$provider_notesArgs<ExtArgs> = {}>(args?: Subset<T, Account$provider_notesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CustomerNotePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-    client_customers<T extends Account$client_customersArgs<ExtArgs> = {}>(args?: Subset<T, Account$client_customersArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CustomerPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    client_customer<T extends Account$client_customerArgs<ExtArgs> = {}>(args?: Subset<T, Account$client_customerArgs<ExtArgs>>): Prisma__CustomerClient<$Result.GetResult<Prisma.$CustomerPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     provider_customers<T extends Account$provider_customersArgs<ExtArgs> = {}>(args?: Subset<T, Account$provider_customersArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CustomerPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     images<T extends Account$imagesArgs<ExtArgs> = {}>(args?: Subset<T, Account$imagesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DocumentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     oppening_hours<T extends Account$oppening_hoursArgs<ExtArgs> = {}>(args?: Subset<T, Account$oppening_hoursArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$OpeningHourPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -7702,9 +7693,9 @@ export namespace Prisma {
   }
 
   /**
-   * Account.client_customers
+   * Account.client_customer
    */
-  export type Account$client_customersArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type Account$client_customerArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Customer
      */
@@ -7718,11 +7709,6 @@ export namespace Prisma {
      */
     include?: CustomerInclude<ExtArgs> | null
     where?: CustomerWhereInput
-    orderBy?: CustomerOrderByWithRelationInput | CustomerOrderByWithRelationInput[]
-    cursor?: CustomerWhereUniqueInput
-    take?: number
-    skip?: number
-    distinct?: CustomerScalarFieldEnum | CustomerScalarFieldEnum[]
   }
 
   /**
@@ -44756,7 +44742,7 @@ export namespace Prisma {
     provider_bookings?: BookingListRelationFilter
     closure_periods?: ClosurePeriodListRelationFilter
     provider_notes?: CustomerNoteListRelationFilter
-    client_customers?: CustomerListRelationFilter
+    client_customer?: XOR<CustomerNullableScalarRelationFilter, CustomerWhereInput> | null
     provider_customers?: CustomerListRelationFilter
     images?: DocumentListRelationFilter
     oppening_hours?: OpeningHourListRelationFilter
@@ -44827,7 +44813,7 @@ export namespace Prisma {
     provider_bookings?: BookingOrderByRelationAggregateInput
     closure_periods?: ClosurePeriodOrderByRelationAggregateInput
     provider_notes?: CustomerNoteOrderByRelationAggregateInput
-    client_customers?: CustomerOrderByRelationAggregateInput
+    client_customer?: CustomerOrderByWithRelationInput
     provider_customers?: CustomerOrderByRelationAggregateInput
     images?: DocumentOrderByRelationAggregateInput
     oppening_hours?: OpeningHourOrderByRelationAggregateInput
@@ -44901,7 +44887,7 @@ export namespace Prisma {
     provider_bookings?: BookingListRelationFilter
     closure_periods?: ClosurePeriodListRelationFilter
     provider_notes?: CustomerNoteListRelationFilter
-    client_customers?: CustomerListRelationFilter
+    client_customer?: XOR<CustomerNullableScalarRelationFilter, CustomerWhereInput> | null
     provider_customers?: CustomerListRelationFilter
     images?: DocumentListRelationFilter
     oppening_hours?: OpeningHourListRelationFilter
@@ -46058,12 +46044,12 @@ export namespace Prisma {
   export type CustomerWhereUniqueInput = Prisma.AtLeast<{
     id?: number
     uuid?: string
+    client_uuid?: string
     unique_customer?: CustomerUnique_customerCompoundUniqueInput
     AND?: CustomerWhereInput | CustomerWhereInput[]
     OR?: CustomerWhereInput[]
     NOT?: CustomerWhereInput | CustomerWhereInput[]
     provider_uuid?: StringFilter<"Customer"> | string
-    client_uuid?: StringFilter<"Customer"> | string
     created_at?: DateTimeFilter<"Customer"> | Date | string
     updated_at?: DateTimeFilter<"Customer"> | Date | string
     tag?: EnumCustomerTagNullableFilter<"Customer"> | $Enums.CustomerTag | null
@@ -46071,7 +46057,7 @@ export namespace Prisma {
     client?: XOR<AccountScalarRelationFilter, AccountWhereInput>
     provider?: XOR<AccountScalarRelationFilter, AccountWhereInput>
     chats?: ChatParticipantListRelationFilter
-  }, "id" | "uuid" | "unique_customer">
+  }, "id" | "uuid" | "client_uuid" | "unique_customer">
 
   export type CustomerOrderByWithAggregationInput = {
     id?: SortOrder
@@ -48103,7 +48089,7 @@ export namespace Prisma {
     provider_bookings?: BookingCreateNestedManyWithoutProviderInput
     closure_periods?: ClosurePeriodCreateNestedManyWithoutAccountInput
     provider_notes?: CustomerNoteCreateNestedManyWithoutProviderInput
-    client_customers?: CustomerCreateNestedManyWithoutClientInput
+    client_customer?: CustomerCreateNestedOneWithoutClientInput
     provider_customers?: CustomerCreateNestedManyWithoutProviderInput
     images?: DocumentCreateNestedManyWithoutAccount_imagesInput
     oppening_hours?: OpeningHourCreateNestedManyWithoutAccountInput
@@ -48171,7 +48157,7 @@ export namespace Prisma {
     provider_bookings?: BookingUncheckedCreateNestedManyWithoutProviderInput
     closure_periods?: ClosurePeriodUncheckedCreateNestedManyWithoutAccountInput
     provider_notes?: CustomerNoteUncheckedCreateNestedManyWithoutProviderInput
-    client_customers?: CustomerUncheckedCreateNestedManyWithoutClientInput
+    client_customer?: CustomerUncheckedCreateNestedOneWithoutClientInput
     provider_customers?: CustomerUncheckedCreateNestedManyWithoutProviderInput
     images?: DocumentUncheckedCreateNestedManyWithoutAccount_imagesInput
     oppening_hours?: OpeningHourUncheckedCreateNestedManyWithoutAccountInput
@@ -48238,7 +48224,7 @@ export namespace Prisma {
     provider_bookings?: BookingUpdateManyWithoutProviderNestedInput
     closure_periods?: ClosurePeriodUpdateManyWithoutAccountNestedInput
     provider_notes?: CustomerNoteUpdateManyWithoutProviderNestedInput
-    client_customers?: CustomerUpdateManyWithoutClientNestedInput
+    client_customer?: CustomerUpdateOneWithoutClientNestedInput
     provider_customers?: CustomerUpdateManyWithoutProviderNestedInput
     images?: DocumentUpdateManyWithoutAccount_imagesNestedInput
     oppening_hours?: OpeningHourUpdateManyWithoutAccountNestedInput
@@ -48306,7 +48292,7 @@ export namespace Prisma {
     provider_bookings?: BookingUncheckedUpdateManyWithoutProviderNestedInput
     closure_periods?: ClosurePeriodUncheckedUpdateManyWithoutAccountNestedInput
     provider_notes?: CustomerNoteUncheckedUpdateManyWithoutProviderNestedInput
-    client_customers?: CustomerUncheckedUpdateManyWithoutClientNestedInput
+    client_customer?: CustomerUncheckedUpdateOneWithoutClientNestedInput
     provider_customers?: CustomerUncheckedUpdateManyWithoutProviderNestedInput
     images?: DocumentUncheckedUpdateManyWithoutAccount_imagesNestedInput
     oppening_hours?: OpeningHourUncheckedUpdateManyWithoutAccountNestedInput
@@ -49583,7 +49569,7 @@ export namespace Prisma {
     updated_at?: Date | string
     tag?: $Enums.CustomerTag | null
     notes?: CustomerNoteCreateNestedManyWithoutCustomerInput
-    client: AccountCreateNestedOneWithoutClient_customersInput
+    client: AccountCreateNestedOneWithoutClient_customerInput
     provider: AccountCreateNestedOneWithoutProvider_customersInput
     chats?: ChatParticipantCreateNestedManyWithoutCustomerInput
   }
@@ -49606,7 +49592,7 @@ export namespace Prisma {
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     tag?: NullableEnumCustomerTagFieldUpdateOperationsInput | $Enums.CustomerTag | null
     notes?: CustomerNoteUpdateManyWithoutCustomerNestedInput
-    client?: AccountUpdateOneRequiredWithoutClient_customersNestedInput
+    client?: AccountUpdateOneRequiredWithoutClient_customerNestedInput
     provider?: AccountUpdateOneRequiredWithoutProvider_customersNestedInput
     chats?: ChatParticipantUpdateManyWithoutCustomerNestedInput
   }
@@ -51917,6 +51903,11 @@ export namespace Prisma {
     none?: CustomerNoteWhereInput
   }
 
+  export type CustomerNullableScalarRelationFilter = {
+    is?: CustomerWhereInput | null
+    isNot?: CustomerWhereInput | null
+  }
+
   export type CustomerListRelationFilter = {
     every?: CustomerWhereInput
     some?: CustomerWhereInput
@@ -53550,11 +53541,6 @@ export namespace Prisma {
     isNot?: ChatWhereInput
   }
 
-  export type CustomerNullableScalarRelationFilter = {
-    is?: CustomerWhereInput | null
-    isNot?: CustomerWhereInput | null
-  }
-
   export type ChatParticipantUnique_chat_participantCompoundUniqueInput = {
     chat_uuid: string
     account_uuid: string
@@ -54743,11 +54729,10 @@ export namespace Prisma {
     connect?: CustomerNoteWhereUniqueInput | CustomerNoteWhereUniqueInput[]
   }
 
-  export type CustomerCreateNestedManyWithoutClientInput = {
-    create?: XOR<CustomerCreateWithoutClientInput, CustomerUncheckedCreateWithoutClientInput> | CustomerCreateWithoutClientInput[] | CustomerUncheckedCreateWithoutClientInput[]
-    connectOrCreate?: CustomerCreateOrConnectWithoutClientInput | CustomerCreateOrConnectWithoutClientInput[]
-    createMany?: CustomerCreateManyClientInputEnvelope
-    connect?: CustomerWhereUniqueInput | CustomerWhereUniqueInput[]
+  export type CustomerCreateNestedOneWithoutClientInput = {
+    create?: XOR<CustomerCreateWithoutClientInput, CustomerUncheckedCreateWithoutClientInput>
+    connectOrCreate?: CustomerCreateOrConnectWithoutClientInput
+    connect?: CustomerWhereUniqueInput
   }
 
   export type CustomerCreateNestedManyWithoutProviderInput = {
@@ -54958,11 +54943,10 @@ export namespace Prisma {
     connect?: CustomerNoteWhereUniqueInput | CustomerNoteWhereUniqueInput[]
   }
 
-  export type CustomerUncheckedCreateNestedManyWithoutClientInput = {
-    create?: XOR<CustomerCreateWithoutClientInput, CustomerUncheckedCreateWithoutClientInput> | CustomerCreateWithoutClientInput[] | CustomerUncheckedCreateWithoutClientInput[]
-    connectOrCreate?: CustomerCreateOrConnectWithoutClientInput | CustomerCreateOrConnectWithoutClientInput[]
-    createMany?: CustomerCreateManyClientInputEnvelope
-    connect?: CustomerWhereUniqueInput | CustomerWhereUniqueInput[]
+  export type CustomerUncheckedCreateNestedOneWithoutClientInput = {
+    create?: XOR<CustomerCreateWithoutClientInput, CustomerUncheckedCreateWithoutClientInput>
+    connectOrCreate?: CustomerCreateOrConnectWithoutClientInput
+    connect?: CustomerWhereUniqueInput
   }
 
   export type CustomerUncheckedCreateNestedManyWithoutProviderInput = {
@@ -55252,18 +55236,14 @@ export namespace Prisma {
     deleteMany?: CustomerNoteScalarWhereInput | CustomerNoteScalarWhereInput[]
   }
 
-  export type CustomerUpdateManyWithoutClientNestedInput = {
-    create?: XOR<CustomerCreateWithoutClientInput, CustomerUncheckedCreateWithoutClientInput> | CustomerCreateWithoutClientInput[] | CustomerUncheckedCreateWithoutClientInput[]
-    connectOrCreate?: CustomerCreateOrConnectWithoutClientInput | CustomerCreateOrConnectWithoutClientInput[]
-    upsert?: CustomerUpsertWithWhereUniqueWithoutClientInput | CustomerUpsertWithWhereUniqueWithoutClientInput[]
-    createMany?: CustomerCreateManyClientInputEnvelope
-    set?: CustomerWhereUniqueInput | CustomerWhereUniqueInput[]
-    disconnect?: CustomerWhereUniqueInput | CustomerWhereUniqueInput[]
-    delete?: CustomerWhereUniqueInput | CustomerWhereUniqueInput[]
-    connect?: CustomerWhereUniqueInput | CustomerWhereUniqueInput[]
-    update?: CustomerUpdateWithWhereUniqueWithoutClientInput | CustomerUpdateWithWhereUniqueWithoutClientInput[]
-    updateMany?: CustomerUpdateManyWithWhereWithoutClientInput | CustomerUpdateManyWithWhereWithoutClientInput[]
-    deleteMany?: CustomerScalarWhereInput | CustomerScalarWhereInput[]
+  export type CustomerUpdateOneWithoutClientNestedInput = {
+    create?: XOR<CustomerCreateWithoutClientInput, CustomerUncheckedCreateWithoutClientInput>
+    connectOrCreate?: CustomerCreateOrConnectWithoutClientInput
+    upsert?: CustomerUpsertWithoutClientInput
+    disconnect?: CustomerWhereInput | boolean
+    delete?: CustomerWhereInput | boolean
+    connect?: CustomerWhereUniqueInput
+    update?: XOR<XOR<CustomerUpdateToOneWithWhereWithoutClientInput, CustomerUpdateWithoutClientInput>, CustomerUncheckedUpdateWithoutClientInput>
   }
 
   export type CustomerUpdateManyWithoutProviderNestedInput = {
@@ -55678,18 +55658,14 @@ export namespace Prisma {
     deleteMany?: CustomerNoteScalarWhereInput | CustomerNoteScalarWhereInput[]
   }
 
-  export type CustomerUncheckedUpdateManyWithoutClientNestedInput = {
-    create?: XOR<CustomerCreateWithoutClientInput, CustomerUncheckedCreateWithoutClientInput> | CustomerCreateWithoutClientInput[] | CustomerUncheckedCreateWithoutClientInput[]
-    connectOrCreate?: CustomerCreateOrConnectWithoutClientInput | CustomerCreateOrConnectWithoutClientInput[]
-    upsert?: CustomerUpsertWithWhereUniqueWithoutClientInput | CustomerUpsertWithWhereUniqueWithoutClientInput[]
-    createMany?: CustomerCreateManyClientInputEnvelope
-    set?: CustomerWhereUniqueInput | CustomerWhereUniqueInput[]
-    disconnect?: CustomerWhereUniqueInput | CustomerWhereUniqueInput[]
-    delete?: CustomerWhereUniqueInput | CustomerWhereUniqueInput[]
-    connect?: CustomerWhereUniqueInput | CustomerWhereUniqueInput[]
-    update?: CustomerUpdateWithWhereUniqueWithoutClientInput | CustomerUpdateWithWhereUniqueWithoutClientInput[]
-    updateMany?: CustomerUpdateManyWithWhereWithoutClientInput | CustomerUpdateManyWithWhereWithoutClientInput[]
-    deleteMany?: CustomerScalarWhereInput | CustomerScalarWhereInput[]
+  export type CustomerUncheckedUpdateOneWithoutClientNestedInput = {
+    create?: XOR<CustomerCreateWithoutClientInput, CustomerUncheckedCreateWithoutClientInput>
+    connectOrCreate?: CustomerCreateOrConnectWithoutClientInput
+    upsert?: CustomerUpsertWithoutClientInput
+    disconnect?: CustomerWhereInput | boolean
+    delete?: CustomerWhereInput | boolean
+    connect?: CustomerWhereUniqueInput
+    update?: XOR<XOR<CustomerUpdateToOneWithWhereWithoutClientInput, CustomerUpdateWithoutClientInput>, CustomerUncheckedUpdateWithoutClientInput>
   }
 
   export type CustomerUncheckedUpdateManyWithoutProviderNestedInput = {
@@ -56983,9 +56959,9 @@ export namespace Prisma {
     connect?: CustomerNoteWhereUniqueInput | CustomerNoteWhereUniqueInput[]
   }
 
-  export type AccountCreateNestedOneWithoutClient_customersInput = {
-    create?: XOR<AccountCreateWithoutClient_customersInput, AccountUncheckedCreateWithoutClient_customersInput>
-    connectOrCreate?: AccountCreateOrConnectWithoutClient_customersInput
+  export type AccountCreateNestedOneWithoutClient_customerInput = {
+    create?: XOR<AccountCreateWithoutClient_customerInput, AccountUncheckedCreateWithoutClient_customerInput>
+    connectOrCreate?: AccountCreateOrConnectWithoutClient_customerInput
     connect?: AccountWhereUniqueInput
   }
 
@@ -57034,12 +57010,12 @@ export namespace Prisma {
     deleteMany?: CustomerNoteScalarWhereInput | CustomerNoteScalarWhereInput[]
   }
 
-  export type AccountUpdateOneRequiredWithoutClient_customersNestedInput = {
-    create?: XOR<AccountCreateWithoutClient_customersInput, AccountUncheckedCreateWithoutClient_customersInput>
-    connectOrCreate?: AccountCreateOrConnectWithoutClient_customersInput
-    upsert?: AccountUpsertWithoutClient_customersInput
+  export type AccountUpdateOneRequiredWithoutClient_customerNestedInput = {
+    create?: XOR<AccountCreateWithoutClient_customerInput, AccountUncheckedCreateWithoutClient_customerInput>
+    connectOrCreate?: AccountCreateOrConnectWithoutClient_customerInput
+    upsert?: AccountUpsertWithoutClient_customerInput
     connect?: AccountWhereUniqueInput
-    update?: XOR<XOR<AccountUpdateToOneWithWhereWithoutClient_customersInput, AccountUpdateWithoutClient_customersInput>, AccountUncheckedUpdateWithoutClient_customersInput>
+    update?: XOR<XOR<AccountUpdateToOneWithWhereWithoutClient_customerInput, AccountUpdateWithoutClient_customerInput>, AccountUncheckedUpdateWithoutClient_customerInput>
   }
 
   export type AccountUpdateOneRequiredWithoutProvider_customersNestedInput = {
@@ -59072,7 +59048,7 @@ export namespace Prisma {
     provider_bookings?: BookingCreateNestedManyWithoutProviderInput
     closure_periods?: ClosurePeriodCreateNestedManyWithoutAccountInput
     provider_notes?: CustomerNoteCreateNestedManyWithoutProviderInput
-    client_customers?: CustomerCreateNestedManyWithoutClientInput
+    client_customer?: CustomerCreateNestedOneWithoutClientInput
     provider_customers?: CustomerCreateNestedManyWithoutProviderInput
     images?: DocumentCreateNestedManyWithoutAccount_imagesInput
     oppening_hours?: OpeningHourCreateNestedManyWithoutAccountInput
@@ -59139,7 +59115,7 @@ export namespace Prisma {
     provider_bookings?: BookingUncheckedCreateNestedManyWithoutProviderInput
     closure_periods?: ClosurePeriodUncheckedCreateNestedManyWithoutAccountInput
     provider_notes?: CustomerNoteUncheckedCreateNestedManyWithoutProviderInput
-    client_customers?: CustomerUncheckedCreateNestedManyWithoutClientInput
+    client_customer?: CustomerUncheckedCreateNestedOneWithoutClientInput
     provider_customers?: CustomerUncheckedCreateNestedManyWithoutProviderInput
     images?: DocumentUncheckedCreateNestedManyWithoutAccount_imagesInput
     oppening_hours?: OpeningHourUncheckedCreateNestedManyWithoutAccountInput
@@ -59689,18 +59665,13 @@ export namespace Prisma {
     create: XOR<CustomerCreateWithoutClientInput, CustomerUncheckedCreateWithoutClientInput>
   }
 
-  export type CustomerCreateManyClientInputEnvelope = {
-    data: CustomerCreateManyClientInput | CustomerCreateManyClientInput[]
-    skipDuplicates?: boolean
-  }
-
   export type CustomerCreateWithoutProviderInput = {
     uuid?: string
     created_at?: Date | string
     updated_at?: Date | string
     tag?: $Enums.CustomerTag | null
     notes?: CustomerNoteCreateNestedManyWithoutCustomerInput
-    client: AccountCreateNestedOneWithoutClient_customersInput
+    client: AccountCreateNestedOneWithoutClient_customerInput
     chats?: ChatParticipantCreateNestedManyWithoutCustomerInput
   }
 
@@ -61053,33 +61024,36 @@ export namespace Prisma {
     updated_at?: DateTimeFilter<"CustomerNote"> | Date | string
   }
 
-  export type CustomerUpsertWithWhereUniqueWithoutClientInput = {
-    where: CustomerWhereUniqueInput
+  export type CustomerUpsertWithoutClientInput = {
     update: XOR<CustomerUpdateWithoutClientInput, CustomerUncheckedUpdateWithoutClientInput>
     create: XOR<CustomerCreateWithoutClientInput, CustomerUncheckedCreateWithoutClientInput>
+    where?: CustomerWhereInput
   }
 
-  export type CustomerUpdateWithWhereUniqueWithoutClientInput = {
-    where: CustomerWhereUniqueInput
+  export type CustomerUpdateToOneWithWhereWithoutClientInput = {
+    where?: CustomerWhereInput
     data: XOR<CustomerUpdateWithoutClientInput, CustomerUncheckedUpdateWithoutClientInput>
   }
 
-  export type CustomerUpdateManyWithWhereWithoutClientInput = {
-    where: CustomerScalarWhereInput
-    data: XOR<CustomerUpdateManyMutationInput, CustomerUncheckedUpdateManyWithoutClientInput>
+  export type CustomerUpdateWithoutClientInput = {
+    uuid?: StringFieldUpdateOperationsInput | string
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    tag?: NullableEnumCustomerTagFieldUpdateOperationsInput | $Enums.CustomerTag | null
+    notes?: CustomerNoteUpdateManyWithoutCustomerNestedInput
+    provider?: AccountUpdateOneRequiredWithoutProvider_customersNestedInput
+    chats?: ChatParticipantUpdateManyWithoutCustomerNestedInput
   }
 
-  export type CustomerScalarWhereInput = {
-    AND?: CustomerScalarWhereInput | CustomerScalarWhereInput[]
-    OR?: CustomerScalarWhereInput[]
-    NOT?: CustomerScalarWhereInput | CustomerScalarWhereInput[]
-    id?: IntFilter<"Customer"> | number
-    uuid?: StringFilter<"Customer"> | string
-    provider_uuid?: StringFilter<"Customer"> | string
-    client_uuid?: StringFilter<"Customer"> | string
-    created_at?: DateTimeFilter<"Customer"> | Date | string
-    updated_at?: DateTimeFilter<"Customer"> | Date | string
-    tag?: EnumCustomerTagNullableFilter<"Customer"> | $Enums.CustomerTag | null
+  export type CustomerUncheckedUpdateWithoutClientInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    uuid?: StringFieldUpdateOperationsInput | string
+    provider_uuid?: StringFieldUpdateOperationsInput | string
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    tag?: NullableEnumCustomerTagFieldUpdateOperationsInput | $Enums.CustomerTag | null
+    notes?: CustomerNoteUncheckedUpdateManyWithoutCustomerNestedInput
+    chats?: ChatParticipantUncheckedUpdateManyWithoutCustomerNestedInput
   }
 
   export type CustomerUpsertWithWhereUniqueWithoutProviderInput = {
@@ -61096,6 +61070,19 @@ export namespace Prisma {
   export type CustomerUpdateManyWithWhereWithoutProviderInput = {
     where: CustomerScalarWhereInput
     data: XOR<CustomerUpdateManyMutationInput, CustomerUncheckedUpdateManyWithoutProviderInput>
+  }
+
+  export type CustomerScalarWhereInput = {
+    AND?: CustomerScalarWhereInput | CustomerScalarWhereInput[]
+    OR?: CustomerScalarWhereInput[]
+    NOT?: CustomerScalarWhereInput | CustomerScalarWhereInput[]
+    id?: IntFilter<"Customer"> | number
+    uuid?: StringFilter<"Customer"> | string
+    provider_uuid?: StringFilter<"Customer"> | string
+    client_uuid?: StringFilter<"Customer"> | string
+    created_at?: DateTimeFilter<"Customer"> | Date | string
+    updated_at?: DateTimeFilter<"Customer"> | Date | string
+    tag?: EnumCustomerTagNullableFilter<"Customer"> | $Enums.CustomerTag | null
   }
 
   export type DocumentUpsertWithWhereUniqueWithoutAccount_imagesInput = {
@@ -61904,7 +61891,7 @@ export namespace Prisma {
     provider_bookings?: BookingCreateNestedManyWithoutProviderInput
     closure_periods?: ClosurePeriodCreateNestedManyWithoutAccountInput
     provider_notes?: CustomerNoteCreateNestedManyWithoutProviderInput
-    client_customers?: CustomerCreateNestedManyWithoutClientInput
+    client_customer?: CustomerCreateNestedOneWithoutClientInput
     provider_customers?: CustomerCreateNestedManyWithoutProviderInput
     images?: DocumentCreateNestedManyWithoutAccount_imagesInput
     client_payments?: PaymentCreateNestedManyWithoutClientInput
@@ -61971,7 +61958,7 @@ export namespace Prisma {
     provider_bookings?: BookingUncheckedCreateNestedManyWithoutProviderInput
     closure_periods?: ClosurePeriodUncheckedCreateNestedManyWithoutAccountInput
     provider_notes?: CustomerNoteUncheckedCreateNestedManyWithoutProviderInput
-    client_customers?: CustomerUncheckedCreateNestedManyWithoutClientInput
+    client_customer?: CustomerUncheckedCreateNestedOneWithoutClientInput
     provider_customers?: CustomerUncheckedCreateNestedManyWithoutProviderInput
     images?: DocumentUncheckedCreateNestedManyWithoutAccount_imagesInput
     client_payments?: PaymentUncheckedCreateNestedManyWithoutClientInput
@@ -62117,7 +62104,7 @@ export namespace Prisma {
     provider_bookings?: BookingUpdateManyWithoutProviderNestedInput
     closure_periods?: ClosurePeriodUpdateManyWithoutAccountNestedInput
     provider_notes?: CustomerNoteUpdateManyWithoutProviderNestedInput
-    client_customers?: CustomerUpdateManyWithoutClientNestedInput
+    client_customer?: CustomerUpdateOneWithoutClientNestedInput
     provider_customers?: CustomerUpdateManyWithoutProviderNestedInput
     images?: DocumentUpdateManyWithoutAccount_imagesNestedInput
     client_payments?: PaymentUpdateManyWithoutClientNestedInput
@@ -62184,7 +62171,7 @@ export namespace Prisma {
     provider_bookings?: BookingUncheckedUpdateManyWithoutProviderNestedInput
     closure_periods?: ClosurePeriodUncheckedUpdateManyWithoutAccountNestedInput
     provider_notes?: CustomerNoteUncheckedUpdateManyWithoutProviderNestedInput
-    client_customers?: CustomerUncheckedUpdateManyWithoutClientNestedInput
+    client_customer?: CustomerUncheckedUpdateOneWithoutClientNestedInput
     provider_customers?: CustomerUncheckedUpdateManyWithoutProviderNestedInput
     images?: DocumentUncheckedUpdateManyWithoutAccount_imagesNestedInput
     client_payments?: PaymentUncheckedUpdateManyWithoutClientNestedInput
@@ -62319,7 +62306,7 @@ export namespace Prisma {
     client_bookings?: BookingCreateNestedManyWithoutClientInput
     provider_bookings?: BookingCreateNestedManyWithoutProviderInput
     provider_notes?: CustomerNoteCreateNestedManyWithoutProviderInput
-    client_customers?: CustomerCreateNestedManyWithoutClientInput
+    client_customer?: CustomerCreateNestedOneWithoutClientInput
     provider_customers?: CustomerCreateNestedManyWithoutProviderInput
     images?: DocumentCreateNestedManyWithoutAccount_imagesInput
     oppening_hours?: OpeningHourCreateNestedManyWithoutAccountInput
@@ -62386,7 +62373,7 @@ export namespace Prisma {
     client_bookings?: BookingUncheckedCreateNestedManyWithoutClientInput
     provider_bookings?: BookingUncheckedCreateNestedManyWithoutProviderInput
     provider_notes?: CustomerNoteUncheckedCreateNestedManyWithoutProviderInput
-    client_customers?: CustomerUncheckedCreateNestedManyWithoutClientInput
+    client_customer?: CustomerUncheckedCreateNestedOneWithoutClientInput
     provider_customers?: CustomerUncheckedCreateNestedManyWithoutProviderInput
     images?: DocumentUncheckedCreateNestedManyWithoutAccount_imagesInput
     oppening_hours?: OpeningHourUncheckedCreateNestedManyWithoutAccountInput
@@ -62532,7 +62519,7 @@ export namespace Prisma {
     client_bookings?: BookingUpdateManyWithoutClientNestedInput
     provider_bookings?: BookingUpdateManyWithoutProviderNestedInput
     provider_notes?: CustomerNoteUpdateManyWithoutProviderNestedInput
-    client_customers?: CustomerUpdateManyWithoutClientNestedInput
+    client_customer?: CustomerUpdateOneWithoutClientNestedInput
     provider_customers?: CustomerUpdateManyWithoutProviderNestedInput
     images?: DocumentUpdateManyWithoutAccount_imagesNestedInput
     oppening_hours?: OpeningHourUpdateManyWithoutAccountNestedInput
@@ -62599,7 +62586,7 @@ export namespace Prisma {
     client_bookings?: BookingUncheckedUpdateManyWithoutClientNestedInput
     provider_bookings?: BookingUncheckedUpdateManyWithoutProviderNestedInput
     provider_notes?: CustomerNoteUncheckedUpdateManyWithoutProviderNestedInput
-    client_customers?: CustomerUncheckedUpdateManyWithoutClientNestedInput
+    client_customer?: CustomerUncheckedUpdateOneWithoutClientNestedInput
     provider_customers?: CustomerUncheckedUpdateManyWithoutProviderNestedInput
     images?: DocumentUncheckedUpdateManyWithoutAccount_imagesNestedInput
     oppening_hours?: OpeningHourUncheckedUpdateManyWithoutAccountNestedInput
@@ -63014,7 +63001,7 @@ export namespace Prisma {
     provider_bookings?: BookingCreateNestedManyWithoutProviderInput
     closure_periods?: ClosurePeriodCreateNestedManyWithoutAccountInput
     provider_notes?: CustomerNoteCreateNestedManyWithoutProviderInput
-    client_customers?: CustomerCreateNestedManyWithoutClientInput
+    client_customer?: CustomerCreateNestedOneWithoutClientInput
     provider_customers?: CustomerCreateNestedManyWithoutProviderInput
     images?: DocumentCreateNestedManyWithoutAccount_imagesInput
     oppening_hours?: OpeningHourCreateNestedManyWithoutAccountInput
@@ -63081,7 +63068,7 @@ export namespace Prisma {
     provider_bookings?: BookingUncheckedCreateNestedManyWithoutProviderInput
     closure_periods?: ClosurePeriodUncheckedCreateNestedManyWithoutAccountInput
     provider_notes?: CustomerNoteUncheckedCreateNestedManyWithoutProviderInput
-    client_customers?: CustomerUncheckedCreateNestedManyWithoutClientInput
+    client_customer?: CustomerUncheckedCreateNestedOneWithoutClientInput
     provider_customers?: CustomerUncheckedCreateNestedManyWithoutProviderInput
     images?: DocumentUncheckedCreateNestedManyWithoutAccount_imagesInput
     oppening_hours?: OpeningHourUncheckedCreateNestedManyWithoutAccountInput
@@ -63384,7 +63371,7 @@ export namespace Prisma {
     provider_bookings?: BookingUpdateManyWithoutProviderNestedInput
     closure_periods?: ClosurePeriodUpdateManyWithoutAccountNestedInput
     provider_notes?: CustomerNoteUpdateManyWithoutProviderNestedInput
-    client_customers?: CustomerUpdateManyWithoutClientNestedInput
+    client_customer?: CustomerUpdateOneWithoutClientNestedInput
     provider_customers?: CustomerUpdateManyWithoutProviderNestedInput
     images?: DocumentUpdateManyWithoutAccount_imagesNestedInput
     oppening_hours?: OpeningHourUpdateManyWithoutAccountNestedInput
@@ -63451,7 +63438,7 @@ export namespace Prisma {
     provider_bookings?: BookingUncheckedUpdateManyWithoutProviderNestedInput
     closure_periods?: ClosurePeriodUncheckedUpdateManyWithoutAccountNestedInput
     provider_notes?: CustomerNoteUncheckedUpdateManyWithoutProviderNestedInput
-    client_customers?: CustomerUncheckedUpdateManyWithoutClientNestedInput
+    client_customer?: CustomerUncheckedUpdateOneWithoutClientNestedInput
     provider_customers?: CustomerUncheckedUpdateManyWithoutProviderNestedInput
     images?: DocumentUncheckedUpdateManyWithoutAccount_imagesNestedInput
     oppening_hours?: OpeningHourUncheckedUpdateManyWithoutAccountNestedInput
@@ -63577,7 +63564,7 @@ export namespace Prisma {
     provider_bookings?: BookingCreateNestedManyWithoutProviderInput
     closure_periods?: ClosurePeriodCreateNestedManyWithoutAccountInput
     provider_notes?: CustomerNoteCreateNestedManyWithoutProviderInput
-    client_customers?: CustomerCreateNestedManyWithoutClientInput
+    client_customer?: CustomerCreateNestedOneWithoutClientInput
     provider_customers?: CustomerCreateNestedManyWithoutProviderInput
     images?: DocumentCreateNestedManyWithoutAccount_imagesInput
     oppening_hours?: OpeningHourCreateNestedManyWithoutAccountInput
@@ -63644,7 +63631,7 @@ export namespace Prisma {
     provider_bookings?: BookingUncheckedCreateNestedManyWithoutProviderInput
     closure_periods?: ClosurePeriodUncheckedCreateNestedManyWithoutAccountInput
     provider_notes?: CustomerNoteUncheckedCreateNestedManyWithoutProviderInput
-    client_customers?: CustomerUncheckedCreateNestedManyWithoutClientInput
+    client_customer?: CustomerUncheckedCreateNestedOneWithoutClientInput
     provider_customers?: CustomerUncheckedCreateNestedManyWithoutProviderInput
     images?: DocumentUncheckedCreateNestedManyWithoutAccount_imagesInput
     oppening_hours?: OpeningHourUncheckedCreateNestedManyWithoutAccountInput
@@ -63800,7 +63787,7 @@ export namespace Prisma {
     provider_bookings?: BookingUpdateManyWithoutProviderNestedInput
     closure_periods?: ClosurePeriodUpdateManyWithoutAccountNestedInput
     provider_notes?: CustomerNoteUpdateManyWithoutProviderNestedInput
-    client_customers?: CustomerUpdateManyWithoutClientNestedInput
+    client_customer?: CustomerUpdateOneWithoutClientNestedInput
     provider_customers?: CustomerUpdateManyWithoutProviderNestedInput
     images?: DocumentUpdateManyWithoutAccount_imagesNestedInput
     oppening_hours?: OpeningHourUpdateManyWithoutAccountNestedInput
@@ -63867,7 +63854,7 @@ export namespace Prisma {
     provider_bookings?: BookingUncheckedUpdateManyWithoutProviderNestedInput
     closure_periods?: ClosurePeriodUncheckedUpdateManyWithoutAccountNestedInput
     provider_notes?: CustomerNoteUncheckedUpdateManyWithoutProviderNestedInput
-    client_customers?: CustomerUncheckedUpdateManyWithoutClientNestedInput
+    client_customer?: CustomerUncheckedUpdateOneWithoutClientNestedInput
     provider_customers?: CustomerUncheckedUpdateManyWithoutProviderNestedInput
     images?: DocumentUncheckedUpdateManyWithoutAccount_imagesNestedInput
     oppening_hours?: OpeningHourUncheckedUpdateManyWithoutAccountNestedInput
@@ -64073,7 +64060,7 @@ export namespace Prisma {
     provider_bookings?: BookingCreateNestedManyWithoutProviderInput
     closure_periods?: ClosurePeriodCreateNestedManyWithoutAccountInput
     provider_notes?: CustomerNoteCreateNestedManyWithoutProviderInput
-    client_customers?: CustomerCreateNestedManyWithoutClientInput
+    client_customer?: CustomerCreateNestedOneWithoutClientInput
     provider_customers?: CustomerCreateNestedManyWithoutProviderInput
     images?: DocumentCreateNestedManyWithoutAccount_imagesInput
     oppening_hours?: OpeningHourCreateNestedManyWithoutAccountInput
@@ -64140,7 +64127,7 @@ export namespace Prisma {
     provider_bookings?: BookingUncheckedCreateNestedManyWithoutProviderInput
     closure_periods?: ClosurePeriodUncheckedCreateNestedManyWithoutAccountInput
     provider_notes?: CustomerNoteUncheckedCreateNestedManyWithoutProviderInput
-    client_customers?: CustomerUncheckedCreateNestedManyWithoutClientInput
+    client_customer?: CustomerUncheckedCreateNestedOneWithoutClientInput
     provider_customers?: CustomerUncheckedCreateNestedManyWithoutProviderInput
     images?: DocumentUncheckedCreateNestedManyWithoutAccount_imagesInput
     oppening_hours?: OpeningHourUncheckedCreateNestedManyWithoutAccountInput
@@ -64342,7 +64329,7 @@ export namespace Prisma {
     provider_bookings?: BookingUpdateManyWithoutProviderNestedInput
     closure_periods?: ClosurePeriodUpdateManyWithoutAccountNestedInput
     provider_notes?: CustomerNoteUpdateManyWithoutProviderNestedInput
-    client_customers?: CustomerUpdateManyWithoutClientNestedInput
+    client_customer?: CustomerUpdateOneWithoutClientNestedInput
     provider_customers?: CustomerUpdateManyWithoutProviderNestedInput
     images?: DocumentUpdateManyWithoutAccount_imagesNestedInput
     oppening_hours?: OpeningHourUpdateManyWithoutAccountNestedInput
@@ -64409,7 +64396,7 @@ export namespace Prisma {
     provider_bookings?: BookingUncheckedUpdateManyWithoutProviderNestedInput
     closure_periods?: ClosurePeriodUncheckedUpdateManyWithoutAccountNestedInput
     provider_notes?: CustomerNoteUncheckedUpdateManyWithoutProviderNestedInput
-    client_customers?: CustomerUncheckedUpdateManyWithoutClientNestedInput
+    client_customer?: CustomerUncheckedUpdateOneWithoutClientNestedInput
     provider_customers?: CustomerUncheckedUpdateManyWithoutProviderNestedInput
     images?: DocumentUncheckedUpdateManyWithoutAccount_imagesNestedInput
     oppening_hours?: OpeningHourUncheckedUpdateManyWithoutAccountNestedInput
@@ -64519,7 +64506,7 @@ export namespace Prisma {
     provider_bookings?: BookingCreateNestedManyWithoutProviderInput
     closure_periods?: ClosurePeriodCreateNestedManyWithoutAccountInput
     provider_notes?: CustomerNoteCreateNestedManyWithoutProviderInput
-    client_customers?: CustomerCreateNestedManyWithoutClientInput
+    client_customer?: CustomerCreateNestedOneWithoutClientInput
     provider_customers?: CustomerCreateNestedManyWithoutProviderInput
     images?: DocumentCreateNestedManyWithoutAccount_imagesInput
     oppening_hours?: OpeningHourCreateNestedManyWithoutAccountInput
@@ -64586,7 +64573,7 @@ export namespace Prisma {
     provider_bookings?: BookingUncheckedCreateNestedManyWithoutProviderInput
     closure_periods?: ClosurePeriodUncheckedCreateNestedManyWithoutAccountInput
     provider_notes?: CustomerNoteUncheckedCreateNestedManyWithoutProviderInput
-    client_customers?: CustomerUncheckedCreateNestedManyWithoutClientInput
+    client_customer?: CustomerUncheckedCreateNestedOneWithoutClientInput
     provider_customers?: CustomerUncheckedCreateNestedManyWithoutProviderInput
     images?: DocumentUncheckedCreateNestedManyWithoutAccount_imagesInput
     oppening_hours?: OpeningHourUncheckedCreateNestedManyWithoutAccountInput
@@ -64799,7 +64786,7 @@ export namespace Prisma {
     provider_bookings?: BookingUpdateManyWithoutProviderNestedInput
     closure_periods?: ClosurePeriodUpdateManyWithoutAccountNestedInput
     provider_notes?: CustomerNoteUpdateManyWithoutProviderNestedInput
-    client_customers?: CustomerUpdateManyWithoutClientNestedInput
+    client_customer?: CustomerUpdateOneWithoutClientNestedInput
     provider_customers?: CustomerUpdateManyWithoutProviderNestedInput
     images?: DocumentUpdateManyWithoutAccount_imagesNestedInput
     oppening_hours?: OpeningHourUpdateManyWithoutAccountNestedInput
@@ -64866,7 +64853,7 @@ export namespace Prisma {
     provider_bookings?: BookingUncheckedUpdateManyWithoutProviderNestedInput
     closure_periods?: ClosurePeriodUncheckedUpdateManyWithoutAccountNestedInput
     provider_notes?: CustomerNoteUncheckedUpdateManyWithoutProviderNestedInput
-    client_customers?: CustomerUncheckedUpdateManyWithoutClientNestedInput
+    client_customer?: CustomerUncheckedUpdateOneWithoutClientNestedInput
     provider_customers?: CustomerUncheckedUpdateManyWithoutProviderNestedInput
     images?: DocumentUncheckedUpdateManyWithoutAccount_imagesNestedInput
     oppening_hours?: OpeningHourUncheckedUpdateManyWithoutAccountNestedInput
@@ -64980,7 +64967,7 @@ export namespace Prisma {
     provider_bookings?: BookingCreateNestedManyWithoutProviderInput
     closure_periods?: ClosurePeriodCreateNestedManyWithoutAccountInput
     provider_notes?: CustomerNoteCreateNestedManyWithoutProviderInput
-    client_customers?: CustomerCreateNestedManyWithoutClientInput
+    client_customer?: CustomerCreateNestedOneWithoutClientInput
     provider_customers?: CustomerCreateNestedManyWithoutProviderInput
     images?: DocumentCreateNestedManyWithoutAccount_imagesInput
     oppening_hours?: OpeningHourCreateNestedManyWithoutAccountInput
@@ -65047,7 +65034,7 @@ export namespace Prisma {
     provider_bookings?: BookingUncheckedCreateNestedManyWithoutProviderInput
     closure_periods?: ClosurePeriodUncheckedCreateNestedManyWithoutAccountInput
     provider_notes?: CustomerNoteUncheckedCreateNestedManyWithoutProviderInput
-    client_customers?: CustomerUncheckedCreateNestedManyWithoutClientInput
+    client_customer?: CustomerUncheckedCreateNestedOneWithoutClientInput
     provider_customers?: CustomerUncheckedCreateNestedManyWithoutProviderInput
     images?: DocumentUncheckedCreateNestedManyWithoutAccount_imagesInput
     oppening_hours?: OpeningHourUncheckedCreateNestedManyWithoutAccountInput
@@ -65118,7 +65105,7 @@ export namespace Prisma {
     client_bookings?: BookingCreateNestedManyWithoutClientInput
     closure_periods?: ClosurePeriodCreateNestedManyWithoutAccountInput
     provider_notes?: CustomerNoteCreateNestedManyWithoutProviderInput
-    client_customers?: CustomerCreateNestedManyWithoutClientInput
+    client_customer?: CustomerCreateNestedOneWithoutClientInput
     provider_customers?: CustomerCreateNestedManyWithoutProviderInput
     images?: DocumentCreateNestedManyWithoutAccount_imagesInput
     oppening_hours?: OpeningHourCreateNestedManyWithoutAccountInput
@@ -65185,7 +65172,7 @@ export namespace Prisma {
     client_bookings?: BookingUncheckedCreateNestedManyWithoutClientInput
     closure_periods?: ClosurePeriodUncheckedCreateNestedManyWithoutAccountInput
     provider_notes?: CustomerNoteUncheckedCreateNestedManyWithoutProviderInput
-    client_customers?: CustomerUncheckedCreateNestedManyWithoutClientInput
+    client_customer?: CustomerUncheckedCreateNestedOneWithoutClientInput
     provider_customers?: CustomerUncheckedCreateNestedManyWithoutProviderInput
     images?: DocumentUncheckedCreateNestedManyWithoutAccount_imagesInput
     oppening_hours?: OpeningHourUncheckedCreateNestedManyWithoutAccountInput
@@ -65515,7 +65502,7 @@ export namespace Prisma {
     provider_bookings?: BookingUpdateManyWithoutProviderNestedInput
     closure_periods?: ClosurePeriodUpdateManyWithoutAccountNestedInput
     provider_notes?: CustomerNoteUpdateManyWithoutProviderNestedInput
-    client_customers?: CustomerUpdateManyWithoutClientNestedInput
+    client_customer?: CustomerUpdateOneWithoutClientNestedInput
     provider_customers?: CustomerUpdateManyWithoutProviderNestedInput
     images?: DocumentUpdateManyWithoutAccount_imagesNestedInput
     oppening_hours?: OpeningHourUpdateManyWithoutAccountNestedInput
@@ -65582,7 +65569,7 @@ export namespace Prisma {
     provider_bookings?: BookingUncheckedUpdateManyWithoutProviderNestedInput
     closure_periods?: ClosurePeriodUncheckedUpdateManyWithoutAccountNestedInput
     provider_notes?: CustomerNoteUncheckedUpdateManyWithoutProviderNestedInput
-    client_customers?: CustomerUncheckedUpdateManyWithoutClientNestedInput
+    client_customer?: CustomerUncheckedUpdateOneWithoutClientNestedInput
     provider_customers?: CustomerUncheckedUpdateManyWithoutProviderNestedInput
     images?: DocumentUncheckedUpdateManyWithoutAccount_imagesNestedInput
     oppening_hours?: OpeningHourUncheckedUpdateManyWithoutAccountNestedInput
@@ -65659,7 +65646,7 @@ export namespace Prisma {
     client_bookings?: BookingUpdateManyWithoutClientNestedInput
     closure_periods?: ClosurePeriodUpdateManyWithoutAccountNestedInput
     provider_notes?: CustomerNoteUpdateManyWithoutProviderNestedInput
-    client_customers?: CustomerUpdateManyWithoutClientNestedInput
+    client_customer?: CustomerUpdateOneWithoutClientNestedInput
     provider_customers?: CustomerUpdateManyWithoutProviderNestedInput
     images?: DocumentUpdateManyWithoutAccount_imagesNestedInput
     oppening_hours?: OpeningHourUpdateManyWithoutAccountNestedInput
@@ -65726,7 +65713,7 @@ export namespace Prisma {
     client_bookings?: BookingUncheckedUpdateManyWithoutClientNestedInput
     closure_periods?: ClosurePeriodUncheckedUpdateManyWithoutAccountNestedInput
     provider_notes?: CustomerNoteUncheckedUpdateManyWithoutProviderNestedInput
-    client_customers?: CustomerUncheckedUpdateManyWithoutClientNestedInput
+    client_customer?: CustomerUncheckedUpdateOneWithoutClientNestedInput
     provider_customers?: CustomerUncheckedUpdateManyWithoutProviderNestedInput
     images?: DocumentUncheckedUpdateManyWithoutAccount_imagesNestedInput
     oppening_hours?: OpeningHourUncheckedUpdateManyWithoutAccountNestedInput
@@ -66131,7 +66118,7 @@ export namespace Prisma {
     provider_bookings?: BookingCreateNestedManyWithoutProviderInput
     closure_periods?: ClosurePeriodCreateNestedManyWithoutAccountInput
     provider_notes?: CustomerNoteCreateNestedManyWithoutProviderInput
-    client_customers?: CustomerCreateNestedManyWithoutClientInput
+    client_customer?: CustomerCreateNestedOneWithoutClientInput
     provider_customers?: CustomerCreateNestedManyWithoutProviderInput
     images?: DocumentCreateNestedManyWithoutAccount_imagesInput
     oppening_hours?: OpeningHourCreateNestedManyWithoutAccountInput
@@ -66198,7 +66185,7 @@ export namespace Prisma {
     provider_bookings?: BookingUncheckedCreateNestedManyWithoutProviderInput
     closure_periods?: ClosurePeriodUncheckedCreateNestedManyWithoutAccountInput
     provider_notes?: CustomerNoteUncheckedCreateNestedManyWithoutProviderInput
-    client_customers?: CustomerUncheckedCreateNestedManyWithoutClientInput
+    client_customer?: CustomerUncheckedCreateNestedOneWithoutClientInput
     provider_customers?: CustomerUncheckedCreateNestedManyWithoutProviderInput
     images?: DocumentUncheckedCreateNestedManyWithoutAccount_imagesInput
     oppening_hours?: OpeningHourUncheckedCreateNestedManyWithoutAccountInput
@@ -66269,7 +66256,7 @@ export namespace Prisma {
     provider_bookings?: BookingCreateNestedManyWithoutProviderInput
     closure_periods?: ClosurePeriodCreateNestedManyWithoutAccountInput
     provider_notes?: CustomerNoteCreateNestedManyWithoutProviderInput
-    client_customers?: CustomerCreateNestedManyWithoutClientInput
+    client_customer?: CustomerCreateNestedOneWithoutClientInput
     provider_customers?: CustomerCreateNestedManyWithoutProviderInput
     images?: DocumentCreateNestedManyWithoutAccount_imagesInput
     oppening_hours?: OpeningHourCreateNestedManyWithoutAccountInput
@@ -66336,7 +66323,7 @@ export namespace Prisma {
     provider_bookings?: BookingUncheckedCreateNestedManyWithoutProviderInput
     closure_periods?: ClosurePeriodUncheckedCreateNestedManyWithoutAccountInput
     provider_notes?: CustomerNoteUncheckedCreateNestedManyWithoutProviderInput
-    client_customers?: CustomerUncheckedCreateNestedManyWithoutClientInput
+    client_customer?: CustomerUncheckedCreateNestedOneWithoutClientInput
     provider_customers?: CustomerUncheckedCreateNestedManyWithoutProviderInput
     images?: DocumentUncheckedCreateNestedManyWithoutAccount_imagesInput
     oppening_hours?: OpeningHourUncheckedCreateNestedManyWithoutAccountInput
@@ -66500,7 +66487,7 @@ export namespace Prisma {
     provider_bookings?: BookingUpdateManyWithoutProviderNestedInput
     closure_periods?: ClosurePeriodUpdateManyWithoutAccountNestedInput
     provider_notes?: CustomerNoteUpdateManyWithoutProviderNestedInput
-    client_customers?: CustomerUpdateManyWithoutClientNestedInput
+    client_customer?: CustomerUpdateOneWithoutClientNestedInput
     provider_customers?: CustomerUpdateManyWithoutProviderNestedInput
     images?: DocumentUpdateManyWithoutAccount_imagesNestedInput
     oppening_hours?: OpeningHourUpdateManyWithoutAccountNestedInput
@@ -66567,7 +66554,7 @@ export namespace Prisma {
     provider_bookings?: BookingUncheckedUpdateManyWithoutProviderNestedInput
     closure_periods?: ClosurePeriodUncheckedUpdateManyWithoutAccountNestedInput
     provider_notes?: CustomerNoteUncheckedUpdateManyWithoutProviderNestedInput
-    client_customers?: CustomerUncheckedUpdateManyWithoutClientNestedInput
+    client_customer?: CustomerUncheckedUpdateOneWithoutClientNestedInput
     provider_customers?: CustomerUncheckedUpdateManyWithoutProviderNestedInput
     images?: DocumentUncheckedUpdateManyWithoutAccount_imagesNestedInput
     oppening_hours?: OpeningHourUncheckedUpdateManyWithoutAccountNestedInput
@@ -66644,7 +66631,7 @@ export namespace Prisma {
     provider_bookings?: BookingUpdateManyWithoutProviderNestedInput
     closure_periods?: ClosurePeriodUpdateManyWithoutAccountNestedInput
     provider_notes?: CustomerNoteUpdateManyWithoutProviderNestedInput
-    client_customers?: CustomerUpdateManyWithoutClientNestedInput
+    client_customer?: CustomerUpdateOneWithoutClientNestedInput
     provider_customers?: CustomerUpdateManyWithoutProviderNestedInput
     images?: DocumentUpdateManyWithoutAccount_imagesNestedInput
     oppening_hours?: OpeningHourUpdateManyWithoutAccountNestedInput
@@ -66711,7 +66698,7 @@ export namespace Prisma {
     provider_bookings?: BookingUncheckedUpdateManyWithoutProviderNestedInput
     closure_periods?: ClosurePeriodUncheckedUpdateManyWithoutAccountNestedInput
     provider_notes?: CustomerNoteUncheckedUpdateManyWithoutProviderNestedInput
-    client_customers?: CustomerUncheckedUpdateManyWithoutClientNestedInput
+    client_customer?: CustomerUncheckedUpdateOneWithoutClientNestedInput
     provider_customers?: CustomerUncheckedUpdateManyWithoutProviderNestedInput
     images?: DocumentUncheckedUpdateManyWithoutAccount_imagesNestedInput
     oppening_hours?: OpeningHourUncheckedUpdateManyWithoutAccountNestedInput
@@ -66778,7 +66765,7 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
-  export type AccountCreateWithoutClient_customersInput = {
+  export type AccountCreateWithoutClient_customerInput = {
     uuid?: string
     first_name?: string | null
     last_name?: string | null
@@ -66844,7 +66831,7 @@ export namespace Prisma {
     employees?: ProviderEmployeeCreateNestedManyWithoutProviderInput
   }
 
-  export type AccountUncheckedCreateWithoutClient_customersInput = {
+  export type AccountUncheckedCreateWithoutClient_customerInput = {
     id?: number
     uuid?: string
     user_uuid: string
@@ -66911,9 +66898,9 @@ export namespace Prisma {
     employees?: ProviderEmployeeUncheckedCreateNestedManyWithoutProviderInput
   }
 
-  export type AccountCreateOrConnectWithoutClient_customersInput = {
+  export type AccountCreateOrConnectWithoutClient_customerInput = {
     where: AccountWhereUniqueInput
-    create: XOR<AccountCreateWithoutClient_customersInput, AccountUncheckedCreateWithoutClient_customersInput>
+    create: XOR<AccountCreateWithoutClient_customerInput, AccountUncheckedCreateWithoutClient_customerInput>
   }
 
   export type AccountCreateWithoutProvider_customersInput = {
@@ -66956,7 +66943,7 @@ export namespace Prisma {
     provider_bookings?: BookingCreateNestedManyWithoutProviderInput
     closure_periods?: ClosurePeriodCreateNestedManyWithoutAccountInput
     provider_notes?: CustomerNoteCreateNestedManyWithoutProviderInput
-    client_customers?: CustomerCreateNestedManyWithoutClientInput
+    client_customer?: CustomerCreateNestedOneWithoutClientInput
     images?: DocumentCreateNestedManyWithoutAccount_imagesInput
     oppening_hours?: OpeningHourCreateNestedManyWithoutAccountInput
     client_payments?: PaymentCreateNestedManyWithoutClientInput
@@ -67023,7 +67010,7 @@ export namespace Prisma {
     provider_bookings?: BookingUncheckedCreateNestedManyWithoutProviderInput
     closure_periods?: ClosurePeriodUncheckedCreateNestedManyWithoutAccountInput
     provider_notes?: CustomerNoteUncheckedCreateNestedManyWithoutProviderInput
-    client_customers?: CustomerUncheckedCreateNestedManyWithoutClientInput
+    client_customer?: CustomerUncheckedCreateNestedOneWithoutClientInput
     images?: DocumentUncheckedCreateNestedManyWithoutAccount_imagesInput
     oppening_hours?: OpeningHourUncheckedCreateNestedManyWithoutAccountInput
     client_payments?: PaymentUncheckedCreateNestedManyWithoutClientInput
@@ -67103,18 +67090,18 @@ export namespace Prisma {
     data: XOR<CustomerNoteUpdateManyMutationInput, CustomerNoteUncheckedUpdateManyWithoutCustomerInput>
   }
 
-  export type AccountUpsertWithoutClient_customersInput = {
-    update: XOR<AccountUpdateWithoutClient_customersInput, AccountUncheckedUpdateWithoutClient_customersInput>
-    create: XOR<AccountCreateWithoutClient_customersInput, AccountUncheckedCreateWithoutClient_customersInput>
+  export type AccountUpsertWithoutClient_customerInput = {
+    update: XOR<AccountUpdateWithoutClient_customerInput, AccountUncheckedUpdateWithoutClient_customerInput>
+    create: XOR<AccountCreateWithoutClient_customerInput, AccountUncheckedCreateWithoutClient_customerInput>
     where?: AccountWhereInput
   }
 
-  export type AccountUpdateToOneWithWhereWithoutClient_customersInput = {
+  export type AccountUpdateToOneWithWhereWithoutClient_customerInput = {
     where?: AccountWhereInput
-    data: XOR<AccountUpdateWithoutClient_customersInput, AccountUncheckedUpdateWithoutClient_customersInput>
+    data: XOR<AccountUpdateWithoutClient_customerInput, AccountUncheckedUpdateWithoutClient_customerInput>
   }
 
-  export type AccountUpdateWithoutClient_customersInput = {
+  export type AccountUpdateWithoutClient_customerInput = {
     uuid?: StringFieldUpdateOperationsInput | string
     first_name?: NullableStringFieldUpdateOperationsInput | string | null
     last_name?: NullableStringFieldUpdateOperationsInput | string | null
@@ -67180,7 +67167,7 @@ export namespace Prisma {
     employees?: ProviderEmployeeUpdateManyWithoutProviderNestedInput
   }
 
-  export type AccountUncheckedUpdateWithoutClient_customersInput = {
+  export type AccountUncheckedUpdateWithoutClient_customerInput = {
     id?: IntFieldUpdateOperationsInput | number
     uuid?: StringFieldUpdateOperationsInput | string
     user_uuid?: StringFieldUpdateOperationsInput | string
@@ -67298,7 +67285,7 @@ export namespace Prisma {
     provider_bookings?: BookingUpdateManyWithoutProviderNestedInput
     closure_periods?: ClosurePeriodUpdateManyWithoutAccountNestedInput
     provider_notes?: CustomerNoteUpdateManyWithoutProviderNestedInput
-    client_customers?: CustomerUpdateManyWithoutClientNestedInput
+    client_customer?: CustomerUpdateOneWithoutClientNestedInput
     images?: DocumentUpdateManyWithoutAccount_imagesNestedInput
     oppening_hours?: OpeningHourUpdateManyWithoutAccountNestedInput
     client_payments?: PaymentUpdateManyWithoutClientNestedInput
@@ -67365,7 +67352,7 @@ export namespace Prisma {
     provider_bookings?: BookingUncheckedUpdateManyWithoutProviderNestedInput
     closure_periods?: ClosurePeriodUncheckedUpdateManyWithoutAccountNestedInput
     provider_notes?: CustomerNoteUncheckedUpdateManyWithoutProviderNestedInput
-    client_customers?: CustomerUncheckedUpdateManyWithoutClientNestedInput
+    client_customer?: CustomerUncheckedUpdateOneWithoutClientNestedInput
     images?: DocumentUncheckedUpdateManyWithoutAccount_imagesNestedInput
     oppening_hours?: OpeningHourUncheckedUpdateManyWithoutAccountNestedInput
     client_payments?: PaymentUncheckedUpdateManyWithoutClientNestedInput
@@ -67447,7 +67434,7 @@ export namespace Prisma {
     provider_bookings?: BookingCreateNestedManyWithoutProviderInput
     closure_periods?: ClosurePeriodCreateNestedManyWithoutAccountInput
     provider_notes?: CustomerNoteCreateNestedManyWithoutProviderInput
-    client_customers?: CustomerCreateNestedManyWithoutClientInput
+    client_customer?: CustomerCreateNestedOneWithoutClientInput
     provider_customers?: CustomerCreateNestedManyWithoutProviderInput
     images?: DocumentCreateNestedManyWithoutAccount_imagesInput
     oppening_hours?: OpeningHourCreateNestedManyWithoutAccountInput
@@ -67514,7 +67501,7 @@ export namespace Prisma {
     provider_bookings?: BookingUncheckedCreateNestedManyWithoutProviderInput
     closure_periods?: ClosurePeriodUncheckedCreateNestedManyWithoutAccountInput
     provider_notes?: CustomerNoteUncheckedCreateNestedManyWithoutProviderInput
-    client_customers?: CustomerUncheckedCreateNestedManyWithoutClientInput
+    client_customer?: CustomerUncheckedCreateNestedOneWithoutClientInput
     provider_customers?: CustomerUncheckedCreateNestedManyWithoutProviderInput
     images?: DocumentUncheckedCreateNestedManyWithoutAccount_imagesInput
     oppening_hours?: OpeningHourUncheckedCreateNestedManyWithoutAccountInput
@@ -67585,7 +67572,7 @@ export namespace Prisma {
     provider_bookings?: BookingCreateNestedManyWithoutProviderInput
     closure_periods?: ClosurePeriodCreateNestedManyWithoutAccountInput
     provider_notes?: CustomerNoteCreateNestedManyWithoutProviderInput
-    client_customers?: CustomerCreateNestedManyWithoutClientInput
+    client_customer?: CustomerCreateNestedOneWithoutClientInput
     provider_customers?: CustomerCreateNestedManyWithoutProviderInput
     images?: DocumentCreateNestedManyWithoutAccount_imagesInput
     oppening_hours?: OpeningHourCreateNestedManyWithoutAccountInput
@@ -67652,7 +67639,7 @@ export namespace Prisma {
     provider_bookings?: BookingUncheckedCreateNestedManyWithoutProviderInput
     closure_periods?: ClosurePeriodUncheckedCreateNestedManyWithoutAccountInput
     provider_notes?: CustomerNoteUncheckedCreateNestedManyWithoutProviderInput
-    client_customers?: CustomerUncheckedCreateNestedManyWithoutClientInput
+    client_customer?: CustomerUncheckedCreateNestedOneWithoutClientInput
     provider_customers?: CustomerUncheckedCreateNestedManyWithoutProviderInput
     images?: DocumentUncheckedCreateNestedManyWithoutAccount_imagesInput
     oppening_hours?: OpeningHourUncheckedCreateNestedManyWithoutAccountInput
@@ -67840,7 +67827,7 @@ export namespace Prisma {
     provider_bookings?: BookingUpdateManyWithoutProviderNestedInput
     closure_periods?: ClosurePeriodUpdateManyWithoutAccountNestedInput
     provider_notes?: CustomerNoteUpdateManyWithoutProviderNestedInput
-    client_customers?: CustomerUpdateManyWithoutClientNestedInput
+    client_customer?: CustomerUpdateOneWithoutClientNestedInput
     provider_customers?: CustomerUpdateManyWithoutProviderNestedInput
     images?: DocumentUpdateManyWithoutAccount_imagesNestedInput
     oppening_hours?: OpeningHourUpdateManyWithoutAccountNestedInput
@@ -67907,7 +67894,7 @@ export namespace Prisma {
     provider_bookings?: BookingUncheckedUpdateManyWithoutProviderNestedInput
     closure_periods?: ClosurePeriodUncheckedUpdateManyWithoutAccountNestedInput
     provider_notes?: CustomerNoteUncheckedUpdateManyWithoutProviderNestedInput
-    client_customers?: CustomerUncheckedUpdateManyWithoutClientNestedInput
+    client_customer?: CustomerUncheckedUpdateOneWithoutClientNestedInput
     provider_customers?: CustomerUncheckedUpdateManyWithoutProviderNestedInput
     images?: DocumentUncheckedUpdateManyWithoutAccount_imagesNestedInput
     oppening_hours?: OpeningHourUncheckedUpdateManyWithoutAccountNestedInput
@@ -67984,7 +67971,7 @@ export namespace Prisma {
     provider_bookings?: BookingUpdateManyWithoutProviderNestedInput
     closure_periods?: ClosurePeriodUpdateManyWithoutAccountNestedInput
     provider_notes?: CustomerNoteUpdateManyWithoutProviderNestedInput
-    client_customers?: CustomerUpdateManyWithoutClientNestedInput
+    client_customer?: CustomerUpdateOneWithoutClientNestedInput
     provider_customers?: CustomerUpdateManyWithoutProviderNestedInput
     images?: DocumentUpdateManyWithoutAccount_imagesNestedInput
     oppening_hours?: OpeningHourUpdateManyWithoutAccountNestedInput
@@ -68051,7 +68038,7 @@ export namespace Prisma {
     provider_bookings?: BookingUncheckedUpdateManyWithoutProviderNestedInput
     closure_periods?: ClosurePeriodUncheckedUpdateManyWithoutAccountNestedInput
     provider_notes?: CustomerNoteUncheckedUpdateManyWithoutProviderNestedInput
-    client_customers?: CustomerUncheckedUpdateManyWithoutClientNestedInput
+    client_customer?: CustomerUncheckedUpdateOneWithoutClientNestedInput
     provider_customers?: CustomerUncheckedUpdateManyWithoutProviderNestedInput
     images?: DocumentUncheckedUpdateManyWithoutAccount_imagesNestedInput
     oppening_hours?: OpeningHourUncheckedUpdateManyWithoutAccountNestedInput
@@ -68310,7 +68297,7 @@ export namespace Prisma {
     created_at?: Date | string
     updated_at?: Date | string
     tag?: $Enums.CustomerTag | null
-    client: AccountCreateNestedOneWithoutClient_customersInput
+    client: AccountCreateNestedOneWithoutClient_customerInput
     provider: AccountCreateNestedOneWithoutProvider_customersInput
     chats?: ChatParticipantCreateNestedManyWithoutCustomerInput
   }
@@ -68370,7 +68357,7 @@ export namespace Prisma {
     client_bookings?: BookingCreateNestedManyWithoutClientInput
     provider_bookings?: BookingCreateNestedManyWithoutProviderInput
     closure_periods?: ClosurePeriodCreateNestedManyWithoutAccountInput
-    client_customers?: CustomerCreateNestedManyWithoutClientInput
+    client_customer?: CustomerCreateNestedOneWithoutClientInput
     provider_customers?: CustomerCreateNestedManyWithoutProviderInput
     images?: DocumentCreateNestedManyWithoutAccount_imagesInput
     oppening_hours?: OpeningHourCreateNestedManyWithoutAccountInput
@@ -68437,7 +68424,7 @@ export namespace Prisma {
     client_bookings?: BookingUncheckedCreateNestedManyWithoutClientInput
     provider_bookings?: BookingUncheckedCreateNestedManyWithoutProviderInput
     closure_periods?: ClosurePeriodUncheckedCreateNestedManyWithoutAccountInput
-    client_customers?: CustomerUncheckedCreateNestedManyWithoutClientInput
+    client_customer?: CustomerUncheckedCreateNestedOneWithoutClientInput
     provider_customers?: CustomerUncheckedCreateNestedManyWithoutProviderInput
     images?: DocumentUncheckedCreateNestedManyWithoutAccount_imagesInput
     oppening_hours?: OpeningHourUncheckedCreateNestedManyWithoutAccountInput
@@ -68534,7 +68521,7 @@ export namespace Prisma {
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     tag?: NullableEnumCustomerTagFieldUpdateOperationsInput | $Enums.CustomerTag | null
-    client?: AccountUpdateOneRequiredWithoutClient_customersNestedInput
+    client?: AccountUpdateOneRequiredWithoutClient_customerNestedInput
     provider?: AccountUpdateOneRequiredWithoutProvider_customersNestedInput
     chats?: ChatParticipantUpdateManyWithoutCustomerNestedInput
   }
@@ -68600,7 +68587,7 @@ export namespace Prisma {
     client_bookings?: BookingUpdateManyWithoutClientNestedInput
     provider_bookings?: BookingUpdateManyWithoutProviderNestedInput
     closure_periods?: ClosurePeriodUpdateManyWithoutAccountNestedInput
-    client_customers?: CustomerUpdateManyWithoutClientNestedInput
+    client_customer?: CustomerUpdateOneWithoutClientNestedInput
     provider_customers?: CustomerUpdateManyWithoutProviderNestedInput
     images?: DocumentUpdateManyWithoutAccount_imagesNestedInput
     oppening_hours?: OpeningHourUpdateManyWithoutAccountNestedInput
@@ -68667,7 +68654,7 @@ export namespace Prisma {
     client_bookings?: BookingUncheckedUpdateManyWithoutClientNestedInput
     provider_bookings?: BookingUncheckedUpdateManyWithoutProviderNestedInput
     closure_periods?: ClosurePeriodUncheckedUpdateManyWithoutAccountNestedInput
-    client_customers?: CustomerUncheckedUpdateManyWithoutClientNestedInput
+    client_customer?: CustomerUncheckedUpdateOneWithoutClientNestedInput
     provider_customers?: CustomerUncheckedUpdateManyWithoutProviderNestedInput
     images?: DocumentUncheckedUpdateManyWithoutAccount_imagesNestedInput
     oppening_hours?: OpeningHourUncheckedUpdateManyWithoutAccountNestedInput
@@ -68826,7 +68813,7 @@ export namespace Prisma {
     provider_bookings?: BookingCreateNestedManyWithoutProviderInput
     closure_periods?: ClosurePeriodCreateNestedManyWithoutAccountInput
     provider_notes?: CustomerNoteCreateNestedManyWithoutProviderInput
-    client_customers?: CustomerCreateNestedManyWithoutClientInput
+    client_customer?: CustomerCreateNestedOneWithoutClientInput
     provider_customers?: CustomerCreateNestedManyWithoutProviderInput
     images?: DocumentCreateNestedManyWithoutAccount_imagesInput
     oppening_hours?: OpeningHourCreateNestedManyWithoutAccountInput
@@ -68893,7 +68880,7 @@ export namespace Prisma {
     provider_bookings?: BookingUncheckedCreateNestedManyWithoutProviderInput
     closure_periods?: ClosurePeriodUncheckedCreateNestedManyWithoutAccountInput
     provider_notes?: CustomerNoteUncheckedCreateNestedManyWithoutProviderInput
-    client_customers?: CustomerUncheckedCreateNestedManyWithoutClientInput
+    client_customer?: CustomerUncheckedCreateNestedOneWithoutClientInput
     provider_customers?: CustomerUncheckedCreateNestedManyWithoutProviderInput
     images?: DocumentUncheckedCreateNestedManyWithoutAccount_imagesInput
     oppening_hours?: OpeningHourUncheckedCreateNestedManyWithoutAccountInput
@@ -68964,7 +68951,7 @@ export namespace Prisma {
     provider_bookings?: BookingCreateNestedManyWithoutProviderInput
     closure_periods?: ClosurePeriodCreateNestedManyWithoutAccountInput
     provider_notes?: CustomerNoteCreateNestedManyWithoutProviderInput
-    client_customers?: CustomerCreateNestedManyWithoutClientInput
+    client_customer?: CustomerCreateNestedOneWithoutClientInput
     provider_customers?: CustomerCreateNestedManyWithoutProviderInput
     images?: DocumentCreateNestedManyWithoutAccount_imagesInput
     oppening_hours?: OpeningHourCreateNestedManyWithoutAccountInput
@@ -69031,7 +69018,7 @@ export namespace Prisma {
     provider_bookings?: BookingUncheckedCreateNestedManyWithoutProviderInput
     closure_periods?: ClosurePeriodUncheckedCreateNestedManyWithoutAccountInput
     provider_notes?: CustomerNoteUncheckedCreateNestedManyWithoutProviderInput
-    client_customers?: CustomerUncheckedCreateNestedManyWithoutClientInput
+    client_customer?: CustomerUncheckedCreateNestedOneWithoutClientInput
     provider_customers?: CustomerUncheckedCreateNestedManyWithoutProviderInput
     images?: DocumentUncheckedCreateNestedManyWithoutAccount_imagesInput
     oppening_hours?: OpeningHourUncheckedCreateNestedManyWithoutAccountInput
@@ -69259,7 +69246,7 @@ export namespace Prisma {
     provider_bookings?: BookingUpdateManyWithoutProviderNestedInput
     closure_periods?: ClosurePeriodUpdateManyWithoutAccountNestedInput
     provider_notes?: CustomerNoteUpdateManyWithoutProviderNestedInput
-    client_customers?: CustomerUpdateManyWithoutClientNestedInput
+    client_customer?: CustomerUpdateOneWithoutClientNestedInput
     provider_customers?: CustomerUpdateManyWithoutProviderNestedInput
     images?: DocumentUpdateManyWithoutAccount_imagesNestedInput
     oppening_hours?: OpeningHourUpdateManyWithoutAccountNestedInput
@@ -69326,7 +69313,7 @@ export namespace Prisma {
     provider_bookings?: BookingUncheckedUpdateManyWithoutProviderNestedInput
     closure_periods?: ClosurePeriodUncheckedUpdateManyWithoutAccountNestedInput
     provider_notes?: CustomerNoteUncheckedUpdateManyWithoutProviderNestedInput
-    client_customers?: CustomerUncheckedUpdateManyWithoutClientNestedInput
+    client_customer?: CustomerUncheckedUpdateOneWithoutClientNestedInput
     provider_customers?: CustomerUncheckedUpdateManyWithoutProviderNestedInput
     images?: DocumentUncheckedUpdateManyWithoutAccount_imagesNestedInput
     oppening_hours?: OpeningHourUncheckedUpdateManyWithoutAccountNestedInput
@@ -69403,7 +69390,7 @@ export namespace Prisma {
     provider_bookings?: BookingUpdateManyWithoutProviderNestedInput
     closure_periods?: ClosurePeriodUpdateManyWithoutAccountNestedInput
     provider_notes?: CustomerNoteUpdateManyWithoutProviderNestedInput
-    client_customers?: CustomerUpdateManyWithoutClientNestedInput
+    client_customer?: CustomerUpdateOneWithoutClientNestedInput
     provider_customers?: CustomerUpdateManyWithoutProviderNestedInput
     images?: DocumentUpdateManyWithoutAccount_imagesNestedInput
     oppening_hours?: OpeningHourUpdateManyWithoutAccountNestedInput
@@ -69470,7 +69457,7 @@ export namespace Prisma {
     provider_bookings?: BookingUncheckedUpdateManyWithoutProviderNestedInput
     closure_periods?: ClosurePeriodUncheckedUpdateManyWithoutAccountNestedInput
     provider_notes?: CustomerNoteUncheckedUpdateManyWithoutProviderNestedInput
-    client_customers?: CustomerUncheckedUpdateManyWithoutClientNestedInput
+    client_customer?: CustomerUncheckedUpdateOneWithoutClientNestedInput
     provider_customers?: CustomerUncheckedUpdateManyWithoutProviderNestedInput
     images?: DocumentUncheckedUpdateManyWithoutAccount_imagesNestedInput
     oppening_hours?: OpeningHourUncheckedUpdateManyWithoutAccountNestedInput
@@ -69674,7 +69661,7 @@ export namespace Prisma {
     provider_bookings?: BookingCreateNestedManyWithoutProviderInput
     closure_periods?: ClosurePeriodCreateNestedManyWithoutAccountInput
     provider_notes?: CustomerNoteCreateNestedManyWithoutProviderInput
-    client_customers?: CustomerCreateNestedManyWithoutClientInput
+    client_customer?: CustomerCreateNestedOneWithoutClientInput
     provider_customers?: CustomerCreateNestedManyWithoutProviderInput
     images?: DocumentCreateNestedManyWithoutAccount_imagesInput
     oppening_hours?: OpeningHourCreateNestedManyWithoutAccountInput
@@ -69741,7 +69728,7 @@ export namespace Prisma {
     provider_bookings?: BookingUncheckedCreateNestedManyWithoutProviderInput
     closure_periods?: ClosurePeriodUncheckedCreateNestedManyWithoutAccountInput
     provider_notes?: CustomerNoteUncheckedCreateNestedManyWithoutProviderInput
-    client_customers?: CustomerUncheckedCreateNestedManyWithoutClientInput
+    client_customer?: CustomerUncheckedCreateNestedOneWithoutClientInput
     provider_customers?: CustomerUncheckedCreateNestedManyWithoutProviderInput
     images?: DocumentUncheckedCreateNestedManyWithoutAccount_imagesInput
     oppening_hours?: OpeningHourUncheckedCreateNestedManyWithoutAccountInput
@@ -69855,7 +69842,7 @@ export namespace Prisma {
     provider_bookings?: BookingUpdateManyWithoutProviderNestedInput
     closure_periods?: ClosurePeriodUpdateManyWithoutAccountNestedInput
     provider_notes?: CustomerNoteUpdateManyWithoutProviderNestedInput
-    client_customers?: CustomerUpdateManyWithoutClientNestedInput
+    client_customer?: CustomerUpdateOneWithoutClientNestedInput
     provider_customers?: CustomerUpdateManyWithoutProviderNestedInput
     images?: DocumentUpdateManyWithoutAccount_imagesNestedInput
     oppening_hours?: OpeningHourUpdateManyWithoutAccountNestedInput
@@ -69922,7 +69909,7 @@ export namespace Prisma {
     provider_bookings?: BookingUncheckedUpdateManyWithoutProviderNestedInput
     closure_periods?: ClosurePeriodUncheckedUpdateManyWithoutAccountNestedInput
     provider_notes?: CustomerNoteUncheckedUpdateManyWithoutProviderNestedInput
-    client_customers?: CustomerUncheckedUpdateManyWithoutClientNestedInput
+    client_customer?: CustomerUncheckedUpdateOneWithoutClientNestedInput
     provider_customers?: CustomerUncheckedUpdateManyWithoutProviderNestedInput
     images?: DocumentUncheckedUpdateManyWithoutAccount_imagesNestedInput
     oppening_hours?: OpeningHourUncheckedUpdateManyWithoutAccountNestedInput
@@ -70014,7 +70001,7 @@ export namespace Prisma {
     provider_bookings?: BookingCreateNestedManyWithoutProviderInput
     closure_periods?: ClosurePeriodCreateNestedManyWithoutAccountInput
     provider_notes?: CustomerNoteCreateNestedManyWithoutProviderInput
-    client_customers?: CustomerCreateNestedManyWithoutClientInput
+    client_customer?: CustomerCreateNestedOneWithoutClientInput
     provider_customers?: CustomerCreateNestedManyWithoutProviderInput
     images?: DocumentCreateNestedManyWithoutAccount_imagesInput
     oppening_hours?: OpeningHourCreateNestedManyWithoutAccountInput
@@ -70081,7 +70068,7 @@ export namespace Prisma {
     provider_bookings?: BookingUncheckedCreateNestedManyWithoutProviderInput
     closure_periods?: ClosurePeriodUncheckedCreateNestedManyWithoutAccountInput
     provider_notes?: CustomerNoteUncheckedCreateNestedManyWithoutProviderInput
-    client_customers?: CustomerUncheckedCreateNestedManyWithoutClientInput
+    client_customer?: CustomerUncheckedCreateNestedOneWithoutClientInput
     provider_customers?: CustomerUncheckedCreateNestedManyWithoutProviderInput
     images?: DocumentUncheckedCreateNestedManyWithoutAccount_imagesInput
     oppening_hours?: OpeningHourUncheckedCreateNestedManyWithoutAccountInput
@@ -70118,7 +70105,7 @@ export namespace Prisma {
     updated_at?: Date | string
     tag?: $Enums.CustomerTag | null
     notes?: CustomerNoteCreateNestedManyWithoutCustomerInput
-    client: AccountCreateNestedOneWithoutClient_customersInput
+    client: AccountCreateNestedOneWithoutClient_customerInput
     provider: AccountCreateNestedOneWithoutProvider_customersInput
   }
 
@@ -70221,7 +70208,7 @@ export namespace Prisma {
     provider_bookings?: BookingUpdateManyWithoutProviderNestedInput
     closure_periods?: ClosurePeriodUpdateManyWithoutAccountNestedInput
     provider_notes?: CustomerNoteUpdateManyWithoutProviderNestedInput
-    client_customers?: CustomerUpdateManyWithoutClientNestedInput
+    client_customer?: CustomerUpdateOneWithoutClientNestedInput
     provider_customers?: CustomerUpdateManyWithoutProviderNestedInput
     images?: DocumentUpdateManyWithoutAccount_imagesNestedInput
     oppening_hours?: OpeningHourUpdateManyWithoutAccountNestedInput
@@ -70288,7 +70275,7 @@ export namespace Prisma {
     provider_bookings?: BookingUncheckedUpdateManyWithoutProviderNestedInput
     closure_periods?: ClosurePeriodUncheckedUpdateManyWithoutAccountNestedInput
     provider_notes?: CustomerNoteUncheckedUpdateManyWithoutProviderNestedInput
-    client_customers?: CustomerUncheckedUpdateManyWithoutClientNestedInput
+    client_customer?: CustomerUncheckedUpdateOneWithoutClientNestedInput
     provider_customers?: CustomerUncheckedUpdateManyWithoutProviderNestedInput
     images?: DocumentUncheckedUpdateManyWithoutAccount_imagesNestedInput
     oppening_hours?: OpeningHourUncheckedUpdateManyWithoutAccountNestedInput
@@ -70331,7 +70318,7 @@ export namespace Prisma {
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     tag?: NullableEnumCustomerTagFieldUpdateOperationsInput | $Enums.CustomerTag | null
     notes?: CustomerNoteUpdateManyWithoutCustomerNestedInput
-    client?: AccountUpdateOneRequiredWithoutClient_customersNestedInput
+    client?: AccountUpdateOneRequiredWithoutClient_customerNestedInput
     provider?: AccountUpdateOneRequiredWithoutProvider_customersNestedInput
   }
 
@@ -70412,7 +70399,7 @@ export namespace Prisma {
     provider_bookings?: BookingCreateNestedManyWithoutProviderInput
     closure_periods?: ClosurePeriodCreateNestedManyWithoutAccountInput
     provider_notes?: CustomerNoteCreateNestedManyWithoutProviderInput
-    client_customers?: CustomerCreateNestedManyWithoutClientInput
+    client_customer?: CustomerCreateNestedOneWithoutClientInput
     provider_customers?: CustomerCreateNestedManyWithoutProviderInput
     images?: DocumentCreateNestedManyWithoutAccount_imagesInput
     oppening_hours?: OpeningHourCreateNestedManyWithoutAccountInput
@@ -70479,7 +70466,7 @@ export namespace Prisma {
     provider_bookings?: BookingUncheckedCreateNestedManyWithoutProviderInput
     closure_periods?: ClosurePeriodUncheckedCreateNestedManyWithoutAccountInput
     provider_notes?: CustomerNoteUncheckedCreateNestedManyWithoutProviderInput
-    client_customers?: CustomerUncheckedCreateNestedManyWithoutClientInput
+    client_customer?: CustomerUncheckedCreateNestedOneWithoutClientInput
     provider_customers?: CustomerUncheckedCreateNestedManyWithoutProviderInput
     images?: DocumentUncheckedCreateNestedManyWithoutAccount_imagesInput
     oppening_hours?: OpeningHourUncheckedCreateNestedManyWithoutAccountInput
@@ -70642,7 +70629,7 @@ export namespace Prisma {
     provider_bookings?: BookingUpdateManyWithoutProviderNestedInput
     closure_periods?: ClosurePeriodUpdateManyWithoutAccountNestedInput
     provider_notes?: CustomerNoteUpdateManyWithoutProviderNestedInput
-    client_customers?: CustomerUpdateManyWithoutClientNestedInput
+    client_customer?: CustomerUpdateOneWithoutClientNestedInput
     provider_customers?: CustomerUpdateManyWithoutProviderNestedInput
     images?: DocumentUpdateManyWithoutAccount_imagesNestedInput
     oppening_hours?: OpeningHourUpdateManyWithoutAccountNestedInput
@@ -70709,7 +70696,7 @@ export namespace Prisma {
     provider_bookings?: BookingUncheckedUpdateManyWithoutProviderNestedInput
     closure_periods?: ClosurePeriodUncheckedUpdateManyWithoutAccountNestedInput
     provider_notes?: CustomerNoteUncheckedUpdateManyWithoutProviderNestedInput
-    client_customers?: CustomerUncheckedUpdateManyWithoutClientNestedInput
+    client_customer?: CustomerUncheckedUpdateOneWithoutClientNestedInput
     provider_customers?: CustomerUncheckedUpdateManyWithoutProviderNestedInput
     images?: DocumentUncheckedUpdateManyWithoutAccount_imagesNestedInput
     oppening_hours?: OpeningHourUncheckedUpdateManyWithoutAccountNestedInput
@@ -70791,7 +70778,7 @@ export namespace Prisma {
     provider_bookings?: BookingCreateNestedManyWithoutProviderInput
     closure_periods?: ClosurePeriodCreateNestedManyWithoutAccountInput
     provider_notes?: CustomerNoteCreateNestedManyWithoutProviderInput
-    client_customers?: CustomerCreateNestedManyWithoutClientInput
+    client_customer?: CustomerCreateNestedOneWithoutClientInput
     provider_customers?: CustomerCreateNestedManyWithoutProviderInput
     images?: DocumentCreateNestedManyWithoutAccount_imagesInput
     oppening_hours?: OpeningHourCreateNestedManyWithoutAccountInput
@@ -70858,7 +70845,7 @@ export namespace Prisma {
     provider_bookings?: BookingUncheckedCreateNestedManyWithoutProviderInput
     closure_periods?: ClosurePeriodUncheckedCreateNestedManyWithoutAccountInput
     provider_notes?: CustomerNoteUncheckedCreateNestedManyWithoutProviderInput
-    client_customers?: CustomerUncheckedCreateNestedManyWithoutClientInput
+    client_customer?: CustomerUncheckedCreateNestedOneWithoutClientInput
     provider_customers?: CustomerUncheckedCreateNestedManyWithoutProviderInput
     images?: DocumentUncheckedCreateNestedManyWithoutAccount_imagesInput
     oppening_hours?: OpeningHourUncheckedCreateNestedManyWithoutAccountInput
@@ -71103,7 +71090,7 @@ export namespace Prisma {
     provider_bookings?: BookingUpdateManyWithoutProviderNestedInput
     closure_periods?: ClosurePeriodUpdateManyWithoutAccountNestedInput
     provider_notes?: CustomerNoteUpdateManyWithoutProviderNestedInput
-    client_customers?: CustomerUpdateManyWithoutClientNestedInput
+    client_customer?: CustomerUpdateOneWithoutClientNestedInput
     provider_customers?: CustomerUpdateManyWithoutProviderNestedInput
     images?: DocumentUpdateManyWithoutAccount_imagesNestedInput
     oppening_hours?: OpeningHourUpdateManyWithoutAccountNestedInput
@@ -71170,7 +71157,7 @@ export namespace Prisma {
     provider_bookings?: BookingUncheckedUpdateManyWithoutProviderNestedInput
     closure_periods?: ClosurePeriodUncheckedUpdateManyWithoutAccountNestedInput
     provider_notes?: CustomerNoteUncheckedUpdateManyWithoutProviderNestedInput
-    client_customers?: CustomerUncheckedUpdateManyWithoutClientNestedInput
+    client_customer?: CustomerUncheckedUpdateOneWithoutClientNestedInput
     provider_customers?: CustomerUncheckedUpdateManyWithoutProviderNestedInput
     images?: DocumentUncheckedUpdateManyWithoutAccount_imagesNestedInput
     oppening_hours?: OpeningHourUncheckedUpdateManyWithoutAccountNestedInput
@@ -71400,7 +71387,7 @@ export namespace Prisma {
     provider_bookings?: BookingCreateNestedManyWithoutProviderInput
     closure_periods?: ClosurePeriodCreateNestedManyWithoutAccountInput
     provider_notes?: CustomerNoteCreateNestedManyWithoutProviderInput
-    client_customers?: CustomerCreateNestedManyWithoutClientInput
+    client_customer?: CustomerCreateNestedOneWithoutClientInput
     provider_customers?: CustomerCreateNestedManyWithoutProviderInput
     images?: DocumentCreateNestedManyWithoutAccount_imagesInput
     oppening_hours?: OpeningHourCreateNestedManyWithoutAccountInput
@@ -71467,7 +71454,7 @@ export namespace Prisma {
     provider_bookings?: BookingUncheckedCreateNestedManyWithoutProviderInput
     closure_periods?: ClosurePeriodUncheckedCreateNestedManyWithoutAccountInput
     provider_notes?: CustomerNoteUncheckedCreateNestedManyWithoutProviderInput
-    client_customers?: CustomerUncheckedCreateNestedManyWithoutClientInput
+    client_customer?: CustomerUncheckedCreateNestedOneWithoutClientInput
     provider_customers?: CustomerUncheckedCreateNestedManyWithoutProviderInput
     images?: DocumentUncheckedCreateNestedManyWithoutAccount_imagesInput
     oppening_hours?: OpeningHourUncheckedCreateNestedManyWithoutAccountInput
@@ -71689,7 +71676,7 @@ export namespace Prisma {
     provider_bookings?: BookingUpdateManyWithoutProviderNestedInput
     closure_periods?: ClosurePeriodUpdateManyWithoutAccountNestedInput
     provider_notes?: CustomerNoteUpdateManyWithoutProviderNestedInput
-    client_customers?: CustomerUpdateManyWithoutClientNestedInput
+    client_customer?: CustomerUpdateOneWithoutClientNestedInput
     provider_customers?: CustomerUpdateManyWithoutProviderNestedInput
     images?: DocumentUpdateManyWithoutAccount_imagesNestedInput
     oppening_hours?: OpeningHourUpdateManyWithoutAccountNestedInput
@@ -71756,7 +71743,7 @@ export namespace Prisma {
     provider_bookings?: BookingUncheckedUpdateManyWithoutProviderNestedInput
     closure_periods?: ClosurePeriodUncheckedUpdateManyWithoutAccountNestedInput
     provider_notes?: CustomerNoteUncheckedUpdateManyWithoutProviderNestedInput
-    client_customers?: CustomerUncheckedUpdateManyWithoutClientNestedInput
+    client_customer?: CustomerUncheckedUpdateOneWithoutClientNestedInput
     provider_customers?: CustomerUncheckedUpdateManyWithoutProviderNestedInput
     images?: DocumentUncheckedUpdateManyWithoutAccount_imagesNestedInput
     oppening_hours?: OpeningHourUncheckedUpdateManyWithoutAccountNestedInput
@@ -71892,7 +71879,7 @@ export namespace Prisma {
     provider_bookings?: BookingCreateNestedManyWithoutProviderInput
     closure_periods?: ClosurePeriodCreateNestedManyWithoutAccountInput
     provider_notes?: CustomerNoteCreateNestedManyWithoutProviderInput
-    client_customers?: CustomerCreateNestedManyWithoutClientInput
+    client_customer?: CustomerCreateNestedOneWithoutClientInput
     provider_customers?: CustomerCreateNestedManyWithoutProviderInput
     images?: DocumentCreateNestedManyWithoutAccount_imagesInput
     oppening_hours?: OpeningHourCreateNestedManyWithoutAccountInput
@@ -71959,7 +71946,7 @@ export namespace Prisma {
     provider_bookings?: BookingUncheckedCreateNestedManyWithoutProviderInput
     closure_periods?: ClosurePeriodUncheckedCreateNestedManyWithoutAccountInput
     provider_notes?: CustomerNoteUncheckedCreateNestedManyWithoutProviderInput
-    client_customers?: CustomerUncheckedCreateNestedManyWithoutClientInput
+    client_customer?: CustomerUncheckedCreateNestedOneWithoutClientInput
     provider_customers?: CustomerUncheckedCreateNestedManyWithoutProviderInput
     images?: DocumentUncheckedCreateNestedManyWithoutAccount_imagesInput
     oppening_hours?: OpeningHourUncheckedCreateNestedManyWithoutAccountInput
@@ -72075,7 +72062,7 @@ export namespace Prisma {
     provider_bookings?: BookingUpdateManyWithoutProviderNestedInput
     closure_periods?: ClosurePeriodUpdateManyWithoutAccountNestedInput
     provider_notes?: CustomerNoteUpdateManyWithoutProviderNestedInput
-    client_customers?: CustomerUpdateManyWithoutClientNestedInput
+    client_customer?: CustomerUpdateOneWithoutClientNestedInput
     provider_customers?: CustomerUpdateManyWithoutProviderNestedInput
     images?: DocumentUpdateManyWithoutAccount_imagesNestedInput
     oppening_hours?: OpeningHourUpdateManyWithoutAccountNestedInput
@@ -72142,7 +72129,7 @@ export namespace Prisma {
     provider_bookings?: BookingUncheckedUpdateManyWithoutProviderNestedInput
     closure_periods?: ClosurePeriodUncheckedUpdateManyWithoutAccountNestedInput
     provider_notes?: CustomerNoteUncheckedUpdateManyWithoutProviderNestedInput
-    client_customers?: CustomerUncheckedUpdateManyWithoutClientNestedInput
+    client_customer?: CustomerUncheckedUpdateOneWithoutClientNestedInput
     provider_customers?: CustomerUncheckedUpdateManyWithoutProviderNestedInput
     images?: DocumentUncheckedUpdateManyWithoutAccount_imagesNestedInput
     oppening_hours?: OpeningHourUncheckedUpdateManyWithoutAccountNestedInput
@@ -72248,7 +72235,7 @@ export namespace Prisma {
     provider_bookings?: BookingCreateNestedManyWithoutProviderInput
     closure_periods?: ClosurePeriodCreateNestedManyWithoutAccountInput
     provider_notes?: CustomerNoteCreateNestedManyWithoutProviderInput
-    client_customers?: CustomerCreateNestedManyWithoutClientInput
+    client_customer?: CustomerCreateNestedOneWithoutClientInput
     provider_customers?: CustomerCreateNestedManyWithoutProviderInput
     images?: DocumentCreateNestedManyWithoutAccount_imagesInput
     oppening_hours?: OpeningHourCreateNestedManyWithoutAccountInput
@@ -72315,7 +72302,7 @@ export namespace Prisma {
     provider_bookings?: BookingUncheckedCreateNestedManyWithoutProviderInput
     closure_periods?: ClosurePeriodUncheckedCreateNestedManyWithoutAccountInput
     provider_notes?: CustomerNoteUncheckedCreateNestedManyWithoutProviderInput
-    client_customers?: CustomerUncheckedCreateNestedManyWithoutClientInput
+    client_customer?: CustomerUncheckedCreateNestedOneWithoutClientInput
     provider_customers?: CustomerUncheckedCreateNestedManyWithoutProviderInput
     images?: DocumentUncheckedCreateNestedManyWithoutAccount_imagesInput
     oppening_hours?: OpeningHourUncheckedCreateNestedManyWithoutAccountInput
@@ -72441,7 +72428,7 @@ export namespace Prisma {
     provider_bookings?: BookingUpdateManyWithoutProviderNestedInput
     closure_periods?: ClosurePeriodUpdateManyWithoutAccountNestedInput
     provider_notes?: CustomerNoteUpdateManyWithoutProviderNestedInput
-    client_customers?: CustomerUpdateManyWithoutClientNestedInput
+    client_customer?: CustomerUpdateOneWithoutClientNestedInput
     provider_customers?: CustomerUpdateManyWithoutProviderNestedInput
     images?: DocumentUpdateManyWithoutAccount_imagesNestedInput
     oppening_hours?: OpeningHourUpdateManyWithoutAccountNestedInput
@@ -72508,7 +72495,7 @@ export namespace Prisma {
     provider_bookings?: BookingUncheckedUpdateManyWithoutProviderNestedInput
     closure_periods?: ClosurePeriodUncheckedUpdateManyWithoutAccountNestedInput
     provider_notes?: CustomerNoteUncheckedUpdateManyWithoutProviderNestedInput
-    client_customers?: CustomerUncheckedUpdateManyWithoutClientNestedInput
+    client_customer?: CustomerUncheckedUpdateOneWithoutClientNestedInput
     provider_customers?: CustomerUncheckedUpdateManyWithoutProviderNestedInput
     images?: DocumentUncheckedUpdateManyWithoutAccount_imagesNestedInput
     oppening_hours?: OpeningHourUncheckedUpdateManyWithoutAccountNestedInput
@@ -72624,7 +72611,7 @@ export namespace Prisma {
     provider_bookings?: BookingCreateNestedManyWithoutProviderInput
     closure_periods?: ClosurePeriodCreateNestedManyWithoutAccountInput
     provider_notes?: CustomerNoteCreateNestedManyWithoutProviderInput
-    client_customers?: CustomerCreateNestedManyWithoutClientInput
+    client_customer?: CustomerCreateNestedOneWithoutClientInput
     provider_customers?: CustomerCreateNestedManyWithoutProviderInput
     images?: DocumentCreateNestedManyWithoutAccount_imagesInput
     oppening_hours?: OpeningHourCreateNestedManyWithoutAccountInput
@@ -72691,7 +72678,7 @@ export namespace Prisma {
     provider_bookings?: BookingUncheckedCreateNestedManyWithoutProviderInput
     closure_periods?: ClosurePeriodUncheckedCreateNestedManyWithoutAccountInput
     provider_notes?: CustomerNoteUncheckedCreateNestedManyWithoutProviderInput
-    client_customers?: CustomerUncheckedCreateNestedManyWithoutClientInput
+    client_customer?: CustomerUncheckedCreateNestedOneWithoutClientInput
     provider_customers?: CustomerUncheckedCreateNestedManyWithoutProviderInput
     images?: DocumentUncheckedCreateNestedManyWithoutAccount_imagesInput
     oppening_hours?: OpeningHourUncheckedCreateNestedManyWithoutAccountInput
@@ -72773,7 +72760,7 @@ export namespace Prisma {
     provider_bookings?: BookingUpdateManyWithoutProviderNestedInput
     closure_periods?: ClosurePeriodUpdateManyWithoutAccountNestedInput
     provider_notes?: CustomerNoteUpdateManyWithoutProviderNestedInput
-    client_customers?: CustomerUpdateManyWithoutClientNestedInput
+    client_customer?: CustomerUpdateOneWithoutClientNestedInput
     provider_customers?: CustomerUpdateManyWithoutProviderNestedInput
     images?: DocumentUpdateManyWithoutAccount_imagesNestedInput
     oppening_hours?: OpeningHourUpdateManyWithoutAccountNestedInput
@@ -72840,7 +72827,7 @@ export namespace Prisma {
     provider_bookings?: BookingUncheckedUpdateManyWithoutProviderNestedInput
     closure_periods?: ClosurePeriodUncheckedUpdateManyWithoutAccountNestedInput
     provider_notes?: CustomerNoteUncheckedUpdateManyWithoutProviderNestedInput
-    client_customers?: CustomerUncheckedUpdateManyWithoutClientNestedInput
+    client_customer?: CustomerUncheckedUpdateOneWithoutClientNestedInput
     provider_customers?: CustomerUncheckedUpdateManyWithoutProviderNestedInput
     images?: DocumentUncheckedUpdateManyWithoutAccount_imagesNestedInput
     oppening_hours?: OpeningHourUncheckedUpdateManyWithoutAccountNestedInput
@@ -72906,7 +72893,7 @@ export namespace Prisma {
     provider_bookings?: BookingCreateNestedManyWithoutProviderInput
     closure_periods?: ClosurePeriodCreateNestedManyWithoutAccountInput
     provider_notes?: CustomerNoteCreateNestedManyWithoutProviderInput
-    client_customers?: CustomerCreateNestedManyWithoutClientInput
+    client_customer?: CustomerCreateNestedOneWithoutClientInput
     provider_customers?: CustomerCreateNestedManyWithoutProviderInput
     images?: DocumentCreateNestedManyWithoutAccount_imagesInput
     oppening_hours?: OpeningHourCreateNestedManyWithoutAccountInput
@@ -72973,7 +72960,7 @@ export namespace Prisma {
     provider_bookings?: BookingUncheckedCreateNestedManyWithoutProviderInput
     closure_periods?: ClosurePeriodUncheckedCreateNestedManyWithoutAccountInput
     provider_notes?: CustomerNoteUncheckedCreateNestedManyWithoutProviderInput
-    client_customers?: CustomerUncheckedCreateNestedManyWithoutClientInput
+    client_customer?: CustomerUncheckedCreateNestedOneWithoutClientInput
     provider_customers?: CustomerUncheckedCreateNestedManyWithoutProviderInput
     images?: DocumentUncheckedCreateNestedManyWithoutAccount_imagesInput
     oppening_hours?: OpeningHourUncheckedCreateNestedManyWithoutAccountInput
@@ -73055,7 +73042,7 @@ export namespace Prisma {
     provider_bookings?: BookingUpdateManyWithoutProviderNestedInput
     closure_periods?: ClosurePeriodUpdateManyWithoutAccountNestedInput
     provider_notes?: CustomerNoteUpdateManyWithoutProviderNestedInput
-    client_customers?: CustomerUpdateManyWithoutClientNestedInput
+    client_customer?: CustomerUpdateOneWithoutClientNestedInput
     provider_customers?: CustomerUpdateManyWithoutProviderNestedInput
     images?: DocumentUpdateManyWithoutAccount_imagesNestedInput
     oppening_hours?: OpeningHourUpdateManyWithoutAccountNestedInput
@@ -73122,7 +73109,7 @@ export namespace Prisma {
     provider_bookings?: BookingUncheckedUpdateManyWithoutProviderNestedInput
     closure_periods?: ClosurePeriodUncheckedUpdateManyWithoutAccountNestedInput
     provider_notes?: CustomerNoteUncheckedUpdateManyWithoutProviderNestedInput
-    client_customers?: CustomerUncheckedUpdateManyWithoutClientNestedInput
+    client_customer?: CustomerUncheckedUpdateOneWithoutClientNestedInput
     provider_customers?: CustomerUncheckedUpdateManyWithoutProviderNestedInput
     images?: DocumentUncheckedUpdateManyWithoutAccount_imagesNestedInput
     oppening_hours?: OpeningHourUncheckedUpdateManyWithoutAccountNestedInput
@@ -73188,7 +73175,7 @@ export namespace Prisma {
     provider_bookings?: BookingCreateNestedManyWithoutProviderInput
     closure_periods?: ClosurePeriodCreateNestedManyWithoutAccountInput
     provider_notes?: CustomerNoteCreateNestedManyWithoutProviderInput
-    client_customers?: CustomerCreateNestedManyWithoutClientInput
+    client_customer?: CustomerCreateNestedOneWithoutClientInput
     provider_customers?: CustomerCreateNestedManyWithoutProviderInput
     images?: DocumentCreateNestedManyWithoutAccount_imagesInput
     oppening_hours?: OpeningHourCreateNestedManyWithoutAccountInput
@@ -73255,7 +73242,7 @@ export namespace Prisma {
     provider_bookings?: BookingUncheckedCreateNestedManyWithoutProviderInput
     closure_periods?: ClosurePeriodUncheckedCreateNestedManyWithoutAccountInput
     provider_notes?: CustomerNoteUncheckedCreateNestedManyWithoutProviderInput
-    client_customers?: CustomerUncheckedCreateNestedManyWithoutClientInput
+    client_customer?: CustomerUncheckedCreateNestedOneWithoutClientInput
     provider_customers?: CustomerUncheckedCreateNestedManyWithoutProviderInput
     images?: DocumentUncheckedCreateNestedManyWithoutAccount_imagesInput
     oppening_hours?: OpeningHourUncheckedCreateNestedManyWithoutAccountInput
@@ -73337,7 +73324,7 @@ export namespace Prisma {
     provider_bookings?: BookingUpdateManyWithoutProviderNestedInput
     closure_periods?: ClosurePeriodUpdateManyWithoutAccountNestedInput
     provider_notes?: CustomerNoteUpdateManyWithoutProviderNestedInput
-    client_customers?: CustomerUpdateManyWithoutClientNestedInput
+    client_customer?: CustomerUpdateOneWithoutClientNestedInput
     provider_customers?: CustomerUpdateManyWithoutProviderNestedInput
     images?: DocumentUpdateManyWithoutAccount_imagesNestedInput
     oppening_hours?: OpeningHourUpdateManyWithoutAccountNestedInput
@@ -73404,7 +73391,7 @@ export namespace Prisma {
     provider_bookings?: BookingUncheckedUpdateManyWithoutProviderNestedInput
     closure_periods?: ClosurePeriodUncheckedUpdateManyWithoutAccountNestedInput
     provider_notes?: CustomerNoteUncheckedUpdateManyWithoutProviderNestedInput
-    client_customers?: CustomerUncheckedUpdateManyWithoutClientNestedInput
+    client_customer?: CustomerUncheckedUpdateOneWithoutClientNestedInput
     provider_customers?: CustomerUncheckedUpdateManyWithoutProviderNestedInput
     images?: DocumentUncheckedUpdateManyWithoutAccount_imagesNestedInput
     oppening_hours?: OpeningHourUncheckedUpdateManyWithoutAccountNestedInput
@@ -73470,7 +73457,7 @@ export namespace Prisma {
     provider_bookings?: BookingCreateNestedManyWithoutProviderInput
     closure_periods?: ClosurePeriodCreateNestedManyWithoutAccountInput
     provider_notes?: CustomerNoteCreateNestedManyWithoutProviderInput
-    client_customers?: CustomerCreateNestedManyWithoutClientInput
+    client_customer?: CustomerCreateNestedOneWithoutClientInput
     provider_customers?: CustomerCreateNestedManyWithoutProviderInput
     images?: DocumentCreateNestedManyWithoutAccount_imagesInput
     oppening_hours?: OpeningHourCreateNestedManyWithoutAccountInput
@@ -73537,7 +73524,7 @@ export namespace Prisma {
     provider_bookings?: BookingUncheckedCreateNestedManyWithoutProviderInput
     closure_periods?: ClosurePeriodUncheckedCreateNestedManyWithoutAccountInput
     provider_notes?: CustomerNoteUncheckedCreateNestedManyWithoutProviderInput
-    client_customers?: CustomerUncheckedCreateNestedManyWithoutClientInput
+    client_customer?: CustomerUncheckedCreateNestedOneWithoutClientInput
     provider_customers?: CustomerUncheckedCreateNestedManyWithoutProviderInput
     images?: DocumentUncheckedCreateNestedManyWithoutAccount_imagesInput
     oppening_hours?: OpeningHourUncheckedCreateNestedManyWithoutAccountInput
@@ -73731,7 +73718,7 @@ export namespace Prisma {
     provider_bookings?: BookingUpdateManyWithoutProviderNestedInput
     closure_periods?: ClosurePeriodUpdateManyWithoutAccountNestedInput
     provider_notes?: CustomerNoteUpdateManyWithoutProviderNestedInput
-    client_customers?: CustomerUpdateManyWithoutClientNestedInput
+    client_customer?: CustomerUpdateOneWithoutClientNestedInput
     provider_customers?: CustomerUpdateManyWithoutProviderNestedInput
     images?: DocumentUpdateManyWithoutAccount_imagesNestedInput
     oppening_hours?: OpeningHourUpdateManyWithoutAccountNestedInput
@@ -73798,7 +73785,7 @@ export namespace Prisma {
     provider_bookings?: BookingUncheckedUpdateManyWithoutProviderNestedInput
     closure_periods?: ClosurePeriodUncheckedUpdateManyWithoutAccountNestedInput
     provider_notes?: CustomerNoteUncheckedUpdateManyWithoutProviderNestedInput
-    client_customers?: CustomerUncheckedUpdateManyWithoutClientNestedInput
+    client_customer?: CustomerUncheckedUpdateOneWithoutClientNestedInput
     provider_customers?: CustomerUncheckedUpdateManyWithoutProviderNestedInput
     images?: DocumentUncheckedUpdateManyWithoutAccount_imagesNestedInput
     oppening_hours?: OpeningHourUncheckedUpdateManyWithoutAccountNestedInput
@@ -73895,7 +73882,7 @@ export namespace Prisma {
     provider_bookings?: BookingCreateNestedManyWithoutProviderInput
     closure_periods?: ClosurePeriodCreateNestedManyWithoutAccountInput
     provider_notes?: CustomerNoteCreateNestedManyWithoutProviderInput
-    client_customers?: CustomerCreateNestedManyWithoutClientInput
+    client_customer?: CustomerCreateNestedOneWithoutClientInput
     provider_customers?: CustomerCreateNestedManyWithoutProviderInput
     images?: DocumentCreateNestedManyWithoutAccount_imagesInput
     oppening_hours?: OpeningHourCreateNestedManyWithoutAccountInput
@@ -73962,7 +73949,7 @@ export namespace Prisma {
     provider_bookings?: BookingUncheckedCreateNestedManyWithoutProviderInput
     closure_periods?: ClosurePeriodUncheckedCreateNestedManyWithoutAccountInput
     provider_notes?: CustomerNoteUncheckedCreateNestedManyWithoutProviderInput
-    client_customers?: CustomerUncheckedCreateNestedManyWithoutClientInput
+    client_customer?: CustomerUncheckedCreateNestedOneWithoutClientInput
     provider_customers?: CustomerUncheckedCreateNestedManyWithoutProviderInput
     images?: DocumentUncheckedCreateNestedManyWithoutAccount_imagesInput
     oppening_hours?: OpeningHourUncheckedCreateNestedManyWithoutAccountInput
@@ -74044,7 +74031,7 @@ export namespace Prisma {
     provider_bookings?: BookingUpdateManyWithoutProviderNestedInput
     closure_periods?: ClosurePeriodUpdateManyWithoutAccountNestedInput
     provider_notes?: CustomerNoteUpdateManyWithoutProviderNestedInput
-    client_customers?: CustomerUpdateManyWithoutClientNestedInput
+    client_customer?: CustomerUpdateOneWithoutClientNestedInput
     provider_customers?: CustomerUpdateManyWithoutProviderNestedInput
     images?: DocumentUpdateManyWithoutAccount_imagesNestedInput
     oppening_hours?: OpeningHourUpdateManyWithoutAccountNestedInput
@@ -74111,7 +74098,7 @@ export namespace Prisma {
     provider_bookings?: BookingUncheckedUpdateManyWithoutProviderNestedInput
     closure_periods?: ClosurePeriodUncheckedUpdateManyWithoutAccountNestedInput
     provider_notes?: CustomerNoteUncheckedUpdateManyWithoutProviderNestedInput
-    client_customers?: CustomerUncheckedUpdateManyWithoutClientNestedInput
+    client_customer?: CustomerUncheckedUpdateOneWithoutClientNestedInput
     provider_customers?: CustomerUncheckedUpdateManyWithoutProviderNestedInput
     images?: DocumentUncheckedUpdateManyWithoutAccount_imagesNestedInput
     oppening_hours?: OpeningHourUncheckedUpdateManyWithoutAccountNestedInput
@@ -74253,7 +74240,7 @@ export namespace Prisma {
     provider_bookings?: BookingCreateNestedManyWithoutProviderInput
     closure_periods?: ClosurePeriodCreateNestedManyWithoutAccountInput
     provider_notes?: CustomerNoteCreateNestedManyWithoutProviderInput
-    client_customers?: CustomerCreateNestedManyWithoutClientInput
+    client_customer?: CustomerCreateNestedOneWithoutClientInput
     provider_customers?: CustomerCreateNestedManyWithoutProviderInput
     images?: DocumentCreateNestedManyWithoutAccount_imagesInput
     oppening_hours?: OpeningHourCreateNestedManyWithoutAccountInput
@@ -74320,7 +74307,7 @@ export namespace Prisma {
     provider_bookings?: BookingUncheckedCreateNestedManyWithoutProviderInput
     closure_periods?: ClosurePeriodUncheckedCreateNestedManyWithoutAccountInput
     provider_notes?: CustomerNoteUncheckedCreateNestedManyWithoutProviderInput
-    client_customers?: CustomerUncheckedCreateNestedManyWithoutClientInput
+    client_customer?: CustomerUncheckedCreateNestedOneWithoutClientInput
     provider_customers?: CustomerUncheckedCreateNestedManyWithoutProviderInput
     images?: DocumentUncheckedCreateNestedManyWithoutAccount_imagesInput
     oppening_hours?: OpeningHourUncheckedCreateNestedManyWithoutAccountInput
@@ -74616,7 +74603,7 @@ export namespace Prisma {
     provider_bookings?: BookingUpdateManyWithoutProviderNestedInput
     closure_periods?: ClosurePeriodUpdateManyWithoutAccountNestedInput
     provider_notes?: CustomerNoteUpdateManyWithoutProviderNestedInput
-    client_customers?: CustomerUpdateManyWithoutClientNestedInput
+    client_customer?: CustomerUpdateOneWithoutClientNestedInput
     provider_customers?: CustomerUpdateManyWithoutProviderNestedInput
     images?: DocumentUpdateManyWithoutAccount_imagesNestedInput
     oppening_hours?: OpeningHourUpdateManyWithoutAccountNestedInput
@@ -74683,7 +74670,7 @@ export namespace Prisma {
     provider_bookings?: BookingUncheckedUpdateManyWithoutProviderNestedInput
     closure_periods?: ClosurePeriodUncheckedUpdateManyWithoutAccountNestedInput
     provider_notes?: CustomerNoteUncheckedUpdateManyWithoutProviderNestedInput
-    client_customers?: CustomerUncheckedUpdateManyWithoutClientNestedInput
+    client_customer?: CustomerUncheckedUpdateOneWithoutClientNestedInput
     provider_customers?: CustomerUncheckedUpdateManyWithoutProviderNestedInput
     images?: DocumentUncheckedUpdateManyWithoutAccount_imagesNestedInput
     oppening_hours?: OpeningHourUncheckedUpdateManyWithoutAccountNestedInput
@@ -74893,7 +74880,7 @@ export namespace Prisma {
     provider_bookings?: BookingCreateNestedManyWithoutProviderInput
     closure_periods?: ClosurePeriodCreateNestedManyWithoutAccountInput
     provider_notes?: CustomerNoteCreateNestedManyWithoutProviderInput
-    client_customers?: CustomerCreateNestedManyWithoutClientInput
+    client_customer?: CustomerCreateNestedOneWithoutClientInput
     provider_customers?: CustomerCreateNestedManyWithoutProviderInput
     images?: DocumentCreateNestedManyWithoutAccount_imagesInput
     oppening_hours?: OpeningHourCreateNestedManyWithoutAccountInput
@@ -74960,7 +74947,7 @@ export namespace Prisma {
     provider_bookings?: BookingUncheckedCreateNestedManyWithoutProviderInput
     closure_periods?: ClosurePeriodUncheckedCreateNestedManyWithoutAccountInput
     provider_notes?: CustomerNoteUncheckedCreateNestedManyWithoutProviderInput
-    client_customers?: CustomerUncheckedCreateNestedManyWithoutClientInput
+    client_customer?: CustomerUncheckedCreateNestedOneWithoutClientInput
     provider_customers?: CustomerUncheckedCreateNestedManyWithoutProviderInput
     images?: DocumentUncheckedCreateNestedManyWithoutAccount_imagesInput
     oppening_hours?: OpeningHourUncheckedCreateNestedManyWithoutAccountInput
@@ -75031,7 +75018,7 @@ export namespace Prisma {
     provider_bookings?: BookingCreateNestedManyWithoutProviderInput
     closure_periods?: ClosurePeriodCreateNestedManyWithoutAccountInput
     provider_notes?: CustomerNoteCreateNestedManyWithoutProviderInput
-    client_customers?: CustomerCreateNestedManyWithoutClientInput
+    client_customer?: CustomerCreateNestedOneWithoutClientInput
     provider_customers?: CustomerCreateNestedManyWithoutProviderInput
     images?: DocumentCreateNestedManyWithoutAccount_imagesInput
     oppening_hours?: OpeningHourCreateNestedManyWithoutAccountInput
@@ -75098,7 +75085,7 @@ export namespace Prisma {
     provider_bookings?: BookingUncheckedCreateNestedManyWithoutProviderInput
     closure_periods?: ClosurePeriodUncheckedCreateNestedManyWithoutAccountInput
     provider_notes?: CustomerNoteUncheckedCreateNestedManyWithoutProviderInput
-    client_customers?: CustomerUncheckedCreateNestedManyWithoutClientInput
+    client_customer?: CustomerUncheckedCreateNestedOneWithoutClientInput
     provider_customers?: CustomerUncheckedCreateNestedManyWithoutProviderInput
     images?: DocumentUncheckedCreateNestedManyWithoutAccount_imagesInput
     oppening_hours?: OpeningHourUncheckedCreateNestedManyWithoutAccountInput
@@ -75170,7 +75157,7 @@ export namespace Prisma {
     provider_bookings?: BookingCreateNestedManyWithoutProviderInput
     closure_periods?: ClosurePeriodCreateNestedManyWithoutAccountInput
     provider_notes?: CustomerNoteCreateNestedManyWithoutProviderInput
-    client_customers?: CustomerCreateNestedManyWithoutClientInput
+    client_customer?: CustomerCreateNestedOneWithoutClientInput
     provider_customers?: CustomerCreateNestedManyWithoutProviderInput
     oppening_hours?: OpeningHourCreateNestedManyWithoutAccountInput
     client_payments?: PaymentCreateNestedManyWithoutClientInput
@@ -75237,7 +75224,7 @@ export namespace Prisma {
     provider_bookings?: BookingUncheckedCreateNestedManyWithoutProviderInput
     closure_periods?: ClosurePeriodUncheckedCreateNestedManyWithoutAccountInput
     provider_notes?: CustomerNoteUncheckedCreateNestedManyWithoutProviderInput
-    client_customers?: CustomerUncheckedCreateNestedManyWithoutClientInput
+    client_customer?: CustomerUncheckedCreateNestedOneWithoutClientInput
     provider_customers?: CustomerUncheckedCreateNestedManyWithoutProviderInput
     oppening_hours?: OpeningHourUncheckedCreateNestedManyWithoutAccountInput
     client_payments?: PaymentUncheckedCreateNestedManyWithoutClientInput
@@ -75470,7 +75457,7 @@ export namespace Prisma {
     provider_bookings?: BookingUpdateManyWithoutProviderNestedInput
     closure_periods?: ClosurePeriodUpdateManyWithoutAccountNestedInput
     provider_notes?: CustomerNoteUpdateManyWithoutProviderNestedInput
-    client_customers?: CustomerUpdateManyWithoutClientNestedInput
+    client_customer?: CustomerUpdateOneWithoutClientNestedInput
     provider_customers?: CustomerUpdateManyWithoutProviderNestedInput
     images?: DocumentUpdateManyWithoutAccount_imagesNestedInput
     oppening_hours?: OpeningHourUpdateManyWithoutAccountNestedInput
@@ -75537,7 +75524,7 @@ export namespace Prisma {
     provider_bookings?: BookingUncheckedUpdateManyWithoutProviderNestedInput
     closure_periods?: ClosurePeriodUncheckedUpdateManyWithoutAccountNestedInput
     provider_notes?: CustomerNoteUncheckedUpdateManyWithoutProviderNestedInput
-    client_customers?: CustomerUncheckedUpdateManyWithoutClientNestedInput
+    client_customer?: CustomerUncheckedUpdateOneWithoutClientNestedInput
     provider_customers?: CustomerUncheckedUpdateManyWithoutProviderNestedInput
     images?: DocumentUncheckedUpdateManyWithoutAccount_imagesNestedInput
     oppening_hours?: OpeningHourUncheckedUpdateManyWithoutAccountNestedInput
@@ -75614,7 +75601,7 @@ export namespace Prisma {
     provider_bookings?: BookingUpdateManyWithoutProviderNestedInput
     closure_periods?: ClosurePeriodUpdateManyWithoutAccountNestedInput
     provider_notes?: CustomerNoteUpdateManyWithoutProviderNestedInput
-    client_customers?: CustomerUpdateManyWithoutClientNestedInput
+    client_customer?: CustomerUpdateOneWithoutClientNestedInput
     provider_customers?: CustomerUpdateManyWithoutProviderNestedInput
     images?: DocumentUpdateManyWithoutAccount_imagesNestedInput
     oppening_hours?: OpeningHourUpdateManyWithoutAccountNestedInput
@@ -75681,7 +75668,7 @@ export namespace Prisma {
     provider_bookings?: BookingUncheckedUpdateManyWithoutProviderNestedInput
     closure_periods?: ClosurePeriodUncheckedUpdateManyWithoutAccountNestedInput
     provider_notes?: CustomerNoteUncheckedUpdateManyWithoutProviderNestedInput
-    client_customers?: CustomerUncheckedUpdateManyWithoutClientNestedInput
+    client_customer?: CustomerUncheckedUpdateOneWithoutClientNestedInput
     provider_customers?: CustomerUncheckedUpdateManyWithoutProviderNestedInput
     images?: DocumentUncheckedUpdateManyWithoutAccount_imagesNestedInput
     oppening_hours?: OpeningHourUncheckedUpdateManyWithoutAccountNestedInput
@@ -75759,7 +75746,7 @@ export namespace Prisma {
     provider_bookings?: BookingUpdateManyWithoutProviderNestedInput
     closure_periods?: ClosurePeriodUpdateManyWithoutAccountNestedInput
     provider_notes?: CustomerNoteUpdateManyWithoutProviderNestedInput
-    client_customers?: CustomerUpdateManyWithoutClientNestedInput
+    client_customer?: CustomerUpdateOneWithoutClientNestedInput
     provider_customers?: CustomerUpdateManyWithoutProviderNestedInput
     oppening_hours?: OpeningHourUpdateManyWithoutAccountNestedInput
     client_payments?: PaymentUpdateManyWithoutClientNestedInput
@@ -75826,7 +75813,7 @@ export namespace Prisma {
     provider_bookings?: BookingUncheckedUpdateManyWithoutProviderNestedInput
     closure_periods?: ClosurePeriodUncheckedUpdateManyWithoutAccountNestedInput
     provider_notes?: CustomerNoteUncheckedUpdateManyWithoutProviderNestedInput
-    client_customers?: CustomerUncheckedUpdateManyWithoutClientNestedInput
+    client_customer?: CustomerUncheckedUpdateOneWithoutClientNestedInput
     provider_customers?: CustomerUncheckedUpdateManyWithoutProviderNestedInput
     oppening_hours?: OpeningHourUncheckedUpdateManyWithoutAccountNestedInput
     client_payments?: PaymentUncheckedUpdateManyWithoutClientNestedInput
@@ -76103,7 +76090,7 @@ export namespace Prisma {
     provider_bookings?: BookingUpdateManyWithoutProviderNestedInput
     closure_periods?: ClosurePeriodUpdateManyWithoutAccountNestedInput
     provider_notes?: CustomerNoteUpdateManyWithoutProviderNestedInput
-    client_customers?: CustomerUpdateManyWithoutClientNestedInput
+    client_customer?: CustomerUpdateOneWithoutClientNestedInput
     provider_customers?: CustomerUpdateManyWithoutProviderNestedInput
     images?: DocumentUpdateManyWithoutAccount_imagesNestedInput
     oppening_hours?: OpeningHourUpdateManyWithoutAccountNestedInput
@@ -76170,7 +76157,7 @@ export namespace Prisma {
     provider_bookings?: BookingUncheckedUpdateManyWithoutProviderNestedInput
     closure_periods?: ClosurePeriodUncheckedUpdateManyWithoutAccountNestedInput
     provider_notes?: CustomerNoteUncheckedUpdateManyWithoutProviderNestedInput
-    client_customers?: CustomerUncheckedUpdateManyWithoutClientNestedInput
+    client_customer?: CustomerUncheckedUpdateOneWithoutClientNestedInput
     provider_customers?: CustomerUncheckedUpdateManyWithoutProviderNestedInput
     images?: DocumentUncheckedUpdateManyWithoutAccount_imagesNestedInput
     oppening_hours?: OpeningHourUncheckedUpdateManyWithoutAccountNestedInput
@@ -76338,15 +76325,6 @@ export namespace Prisma {
     metadata?: NullableJsonNullValueInput | InputJsonValue
     created_at?: Date | string
     updated_at?: Date | string
-  }
-
-  export type CustomerCreateManyClientInput = {
-    id?: number
-    uuid?: string
-    provider_uuid: string
-    created_at?: Date | string
-    updated_at?: Date | string
-    tag?: $Enums.CustomerTag | null
   }
 
   export type CustomerCreateManyProviderInput = {
@@ -77025,43 +77003,13 @@ export namespace Prisma {
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
-  export type CustomerUpdateWithoutClientInput = {
-    uuid?: StringFieldUpdateOperationsInput | string
-    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
-    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
-    tag?: NullableEnumCustomerTagFieldUpdateOperationsInput | $Enums.CustomerTag | null
-    notes?: CustomerNoteUpdateManyWithoutCustomerNestedInput
-    provider?: AccountUpdateOneRequiredWithoutProvider_customersNestedInput
-    chats?: ChatParticipantUpdateManyWithoutCustomerNestedInput
-  }
-
-  export type CustomerUncheckedUpdateWithoutClientInput = {
-    id?: IntFieldUpdateOperationsInput | number
-    uuid?: StringFieldUpdateOperationsInput | string
-    provider_uuid?: StringFieldUpdateOperationsInput | string
-    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
-    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
-    tag?: NullableEnumCustomerTagFieldUpdateOperationsInput | $Enums.CustomerTag | null
-    notes?: CustomerNoteUncheckedUpdateManyWithoutCustomerNestedInput
-    chats?: ChatParticipantUncheckedUpdateManyWithoutCustomerNestedInput
-  }
-
-  export type CustomerUncheckedUpdateManyWithoutClientInput = {
-    id?: IntFieldUpdateOperationsInput | number
-    uuid?: StringFieldUpdateOperationsInput | string
-    provider_uuid?: StringFieldUpdateOperationsInput | string
-    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
-    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
-    tag?: NullableEnumCustomerTagFieldUpdateOperationsInput | $Enums.CustomerTag | null
-  }
-
   export type CustomerUpdateWithoutProviderInput = {
     uuid?: StringFieldUpdateOperationsInput | string
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     tag?: NullableEnumCustomerTagFieldUpdateOperationsInput | $Enums.CustomerTag | null
     notes?: CustomerNoteUpdateManyWithoutCustomerNestedInput
-    client?: AccountUpdateOneRequiredWithoutClient_customersNestedInput
+    client?: AccountUpdateOneRequiredWithoutClient_customerNestedInput
     chats?: ChatParticipantUpdateManyWithoutCustomerNestedInput
   }
 

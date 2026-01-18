@@ -478,7 +478,7 @@ export class BookingsService {
         payment: true,
         client: {
           include: {
-            client_customers: {
+            client_customer: {
               where: {
                 provider_uuid: account_uuid,
               }

@@ -72,7 +72,7 @@ model Account {
   provider_bookings        Booking[]          @relation("provider_bookings")
   closure_periods          ClosurePeriod[]
   provider_notes           CustomerNote[]     @relation("provider_notes")
-  client_customers         Customer[]         @relation("client_customers")
+  client_customer          Customer?          @relation("client_customer")
   provider_customers       Customer[]         @relation("provider_customers")
   images                   Document[]         @relation("images")
   oppening_hours           OpeningHour[]
@@ -334,12 +334,12 @@ model Customer {
   id            Int               @id @default(autoincrement())
   uuid          String            @unique @default(uuid())
   provider_uuid String
-  client_uuid   String
+  client_uuid   String            @unique
   created_at    DateTime          @default(now())
   updated_at    DateTime          @updatedAt
   tag           CustomerTag?      @default(NEW)
   notes         CustomerNote[]    @relation("customer_notes")
-  client        Account           @relation("client_customers", fields: [client_uuid], references: [uuid], onDelete: Cascade)
+  client        Account           @relation("client_customer", fields: [client_uuid], references: [uuid], onDelete: Cascade)
   provider      Account           @relation("provider_customers", fields: [provider_uuid], references: [uuid], onDelete: Cascade)
   chats         ChatParticipant[]
 

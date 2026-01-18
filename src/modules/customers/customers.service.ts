@@ -15,30 +15,49 @@ export class CustomersService {
   async create(account_uuid: string, createCustomerDto: CreateCustomerDto): Promise<Customer> {
 
     const { tag, ...accountData } = createCustomerDto;
+
     try {
 
-      let clientAccount = await this.prisma.account.findFirst({
+      let user = await this.prisma.user.findFirst({
         where: {
           OR: [
             { email: createCustomerDto.email },
             { phone: createCustomerDto.phone },
           ],
         },
+        include: {
+          accounts: {
+            where: {
+              account_type: AccountType.CUSTOMER,
+              client_customer:
+              {
+                provider_uuid: account_uuid
+              }
+            },
+          },
+        }
       });
 
-      if (clientAccount) {
-        const existingCustomer = await this.prisma.customer.findFirst({
-          where: {
-            provider_uuid: account_uuid,
-            client_uuid: clientAccount.uuid,
-          },
-        });
+      if (user && user.accounts.length > 0) {
 
-        if (existingCustomer) {
-          throw new ConflictException('Customer already exists');
-        }
-      } else {
-        const newUser = await this.prisma.user.create({
+        throw new ConflictException('Customer already exists');
+
+      }
+
+      if (user) {
+        user = await this.prisma.user.update({
+          where: { uuid: user.uuid },
+          data: {
+            accounts: {
+              create: { ...accountData, account_type: AccountType.CUSTOMER, phone_country_code: accountData.phone_country_code, client_customer: { create: { provider_uuid: account_uuid, tag: tag } } }
+            }
+          },
+          include: { accounts: { include: { client_customer: true } } }
+        });
+      }
+
+      if (!user) {
+        user = await this.prisma.user.create({
           data: {
             email: accountData.email,
             phone: accountData.phone,
@@ -48,27 +67,27 @@ export class CustomersService {
                 ...accountData,
                 account_type: AccountType.CUSTOMER,
                 phone_country_code: accountData.phone_country_code,
+                client_customer: {
+                  create: {
+                    provider_uuid: account_uuid,
+                    tag: tag,
+                  },
+                },
               }
             }
           },
-          include: { accounts: true }
+          include: { accounts: { include: { client_customer: true } } }
         });
-        clientAccount = newUser.accounts[0];
       }
 
+      const clientCustomer = user?.accounts[0] && (user.accounts[0] as any).client_customer;
 
-      const customer = await this.prisma.customer.create({
-        data: {
-          provider_uuid: account_uuid,
-          client_uuid: clientAccount.uuid,
-          tag: tag,
-        },
-        include: {
-          client: true,
-        },
-      });
+      if (!clientCustomer) {
+        throw new BadRequestException('Failed to create customer');
+      }
 
-      return customer;
+      return clientCustomer;
+
     } catch (error) {
       if (error instanceof ConflictException) {
         throw error;
