@@ -4,5 +4,6 @@ import { ProviderIndexingModule as ProviderIndexingServiceModule } from '@/share
 @Module({
   imports: [ProviderIndexingServiceModule],
   controllers: [ProviderInfoController],
+  exports: [],
 })
 export class ProviderIndexingModule { }

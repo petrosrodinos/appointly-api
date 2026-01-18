@@ -2,28 +2,16 @@ import { BadRequestException, Injectable, NotFoundException } from '@nestjs/comm
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { PrismaService } from '@/core/databases/prisma/prisma.service';
-import { HelperDocumentsService } from '../helper-documents/helper-documents.service';
-import { DocumentsService } from '../documents/documents.service';
-import { ServicesService } from '../services/services.service';
-import { StripeAccountsService } from '@/integrations/stripe/services/stripe-accounts..service';
-import { StripeCouponsService } from '@/integrations/stripe/services/stripe-coupons.service';
 import { UserQueryType, UserRemoveManyType } from './dto/user-query.schema';
 import { AuthRole } from 'generated/prisma';
-import { ProviderIndexingService } from '@/shared/services/provider-indexing/provider-indexing.service';
-import { ProviderEmployeesService } from '../provider-employees/provider-employees.service';
+import { AccountService } from '../account/account.service';
 
 @Injectable()
 export class UsersService {
 
   constructor(
     private readonly prisma: PrismaService,
-    private readonly helperDocumentsService: HelperDocumentsService,
-    private readonly documentsService: DocumentsService,
-    private readonly servicesService: ServicesService,
-    private readonly stripeAccountsService: StripeAccountsService,
-    private readonly stripeCouponsService: StripeCouponsService,
-    private readonly providerIndexingService: ProviderIndexingService,
-    private readonly providerEmployeesService: ProviderEmployeesService,
+    private readonly accountService: AccountService,
   ) { }
 
   create(createUserDto: CreateUserDto) {
@@ -193,21 +181,7 @@ export class UsersService {
           uuid,
         },
         include: {
-          accounts: {
-            include: {
-              services: true,
-              coupons: true,
-              employees: {
-                include: {
-                  employee: {
-                    include: {
-                      logo: true,
-                    },
-                  },
-                },
-              },
-            },
-          }
+          accounts: true
         },
       });
 
@@ -220,40 +194,7 @@ export class UsersService {
       }
 
       await Promise.all(user.accounts.map(async (account) => {
-        await this.helperDocumentsService.removeAllHelperDocuments(account.uuid);
-        await this.providerIndexingService.removeProviderIndexing(account.uuid);
-      }));
-
-      await Promise.all(user.accounts.map(async (account) => {
-        await this.documentsService.removeAllByAccount(account.uuid);
-      }));
-
-      await Promise.all(user.accounts.map(async (account) => {
-        await Promise.all(account.coupons.map(async (coupon) => {
-          await this.stripeCouponsService.deleteCoupon(coupon.stripe_coupon_id, undefined);
-        }));
-      }));
-
-      await Promise.all(user.accounts.map(async (account) => {
-        await this.prisma.booking.deleteMany({
-          where: {
-            provider_uuid: account.uuid,
-          },
-        });
-      }));
-
-      await Promise.all(user.accounts.map(async (account) => {
-        await this.servicesService.removeAllByAccount(account.uuid);
-      }));
-
-      await Promise.all(user.accounts.map(async (account) => {
-        await this.stripeAccountsService.deleteConnectAccount(account.stripe_account_id);
-      }));
-
-      await Promise.all(user.accounts.map(async (account) => {
-        account.employees.forEach(async (employee) => {
-          await this.providerEmployeesService.remove(employee.uuid, account.uuid);
-        });
+        await this.accountService.remove(account.uuid);
       }));
 
       await this.prisma.user.delete({

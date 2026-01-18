@@ -15,6 +15,12 @@ import { ProviderAnalyticsService } from '../provider-analytics/provider-analyti
 import { ConfigService } from '@nestjs/config';
 import { CountryData, CountryLocales } from '@/shared/config/account/account-countries';
 import { AppUrls } from '@/shared/config/app-urls';
+import { HelperDocumentsService } from '../helper-documents/helper-documents.service';
+import { StripeCouponsService } from '@/integrations/stripe/services/stripe-coupons.service';
+import { StripeAccountsService } from '@/integrations/stripe/services/stripe-accounts..service';
+import { ServicesService } from '../services/services.service';
+import { ProviderIndexingService } from '@/shared/services/provider-indexing/provider-indexing.service';
+import { ProviderEmployeesService } from '../provider-employees/provider-employees.service';
 
 @Injectable()
 export class AccountService {
@@ -24,6 +30,12 @@ export class AccountService {
     private readonly providerAnalyticsService: ProviderAnalyticsService,
     private readonly jwtService: CreateJwtService,
     private readonly configService: ConfigService,
+    private readonly helperDocumentsService: HelperDocumentsService,
+    private readonly servicesService: ServicesService,
+    private readonly stripeAccountsService: StripeAccountsService,
+    private readonly stripeCouponsService: StripeCouponsService,
+    private readonly providerIndexingService: ProviderIndexingService,
+    private readonly providerEmployeesService: ProviderEmployeesService,
   ) { }
 
   async create(user_uuid: string, createAccountDto: CreateAccountDto): Promise<AuthResponse> {
@@ -520,14 +532,41 @@ export class AccountService {
 
 
   async remove(uuid: string) {
+
     try {
-      const existingAccount = await this.prisma.account.findUnique({
-        where: { uuid }
+
+      const account = await this.prisma.account.findUnique({
+        where: { uuid },
+        include: {
+          coupons: true,
+          employees: true
+        },
       });
 
-      if (!existingAccount) {
+      if (!account) {
         throw new NotFoundException('Account not found');
       }
+
+      await Promise.all([
+        this.helperDocumentsService.removeAllHelperDocuments(account.uuid),
+        this.providerIndexingService.removeProviderIndexing(account.uuid),
+        this.documentsService.removeAllByAccount(account.uuid),
+        Promise.all(account.coupons.map(coupon => this.stripeCouponsService.deleteCoupon(coupon.stripe_coupon_id, undefined))),
+        this.prisma.booking.deleteMany({
+          where: {
+            provider_uuid: account.uuid,
+          },
+        }),
+        this.servicesService.removeAllByAccount(account.uuid),
+        this.stripeAccountsService.deleteConnectAccount(account.stripe_account_id),
+        Promise.all(account.employees.map(employee =>
+          this.providerEmployeesService.remove(employee.uuid, account.uuid)
+        )),
+      ]);
+
+      await this.prisma.account.delete({
+        where: { uuid },
+      });
 
       return { message: 'Account deleted successfully' };
     } catch (error) {
