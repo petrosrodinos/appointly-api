@@ -95,8 +95,8 @@ model Account {
   coupons           Coupon[]
   credits_usage    CreditsUsage[]
   voices           Voices[]
-  providers ProviderEmployee[] @relation("EmployeeProviders")
-  employees ProviderEmployee[] @relation("ProviderEmployees")
+  employee ProviderEmployee? @relation("employee")
+  employees ProviderEmployee[] @relation("employees")
 
   @@index([uuid])
   @@index([email])
@@ -354,13 +354,13 @@ model ProviderEmployee {
   id                Int    @id @default(autoincrement())
   uuid              String @unique @default(uuid())
   provider_uuid     String
-  employee_uuid     String
+  employee_uuid     String @unique
   role              EmployeeRole
   active            Boolean @default(true)
   created_at        DateTime @default(now())
   updated_at        DateTime @updatedAt
-  provider Account @relation("ProviderEmployees", fields: [provider_uuid], references: [uuid], onDelete: Cascade)
-  employee Account @relation("EmployeeProviders", fields: [employee_uuid], references: [uuid], onDelete: Cascade)
+  provider Account @relation("employees", fields: [provider_uuid], references: [uuid], onDelete: Cascade)
+  employee Account @relation("employee", fields: [employee_uuid], references: [uuid], onDelete: Cascade)
   assigned_services EmployeeService[]
   bookings Booking[]
 

@@ -4000,7 +4000,6 @@ export namespace Prisma {
     coupons: number
     credits_usage: number
     voices: number
-    providers: number
     employees: number
   }
 
@@ -4031,7 +4030,6 @@ export namespace Prisma {
     coupons?: boolean | AccountCountOutputTypeCountCouponsArgs
     credits_usage?: boolean | AccountCountOutputTypeCountCredits_usageArgs
     voices?: boolean | AccountCountOutputTypeCountVoicesArgs
-    providers?: boolean | AccountCountOutputTypeCountProvidersArgs
     employees?: boolean | AccountCountOutputTypeCountEmployeesArgs
   }
 
@@ -4226,13 +4224,6 @@ export namespace Prisma {
    */
   export type AccountCountOutputTypeCountVoicesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: VoicesWhereInput
-  }
-
-  /**
-   * AccountCountOutputType without action
-   */
-  export type AccountCountOutputTypeCountProvidersArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    where?: ProviderEmployeeWhereInput
   }
 
   /**
@@ -6385,7 +6376,7 @@ export namespace Prisma {
     coupons?: boolean | Account$couponsArgs<ExtArgs>
     credits_usage?: boolean | Account$credits_usageArgs<ExtArgs>
     voices?: boolean | Account$voicesArgs<ExtArgs>
-    providers?: boolean | Account$providersArgs<ExtArgs>
+    employee?: boolean | Account$employeeArgs<ExtArgs>
     employees?: boolean | Account$employeesArgs<ExtArgs>
     _count?: boolean | AccountCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["account"]>
@@ -6541,7 +6532,7 @@ export namespace Prisma {
     coupons?: boolean | Account$couponsArgs<ExtArgs>
     credits_usage?: boolean | Account$credits_usageArgs<ExtArgs>
     voices?: boolean | Account$voicesArgs<ExtArgs>
-    providers?: boolean | Account$providersArgs<ExtArgs>
+    employee?: boolean | Account$employeeArgs<ExtArgs>
     employees?: boolean | Account$employeesArgs<ExtArgs>
     _count?: boolean | AccountCountOutputTypeDefaultArgs<ExtArgs>
   }
@@ -6591,7 +6582,7 @@ export namespace Prisma {
       coupons: Prisma.$CouponPayload<ExtArgs>[]
       credits_usage: Prisma.$CreditsUsagePayload<ExtArgs>[]
       voices: Prisma.$VoicesPayload<ExtArgs>[]
-      providers: Prisma.$ProviderEmployeePayload<ExtArgs>[]
+      employee: Prisma.$ProviderEmployeePayload<ExtArgs> | null
       employees: Prisma.$ProviderEmployeePayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
@@ -7055,7 +7046,7 @@ export namespace Prisma {
     coupons<T extends Account$couponsArgs<ExtArgs> = {}>(args?: Subset<T, Account$couponsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CouponPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     credits_usage<T extends Account$credits_usageArgs<ExtArgs> = {}>(args?: Subset<T, Account$credits_usageArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CreditsUsagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     voices<T extends Account$voicesArgs<ExtArgs> = {}>(args?: Subset<T, Account$voicesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$VoicesPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-    providers<T extends Account$providersArgs<ExtArgs> = {}>(args?: Subset<T, Account$providersArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ProviderEmployeePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    employee<T extends Account$employeeArgs<ExtArgs> = {}>(args?: Subset<T, Account$employeeArgs<ExtArgs>>): Prisma__ProviderEmployeeClient<$Result.GetResult<Prisma.$ProviderEmployeePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     employees<T extends Account$employeesArgs<ExtArgs> = {}>(args?: Subset<T, Account$employeesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ProviderEmployeePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -8235,9 +8226,9 @@ export namespace Prisma {
   }
 
   /**
-   * Account.providers
+   * Account.employee
    */
-  export type Account$providersArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type Account$employeeArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the ProviderEmployee
      */
@@ -8251,11 +8242,6 @@ export namespace Prisma {
      */
     include?: ProviderEmployeeInclude<ExtArgs> | null
     where?: ProviderEmployeeWhereInput
-    orderBy?: ProviderEmployeeOrderByWithRelationInput | ProviderEmployeeOrderByWithRelationInput[]
-    cursor?: ProviderEmployeeWhereUniqueInput
-    take?: number
-    skip?: number
-    distinct?: ProviderEmployeeScalarFieldEnum | ProviderEmployeeScalarFieldEnum[]
   }
 
   /**
@@ -44765,7 +44751,7 @@ export namespace Prisma {
     coupons?: CouponListRelationFilter
     credits_usage?: CreditsUsageListRelationFilter
     voices?: VoicesListRelationFilter
-    providers?: ProviderEmployeeListRelationFilter
+    employee?: XOR<ProviderEmployeeNullableScalarRelationFilter, ProviderEmployeeWhereInput> | null
     employees?: ProviderEmployeeListRelationFilter
   }
 
@@ -44836,7 +44822,7 @@ export namespace Prisma {
     coupons?: CouponOrderByRelationAggregateInput
     credits_usage?: CreditsUsageOrderByRelationAggregateInput
     voices?: VoicesOrderByRelationAggregateInput
-    providers?: ProviderEmployeeOrderByRelationAggregateInput
+    employee?: ProviderEmployeeOrderByWithRelationInput
     employees?: ProviderEmployeeOrderByRelationAggregateInput
   }
 
@@ -44910,7 +44896,7 @@ export namespace Prisma {
     coupons?: CouponListRelationFilter
     credits_usage?: CreditsUsageListRelationFilter
     voices?: VoicesListRelationFilter
-    providers?: ProviderEmployeeListRelationFilter
+    employee?: XOR<ProviderEmployeeNullableScalarRelationFilter, ProviderEmployeeWhereInput> | null
     employees?: ProviderEmployeeListRelationFilter
   }, "id" | "uuid" | "slug" | "logo_uuid" | "banner_uuid" | "stripe_account_id" | "stripe_customer_id" | "stripe_payment_method_id">
 
@@ -46123,12 +46109,12 @@ export namespace Prisma {
   export type ProviderEmployeeWhereUniqueInput = Prisma.AtLeast<{
     id?: number
     uuid?: string
+    employee_uuid?: string
     provider_uuid_employee_uuid?: ProviderEmployeeProvider_uuidEmployee_uuidCompoundUniqueInput
     AND?: ProviderEmployeeWhereInput | ProviderEmployeeWhereInput[]
     OR?: ProviderEmployeeWhereInput[]
     NOT?: ProviderEmployeeWhereInput | ProviderEmployeeWhereInput[]
     provider_uuid?: StringFilter<"ProviderEmployee"> | string
-    employee_uuid?: StringFilter<"ProviderEmployee"> | string
     role?: EnumEmployeeRoleFilter<"ProviderEmployee"> | $Enums.EmployeeRole
     active?: BoolFilter<"ProviderEmployee"> | boolean
     created_at?: DateTimeFilter<"ProviderEmployee"> | Date | string
@@ -46137,7 +46123,7 @@ export namespace Prisma {
     employee?: XOR<AccountScalarRelationFilter, AccountWhereInput>
     assigned_services?: EmployeeServiceListRelationFilter
     bookings?: BookingListRelationFilter
-  }, "id" | "uuid" | "provider_uuid_employee_uuid">
+  }, "id" | "uuid" | "employee_uuid" | "provider_uuid_employee_uuid">
 
   export type ProviderEmployeeOrderByWithAggregationInput = {
     id?: SortOrder
@@ -48112,7 +48098,7 @@ export namespace Prisma {
     coupons?: CouponCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageCreateNestedManyWithoutAccountInput
     voices?: VoicesCreateNestedManyWithoutAccountInput
-    providers?: ProviderEmployeeCreateNestedManyWithoutEmployeeInput
+    employee?: ProviderEmployeeCreateNestedOneWithoutEmployeeInput
     employees?: ProviderEmployeeCreateNestedManyWithoutProviderInput
   }
 
@@ -48180,7 +48166,7 @@ export namespace Prisma {
     coupons?: CouponUncheckedCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageUncheckedCreateNestedManyWithoutAccountInput
     voices?: VoicesUncheckedCreateNestedManyWithoutAccountInput
-    providers?: ProviderEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
+    employee?: ProviderEmployeeUncheckedCreateNestedOneWithoutEmployeeInput
     employees?: ProviderEmployeeUncheckedCreateNestedManyWithoutProviderInput
   }
 
@@ -48247,7 +48233,7 @@ export namespace Prisma {
     coupons?: CouponUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUpdateManyWithoutAccountNestedInput
     voices?: VoicesUpdateManyWithoutAccountNestedInput
-    providers?: ProviderEmployeeUpdateManyWithoutEmployeeNestedInput
+    employee?: ProviderEmployeeUpdateOneWithoutEmployeeNestedInput
     employees?: ProviderEmployeeUpdateManyWithoutProviderNestedInput
   }
 
@@ -48315,7 +48301,7 @@ export namespace Prisma {
     coupons?: CouponUncheckedUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUncheckedUpdateManyWithoutAccountNestedInput
     voices?: VoicesUncheckedUpdateManyWithoutAccountNestedInput
-    providers?: ProviderEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
+    employee?: ProviderEmployeeUncheckedUpdateOneWithoutEmployeeNestedInput
     employees?: ProviderEmployeeUncheckedUpdateManyWithoutProviderNestedInput
   }
 
@@ -49643,7 +49629,7 @@ export namespace Prisma {
     created_at?: Date | string
     updated_at?: Date | string
     provider: AccountCreateNestedOneWithoutEmployeesInput
-    employee: AccountCreateNestedOneWithoutProvidersInput
+    employee: AccountCreateNestedOneWithoutEmployeeInput
     assigned_services?: EmployeeServiceCreateNestedManyWithoutEmployeeInput
     bookings?: BookingCreateNestedManyWithoutEmployeeInput
   }
@@ -49668,7 +49654,7 @@ export namespace Prisma {
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     provider?: AccountUpdateOneRequiredWithoutEmployeesNestedInput
-    employee?: AccountUpdateOneRequiredWithoutProvidersNestedInput
+    employee?: AccountUpdateOneRequiredWithoutEmployeeNestedInput
     assigned_services?: EmployeeServiceUpdateManyWithoutEmployeeNestedInput
     bookings?: BookingUpdateManyWithoutEmployeeNestedInput
   }
@@ -52027,6 +52013,11 @@ export namespace Prisma {
     none?: VoicesWhereInput
   }
 
+  export type ProviderEmployeeNullableScalarRelationFilter = {
+    is?: ProviderEmployeeWhereInput | null
+    isNot?: ProviderEmployeeWhereInput | null
+  }
+
   export type ProviderEmployeeListRelationFilter = {
     every?: ProviderEmployeeWhereInput
     some?: ProviderEmployeeWhereInput
@@ -52812,11 +52803,6 @@ export namespace Prisma {
   export type RatingNullableScalarRelationFilter = {
     is?: RatingWhereInput | null
     isNot?: RatingWhereInput | null
-  }
-
-  export type ProviderEmployeeNullableScalarRelationFilter = {
-    is?: ProviderEmployeeWhereInput | null
-    isNot?: ProviderEmployeeWhereInput | null
   }
 
   export type PromotionCodeNullableScalarRelationFilter = {
@@ -54888,11 +54874,10 @@ export namespace Prisma {
     connect?: VoicesWhereUniqueInput | VoicesWhereUniqueInput[]
   }
 
-  export type ProviderEmployeeCreateNestedManyWithoutEmployeeInput = {
-    create?: XOR<ProviderEmployeeCreateWithoutEmployeeInput, ProviderEmployeeUncheckedCreateWithoutEmployeeInput> | ProviderEmployeeCreateWithoutEmployeeInput[] | ProviderEmployeeUncheckedCreateWithoutEmployeeInput[]
-    connectOrCreate?: ProviderEmployeeCreateOrConnectWithoutEmployeeInput | ProviderEmployeeCreateOrConnectWithoutEmployeeInput[]
-    createMany?: ProviderEmployeeCreateManyEmployeeInputEnvelope
-    connect?: ProviderEmployeeWhereUniqueInput | ProviderEmployeeWhereUniqueInput[]
+  export type ProviderEmployeeCreateNestedOneWithoutEmployeeInput = {
+    create?: XOR<ProviderEmployeeCreateWithoutEmployeeInput, ProviderEmployeeUncheckedCreateWithoutEmployeeInput>
+    connectOrCreate?: ProviderEmployeeCreateOrConnectWithoutEmployeeInput
+    connect?: ProviderEmployeeWhereUniqueInput
   }
 
   export type ProviderEmployeeCreateNestedManyWithoutProviderInput = {
@@ -55102,11 +55087,10 @@ export namespace Prisma {
     connect?: VoicesWhereUniqueInput | VoicesWhereUniqueInput[]
   }
 
-  export type ProviderEmployeeUncheckedCreateNestedManyWithoutEmployeeInput = {
-    create?: XOR<ProviderEmployeeCreateWithoutEmployeeInput, ProviderEmployeeUncheckedCreateWithoutEmployeeInput> | ProviderEmployeeCreateWithoutEmployeeInput[] | ProviderEmployeeUncheckedCreateWithoutEmployeeInput[]
-    connectOrCreate?: ProviderEmployeeCreateOrConnectWithoutEmployeeInput | ProviderEmployeeCreateOrConnectWithoutEmployeeInput[]
-    createMany?: ProviderEmployeeCreateManyEmployeeInputEnvelope
-    connect?: ProviderEmployeeWhereUniqueInput | ProviderEmployeeWhereUniqueInput[]
+  export type ProviderEmployeeUncheckedCreateNestedOneWithoutEmployeeInput = {
+    create?: XOR<ProviderEmployeeCreateWithoutEmployeeInput, ProviderEmployeeUncheckedCreateWithoutEmployeeInput>
+    connectOrCreate?: ProviderEmployeeCreateOrConnectWithoutEmployeeInput
+    connect?: ProviderEmployeeWhereUniqueInput
   }
 
   export type ProviderEmployeeUncheckedCreateNestedManyWithoutProviderInput = {
@@ -55550,18 +55534,14 @@ export namespace Prisma {
     deleteMany?: VoicesScalarWhereInput | VoicesScalarWhereInput[]
   }
 
-  export type ProviderEmployeeUpdateManyWithoutEmployeeNestedInput = {
-    create?: XOR<ProviderEmployeeCreateWithoutEmployeeInput, ProviderEmployeeUncheckedCreateWithoutEmployeeInput> | ProviderEmployeeCreateWithoutEmployeeInput[] | ProviderEmployeeUncheckedCreateWithoutEmployeeInput[]
-    connectOrCreate?: ProviderEmployeeCreateOrConnectWithoutEmployeeInput | ProviderEmployeeCreateOrConnectWithoutEmployeeInput[]
-    upsert?: ProviderEmployeeUpsertWithWhereUniqueWithoutEmployeeInput | ProviderEmployeeUpsertWithWhereUniqueWithoutEmployeeInput[]
-    createMany?: ProviderEmployeeCreateManyEmployeeInputEnvelope
-    set?: ProviderEmployeeWhereUniqueInput | ProviderEmployeeWhereUniqueInput[]
-    disconnect?: ProviderEmployeeWhereUniqueInput | ProviderEmployeeWhereUniqueInput[]
-    delete?: ProviderEmployeeWhereUniqueInput | ProviderEmployeeWhereUniqueInput[]
-    connect?: ProviderEmployeeWhereUniqueInput | ProviderEmployeeWhereUniqueInput[]
-    update?: ProviderEmployeeUpdateWithWhereUniqueWithoutEmployeeInput | ProviderEmployeeUpdateWithWhereUniqueWithoutEmployeeInput[]
-    updateMany?: ProviderEmployeeUpdateManyWithWhereWithoutEmployeeInput | ProviderEmployeeUpdateManyWithWhereWithoutEmployeeInput[]
-    deleteMany?: ProviderEmployeeScalarWhereInput | ProviderEmployeeScalarWhereInput[]
+  export type ProviderEmployeeUpdateOneWithoutEmployeeNestedInput = {
+    create?: XOR<ProviderEmployeeCreateWithoutEmployeeInput, ProviderEmployeeUncheckedCreateWithoutEmployeeInput>
+    connectOrCreate?: ProviderEmployeeCreateOrConnectWithoutEmployeeInput
+    upsert?: ProviderEmployeeUpsertWithoutEmployeeInput
+    disconnect?: ProviderEmployeeWhereInput | boolean
+    delete?: ProviderEmployeeWhereInput | boolean
+    connect?: ProviderEmployeeWhereUniqueInput
+    update?: XOR<XOR<ProviderEmployeeUpdateToOneWithWhereWithoutEmployeeInput, ProviderEmployeeUpdateWithoutEmployeeInput>, ProviderEmployeeUncheckedUpdateWithoutEmployeeInput>
   }
 
   export type ProviderEmployeeUpdateManyWithoutProviderNestedInput = {
@@ -55972,18 +55952,14 @@ export namespace Prisma {
     deleteMany?: VoicesScalarWhereInput | VoicesScalarWhereInput[]
   }
 
-  export type ProviderEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput = {
-    create?: XOR<ProviderEmployeeCreateWithoutEmployeeInput, ProviderEmployeeUncheckedCreateWithoutEmployeeInput> | ProviderEmployeeCreateWithoutEmployeeInput[] | ProviderEmployeeUncheckedCreateWithoutEmployeeInput[]
-    connectOrCreate?: ProviderEmployeeCreateOrConnectWithoutEmployeeInput | ProviderEmployeeCreateOrConnectWithoutEmployeeInput[]
-    upsert?: ProviderEmployeeUpsertWithWhereUniqueWithoutEmployeeInput | ProviderEmployeeUpsertWithWhereUniqueWithoutEmployeeInput[]
-    createMany?: ProviderEmployeeCreateManyEmployeeInputEnvelope
-    set?: ProviderEmployeeWhereUniqueInput | ProviderEmployeeWhereUniqueInput[]
-    disconnect?: ProviderEmployeeWhereUniqueInput | ProviderEmployeeWhereUniqueInput[]
-    delete?: ProviderEmployeeWhereUniqueInput | ProviderEmployeeWhereUniqueInput[]
-    connect?: ProviderEmployeeWhereUniqueInput | ProviderEmployeeWhereUniqueInput[]
-    update?: ProviderEmployeeUpdateWithWhereUniqueWithoutEmployeeInput | ProviderEmployeeUpdateWithWhereUniqueWithoutEmployeeInput[]
-    updateMany?: ProviderEmployeeUpdateManyWithWhereWithoutEmployeeInput | ProviderEmployeeUpdateManyWithWhereWithoutEmployeeInput[]
-    deleteMany?: ProviderEmployeeScalarWhereInput | ProviderEmployeeScalarWhereInput[]
+  export type ProviderEmployeeUncheckedUpdateOneWithoutEmployeeNestedInput = {
+    create?: XOR<ProviderEmployeeCreateWithoutEmployeeInput, ProviderEmployeeUncheckedCreateWithoutEmployeeInput>
+    connectOrCreate?: ProviderEmployeeCreateOrConnectWithoutEmployeeInput
+    upsert?: ProviderEmployeeUpsertWithoutEmployeeInput
+    disconnect?: ProviderEmployeeWhereInput | boolean
+    delete?: ProviderEmployeeWhereInput | boolean
+    connect?: ProviderEmployeeWhereUniqueInput
+    update?: XOR<XOR<ProviderEmployeeUpdateToOneWithWhereWithoutEmployeeInput, ProviderEmployeeUpdateWithoutEmployeeInput>, ProviderEmployeeUncheckedUpdateWithoutEmployeeInput>
   }
 
   export type ProviderEmployeeUncheckedUpdateManyWithoutProviderNestedInput = {
@@ -57074,9 +57050,9 @@ export namespace Prisma {
     connect?: AccountWhereUniqueInput
   }
 
-  export type AccountCreateNestedOneWithoutProvidersInput = {
-    create?: XOR<AccountCreateWithoutProvidersInput, AccountUncheckedCreateWithoutProvidersInput>
-    connectOrCreate?: AccountCreateOrConnectWithoutProvidersInput
+  export type AccountCreateNestedOneWithoutEmployeeInput = {
+    create?: XOR<AccountCreateWithoutEmployeeInput, AccountUncheckedCreateWithoutEmployeeInput>
+    connectOrCreate?: AccountCreateOrConnectWithoutEmployeeInput
     connect?: AccountWhereUniqueInput
   }
 
@@ -57120,12 +57096,12 @@ export namespace Prisma {
     update?: XOR<XOR<AccountUpdateToOneWithWhereWithoutEmployeesInput, AccountUpdateWithoutEmployeesInput>, AccountUncheckedUpdateWithoutEmployeesInput>
   }
 
-  export type AccountUpdateOneRequiredWithoutProvidersNestedInput = {
-    create?: XOR<AccountCreateWithoutProvidersInput, AccountUncheckedCreateWithoutProvidersInput>
-    connectOrCreate?: AccountCreateOrConnectWithoutProvidersInput
-    upsert?: AccountUpsertWithoutProvidersInput
+  export type AccountUpdateOneRequiredWithoutEmployeeNestedInput = {
+    create?: XOR<AccountCreateWithoutEmployeeInput, AccountUncheckedCreateWithoutEmployeeInput>
+    connectOrCreate?: AccountCreateOrConnectWithoutEmployeeInput
+    upsert?: AccountUpsertWithoutEmployeeInput
     connect?: AccountWhereUniqueInput
-    update?: XOR<XOR<AccountUpdateToOneWithWhereWithoutProvidersInput, AccountUpdateWithoutProvidersInput>, AccountUncheckedUpdateWithoutProvidersInput>
+    update?: XOR<XOR<AccountUpdateToOneWithWhereWithoutEmployeeInput, AccountUpdateWithoutEmployeeInput>, AccountUncheckedUpdateWithoutEmployeeInput>
   }
 
   export type EmployeeServiceUpdateManyWithoutEmployeeNestedInput = {
@@ -59071,7 +59047,7 @@ export namespace Prisma {
     coupons?: CouponCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageCreateNestedManyWithoutAccountInput
     voices?: VoicesCreateNestedManyWithoutAccountInput
-    providers?: ProviderEmployeeCreateNestedManyWithoutEmployeeInput
+    employee?: ProviderEmployeeCreateNestedOneWithoutEmployeeInput
     employees?: ProviderEmployeeCreateNestedManyWithoutProviderInput
   }
 
@@ -59138,7 +59114,7 @@ export namespace Prisma {
     coupons?: CouponUncheckedCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageUncheckedCreateNestedManyWithoutAccountInput
     voices?: VoicesUncheckedCreateNestedManyWithoutAccountInput
-    providers?: ProviderEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
+    employee?: ProviderEmployeeUncheckedCreateNestedOneWithoutEmployeeInput
     employees?: ProviderEmployeeUncheckedCreateNestedManyWithoutProviderInput
   }
 
@@ -60634,18 +60610,13 @@ export namespace Prisma {
     create: XOR<ProviderEmployeeCreateWithoutEmployeeInput, ProviderEmployeeUncheckedCreateWithoutEmployeeInput>
   }
 
-  export type ProviderEmployeeCreateManyEmployeeInputEnvelope = {
-    data: ProviderEmployeeCreateManyEmployeeInput | ProviderEmployeeCreateManyEmployeeInput[]
-    skipDuplicates?: boolean
-  }
-
   export type ProviderEmployeeCreateWithoutProviderInput = {
     uuid?: string
     role: $Enums.EmployeeRole
     active?: boolean
     created_at?: Date | string
     updated_at?: Date | string
-    employee: AccountCreateNestedOneWithoutProvidersInput
+    employee: AccountCreateNestedOneWithoutEmployeeInput
     assigned_services?: EmployeeServiceCreateNestedManyWithoutEmployeeInput
     bookings?: BookingCreateNestedManyWithoutEmployeeInput
   }
@@ -61805,34 +61776,38 @@ export namespace Prisma {
     updated_at?: DateTimeFilter<"Voices"> | Date | string
   }
 
-  export type ProviderEmployeeUpsertWithWhereUniqueWithoutEmployeeInput = {
-    where: ProviderEmployeeWhereUniqueInput
+  export type ProviderEmployeeUpsertWithoutEmployeeInput = {
     update: XOR<ProviderEmployeeUpdateWithoutEmployeeInput, ProviderEmployeeUncheckedUpdateWithoutEmployeeInput>
     create: XOR<ProviderEmployeeCreateWithoutEmployeeInput, ProviderEmployeeUncheckedCreateWithoutEmployeeInput>
+    where?: ProviderEmployeeWhereInput
   }
 
-  export type ProviderEmployeeUpdateWithWhereUniqueWithoutEmployeeInput = {
-    where: ProviderEmployeeWhereUniqueInput
+  export type ProviderEmployeeUpdateToOneWithWhereWithoutEmployeeInput = {
+    where?: ProviderEmployeeWhereInput
     data: XOR<ProviderEmployeeUpdateWithoutEmployeeInput, ProviderEmployeeUncheckedUpdateWithoutEmployeeInput>
   }
 
-  export type ProviderEmployeeUpdateManyWithWhereWithoutEmployeeInput = {
-    where: ProviderEmployeeScalarWhereInput
-    data: XOR<ProviderEmployeeUpdateManyMutationInput, ProviderEmployeeUncheckedUpdateManyWithoutEmployeeInput>
+  export type ProviderEmployeeUpdateWithoutEmployeeInput = {
+    uuid?: StringFieldUpdateOperationsInput | string
+    role?: EnumEmployeeRoleFieldUpdateOperationsInput | $Enums.EmployeeRole
+    active?: BoolFieldUpdateOperationsInput | boolean
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    provider?: AccountUpdateOneRequiredWithoutEmployeesNestedInput
+    assigned_services?: EmployeeServiceUpdateManyWithoutEmployeeNestedInput
+    bookings?: BookingUpdateManyWithoutEmployeeNestedInput
   }
 
-  export type ProviderEmployeeScalarWhereInput = {
-    AND?: ProviderEmployeeScalarWhereInput | ProviderEmployeeScalarWhereInput[]
-    OR?: ProviderEmployeeScalarWhereInput[]
-    NOT?: ProviderEmployeeScalarWhereInput | ProviderEmployeeScalarWhereInput[]
-    id?: IntFilter<"ProviderEmployee"> | number
-    uuid?: StringFilter<"ProviderEmployee"> | string
-    provider_uuid?: StringFilter<"ProviderEmployee"> | string
-    employee_uuid?: StringFilter<"ProviderEmployee"> | string
-    role?: EnumEmployeeRoleFilter<"ProviderEmployee"> | $Enums.EmployeeRole
-    active?: BoolFilter<"ProviderEmployee"> | boolean
-    created_at?: DateTimeFilter<"ProviderEmployee"> | Date | string
-    updated_at?: DateTimeFilter<"ProviderEmployee"> | Date | string
+  export type ProviderEmployeeUncheckedUpdateWithoutEmployeeInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    uuid?: StringFieldUpdateOperationsInput | string
+    provider_uuid?: StringFieldUpdateOperationsInput | string
+    role?: EnumEmployeeRoleFieldUpdateOperationsInput | $Enums.EmployeeRole
+    active?: BoolFieldUpdateOperationsInput | boolean
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    assigned_services?: EmployeeServiceUncheckedUpdateManyWithoutEmployeeNestedInput
+    bookings?: BookingUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type ProviderEmployeeUpsertWithWhereUniqueWithoutProviderInput = {
@@ -61849,6 +61824,20 @@ export namespace Prisma {
   export type ProviderEmployeeUpdateManyWithWhereWithoutProviderInput = {
     where: ProviderEmployeeScalarWhereInput
     data: XOR<ProviderEmployeeUpdateManyMutationInput, ProviderEmployeeUncheckedUpdateManyWithoutProviderInput>
+  }
+
+  export type ProviderEmployeeScalarWhereInput = {
+    AND?: ProviderEmployeeScalarWhereInput | ProviderEmployeeScalarWhereInput[]
+    OR?: ProviderEmployeeScalarWhereInput[]
+    NOT?: ProviderEmployeeScalarWhereInput | ProviderEmployeeScalarWhereInput[]
+    id?: IntFilter<"ProviderEmployee"> | number
+    uuid?: StringFilter<"ProviderEmployee"> | string
+    provider_uuid?: StringFilter<"ProviderEmployee"> | string
+    employee_uuid?: StringFilter<"ProviderEmployee"> | string
+    role?: EnumEmployeeRoleFilter<"ProviderEmployee"> | $Enums.EmployeeRole
+    active?: BoolFilter<"ProviderEmployee"> | boolean
+    created_at?: DateTimeFilter<"ProviderEmployee"> | Date | string
+    updated_at?: DateTimeFilter<"ProviderEmployee"> | Date | string
   }
 
   export type AccountCreateWithoutOppening_hoursInput = {
@@ -61913,7 +61902,7 @@ export namespace Prisma {
     coupons?: CouponCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageCreateNestedManyWithoutAccountInput
     voices?: VoicesCreateNestedManyWithoutAccountInput
-    providers?: ProviderEmployeeCreateNestedManyWithoutEmployeeInput
+    employee?: ProviderEmployeeCreateNestedOneWithoutEmployeeInput
     employees?: ProviderEmployeeCreateNestedManyWithoutProviderInput
   }
 
@@ -61980,7 +61969,7 @@ export namespace Prisma {
     coupons?: CouponUncheckedCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageUncheckedCreateNestedManyWithoutAccountInput
     voices?: VoicesUncheckedCreateNestedManyWithoutAccountInput
-    providers?: ProviderEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
+    employee?: ProviderEmployeeUncheckedCreateNestedOneWithoutEmployeeInput
     employees?: ProviderEmployeeUncheckedCreateNestedManyWithoutProviderInput
   }
 
@@ -62126,7 +62115,7 @@ export namespace Prisma {
     coupons?: CouponUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUpdateManyWithoutAccountNestedInput
     voices?: VoicesUpdateManyWithoutAccountNestedInput
-    providers?: ProviderEmployeeUpdateManyWithoutEmployeeNestedInput
+    employee?: ProviderEmployeeUpdateOneWithoutEmployeeNestedInput
     employees?: ProviderEmployeeUpdateManyWithoutProviderNestedInput
   }
 
@@ -62193,7 +62182,7 @@ export namespace Prisma {
     coupons?: CouponUncheckedUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUncheckedUpdateManyWithoutAccountNestedInput
     voices?: VoicesUncheckedUpdateManyWithoutAccountNestedInput
-    providers?: ProviderEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
+    employee?: ProviderEmployeeUncheckedUpdateOneWithoutEmployeeNestedInput
     employees?: ProviderEmployeeUncheckedUpdateManyWithoutProviderNestedInput
   }
 
@@ -62329,7 +62318,7 @@ export namespace Prisma {
     coupons?: CouponCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageCreateNestedManyWithoutAccountInput
     voices?: VoicesCreateNestedManyWithoutAccountInput
-    providers?: ProviderEmployeeCreateNestedManyWithoutEmployeeInput
+    employee?: ProviderEmployeeCreateNestedOneWithoutEmployeeInput
     employees?: ProviderEmployeeCreateNestedManyWithoutProviderInput
   }
 
@@ -62396,7 +62385,7 @@ export namespace Prisma {
     coupons?: CouponUncheckedCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageUncheckedCreateNestedManyWithoutAccountInput
     voices?: VoicesUncheckedCreateNestedManyWithoutAccountInput
-    providers?: ProviderEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
+    employee?: ProviderEmployeeUncheckedCreateNestedOneWithoutEmployeeInput
     employees?: ProviderEmployeeUncheckedCreateNestedManyWithoutProviderInput
   }
 
@@ -62542,7 +62531,7 @@ export namespace Prisma {
     coupons?: CouponUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUpdateManyWithoutAccountNestedInput
     voices?: VoicesUpdateManyWithoutAccountNestedInput
-    providers?: ProviderEmployeeUpdateManyWithoutEmployeeNestedInput
+    employee?: ProviderEmployeeUpdateOneWithoutEmployeeNestedInput
     employees?: ProviderEmployeeUpdateManyWithoutProviderNestedInput
   }
 
@@ -62609,7 +62598,7 @@ export namespace Prisma {
     coupons?: CouponUncheckedUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUncheckedUpdateManyWithoutAccountNestedInput
     voices?: VoicesUncheckedUpdateManyWithoutAccountNestedInput
-    providers?: ProviderEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
+    employee?: ProviderEmployeeUncheckedUpdateOneWithoutEmployeeNestedInput
     employees?: ProviderEmployeeUncheckedUpdateManyWithoutProviderNestedInput
   }
 
@@ -63023,7 +63012,7 @@ export namespace Prisma {
     coupons?: CouponCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageCreateNestedManyWithoutAccountInput
     voices?: VoicesCreateNestedManyWithoutAccountInput
-    providers?: ProviderEmployeeCreateNestedManyWithoutEmployeeInput
+    employee?: ProviderEmployeeCreateNestedOneWithoutEmployeeInput
     employees?: ProviderEmployeeCreateNestedManyWithoutProviderInput
   }
 
@@ -63090,7 +63079,7 @@ export namespace Prisma {
     coupons?: CouponUncheckedCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageUncheckedCreateNestedManyWithoutAccountInput
     voices?: VoicesUncheckedCreateNestedManyWithoutAccountInput
-    providers?: ProviderEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
+    employee?: ProviderEmployeeUncheckedCreateNestedOneWithoutEmployeeInput
     employees?: ProviderEmployeeUncheckedCreateNestedManyWithoutProviderInput
   }
 
@@ -63393,7 +63382,7 @@ export namespace Prisma {
     coupons?: CouponUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUpdateManyWithoutAccountNestedInput
     voices?: VoicesUpdateManyWithoutAccountNestedInput
-    providers?: ProviderEmployeeUpdateManyWithoutEmployeeNestedInput
+    employee?: ProviderEmployeeUpdateOneWithoutEmployeeNestedInput
     employees?: ProviderEmployeeUpdateManyWithoutProviderNestedInput
   }
 
@@ -63460,7 +63449,7 @@ export namespace Prisma {
     coupons?: CouponUncheckedUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUncheckedUpdateManyWithoutAccountNestedInput
     voices?: VoicesUncheckedUpdateManyWithoutAccountNestedInput
-    providers?: ProviderEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
+    employee?: ProviderEmployeeUncheckedUpdateOneWithoutEmployeeNestedInput
     employees?: ProviderEmployeeUncheckedUpdateManyWithoutProviderNestedInput
   }
 
@@ -63586,7 +63575,7 @@ export namespace Prisma {
     provider_analytics?: ProviderAnalyticsCreateNestedOneWithoutAccountInput
     credits_usage?: CreditsUsageCreateNestedManyWithoutAccountInput
     voices?: VoicesCreateNestedManyWithoutAccountInput
-    providers?: ProviderEmployeeCreateNestedManyWithoutEmployeeInput
+    employee?: ProviderEmployeeCreateNestedOneWithoutEmployeeInput
     employees?: ProviderEmployeeCreateNestedManyWithoutProviderInput
   }
 
@@ -63653,7 +63642,7 @@ export namespace Prisma {
     provider_analytics?: ProviderAnalyticsUncheckedCreateNestedOneWithoutAccountInput
     credits_usage?: CreditsUsageUncheckedCreateNestedManyWithoutAccountInput
     voices?: VoicesUncheckedCreateNestedManyWithoutAccountInput
-    providers?: ProviderEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
+    employee?: ProviderEmployeeUncheckedCreateNestedOneWithoutEmployeeInput
     employees?: ProviderEmployeeUncheckedCreateNestedManyWithoutProviderInput
   }
 
@@ -63809,7 +63798,7 @@ export namespace Prisma {
     provider_analytics?: ProviderAnalyticsUpdateOneWithoutAccountNestedInput
     credits_usage?: CreditsUsageUpdateManyWithoutAccountNestedInput
     voices?: VoicesUpdateManyWithoutAccountNestedInput
-    providers?: ProviderEmployeeUpdateManyWithoutEmployeeNestedInput
+    employee?: ProviderEmployeeUpdateOneWithoutEmployeeNestedInput
     employees?: ProviderEmployeeUpdateManyWithoutProviderNestedInput
   }
 
@@ -63876,7 +63865,7 @@ export namespace Prisma {
     provider_analytics?: ProviderAnalyticsUncheckedUpdateOneWithoutAccountNestedInput
     credits_usage?: CreditsUsageUncheckedUpdateManyWithoutAccountNestedInput
     voices?: VoicesUncheckedUpdateManyWithoutAccountNestedInput
-    providers?: ProviderEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
+    employee?: ProviderEmployeeUncheckedUpdateOneWithoutEmployeeNestedInput
     employees?: ProviderEmployeeUncheckedUpdateManyWithoutProviderNestedInput
   }
 
@@ -64082,7 +64071,7 @@ export namespace Prisma {
     coupons?: CouponCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageCreateNestedManyWithoutAccountInput
     voices?: VoicesCreateNestedManyWithoutAccountInput
-    providers?: ProviderEmployeeCreateNestedManyWithoutEmployeeInput
+    employee?: ProviderEmployeeCreateNestedOneWithoutEmployeeInput
     employees?: ProviderEmployeeCreateNestedManyWithoutProviderInput
   }
 
@@ -64149,7 +64138,7 @@ export namespace Prisma {
     coupons?: CouponUncheckedCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageUncheckedCreateNestedManyWithoutAccountInput
     voices?: VoicesUncheckedCreateNestedManyWithoutAccountInput
-    providers?: ProviderEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
+    employee?: ProviderEmployeeUncheckedCreateNestedOneWithoutEmployeeInput
     employees?: ProviderEmployeeUncheckedCreateNestedManyWithoutProviderInput
   }
 
@@ -64351,7 +64340,7 @@ export namespace Prisma {
     coupons?: CouponUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUpdateManyWithoutAccountNestedInput
     voices?: VoicesUpdateManyWithoutAccountNestedInput
-    providers?: ProviderEmployeeUpdateManyWithoutEmployeeNestedInput
+    employee?: ProviderEmployeeUpdateOneWithoutEmployeeNestedInput
     employees?: ProviderEmployeeUpdateManyWithoutProviderNestedInput
   }
 
@@ -64418,7 +64407,7 @@ export namespace Prisma {
     coupons?: CouponUncheckedUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUncheckedUpdateManyWithoutAccountNestedInput
     voices?: VoicesUncheckedUpdateManyWithoutAccountNestedInput
-    providers?: ProviderEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
+    employee?: ProviderEmployeeUncheckedUpdateOneWithoutEmployeeNestedInput
     employees?: ProviderEmployeeUncheckedUpdateManyWithoutProviderNestedInput
   }
 
@@ -64528,7 +64517,7 @@ export namespace Prisma {
     coupons?: CouponCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageCreateNestedManyWithoutAccountInput
     voices?: VoicesCreateNestedManyWithoutAccountInput
-    providers?: ProviderEmployeeCreateNestedManyWithoutEmployeeInput
+    employee?: ProviderEmployeeCreateNestedOneWithoutEmployeeInput
     employees?: ProviderEmployeeCreateNestedManyWithoutProviderInput
   }
 
@@ -64595,7 +64584,7 @@ export namespace Prisma {
     coupons?: CouponUncheckedCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageUncheckedCreateNestedManyWithoutAccountInput
     voices?: VoicesUncheckedCreateNestedManyWithoutAccountInput
-    providers?: ProviderEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
+    employee?: ProviderEmployeeUncheckedCreateNestedOneWithoutEmployeeInput
     employees?: ProviderEmployeeUncheckedCreateNestedManyWithoutProviderInput
   }
 
@@ -64808,7 +64797,7 @@ export namespace Prisma {
     coupons?: CouponUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUpdateManyWithoutAccountNestedInput
     voices?: VoicesUpdateManyWithoutAccountNestedInput
-    providers?: ProviderEmployeeUpdateManyWithoutEmployeeNestedInput
+    employee?: ProviderEmployeeUpdateOneWithoutEmployeeNestedInput
     employees?: ProviderEmployeeUpdateManyWithoutProviderNestedInput
   }
 
@@ -64875,7 +64864,7 @@ export namespace Prisma {
     coupons?: CouponUncheckedUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUncheckedUpdateManyWithoutAccountNestedInput
     voices?: VoicesUncheckedUpdateManyWithoutAccountNestedInput
-    providers?: ProviderEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
+    employee?: ProviderEmployeeUncheckedUpdateOneWithoutEmployeeNestedInput
     employees?: ProviderEmployeeUncheckedUpdateManyWithoutProviderNestedInput
   }
 
@@ -64990,7 +64979,7 @@ export namespace Prisma {
     coupons?: CouponCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageCreateNestedManyWithoutAccountInput
     voices?: VoicesCreateNestedManyWithoutAccountInput
-    providers?: ProviderEmployeeCreateNestedManyWithoutEmployeeInput
+    employee?: ProviderEmployeeCreateNestedOneWithoutEmployeeInput
     employees?: ProviderEmployeeCreateNestedManyWithoutProviderInput
   }
 
@@ -65057,7 +65046,7 @@ export namespace Prisma {
     coupons?: CouponUncheckedCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageUncheckedCreateNestedManyWithoutAccountInput
     voices?: VoicesUncheckedCreateNestedManyWithoutAccountInput
-    providers?: ProviderEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
+    employee?: ProviderEmployeeUncheckedCreateNestedOneWithoutEmployeeInput
     employees?: ProviderEmployeeUncheckedCreateNestedManyWithoutProviderInput
   }
 
@@ -65128,7 +65117,7 @@ export namespace Prisma {
     coupons?: CouponCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageCreateNestedManyWithoutAccountInput
     voices?: VoicesCreateNestedManyWithoutAccountInput
-    providers?: ProviderEmployeeCreateNestedManyWithoutEmployeeInput
+    employee?: ProviderEmployeeCreateNestedOneWithoutEmployeeInput
     employees?: ProviderEmployeeCreateNestedManyWithoutProviderInput
   }
 
@@ -65195,7 +65184,7 @@ export namespace Prisma {
     coupons?: CouponUncheckedCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageUncheckedCreateNestedManyWithoutAccountInput
     voices?: VoicesUncheckedCreateNestedManyWithoutAccountInput
-    providers?: ProviderEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
+    employee?: ProviderEmployeeUncheckedCreateNestedOneWithoutEmployeeInput
     employees?: ProviderEmployeeUncheckedCreateNestedManyWithoutProviderInput
   }
 
@@ -65373,7 +65362,7 @@ export namespace Prisma {
     created_at?: Date | string
     updated_at?: Date | string
     provider: AccountCreateNestedOneWithoutEmployeesInput
-    employee: AccountCreateNestedOneWithoutProvidersInput
+    employee: AccountCreateNestedOneWithoutEmployeeInput
     assigned_services?: EmployeeServiceCreateNestedManyWithoutEmployeeInput
   }
 
@@ -65525,7 +65514,7 @@ export namespace Prisma {
     coupons?: CouponUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUpdateManyWithoutAccountNestedInput
     voices?: VoicesUpdateManyWithoutAccountNestedInput
-    providers?: ProviderEmployeeUpdateManyWithoutEmployeeNestedInput
+    employee?: ProviderEmployeeUpdateOneWithoutEmployeeNestedInput
     employees?: ProviderEmployeeUpdateManyWithoutProviderNestedInput
   }
 
@@ -65592,7 +65581,7 @@ export namespace Prisma {
     coupons?: CouponUncheckedUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUncheckedUpdateManyWithoutAccountNestedInput
     voices?: VoicesUncheckedUpdateManyWithoutAccountNestedInput
-    providers?: ProviderEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
+    employee?: ProviderEmployeeUncheckedUpdateOneWithoutEmployeeNestedInput
     employees?: ProviderEmployeeUncheckedUpdateManyWithoutProviderNestedInput
   }
 
@@ -65669,7 +65658,7 @@ export namespace Prisma {
     coupons?: CouponUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUpdateManyWithoutAccountNestedInput
     voices?: VoicesUpdateManyWithoutAccountNestedInput
-    providers?: ProviderEmployeeUpdateManyWithoutEmployeeNestedInput
+    employee?: ProviderEmployeeUpdateOneWithoutEmployeeNestedInput
     employees?: ProviderEmployeeUpdateManyWithoutProviderNestedInput
   }
 
@@ -65736,7 +65725,7 @@ export namespace Prisma {
     coupons?: CouponUncheckedUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUncheckedUpdateManyWithoutAccountNestedInput
     voices?: VoicesUncheckedUpdateManyWithoutAccountNestedInput
-    providers?: ProviderEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
+    employee?: ProviderEmployeeUncheckedUpdateOneWithoutEmployeeNestedInput
     employees?: ProviderEmployeeUncheckedUpdateManyWithoutProviderNestedInput
   }
 
@@ -65938,7 +65927,7 @@ export namespace Prisma {
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     provider?: AccountUpdateOneRequiredWithoutEmployeesNestedInput
-    employee?: AccountUpdateOneRequiredWithoutProvidersNestedInput
+    employee?: AccountUpdateOneRequiredWithoutEmployeeNestedInput
     assigned_services?: EmployeeServiceUpdateManyWithoutEmployeeNestedInput
   }
 
@@ -66140,7 +66129,7 @@ export namespace Prisma {
     coupons?: CouponCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageCreateNestedManyWithoutAccountInput
     voices?: VoicesCreateNestedManyWithoutAccountInput
-    providers?: ProviderEmployeeCreateNestedManyWithoutEmployeeInput
+    employee?: ProviderEmployeeCreateNestedOneWithoutEmployeeInput
     employees?: ProviderEmployeeCreateNestedManyWithoutProviderInput
   }
 
@@ -66207,7 +66196,7 @@ export namespace Prisma {
     coupons?: CouponUncheckedCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageUncheckedCreateNestedManyWithoutAccountInput
     voices?: VoicesUncheckedCreateNestedManyWithoutAccountInput
-    providers?: ProviderEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
+    employee?: ProviderEmployeeUncheckedCreateNestedOneWithoutEmployeeInput
     employees?: ProviderEmployeeUncheckedCreateNestedManyWithoutProviderInput
   }
 
@@ -66278,7 +66267,7 @@ export namespace Prisma {
     coupons?: CouponCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageCreateNestedManyWithoutAccountInput
     voices?: VoicesCreateNestedManyWithoutAccountInput
-    providers?: ProviderEmployeeCreateNestedManyWithoutEmployeeInput
+    employee?: ProviderEmployeeCreateNestedOneWithoutEmployeeInput
     employees?: ProviderEmployeeCreateNestedManyWithoutProviderInput
   }
 
@@ -66345,7 +66334,7 @@ export namespace Prisma {
     coupons?: CouponUncheckedCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageUncheckedCreateNestedManyWithoutAccountInput
     voices?: VoicesUncheckedCreateNestedManyWithoutAccountInput
-    providers?: ProviderEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
+    employee?: ProviderEmployeeUncheckedCreateNestedOneWithoutEmployeeInput
     employees?: ProviderEmployeeUncheckedCreateNestedManyWithoutProviderInput
   }
 
@@ -66509,7 +66498,7 @@ export namespace Prisma {
     coupons?: CouponUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUpdateManyWithoutAccountNestedInput
     voices?: VoicesUpdateManyWithoutAccountNestedInput
-    providers?: ProviderEmployeeUpdateManyWithoutEmployeeNestedInput
+    employee?: ProviderEmployeeUpdateOneWithoutEmployeeNestedInput
     employees?: ProviderEmployeeUpdateManyWithoutProviderNestedInput
   }
 
@@ -66576,7 +66565,7 @@ export namespace Prisma {
     coupons?: CouponUncheckedUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUncheckedUpdateManyWithoutAccountNestedInput
     voices?: VoicesUncheckedUpdateManyWithoutAccountNestedInput
-    providers?: ProviderEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
+    employee?: ProviderEmployeeUncheckedUpdateOneWithoutEmployeeNestedInput
     employees?: ProviderEmployeeUncheckedUpdateManyWithoutProviderNestedInput
   }
 
@@ -66653,7 +66642,7 @@ export namespace Prisma {
     coupons?: CouponUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUpdateManyWithoutAccountNestedInput
     voices?: VoicesUpdateManyWithoutAccountNestedInput
-    providers?: ProviderEmployeeUpdateManyWithoutEmployeeNestedInput
+    employee?: ProviderEmployeeUpdateOneWithoutEmployeeNestedInput
     employees?: ProviderEmployeeUpdateManyWithoutProviderNestedInput
   }
 
@@ -66720,7 +66709,7 @@ export namespace Prisma {
     coupons?: CouponUncheckedUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUncheckedUpdateManyWithoutAccountNestedInput
     voices?: VoicesUncheckedUpdateManyWithoutAccountNestedInput
-    providers?: ProviderEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
+    employee?: ProviderEmployeeUncheckedUpdateOneWithoutEmployeeNestedInput
     employees?: ProviderEmployeeUncheckedUpdateManyWithoutProviderNestedInput
   }
 
@@ -66827,7 +66816,7 @@ export namespace Prisma {
     coupons?: CouponCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageCreateNestedManyWithoutAccountInput
     voices?: VoicesCreateNestedManyWithoutAccountInput
-    providers?: ProviderEmployeeCreateNestedManyWithoutEmployeeInput
+    employee?: ProviderEmployeeCreateNestedOneWithoutEmployeeInput
     employees?: ProviderEmployeeCreateNestedManyWithoutProviderInput
   }
 
@@ -66894,7 +66883,7 @@ export namespace Prisma {
     coupons?: CouponUncheckedCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageUncheckedCreateNestedManyWithoutAccountInput
     voices?: VoicesUncheckedCreateNestedManyWithoutAccountInput
-    providers?: ProviderEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
+    employee?: ProviderEmployeeUncheckedCreateNestedOneWithoutEmployeeInput
     employees?: ProviderEmployeeUncheckedCreateNestedManyWithoutProviderInput
   }
 
@@ -66965,7 +66954,7 @@ export namespace Prisma {
     coupons?: CouponCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageCreateNestedManyWithoutAccountInput
     voices?: VoicesCreateNestedManyWithoutAccountInput
-    providers?: ProviderEmployeeCreateNestedManyWithoutEmployeeInput
+    employee?: ProviderEmployeeCreateNestedOneWithoutEmployeeInput
     employees?: ProviderEmployeeCreateNestedManyWithoutProviderInput
   }
 
@@ -67032,7 +67021,7 @@ export namespace Prisma {
     coupons?: CouponUncheckedCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageUncheckedCreateNestedManyWithoutAccountInput
     voices?: VoicesUncheckedCreateNestedManyWithoutAccountInput
-    providers?: ProviderEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
+    employee?: ProviderEmployeeUncheckedCreateNestedOneWithoutEmployeeInput
     employees?: ProviderEmployeeUncheckedCreateNestedManyWithoutProviderInput
   }
 
@@ -67163,7 +67152,7 @@ export namespace Prisma {
     coupons?: CouponUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUpdateManyWithoutAccountNestedInput
     voices?: VoicesUpdateManyWithoutAccountNestedInput
-    providers?: ProviderEmployeeUpdateManyWithoutEmployeeNestedInput
+    employee?: ProviderEmployeeUpdateOneWithoutEmployeeNestedInput
     employees?: ProviderEmployeeUpdateManyWithoutProviderNestedInput
   }
 
@@ -67230,7 +67219,7 @@ export namespace Prisma {
     coupons?: CouponUncheckedUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUncheckedUpdateManyWithoutAccountNestedInput
     voices?: VoicesUncheckedUpdateManyWithoutAccountNestedInput
-    providers?: ProviderEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
+    employee?: ProviderEmployeeUncheckedUpdateOneWithoutEmployeeNestedInput
     employees?: ProviderEmployeeUncheckedUpdateManyWithoutProviderNestedInput
   }
 
@@ -67307,7 +67296,7 @@ export namespace Prisma {
     coupons?: CouponUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUpdateManyWithoutAccountNestedInput
     voices?: VoicesUpdateManyWithoutAccountNestedInput
-    providers?: ProviderEmployeeUpdateManyWithoutEmployeeNestedInput
+    employee?: ProviderEmployeeUpdateOneWithoutEmployeeNestedInput
     employees?: ProviderEmployeeUpdateManyWithoutProviderNestedInput
   }
 
@@ -67374,7 +67363,7 @@ export namespace Prisma {
     coupons?: CouponUncheckedUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUncheckedUpdateManyWithoutAccountNestedInput
     voices?: VoicesUncheckedUpdateManyWithoutAccountNestedInput
-    providers?: ProviderEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
+    employee?: ProviderEmployeeUncheckedUpdateOneWithoutEmployeeNestedInput
     employees?: ProviderEmployeeUncheckedUpdateManyWithoutProviderNestedInput
   }
 
@@ -67457,7 +67446,7 @@ export namespace Prisma {
     coupons?: CouponCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageCreateNestedManyWithoutAccountInput
     voices?: VoicesCreateNestedManyWithoutAccountInput
-    providers?: ProviderEmployeeCreateNestedManyWithoutEmployeeInput
+    employee?: ProviderEmployeeCreateNestedOneWithoutEmployeeInput
   }
 
   export type AccountUncheckedCreateWithoutEmployeesInput = {
@@ -67524,7 +67513,7 @@ export namespace Prisma {
     coupons?: CouponUncheckedCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageUncheckedCreateNestedManyWithoutAccountInput
     voices?: VoicesUncheckedCreateNestedManyWithoutAccountInput
-    providers?: ProviderEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
+    employee?: ProviderEmployeeUncheckedCreateNestedOneWithoutEmployeeInput
   }
 
   export type AccountCreateOrConnectWithoutEmployeesInput = {
@@ -67532,7 +67521,7 @@ export namespace Prisma {
     create: XOR<AccountCreateWithoutEmployeesInput, AccountUncheckedCreateWithoutEmployeesInput>
   }
 
-  export type AccountCreateWithoutProvidersInput = {
+  export type AccountCreateWithoutEmployeeInput = {
     uuid?: string
     first_name?: string | null
     last_name?: string | null
@@ -67598,7 +67587,7 @@ export namespace Prisma {
     employees?: ProviderEmployeeCreateNestedManyWithoutProviderInput
   }
 
-  export type AccountUncheckedCreateWithoutProvidersInput = {
+  export type AccountUncheckedCreateWithoutEmployeeInput = {
     id?: number
     uuid?: string
     user_uuid: string
@@ -67665,9 +67654,9 @@ export namespace Prisma {
     employees?: ProviderEmployeeUncheckedCreateNestedManyWithoutProviderInput
   }
 
-  export type AccountCreateOrConnectWithoutProvidersInput = {
+  export type AccountCreateOrConnectWithoutEmployeeInput = {
     where: AccountWhereUniqueInput
-    create: XOR<AccountCreateWithoutProvidersInput, AccountUncheckedCreateWithoutProvidersInput>
+    create: XOR<AccountCreateWithoutEmployeeInput, AccountUncheckedCreateWithoutEmployeeInput>
   }
 
   export type EmployeeServiceCreateWithoutEmployeeInput = {
@@ -67850,7 +67839,7 @@ export namespace Prisma {
     coupons?: CouponUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUpdateManyWithoutAccountNestedInput
     voices?: VoicesUpdateManyWithoutAccountNestedInput
-    providers?: ProviderEmployeeUpdateManyWithoutEmployeeNestedInput
+    employee?: ProviderEmployeeUpdateOneWithoutEmployeeNestedInput
   }
 
   export type AccountUncheckedUpdateWithoutEmployeesInput = {
@@ -67917,21 +67906,21 @@ export namespace Prisma {
     coupons?: CouponUncheckedUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUncheckedUpdateManyWithoutAccountNestedInput
     voices?: VoicesUncheckedUpdateManyWithoutAccountNestedInput
-    providers?: ProviderEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
+    employee?: ProviderEmployeeUncheckedUpdateOneWithoutEmployeeNestedInput
   }
 
-  export type AccountUpsertWithoutProvidersInput = {
-    update: XOR<AccountUpdateWithoutProvidersInput, AccountUncheckedUpdateWithoutProvidersInput>
-    create: XOR<AccountCreateWithoutProvidersInput, AccountUncheckedCreateWithoutProvidersInput>
+  export type AccountUpsertWithoutEmployeeInput = {
+    update: XOR<AccountUpdateWithoutEmployeeInput, AccountUncheckedUpdateWithoutEmployeeInput>
+    create: XOR<AccountCreateWithoutEmployeeInput, AccountUncheckedCreateWithoutEmployeeInput>
     where?: AccountWhereInput
   }
 
-  export type AccountUpdateToOneWithWhereWithoutProvidersInput = {
+  export type AccountUpdateToOneWithWhereWithoutEmployeeInput = {
     where?: AccountWhereInput
-    data: XOR<AccountUpdateWithoutProvidersInput, AccountUncheckedUpdateWithoutProvidersInput>
+    data: XOR<AccountUpdateWithoutEmployeeInput, AccountUncheckedUpdateWithoutEmployeeInput>
   }
 
-  export type AccountUpdateWithoutProvidersInput = {
+  export type AccountUpdateWithoutEmployeeInput = {
     uuid?: StringFieldUpdateOperationsInput | string
     first_name?: NullableStringFieldUpdateOperationsInput | string | null
     last_name?: NullableStringFieldUpdateOperationsInput | string | null
@@ -67997,7 +67986,7 @@ export namespace Prisma {
     employees?: ProviderEmployeeUpdateManyWithoutProviderNestedInput
   }
 
-  export type AccountUncheckedUpdateWithoutProvidersInput = {
+  export type AccountUncheckedUpdateWithoutEmployeeInput = {
     id?: IntFieldUpdateOperationsInput | number
     uuid?: StringFieldUpdateOperationsInput | string
     user_uuid?: StringFieldUpdateOperationsInput | string
@@ -68103,7 +68092,7 @@ export namespace Prisma {
     created_at?: Date | string
     updated_at?: Date | string
     provider: AccountCreateNestedOneWithoutEmployeesInput
-    employee: AccountCreateNestedOneWithoutProvidersInput
+    employee: AccountCreateNestedOneWithoutEmployeeInput
     bookings?: BookingCreateNestedManyWithoutEmployeeInput
   }
 
@@ -68206,7 +68195,7 @@ export namespace Prisma {
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     provider?: AccountUpdateOneRequiredWithoutEmployeesNestedInput
-    employee?: AccountUpdateOneRequiredWithoutProvidersNestedInput
+    employee?: AccountUpdateOneRequiredWithoutEmployeeNestedInput
     bookings?: BookingUpdateManyWithoutEmployeeNestedInput
   }
 
@@ -68380,7 +68369,7 @@ export namespace Prisma {
     coupons?: CouponCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageCreateNestedManyWithoutAccountInput
     voices?: VoicesCreateNestedManyWithoutAccountInput
-    providers?: ProviderEmployeeCreateNestedManyWithoutEmployeeInput
+    employee?: ProviderEmployeeCreateNestedOneWithoutEmployeeInput
     employees?: ProviderEmployeeCreateNestedManyWithoutProviderInput
   }
 
@@ -68447,7 +68436,7 @@ export namespace Prisma {
     coupons?: CouponUncheckedCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageUncheckedCreateNestedManyWithoutAccountInput
     voices?: VoicesUncheckedCreateNestedManyWithoutAccountInput
-    providers?: ProviderEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
+    employee?: ProviderEmployeeUncheckedCreateNestedOneWithoutEmployeeInput
     employees?: ProviderEmployeeUncheckedCreateNestedManyWithoutProviderInput
   }
 
@@ -68610,7 +68599,7 @@ export namespace Prisma {
     coupons?: CouponUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUpdateManyWithoutAccountNestedInput
     voices?: VoicesUpdateManyWithoutAccountNestedInput
-    providers?: ProviderEmployeeUpdateManyWithoutEmployeeNestedInput
+    employee?: ProviderEmployeeUpdateOneWithoutEmployeeNestedInput
     employees?: ProviderEmployeeUpdateManyWithoutProviderNestedInput
   }
 
@@ -68677,7 +68666,7 @@ export namespace Prisma {
     coupons?: CouponUncheckedUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUncheckedUpdateManyWithoutAccountNestedInput
     voices?: VoicesUncheckedUpdateManyWithoutAccountNestedInput
-    providers?: ProviderEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
+    employee?: ProviderEmployeeUncheckedUpdateOneWithoutEmployeeNestedInput
     employees?: ProviderEmployeeUncheckedUpdateManyWithoutProviderNestedInput
   }
 
@@ -68835,7 +68824,7 @@ export namespace Prisma {
     coupons?: CouponCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageCreateNestedManyWithoutAccountInput
     voices?: VoicesCreateNestedManyWithoutAccountInput
-    providers?: ProviderEmployeeCreateNestedManyWithoutEmployeeInput
+    employee?: ProviderEmployeeCreateNestedOneWithoutEmployeeInput
     employees?: ProviderEmployeeCreateNestedManyWithoutProviderInput
   }
 
@@ -68902,7 +68891,7 @@ export namespace Prisma {
     coupons?: CouponUncheckedCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageUncheckedCreateNestedManyWithoutAccountInput
     voices?: VoicesUncheckedCreateNestedManyWithoutAccountInput
-    providers?: ProviderEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
+    employee?: ProviderEmployeeUncheckedCreateNestedOneWithoutEmployeeInput
     employees?: ProviderEmployeeUncheckedCreateNestedManyWithoutProviderInput
   }
 
@@ -68973,7 +68962,7 @@ export namespace Prisma {
     coupons?: CouponCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageCreateNestedManyWithoutAccountInput
     voices?: VoicesCreateNestedManyWithoutAccountInput
-    providers?: ProviderEmployeeCreateNestedManyWithoutEmployeeInput
+    employee?: ProviderEmployeeCreateNestedOneWithoutEmployeeInput
     employees?: ProviderEmployeeCreateNestedManyWithoutProviderInput
   }
 
@@ -69040,7 +69029,7 @@ export namespace Prisma {
     coupons?: CouponUncheckedCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageUncheckedCreateNestedManyWithoutAccountInput
     voices?: VoicesUncheckedCreateNestedManyWithoutAccountInput
-    providers?: ProviderEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
+    employee?: ProviderEmployeeUncheckedCreateNestedOneWithoutEmployeeInput
     employees?: ProviderEmployeeUncheckedCreateNestedManyWithoutProviderInput
   }
 
@@ -69268,7 +69257,7 @@ export namespace Prisma {
     coupons?: CouponUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUpdateManyWithoutAccountNestedInput
     voices?: VoicesUpdateManyWithoutAccountNestedInput
-    providers?: ProviderEmployeeUpdateManyWithoutEmployeeNestedInput
+    employee?: ProviderEmployeeUpdateOneWithoutEmployeeNestedInput
     employees?: ProviderEmployeeUpdateManyWithoutProviderNestedInput
   }
 
@@ -69335,7 +69324,7 @@ export namespace Prisma {
     coupons?: CouponUncheckedUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUncheckedUpdateManyWithoutAccountNestedInput
     voices?: VoicesUncheckedUpdateManyWithoutAccountNestedInput
-    providers?: ProviderEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
+    employee?: ProviderEmployeeUncheckedUpdateOneWithoutEmployeeNestedInput
     employees?: ProviderEmployeeUncheckedUpdateManyWithoutProviderNestedInput
   }
 
@@ -69412,7 +69401,7 @@ export namespace Prisma {
     coupons?: CouponUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUpdateManyWithoutAccountNestedInput
     voices?: VoicesUpdateManyWithoutAccountNestedInput
-    providers?: ProviderEmployeeUpdateManyWithoutEmployeeNestedInput
+    employee?: ProviderEmployeeUpdateOneWithoutEmployeeNestedInput
     employees?: ProviderEmployeeUpdateManyWithoutProviderNestedInput
   }
 
@@ -69479,7 +69468,7 @@ export namespace Prisma {
     coupons?: CouponUncheckedUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUncheckedUpdateManyWithoutAccountNestedInput
     voices?: VoicesUncheckedUpdateManyWithoutAccountNestedInput
-    providers?: ProviderEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
+    employee?: ProviderEmployeeUncheckedUpdateOneWithoutEmployeeNestedInput
     employees?: ProviderEmployeeUncheckedUpdateManyWithoutProviderNestedInput
   }
 
@@ -69683,7 +69672,7 @@ export namespace Prisma {
     coupons?: CouponCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageCreateNestedManyWithoutAccountInput
     voices?: VoicesCreateNestedManyWithoutAccountInput
-    providers?: ProviderEmployeeCreateNestedManyWithoutEmployeeInput
+    employee?: ProviderEmployeeCreateNestedOneWithoutEmployeeInput
     employees?: ProviderEmployeeCreateNestedManyWithoutProviderInput
   }
 
@@ -69750,7 +69739,7 @@ export namespace Prisma {
     coupons?: CouponUncheckedCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageUncheckedCreateNestedManyWithoutAccountInput
     voices?: VoicesUncheckedCreateNestedManyWithoutAccountInput
-    providers?: ProviderEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
+    employee?: ProviderEmployeeUncheckedCreateNestedOneWithoutEmployeeInput
     employees?: ProviderEmployeeUncheckedCreateNestedManyWithoutProviderInput
   }
 
@@ -69864,7 +69853,7 @@ export namespace Prisma {
     coupons?: CouponUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUpdateManyWithoutAccountNestedInput
     voices?: VoicesUpdateManyWithoutAccountNestedInput
-    providers?: ProviderEmployeeUpdateManyWithoutEmployeeNestedInput
+    employee?: ProviderEmployeeUpdateOneWithoutEmployeeNestedInput
     employees?: ProviderEmployeeUpdateManyWithoutProviderNestedInput
   }
 
@@ -69931,7 +69920,7 @@ export namespace Prisma {
     coupons?: CouponUncheckedUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUncheckedUpdateManyWithoutAccountNestedInput
     voices?: VoicesUncheckedUpdateManyWithoutAccountNestedInput
-    providers?: ProviderEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
+    employee?: ProviderEmployeeUncheckedUpdateOneWithoutEmployeeNestedInput
     employees?: ProviderEmployeeUncheckedUpdateManyWithoutProviderNestedInput
   }
 
@@ -70023,7 +70012,7 @@ export namespace Prisma {
     coupons?: CouponCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageCreateNestedManyWithoutAccountInput
     voices?: VoicesCreateNestedManyWithoutAccountInput
-    providers?: ProviderEmployeeCreateNestedManyWithoutEmployeeInput
+    employee?: ProviderEmployeeCreateNestedOneWithoutEmployeeInput
     employees?: ProviderEmployeeCreateNestedManyWithoutProviderInput
   }
 
@@ -70090,7 +70079,7 @@ export namespace Prisma {
     coupons?: CouponUncheckedCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageUncheckedCreateNestedManyWithoutAccountInput
     voices?: VoicesUncheckedCreateNestedManyWithoutAccountInput
-    providers?: ProviderEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
+    employee?: ProviderEmployeeUncheckedCreateNestedOneWithoutEmployeeInput
     employees?: ProviderEmployeeUncheckedCreateNestedManyWithoutProviderInput
   }
 
@@ -70230,7 +70219,7 @@ export namespace Prisma {
     coupons?: CouponUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUpdateManyWithoutAccountNestedInput
     voices?: VoicesUpdateManyWithoutAccountNestedInput
-    providers?: ProviderEmployeeUpdateManyWithoutEmployeeNestedInput
+    employee?: ProviderEmployeeUpdateOneWithoutEmployeeNestedInput
     employees?: ProviderEmployeeUpdateManyWithoutProviderNestedInput
   }
 
@@ -70297,7 +70286,7 @@ export namespace Prisma {
     coupons?: CouponUncheckedUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUncheckedUpdateManyWithoutAccountNestedInput
     voices?: VoicesUncheckedUpdateManyWithoutAccountNestedInput
-    providers?: ProviderEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
+    employee?: ProviderEmployeeUncheckedUpdateOneWithoutEmployeeNestedInput
     employees?: ProviderEmployeeUncheckedUpdateManyWithoutProviderNestedInput
   }
 
@@ -70421,7 +70410,7 @@ export namespace Prisma {
     coupons?: CouponCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageCreateNestedManyWithoutAccountInput
     voices?: VoicesCreateNestedManyWithoutAccountInput
-    providers?: ProviderEmployeeCreateNestedManyWithoutEmployeeInput
+    employee?: ProviderEmployeeCreateNestedOneWithoutEmployeeInput
     employees?: ProviderEmployeeCreateNestedManyWithoutProviderInput
   }
 
@@ -70488,7 +70477,7 @@ export namespace Prisma {
     coupons?: CouponUncheckedCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageUncheckedCreateNestedManyWithoutAccountInput
     voices?: VoicesUncheckedCreateNestedManyWithoutAccountInput
-    providers?: ProviderEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
+    employee?: ProviderEmployeeUncheckedCreateNestedOneWithoutEmployeeInput
     employees?: ProviderEmployeeUncheckedCreateNestedManyWithoutProviderInput
   }
 
@@ -70651,7 +70640,7 @@ export namespace Prisma {
     coupons?: CouponUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUpdateManyWithoutAccountNestedInput
     voices?: VoicesUpdateManyWithoutAccountNestedInput
-    providers?: ProviderEmployeeUpdateManyWithoutEmployeeNestedInput
+    employee?: ProviderEmployeeUpdateOneWithoutEmployeeNestedInput
     employees?: ProviderEmployeeUpdateManyWithoutProviderNestedInput
   }
 
@@ -70718,7 +70707,7 @@ export namespace Prisma {
     coupons?: CouponUncheckedUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUncheckedUpdateManyWithoutAccountNestedInput
     voices?: VoicesUncheckedUpdateManyWithoutAccountNestedInput
-    providers?: ProviderEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
+    employee?: ProviderEmployeeUncheckedUpdateOneWithoutEmployeeNestedInput
     employees?: ProviderEmployeeUncheckedUpdateManyWithoutProviderNestedInput
   }
 
@@ -70800,7 +70789,7 @@ export namespace Prisma {
     coupons?: CouponCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageCreateNestedManyWithoutAccountInput
     voices?: VoicesCreateNestedManyWithoutAccountInput
-    providers?: ProviderEmployeeCreateNestedManyWithoutEmployeeInput
+    employee?: ProviderEmployeeCreateNestedOneWithoutEmployeeInput
     employees?: ProviderEmployeeCreateNestedManyWithoutProviderInput
   }
 
@@ -70867,7 +70856,7 @@ export namespace Prisma {
     coupons?: CouponUncheckedCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageUncheckedCreateNestedManyWithoutAccountInput
     voices?: VoicesUncheckedCreateNestedManyWithoutAccountInput
-    providers?: ProviderEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
+    employee?: ProviderEmployeeUncheckedCreateNestedOneWithoutEmployeeInput
     employees?: ProviderEmployeeUncheckedCreateNestedManyWithoutProviderInput
   }
 
@@ -71112,7 +71101,7 @@ export namespace Prisma {
     coupons?: CouponUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUpdateManyWithoutAccountNestedInput
     voices?: VoicesUpdateManyWithoutAccountNestedInput
-    providers?: ProviderEmployeeUpdateManyWithoutEmployeeNestedInput
+    employee?: ProviderEmployeeUpdateOneWithoutEmployeeNestedInput
     employees?: ProviderEmployeeUpdateManyWithoutProviderNestedInput
   }
 
@@ -71179,7 +71168,7 @@ export namespace Prisma {
     coupons?: CouponUncheckedUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUncheckedUpdateManyWithoutAccountNestedInput
     voices?: VoicesUncheckedUpdateManyWithoutAccountNestedInput
-    providers?: ProviderEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
+    employee?: ProviderEmployeeUncheckedUpdateOneWithoutEmployeeNestedInput
     employees?: ProviderEmployeeUncheckedUpdateManyWithoutProviderNestedInput
   }
 
@@ -71409,7 +71398,7 @@ export namespace Prisma {
     coupons?: CouponCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageCreateNestedManyWithoutAccountInput
     voices?: VoicesCreateNestedManyWithoutAccountInput
-    providers?: ProviderEmployeeCreateNestedManyWithoutEmployeeInput
+    employee?: ProviderEmployeeCreateNestedOneWithoutEmployeeInput
     employees?: ProviderEmployeeCreateNestedManyWithoutProviderInput
   }
 
@@ -71476,7 +71465,7 @@ export namespace Prisma {
     coupons?: CouponUncheckedCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageUncheckedCreateNestedManyWithoutAccountInput
     voices?: VoicesUncheckedCreateNestedManyWithoutAccountInput
-    providers?: ProviderEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
+    employee?: ProviderEmployeeUncheckedCreateNestedOneWithoutEmployeeInput
     employees?: ProviderEmployeeUncheckedCreateNestedManyWithoutProviderInput
   }
 
@@ -71698,7 +71687,7 @@ export namespace Prisma {
     coupons?: CouponUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUpdateManyWithoutAccountNestedInput
     voices?: VoicesUpdateManyWithoutAccountNestedInput
-    providers?: ProviderEmployeeUpdateManyWithoutEmployeeNestedInput
+    employee?: ProviderEmployeeUpdateOneWithoutEmployeeNestedInput
     employees?: ProviderEmployeeUpdateManyWithoutProviderNestedInput
   }
 
@@ -71765,7 +71754,7 @@ export namespace Prisma {
     coupons?: CouponUncheckedUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUncheckedUpdateManyWithoutAccountNestedInput
     voices?: VoicesUncheckedUpdateManyWithoutAccountNestedInput
-    providers?: ProviderEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
+    employee?: ProviderEmployeeUncheckedUpdateOneWithoutEmployeeNestedInput
     employees?: ProviderEmployeeUncheckedUpdateManyWithoutProviderNestedInput
   }
 
@@ -71901,7 +71890,7 @@ export namespace Prisma {
     coupons?: CouponCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageCreateNestedManyWithoutAccountInput
     voices?: VoicesCreateNestedManyWithoutAccountInput
-    providers?: ProviderEmployeeCreateNestedManyWithoutEmployeeInput
+    employee?: ProviderEmployeeCreateNestedOneWithoutEmployeeInput
     employees?: ProviderEmployeeCreateNestedManyWithoutProviderInput
   }
 
@@ -71968,7 +71957,7 @@ export namespace Prisma {
     coupons?: CouponUncheckedCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageUncheckedCreateNestedManyWithoutAccountInput
     voices?: VoicesUncheckedCreateNestedManyWithoutAccountInput
-    providers?: ProviderEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
+    employee?: ProviderEmployeeUncheckedCreateNestedOneWithoutEmployeeInput
     employees?: ProviderEmployeeUncheckedCreateNestedManyWithoutProviderInput
   }
 
@@ -72084,7 +72073,7 @@ export namespace Prisma {
     coupons?: CouponUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUpdateManyWithoutAccountNestedInput
     voices?: VoicesUpdateManyWithoutAccountNestedInput
-    providers?: ProviderEmployeeUpdateManyWithoutEmployeeNestedInput
+    employee?: ProviderEmployeeUpdateOneWithoutEmployeeNestedInput
     employees?: ProviderEmployeeUpdateManyWithoutProviderNestedInput
   }
 
@@ -72151,7 +72140,7 @@ export namespace Prisma {
     coupons?: CouponUncheckedUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUncheckedUpdateManyWithoutAccountNestedInput
     voices?: VoicesUncheckedUpdateManyWithoutAccountNestedInput
-    providers?: ProviderEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
+    employee?: ProviderEmployeeUncheckedUpdateOneWithoutEmployeeNestedInput
     employees?: ProviderEmployeeUncheckedUpdateManyWithoutProviderNestedInput
   }
 
@@ -72257,7 +72246,7 @@ export namespace Prisma {
     coupons?: CouponCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageCreateNestedManyWithoutAccountInput
     voices?: VoicesCreateNestedManyWithoutAccountInput
-    providers?: ProviderEmployeeCreateNestedManyWithoutEmployeeInput
+    employee?: ProviderEmployeeCreateNestedOneWithoutEmployeeInput
     employees?: ProviderEmployeeCreateNestedManyWithoutProviderInput
   }
 
@@ -72324,7 +72313,7 @@ export namespace Prisma {
     coupons?: CouponUncheckedCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageUncheckedCreateNestedManyWithoutAccountInput
     voices?: VoicesUncheckedCreateNestedManyWithoutAccountInput
-    providers?: ProviderEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
+    employee?: ProviderEmployeeUncheckedCreateNestedOneWithoutEmployeeInput
     employees?: ProviderEmployeeUncheckedCreateNestedManyWithoutProviderInput
   }
 
@@ -72450,7 +72439,7 @@ export namespace Prisma {
     coupons?: CouponUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUpdateManyWithoutAccountNestedInput
     voices?: VoicesUpdateManyWithoutAccountNestedInput
-    providers?: ProviderEmployeeUpdateManyWithoutEmployeeNestedInput
+    employee?: ProviderEmployeeUpdateOneWithoutEmployeeNestedInput
     employees?: ProviderEmployeeUpdateManyWithoutProviderNestedInput
   }
 
@@ -72517,7 +72506,7 @@ export namespace Prisma {
     coupons?: CouponUncheckedUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUncheckedUpdateManyWithoutAccountNestedInput
     voices?: VoicesUncheckedUpdateManyWithoutAccountNestedInput
-    providers?: ProviderEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
+    employee?: ProviderEmployeeUncheckedUpdateOneWithoutEmployeeNestedInput
     employees?: ProviderEmployeeUncheckedUpdateManyWithoutProviderNestedInput
   }
 
@@ -72633,7 +72622,7 @@ export namespace Prisma {
     coupons?: CouponCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageCreateNestedManyWithoutAccountInput
     voices?: VoicesCreateNestedManyWithoutAccountInput
-    providers?: ProviderEmployeeCreateNestedManyWithoutEmployeeInput
+    employee?: ProviderEmployeeCreateNestedOneWithoutEmployeeInput
     employees?: ProviderEmployeeCreateNestedManyWithoutProviderInput
   }
 
@@ -72700,7 +72689,7 @@ export namespace Prisma {
     coupons?: CouponUncheckedCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageUncheckedCreateNestedManyWithoutAccountInput
     voices?: VoicesUncheckedCreateNestedManyWithoutAccountInput
-    providers?: ProviderEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
+    employee?: ProviderEmployeeUncheckedCreateNestedOneWithoutEmployeeInput
     employees?: ProviderEmployeeUncheckedCreateNestedManyWithoutProviderInput
   }
 
@@ -72782,7 +72771,7 @@ export namespace Prisma {
     coupons?: CouponUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUpdateManyWithoutAccountNestedInput
     voices?: VoicesUpdateManyWithoutAccountNestedInput
-    providers?: ProviderEmployeeUpdateManyWithoutEmployeeNestedInput
+    employee?: ProviderEmployeeUpdateOneWithoutEmployeeNestedInput
     employees?: ProviderEmployeeUpdateManyWithoutProviderNestedInput
   }
 
@@ -72849,7 +72838,7 @@ export namespace Prisma {
     coupons?: CouponUncheckedUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUncheckedUpdateManyWithoutAccountNestedInput
     voices?: VoicesUncheckedUpdateManyWithoutAccountNestedInput
-    providers?: ProviderEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
+    employee?: ProviderEmployeeUncheckedUpdateOneWithoutEmployeeNestedInput
     employees?: ProviderEmployeeUncheckedUpdateManyWithoutProviderNestedInput
   }
 
@@ -72915,7 +72904,7 @@ export namespace Prisma {
     coupons?: CouponCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageCreateNestedManyWithoutAccountInput
     voices?: VoicesCreateNestedManyWithoutAccountInput
-    providers?: ProviderEmployeeCreateNestedManyWithoutEmployeeInput
+    employee?: ProviderEmployeeCreateNestedOneWithoutEmployeeInput
     employees?: ProviderEmployeeCreateNestedManyWithoutProviderInput
   }
 
@@ -72982,7 +72971,7 @@ export namespace Prisma {
     coupons?: CouponUncheckedCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageUncheckedCreateNestedManyWithoutAccountInput
     voices?: VoicesUncheckedCreateNestedManyWithoutAccountInput
-    providers?: ProviderEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
+    employee?: ProviderEmployeeUncheckedCreateNestedOneWithoutEmployeeInput
     employees?: ProviderEmployeeUncheckedCreateNestedManyWithoutProviderInput
   }
 
@@ -73064,7 +73053,7 @@ export namespace Prisma {
     coupons?: CouponUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUpdateManyWithoutAccountNestedInput
     voices?: VoicesUpdateManyWithoutAccountNestedInput
-    providers?: ProviderEmployeeUpdateManyWithoutEmployeeNestedInput
+    employee?: ProviderEmployeeUpdateOneWithoutEmployeeNestedInput
     employees?: ProviderEmployeeUpdateManyWithoutProviderNestedInput
   }
 
@@ -73131,7 +73120,7 @@ export namespace Prisma {
     coupons?: CouponUncheckedUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUncheckedUpdateManyWithoutAccountNestedInput
     voices?: VoicesUncheckedUpdateManyWithoutAccountNestedInput
-    providers?: ProviderEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
+    employee?: ProviderEmployeeUncheckedUpdateOneWithoutEmployeeNestedInput
     employees?: ProviderEmployeeUncheckedUpdateManyWithoutProviderNestedInput
   }
 
@@ -73197,7 +73186,7 @@ export namespace Prisma {
     provider_analytics?: ProviderAnalyticsCreateNestedOneWithoutAccountInput
     coupons?: CouponCreateNestedManyWithoutAccountInput
     voices?: VoicesCreateNestedManyWithoutAccountInput
-    providers?: ProviderEmployeeCreateNestedManyWithoutEmployeeInput
+    employee?: ProviderEmployeeCreateNestedOneWithoutEmployeeInput
     employees?: ProviderEmployeeCreateNestedManyWithoutProviderInput
   }
 
@@ -73264,7 +73253,7 @@ export namespace Prisma {
     provider_analytics?: ProviderAnalyticsUncheckedCreateNestedOneWithoutAccountInput
     coupons?: CouponUncheckedCreateNestedManyWithoutAccountInput
     voices?: VoicesUncheckedCreateNestedManyWithoutAccountInput
-    providers?: ProviderEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
+    employee?: ProviderEmployeeUncheckedCreateNestedOneWithoutEmployeeInput
     employees?: ProviderEmployeeUncheckedCreateNestedManyWithoutProviderInput
   }
 
@@ -73346,7 +73335,7 @@ export namespace Prisma {
     provider_analytics?: ProviderAnalyticsUpdateOneWithoutAccountNestedInput
     coupons?: CouponUpdateManyWithoutAccountNestedInput
     voices?: VoicesUpdateManyWithoutAccountNestedInput
-    providers?: ProviderEmployeeUpdateManyWithoutEmployeeNestedInput
+    employee?: ProviderEmployeeUpdateOneWithoutEmployeeNestedInput
     employees?: ProviderEmployeeUpdateManyWithoutProviderNestedInput
   }
 
@@ -73413,7 +73402,7 @@ export namespace Prisma {
     provider_analytics?: ProviderAnalyticsUncheckedUpdateOneWithoutAccountNestedInput
     coupons?: CouponUncheckedUpdateManyWithoutAccountNestedInput
     voices?: VoicesUncheckedUpdateManyWithoutAccountNestedInput
-    providers?: ProviderEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
+    employee?: ProviderEmployeeUncheckedUpdateOneWithoutEmployeeNestedInput
     employees?: ProviderEmployeeUncheckedUpdateManyWithoutProviderNestedInput
   }
 
@@ -73479,7 +73468,7 @@ export namespace Prisma {
     provider_analytics?: ProviderAnalyticsCreateNestedOneWithoutAccountInput
     coupons?: CouponCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageCreateNestedManyWithoutAccountInput
-    providers?: ProviderEmployeeCreateNestedManyWithoutEmployeeInput
+    employee?: ProviderEmployeeCreateNestedOneWithoutEmployeeInput
     employees?: ProviderEmployeeCreateNestedManyWithoutProviderInput
   }
 
@@ -73546,7 +73535,7 @@ export namespace Prisma {
     provider_analytics?: ProviderAnalyticsUncheckedCreateNestedOneWithoutAccountInput
     coupons?: CouponUncheckedCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageUncheckedCreateNestedManyWithoutAccountInput
-    providers?: ProviderEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
+    employee?: ProviderEmployeeUncheckedCreateNestedOneWithoutEmployeeInput
     employees?: ProviderEmployeeUncheckedCreateNestedManyWithoutProviderInput
   }
 
@@ -73740,7 +73729,7 @@ export namespace Prisma {
     provider_analytics?: ProviderAnalyticsUpdateOneWithoutAccountNestedInput
     coupons?: CouponUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUpdateManyWithoutAccountNestedInput
-    providers?: ProviderEmployeeUpdateManyWithoutEmployeeNestedInput
+    employee?: ProviderEmployeeUpdateOneWithoutEmployeeNestedInput
     employees?: ProviderEmployeeUpdateManyWithoutProviderNestedInput
   }
 
@@ -73807,7 +73796,7 @@ export namespace Prisma {
     provider_analytics?: ProviderAnalyticsUncheckedUpdateOneWithoutAccountNestedInput
     coupons?: CouponUncheckedUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUncheckedUpdateManyWithoutAccountNestedInput
-    providers?: ProviderEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
+    employee?: ProviderEmployeeUncheckedUpdateOneWithoutEmployeeNestedInput
     employees?: ProviderEmployeeUncheckedUpdateManyWithoutProviderNestedInput
   }
 
@@ -73905,7 +73894,7 @@ export namespace Prisma {
     coupons?: CouponCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageCreateNestedManyWithoutAccountInput
     voices?: VoicesCreateNestedManyWithoutAccountInput
-    providers?: ProviderEmployeeCreateNestedManyWithoutEmployeeInput
+    employee?: ProviderEmployeeCreateNestedOneWithoutEmployeeInput
     employees?: ProviderEmployeeCreateNestedManyWithoutProviderInput
   }
 
@@ -73972,7 +73961,7 @@ export namespace Prisma {
     coupons?: CouponUncheckedCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageUncheckedCreateNestedManyWithoutAccountInput
     voices?: VoicesUncheckedCreateNestedManyWithoutAccountInput
-    providers?: ProviderEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
+    employee?: ProviderEmployeeUncheckedCreateNestedOneWithoutEmployeeInput
     employees?: ProviderEmployeeUncheckedCreateNestedManyWithoutProviderInput
   }
 
@@ -74054,7 +74043,7 @@ export namespace Prisma {
     coupons?: CouponUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUpdateManyWithoutAccountNestedInput
     voices?: VoicesUpdateManyWithoutAccountNestedInput
-    providers?: ProviderEmployeeUpdateManyWithoutEmployeeNestedInput
+    employee?: ProviderEmployeeUpdateOneWithoutEmployeeNestedInput
     employees?: ProviderEmployeeUpdateManyWithoutProviderNestedInput
   }
 
@@ -74121,7 +74110,7 @@ export namespace Prisma {
     coupons?: CouponUncheckedUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUncheckedUpdateManyWithoutAccountNestedInput
     voices?: VoicesUncheckedUpdateManyWithoutAccountNestedInput
-    providers?: ProviderEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
+    employee?: ProviderEmployeeUncheckedUpdateOneWithoutEmployeeNestedInput
     employees?: ProviderEmployeeUncheckedUpdateManyWithoutProviderNestedInput
   }
 
@@ -74263,7 +74252,7 @@ export namespace Prisma {
     coupons?: CouponCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageCreateNestedManyWithoutAccountInput
     voices?: VoicesCreateNestedManyWithoutAccountInput
-    providers?: ProviderEmployeeCreateNestedManyWithoutEmployeeInput
+    employee?: ProviderEmployeeCreateNestedOneWithoutEmployeeInput
     employees?: ProviderEmployeeCreateNestedManyWithoutProviderInput
   }
 
@@ -74330,7 +74319,7 @@ export namespace Prisma {
     coupons?: CouponUncheckedCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageUncheckedCreateNestedManyWithoutAccountInput
     voices?: VoicesUncheckedCreateNestedManyWithoutAccountInput
-    providers?: ProviderEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
+    employee?: ProviderEmployeeUncheckedCreateNestedOneWithoutEmployeeInput
     employees?: ProviderEmployeeUncheckedCreateNestedManyWithoutProviderInput
   }
 
@@ -74626,7 +74615,7 @@ export namespace Prisma {
     coupons?: CouponUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUpdateManyWithoutAccountNestedInput
     voices?: VoicesUpdateManyWithoutAccountNestedInput
-    providers?: ProviderEmployeeUpdateManyWithoutEmployeeNestedInput
+    employee?: ProviderEmployeeUpdateOneWithoutEmployeeNestedInput
     employees?: ProviderEmployeeUpdateManyWithoutProviderNestedInput
   }
 
@@ -74693,7 +74682,7 @@ export namespace Prisma {
     coupons?: CouponUncheckedUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUncheckedUpdateManyWithoutAccountNestedInput
     voices?: VoicesUncheckedUpdateManyWithoutAccountNestedInput
-    providers?: ProviderEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
+    employee?: ProviderEmployeeUncheckedUpdateOneWithoutEmployeeNestedInput
     employees?: ProviderEmployeeUncheckedUpdateManyWithoutProviderNestedInput
   }
 
@@ -74903,7 +74892,7 @@ export namespace Prisma {
     coupons?: CouponCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageCreateNestedManyWithoutAccountInput
     voices?: VoicesCreateNestedManyWithoutAccountInput
-    providers?: ProviderEmployeeCreateNestedManyWithoutEmployeeInput
+    employee?: ProviderEmployeeCreateNestedOneWithoutEmployeeInput
     employees?: ProviderEmployeeCreateNestedManyWithoutProviderInput
   }
 
@@ -74970,7 +74959,7 @@ export namespace Prisma {
     coupons?: CouponUncheckedCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageUncheckedCreateNestedManyWithoutAccountInput
     voices?: VoicesUncheckedCreateNestedManyWithoutAccountInput
-    providers?: ProviderEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
+    employee?: ProviderEmployeeUncheckedCreateNestedOneWithoutEmployeeInput
     employees?: ProviderEmployeeUncheckedCreateNestedManyWithoutProviderInput
   }
 
@@ -75041,7 +75030,7 @@ export namespace Prisma {
     coupons?: CouponCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageCreateNestedManyWithoutAccountInput
     voices?: VoicesCreateNestedManyWithoutAccountInput
-    providers?: ProviderEmployeeCreateNestedManyWithoutEmployeeInput
+    employee?: ProviderEmployeeCreateNestedOneWithoutEmployeeInput
     employees?: ProviderEmployeeCreateNestedManyWithoutProviderInput
   }
 
@@ -75108,7 +75097,7 @@ export namespace Prisma {
     coupons?: CouponUncheckedCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageUncheckedCreateNestedManyWithoutAccountInput
     voices?: VoicesUncheckedCreateNestedManyWithoutAccountInput
-    providers?: ProviderEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
+    employee?: ProviderEmployeeUncheckedCreateNestedOneWithoutEmployeeInput
     employees?: ProviderEmployeeUncheckedCreateNestedManyWithoutProviderInput
   }
 
@@ -75179,7 +75168,7 @@ export namespace Prisma {
     coupons?: CouponCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageCreateNestedManyWithoutAccountInput
     voices?: VoicesCreateNestedManyWithoutAccountInput
-    providers?: ProviderEmployeeCreateNestedManyWithoutEmployeeInput
+    employee?: ProviderEmployeeCreateNestedOneWithoutEmployeeInput
     employees?: ProviderEmployeeCreateNestedManyWithoutProviderInput
   }
 
@@ -75246,7 +75235,7 @@ export namespace Prisma {
     coupons?: CouponUncheckedCreateNestedManyWithoutAccountInput
     credits_usage?: CreditsUsageUncheckedCreateNestedManyWithoutAccountInput
     voices?: VoicesUncheckedCreateNestedManyWithoutAccountInput
-    providers?: ProviderEmployeeUncheckedCreateNestedManyWithoutEmployeeInput
+    employee?: ProviderEmployeeUncheckedCreateNestedOneWithoutEmployeeInput
     employees?: ProviderEmployeeUncheckedCreateNestedManyWithoutProviderInput
   }
 
@@ -75480,7 +75469,7 @@ export namespace Prisma {
     coupons?: CouponUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUpdateManyWithoutAccountNestedInput
     voices?: VoicesUpdateManyWithoutAccountNestedInput
-    providers?: ProviderEmployeeUpdateManyWithoutEmployeeNestedInput
+    employee?: ProviderEmployeeUpdateOneWithoutEmployeeNestedInput
     employees?: ProviderEmployeeUpdateManyWithoutProviderNestedInput
   }
 
@@ -75547,7 +75536,7 @@ export namespace Prisma {
     coupons?: CouponUncheckedUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUncheckedUpdateManyWithoutAccountNestedInput
     voices?: VoicesUncheckedUpdateManyWithoutAccountNestedInput
-    providers?: ProviderEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
+    employee?: ProviderEmployeeUncheckedUpdateOneWithoutEmployeeNestedInput
     employees?: ProviderEmployeeUncheckedUpdateManyWithoutProviderNestedInput
   }
 
@@ -75624,7 +75613,7 @@ export namespace Prisma {
     coupons?: CouponUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUpdateManyWithoutAccountNestedInput
     voices?: VoicesUpdateManyWithoutAccountNestedInput
-    providers?: ProviderEmployeeUpdateManyWithoutEmployeeNestedInput
+    employee?: ProviderEmployeeUpdateOneWithoutEmployeeNestedInput
     employees?: ProviderEmployeeUpdateManyWithoutProviderNestedInput
   }
 
@@ -75691,7 +75680,7 @@ export namespace Prisma {
     coupons?: CouponUncheckedUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUncheckedUpdateManyWithoutAccountNestedInput
     voices?: VoicesUncheckedUpdateManyWithoutAccountNestedInput
-    providers?: ProviderEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
+    employee?: ProviderEmployeeUncheckedUpdateOneWithoutEmployeeNestedInput
     employees?: ProviderEmployeeUncheckedUpdateManyWithoutProviderNestedInput
   }
 
@@ -75768,7 +75757,7 @@ export namespace Prisma {
     coupons?: CouponUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUpdateManyWithoutAccountNestedInput
     voices?: VoicesUpdateManyWithoutAccountNestedInput
-    providers?: ProviderEmployeeUpdateManyWithoutEmployeeNestedInput
+    employee?: ProviderEmployeeUpdateOneWithoutEmployeeNestedInput
     employees?: ProviderEmployeeUpdateManyWithoutProviderNestedInput
   }
 
@@ -75835,7 +75824,7 @@ export namespace Prisma {
     coupons?: CouponUncheckedUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUncheckedUpdateManyWithoutAccountNestedInput
     voices?: VoicesUncheckedUpdateManyWithoutAccountNestedInput
-    providers?: ProviderEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
+    employee?: ProviderEmployeeUncheckedUpdateOneWithoutEmployeeNestedInput
     employees?: ProviderEmployeeUncheckedUpdateManyWithoutProviderNestedInput
   }
 
@@ -76113,7 +76102,7 @@ export namespace Prisma {
     coupons?: CouponUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUpdateManyWithoutAccountNestedInput
     voices?: VoicesUpdateManyWithoutAccountNestedInput
-    providers?: ProviderEmployeeUpdateManyWithoutEmployeeNestedInput
+    employee?: ProviderEmployeeUpdateOneWithoutEmployeeNestedInput
     employees?: ProviderEmployeeUpdateManyWithoutProviderNestedInput
   }
 
@@ -76180,7 +76169,7 @@ export namespace Prisma {
     coupons?: CouponUncheckedUpdateManyWithoutAccountNestedInput
     credits_usage?: CreditsUsageUncheckedUpdateManyWithoutAccountNestedInput
     voices?: VoicesUncheckedUpdateManyWithoutAccountNestedInput
-    providers?: ProviderEmployeeUncheckedUpdateManyWithoutEmployeeNestedInput
+    employee?: ProviderEmployeeUncheckedUpdateOneWithoutEmployeeNestedInput
     employees?: ProviderEmployeeUncheckedUpdateManyWithoutProviderNestedInput
   }
 
@@ -76649,16 +76638,6 @@ export namespace Prisma {
     custom?: boolean
     is_default?: boolean
     metadata?: NullableJsonNullValueInput | InputJsonValue
-    created_at?: Date | string
-    updated_at?: Date | string
-  }
-
-  export type ProviderEmployeeCreateManyEmployeeInput = {
-    id?: number
-    uuid?: string
-    provider_uuid: string
-    role: $Enums.EmployeeRole
-    active?: boolean
     created_at?: Date | string
     updated_at?: Date | string
   }
@@ -78010,46 +77989,13 @@ export namespace Prisma {
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
-  export type ProviderEmployeeUpdateWithoutEmployeeInput = {
-    uuid?: StringFieldUpdateOperationsInput | string
-    role?: EnumEmployeeRoleFieldUpdateOperationsInput | $Enums.EmployeeRole
-    active?: BoolFieldUpdateOperationsInput | boolean
-    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
-    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
-    provider?: AccountUpdateOneRequiredWithoutEmployeesNestedInput
-    assigned_services?: EmployeeServiceUpdateManyWithoutEmployeeNestedInput
-    bookings?: BookingUpdateManyWithoutEmployeeNestedInput
-  }
-
-  export type ProviderEmployeeUncheckedUpdateWithoutEmployeeInput = {
-    id?: IntFieldUpdateOperationsInput | number
-    uuid?: StringFieldUpdateOperationsInput | string
-    provider_uuid?: StringFieldUpdateOperationsInput | string
-    role?: EnumEmployeeRoleFieldUpdateOperationsInput | $Enums.EmployeeRole
-    active?: BoolFieldUpdateOperationsInput | boolean
-    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
-    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
-    assigned_services?: EmployeeServiceUncheckedUpdateManyWithoutEmployeeNestedInput
-    bookings?: BookingUncheckedUpdateManyWithoutEmployeeNestedInput
-  }
-
-  export type ProviderEmployeeUncheckedUpdateManyWithoutEmployeeInput = {
-    id?: IntFieldUpdateOperationsInput | number
-    uuid?: StringFieldUpdateOperationsInput | string
-    provider_uuid?: StringFieldUpdateOperationsInput | string
-    role?: EnumEmployeeRoleFieldUpdateOperationsInput | $Enums.EmployeeRole
-    active?: BoolFieldUpdateOperationsInput | boolean
-    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
-    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
-  }
-
   export type ProviderEmployeeUpdateWithoutProviderInput = {
     uuid?: StringFieldUpdateOperationsInput | string
     role?: EnumEmployeeRoleFieldUpdateOperationsInput | $Enums.EmployeeRole
     active?: BoolFieldUpdateOperationsInput | boolean
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
-    employee?: AccountUpdateOneRequiredWithoutProvidersNestedInput
+    employee?: AccountUpdateOneRequiredWithoutEmployeeNestedInput
     assigned_services?: EmployeeServiceUpdateManyWithoutEmployeeNestedInput
     bookings?: BookingUpdateManyWithoutEmployeeNestedInput
   }

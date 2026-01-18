@@ -35,30 +35,24 @@ export class ProviderEmployeesService {
           where: {
             user_uuid: user.uuid,
             account_type: AccountType.EMPLOYEE,
-          },
-          include: {
-            providers: {
-              where: {
-                provider_uuid: account_uuid,
-              },
+            employee: {
+              provider_uuid: account_uuid,
             },
-          },
+          }
         });
 
-        if (employeeAccount && employeeAccount?.providers?.length > 0) {
+        if (employeeAccount) {
           throw new ConflictException('Employee already exists');
         }
 
-        if (!employeeAccount) {
-          employeeAccount = await this.prisma.account.create({
-            data: {
-              ...accountData,
-              user_uuid: user.uuid,
-              account_type: AccountType.EMPLOYEE,
-              phone_country_code: accountData.phone_country_code,
-            },
-          });
-        }
+        employeeAccount = await this.prisma.account.create({
+          data: {
+            ...accountData,
+            user_uuid: user.uuid,
+            account_type: AccountType.EMPLOYEE,
+            phone_country_code: accountData.phone_country_code,
+          },
+        });
 
       } else {
 
