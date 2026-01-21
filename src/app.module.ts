@@ -41,6 +41,7 @@ import { QueuesModule } from './core/queues/queues.module';
 import { BullBoardModule } from './core/queues/bull-board.module';
 import { FeatureFlagsModule } from './modules/feature-flags/feature-flags.module';
 import { AdminModule } from './modules/admin/admin.module';
+import { WebsocketModule } from './core/websocket/websocket.module';
 
 @Module({
   imports: [
@@ -51,6 +52,7 @@ import { AdminModule } from './modules/admin/admin.module';
     RedisModule,
     QueuesModule,
     BullBoardModule,
+    WebsocketModule,
     RedisCacheModule,
     // GraphQLModule,
     AuthModule,
