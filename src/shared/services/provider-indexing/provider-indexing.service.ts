@@ -33,7 +33,11 @@ export class ProviderIndexingService {
                         enabled: true,
                     }
                 },
-                closure_periods: true,
+                closure_periods: {
+                    where: {
+                        enabled: true,
+                    }
+                },
                 faqs: true,
             }
         });

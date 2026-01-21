@@ -28,7 +28,6 @@ import { ChatsModule } from './modules/chats/chats.module';
 import { CampaignsModule } from './modules/campaigns/campaigns.module';
 import { HelperDocumentsModule } from './modules/helper-documents/helper-documents.module';
 import { FaqModule } from './modules/faq/faq.module';
-import { ProviderIndexingModule } from './modules/internal/provider-info/provider-indexing.module';
 import { ProviderAnalyticsModule } from './modules/provider-analytics/provider-analytics.module';
 import { CouponsModule } from './modules/coupons/coupons.module';
 import { CreditsUsageModule } from './modules/credits-usage/credits-usage.module';
@@ -41,6 +40,7 @@ import { ProviderEmployeesModule } from './modules/provider-employees/provider-e
 import { QueuesModule } from './core/queues/queues.module';
 import { BullBoardModule } from './core/queues/bull-board.module';
 import { FeatureFlagsModule } from './modules/feature-flags/feature-flags.module';
+import { AdminModule } from './modules/admin/admin.module';
 
 @Module({
   imports: [
@@ -74,7 +74,6 @@ import { FeatureFlagsModule } from './modules/feature-flags/feature-flags.module
     CampaignsModule,
     HelperDocumentsModule,
     FaqModule,
-    ProviderIndexingModule,
     ProviderAnalyticsModule,
     CouponsModule,
     CreditsUsageModule,
@@ -84,7 +83,8 @@ import { FeatureFlagsModule } from './modules/feature-flags/feature-flags.module
     ProviderAnalyticsBackgroundModule,
     MessageTemplatesModule,
     ProviderEmployeesModule,
-    FeatureFlagsModule
+    FeatureFlagsModule,
+    AdminModule
   ],
   controllers: [AppController],
   providers: [AppService],

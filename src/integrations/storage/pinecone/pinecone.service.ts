@@ -48,8 +48,7 @@ export class PineconeService implements OnModuleInit {
             const embedding = await this.embedText(text);
             await index.upsert([{ id, values: embedding, metadata }]);
         } catch (error) {
-            console.error(error);
-            throw new BadRequestException('Failed to upsert document to Pinecone');
+            throw new BadRequestException(error?.message || 'Failed to upsert document to Pinecone');
         }
     }
 

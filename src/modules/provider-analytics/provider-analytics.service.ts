@@ -5,6 +5,7 @@ import * as pLimit from 'p-limit';
 import { DateTime } from 'luxon';
 import { ProviderdAnalytics } from './interfaces/provider-analytics.service';
 import { ProviderAnalyticsService as AiProviderAnalyticsService } from '@/shared/services/ai/services/provider-analytics.service';
+import { ProviderAnalyticsQuery } from './dto/provider-analytics-query.schema';
 @Injectable()
 export class ProviderAnalyticsService {
 
@@ -13,9 +14,12 @@ export class ProviderAnalyticsService {
     private readonly aiProviderAnalyticsService: AiProviderAnalyticsService,
   ) { }
 
-  async updateProviderAnalytics(account_uuid?: string) {
+  async updateProviderAnalytics(query?: ProviderAnalyticsQuery) {
 
     try {
+
+      const { account_uuid, skip_last_updated } = query;
+
       const accounts = await this.prisma.account.findMany({
         where: {
           account_type: AccountType.PROVIDER,
@@ -40,33 +44,30 @@ export class ProviderAnalyticsService {
 
           const existingAnalytics = account.provider_analytics;
 
-          const shouldUpdateRatings = !existingAnalytics?.ratings_sentiment || !existingAnalytics?.ratings_landing_sentiment || DateTime.fromJSDate(existingAnalytics.last_ratings_updated) >= oneWeekAgo;
-          const shouldUpdateAnalytics = !existingAnalytics?.analytics_sentiment || DateTime.fromJSDate(existingAnalytics.last_analytics_updated) >= oneWeekAgo;
+          const shouldUpdateRatings = skip_last_updated || !existingAnalytics?.ratings_sentiment || !existingAnalytics?.ratings_landing_sentiment || DateTime.fromJSDate(existingAnalytics.last_ratings_updated) >= oneWeekAgo;
+          const shouldUpdateAnalytics = skip_last_updated || !existingAnalytics?.analytics_sentiment || DateTime.fromJSDate(existingAnalytics.last_analytics_updated) >= oneWeekAgo;
 
-          const [
-            ratingsSentiment,
-            landingRatingsSentiment,
-            analyticsSentiment,
-          ] = await Promise.all<string | null>([
-            new Promise<string | null>(async (resolve) => {
-              if (shouldUpdateRatings) {
-                return resolve(await this.aiProviderAnalyticsService.generateProviderRatingsSentiment(account.provider_ratings))
-              }
-              return resolve(null);
-            }),
-            new Promise<string | null>(async (resolve) => {
-              if (shouldUpdateRatings) {
-                return resolve(await this.aiProviderAnalyticsService.generateLandingRatingsSentiment(account.provider_ratings))
-              }
-              return resolve(null);
-            }),
-            new Promise<string | null>(async (resolve) => {
-              if (shouldUpdateAnalytics) {
-                return resolve(await this.aiProviderAnalyticsService.generateProviderAnalyticsSentiment(analytics))
-              }
-              return resolve(null);
-            }),
+          const sentimentResults = await Promise.allSettled([
+            shouldUpdateRatings
+              ? this.aiProviderAnalyticsService.generateProviderRatingsSentiment(account.provider_ratings)
+              : Promise.resolve(null),
+            shouldUpdateRatings
+              ? this.aiProviderAnalyticsService.generateLandingRatingsSentiment(account.provider_ratings)
+              : Promise.resolve(null),
+            shouldUpdateAnalytics
+              ? this.aiProviderAnalyticsService.generateProviderAnalyticsSentiment(analytics)
+              : Promise.resolve(null),
           ]);
+
+          const ratingsSentiment = sentimentResults[0].status === 'fulfilled' ? sentimentResults[0].value : null;
+          const landingRatingsSentiment = sentimentResults[1].status === 'fulfilled' ? sentimentResults[1].value : null;
+          const analyticsSentiment = sentimentResults[2].status === 'fulfilled' ? sentimentResults[2].value : null;
+
+          for (const result of sentimentResults) {
+            if (result.status === 'rejected') {
+              console.error('Failed to generate sentiment:', result.reason);
+            }
+          }
 
           const updateData: any = {
             ...analytics,
