@@ -9,15 +9,14 @@ export interface ChatMessagePayload extends BaseWebsocketPayload {
     sender_uuid: string;
     content: string;
     message_type: string;
+    message?: any;
 }
 
 export interface ChatTypingPayload extends BaseWebsocketPayload {
     chat_uuid: string;
-    user_uuid: string;
+    account_uuid: string;
     is_typing: boolean;
 }
-
-
 
 export interface SystemPayload extends BaseWebsocketPayload {
     message: string;

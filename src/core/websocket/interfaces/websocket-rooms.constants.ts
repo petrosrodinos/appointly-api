@@ -1,5 +1,4 @@
 export const WEBSOCKET_ROOMS = {
-    USER: (userUuid: string) => `user:${userUuid}`,
     ACCOUNT: (accountUuid: string) => `account:${accountUuid}`,
     CHAT: (chatUuid: string) => `chat:${chatUuid}`,
     ADMIN: 'admin',
@@ -7,7 +6,6 @@ export const WEBSOCKET_ROOMS = {
 } as const;
 
 export type WebsocketRoomType =
-    | ReturnType<typeof WEBSOCKET_ROOMS.USER>
     | ReturnType<typeof WEBSOCKET_ROOMS.ACCOUNT>
     | ReturnType<typeof WEBSOCKET_ROOMS.CHAT>
     | typeof WEBSOCKET_ROOMS.ADMIN

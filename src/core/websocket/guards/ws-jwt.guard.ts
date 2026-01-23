@@ -24,7 +24,6 @@ export class WsJwtGuard implements CanActivate {
             });
 
             (client as AuthenticatedSocket).user = {
-                user_uuid: payload.user_uuid,
                 account_uuid: payload.account_uuid,
                 email: payload.email,
                 role: payload.role,

@@ -19,45 +19,45 @@ export class ChatWebsocketGateway {
     constructor(private readonly chatWebsocketService: ChatWebsocketService) { }
 
     @UseGuards(WsJwtGuard)
-    @SubscribeMessage('join_chat')
+    @SubscribeMessage(WEBSOCKET_EVENTS.CHAT.JOIN)
     handleJoinChat(
         @ConnectedSocket() client: AuthenticatedSocket,
         @MessageBody() data: { chat_uuid: string },
     ): void {
         this.chatWebsocketService.joinChat(client.id, data.chat_uuid);
-        client.emit('chat_joined', { chat_uuid: data.chat_uuid });
+        client.emit(WEBSOCKET_EVENTS.CHAT.JOINED, { chat_uuid: data.chat_uuid });
         this.logger.debug(`Client ${client.id} joined chat ${data.chat_uuid}`);
     }
 
     @UseGuards(WsJwtGuard)
-    @SubscribeMessage('leave_chat')
+    @SubscribeMessage(WEBSOCKET_EVENTS.CHAT.LEAVE)
     handleLeaveChat(
         @ConnectedSocket() client: AuthenticatedSocket,
         @MessageBody() data: { chat_uuid: string },
     ): void {
         this.chatWebsocketService.leaveChat(client.id, data.chat_uuid);
-        client.emit('chat_left', { chat_uuid: data.chat_uuid });
+        client.emit(WEBSOCKET_EVENTS.CHAT.LEFT, { chat_uuid: data.chat_uuid });
         this.logger.debug(`Client ${client.id} left chat ${data.chat_uuid}`);
     }
 
     @UseGuards(WsJwtGuard)
-    @SubscribeMessage('typing')
+    @SubscribeMessage(WEBSOCKET_EVENTS.CHAT.TYPING)
     handleTyping(
         @ConnectedSocket() client: AuthenticatedSocket,
         @MessageBody() data: { chat_uuid: string },
-        @WsCurrentUser('user_uuid') userUuid: string,
+        @WsCurrentUser('account_uuid') accountUuid: string,
     ): void {
-        this.chatWebsocketService.emitTyping(data.chat_uuid, userUuid, client.id);
+        this.chatWebsocketService.emitTyping(data.chat_uuid, accountUuid, client.id);
     }
 
     @UseGuards(WsJwtGuard)
-    @SubscribeMessage('stop_typing')
+    @SubscribeMessage(WEBSOCKET_EVENTS.CHAT.STOP_TYPING)
     handleStopTyping(
         @ConnectedSocket() client: AuthenticatedSocket,
         @MessageBody() data: { chat_uuid: string },
-        @WsCurrentUser('user_uuid') userUuid: string,
+        @WsCurrentUser('account_uuid') accountUuid: string,
     ): void {
-        this.chatWebsocketService.emitStopTyping(data.chat_uuid, userUuid, client.id);
+        this.chatWebsocketService.emitStopTyping(data.chat_uuid, accountUuid, client.id);
     }
 
     @UseGuards(WsJwtGuard)
@@ -65,13 +65,13 @@ export class ChatWebsocketGateway {
     handleTestMessage(
         @ConnectedSocket() client: AuthenticatedSocket,
         @MessageBody() data: { content: string },
-        @WsCurrentUser('user_uuid') userUuid: string,
+        @WsCurrentUser('account_uuid') accountUuid: string,
     ): void {
         client.emit(WEBSOCKET_EVENTS.CHAT.MESSAGE_RECEIVED, {
             event_id: uuidv4(),
             chat_uuid: 'test',
             message_uuid: uuidv4(),
-            sender_uuid: userUuid,
+            sender_uuid: accountUuid,
             content: data.content,
             message_type: 'test',
             timestamp: new Date().toISOString(),

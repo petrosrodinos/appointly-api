@@ -5,10 +5,16 @@ export const WEBSOCKET_EVENTS = {
         ERROR: 'error',
     },
     CHAT: {
+        JOIN: 'join_chat',
+        JOINED: 'chat_joined',
+        LEAVE: 'leave_chat',
+        LEFT: 'chat_left',
         MESSAGE_RECEIVED: 'chat:message_received',
         MESSAGE_SENT: 'chat:message_sent',
-        TYPING: 'chat:typing',
-        STOP_TYPING: 'chat:stop_typing',
+        TYPING: 'typing',
+        TYPING_RECEIVED: 'chat:typing',
+        STOP_TYPING: 'stop_typing',
+        STOP_TYPING_RECEIVED: 'chat:stop_typing',
         READ: 'chat:read',
     },
 } as const;

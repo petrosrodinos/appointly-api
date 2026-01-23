@@ -1,7 +1,7 @@
 import { PrismaService } from '@/core/databases/prisma/prisma.service';
 import { AiIntegrationService } from '@/integrations/ai/services/ai.service';
 import { BadRequestException, Injectable } from '@nestjs/common';
-import { ChatMessage } from 'generated/prisma';
+import { Account, ChatMessage } from 'generated/prisma';
 import { ChatUtils } from '../utils/chat.utils';
 import { PineconeService } from '@/integrations/storage/pinecone/pinecone.service';
 import { PineconeIndexes } from '@/integrations/storage/pinecone/interfaces/pinecone.interfaces';
@@ -14,22 +14,8 @@ export class AiChatService {
         private readonly prisma: PrismaService,
         private readonly pineconeService: PineconeService) { }
 
-    async generateResponse(provider_uuid: string, messages: ChatMessage[], prompt: string) {
+    async generateResponse(provider: Account, messages: ChatMessage[], prompt: string) {
         try {
-
-            const provider = await this.prisma.account.findUnique({
-                where: { uuid: provider_uuid },
-                // include: {
-                //     services: true,
-                //     oppening_hours: true,
-                //     closure_periods: true,
-                // }
-            });
-
-            if (!provider) {
-                throw new BadRequestException('Provider not found');
-            }
-
 
             const queries = [
                 {
@@ -37,7 +23,7 @@ export class AiChatService {
                     text: prompt,
                     topK: 10,
                     filter: {
-                        account_uuid: { $eq: String(provider_uuid) },
+                        account_uuid: { $eq: String(provider.uuid) },
                     },
                 },
                 {
@@ -45,7 +31,7 @@ export class AiChatService {
                     text: prompt,
                     topK: 10,
                     filter: {
-                        account_uuid: { $eq: String(provider_uuid) },
+                        account_uuid: { $eq: String(provider.uuid) },
                     },
                 }
             ];

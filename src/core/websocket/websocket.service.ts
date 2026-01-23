@@ -22,13 +22,12 @@ export class WebsocketService {
     addConnection(socket: AuthenticatedSocket): void {
         const connectionInfo: WebsocketConnectionInfo = {
             socket_id: socket.id,
-            user_uuid: socket.user.user_uuid,
             account_uuid: socket.user.account_uuid,
             connected_at: new Date(),
             rooms: [],
         };
         this.connections.set(socket.id, connectionInfo);
-        this.logger.log(`Client connected: ${socket.id} (User: ${socket.user.user_uuid})`);
+        this.logger.log(`Client connected: ${socket.id} (Account: ${socket.user.account_uuid})`);
     }
 
     removeConnection(socketId: string): void {
@@ -38,12 +37,6 @@ export class WebsocketService {
 
     getConnectionBySocketId(socketId: string): WebsocketConnectionInfo | undefined {
         return this.connections.get(socketId);
-    }
-
-    getConnectionsByUserUuid(userUuid: string): WebsocketConnectionInfo[] {
-        return Array.from(this.connections.values()).filter(
-            (conn) => conn.user_uuid === userUuid,
-        );
     }
 
     getConnectionsByAccountUuid(accountUuid: string): WebsocketConnectionInfo[] {
@@ -80,10 +73,8 @@ export class WebsocketService {
         }
     }
 
-    joinUserRoom(socket: AuthenticatedSocket): void {
-        const userRoom = WEBSOCKET_ROOMS.USER(socket.user.user_uuid);
+    joinAccountRoom(socket: AuthenticatedSocket): void {
         const accountRoom = WEBSOCKET_ROOMS.ACCOUNT(socket.user.account_uuid);
-        this.joinRoom(socket.id, userRoom);
         this.joinRoom(socket.id, accountRoom);
     }
 
@@ -93,24 +84,6 @@ export class WebsocketService {
             timestamp: new Date().toISOString(),
             event_id: uuidv4(),
         } as T;
-    }
-
-    emitToUser<T extends WebsocketPayload>(
-        userUuid: string,
-        event: string,
-        data: Omit<T, 'timestamp' | 'event_id'>,
-        options?: WebsocketEmitOptions,
-    ): void {
-        const room = WEBSOCKET_ROOMS.USER(userUuid);
-        const payload = this.createPayload<T>(data);
-
-        if (options?.exclude_sender && options.sender_socket_id) {
-            this.server?.to(room).except(options.sender_socket_id).emit(event, payload);
-        } else {
-            this.server?.to(room).emit(event, payload);
-        }
-
-        this.logger.debug(`Emitted ${event} to user ${userUuid}`);
     }
 
     emitToAccount<T extends WebsocketPayload>(

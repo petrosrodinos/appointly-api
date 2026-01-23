@@ -9,8 +9,9 @@ import { AiServiceModule } from '@/shared/services/ai/ai-service.module';
 import { NotificationsServiceModule } from '@/shared/services/notifications/notifications.module';
 import { CreditsUsageModule } from '../credits-usage/credits-usage.module';
 import { CallServiceModule } from '@/shared/services/call/call-service.module';
+import { WebsocketModule } from '@/core/websocket/websocket.module';
 @Module({
-  imports: [PrismaModule, DocumentsModule, SmsServiceModule, EmailServiceModule, AiServiceModule, NotificationsServiceModule, CreditsUsageModule, CallServiceModule],
+  imports: [PrismaModule, DocumentsModule, SmsServiceModule, EmailServiceModule, AiServiceModule, NotificationsServiceModule, CreditsUsageModule, CallServiceModule, WebsocketModule],
   controllers: [ChatsController],
   providers: [ChatsService],
   exports: [ChatsService],

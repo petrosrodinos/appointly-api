@@ -15,39 +15,39 @@ export class ChatWebsocketService {
         this.logger.debug(`Emitted message to chat ${chatUuid}`);
     }
 
-    emitTyping(chatUuid: string, userUuid: string, excludeSocketId?: string): void {
+    emitTyping(chatUuid: string, accountUuid: string, excludeSocketId?: string): void {
         const room = WEBSOCKET_ROOMS.CHAT(chatUuid);
         this.websocketService.emitToRoom(
             room,
-            WEBSOCKET_EVENTS.CHAT.TYPING,
+            WEBSOCKET_EVENTS.CHAT.TYPING_RECEIVED,
             {
                 chat_uuid: chatUuid,
-                user_uuid: userUuid,
+                account_uuid: accountUuid,
                 is_typing: true,
             },
             excludeSocketId ? { exclude_sender: true, sender_socket_id: excludeSocketId } : undefined
         );
     }
 
-    emitStopTyping(chatUuid: string, userUuid: string, excludeSocketId?: string): void {
+    emitStopTyping(chatUuid: string, accountUuid: string, excludeSocketId?: string): void {
         const room = WEBSOCKET_ROOMS.CHAT(chatUuid);
         this.websocketService.emitToRoom(
             room,
-            WEBSOCKET_EVENTS.CHAT.STOP_TYPING,
+            WEBSOCKET_EVENTS.CHAT.STOP_TYPING_RECEIVED,
             {
                 chat_uuid: chatUuid,
-                user_uuid: userUuid,
+                account_uuid: accountUuid,
                 is_typing: false,
             },
             excludeSocketId ? { exclude_sender: true, sender_socket_id: excludeSocketId } : undefined
         );
     }
 
-    emitMessageRead(chatUuid: string, userUuid: string, messageUuid: string): void {
+    emitMessageRead(chatUuid: string, accountUuid: string, messageUuid: string): void {
         const room = WEBSOCKET_ROOMS.CHAT(chatUuid);
         this.websocketService.emitToRoom(room, WEBSOCKET_EVENTS.CHAT.READ, {
             chat_uuid: chatUuid,
-            user_uuid: userUuid,
+            account_uuid: accountUuid,
             message_uuid: messageUuid,
         });
     }

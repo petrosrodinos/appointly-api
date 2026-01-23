@@ -13,6 +13,7 @@ import { CreditsUsageService } from '../credits-usage/credits-usage.service';
 import { CreditsCosts, CreditsEstimationCosts } from '@/shared/config/credits';
 import { ChatMessageCallService } from '@/shared/services/call/services/chat-message-call.service';
 import { ChatNotificationsService } from '@/shared/services/notifications/services/chat-notifications.service';
+import { ChatWebsocketService } from '@/core/websocket/domains/chat/chat-websocket.service';
 
 @Injectable()
 export class ChatsService {
@@ -25,6 +26,7 @@ export class ChatsService {
     private readonly chatNotificationsService: ChatNotificationsService,
     private readonly creditsUsageService: CreditsUsageService,
     private readonly chatMessageCallService: ChatMessageCallService,
+    private readonly chatWebsocketService: ChatWebsocketService,
   ) { }
 
   async create(createChatDto: CreateChatDto, account_uuid: string) {
@@ -507,6 +509,15 @@ export class ChatsService {
         data: { updated_at: new Date() },
       });
 
+      this.chatWebsocketService.emitMessage(chat_uuid, {
+        chat_uuid,
+        message_uuid: message.uuid,
+        sender_uuid: account_uuid,
+        content: message.content,
+        message_type: message.type,
+        message: message,
+      });
+
       return message;
     } catch (error) {
       throw new BadRequestException(error.message);
@@ -539,7 +550,7 @@ export class ChatsService {
 
       const { first_name, last_name, email, phone, phone_country_code, content, provider_uuid, client_uuid, human_chat, confirmation_message_channel } = createLandingPageMessageDto;
 
-      if (!client_uuid && (!first_name || !last_name || !email || !phone)) {
+      if ((!client_uuid || !provider_uuid) && (!first_name || !last_name || !email || !phone)) {
         throw new BadRequestException('Client UUID or name and email are required');
       }
 
@@ -608,7 +619,9 @@ export class ChatsService {
 
       let chat_agent_enabled = false;
 
-      if (human_chat && confirmation_message_channel) {
+      if (human_chat) {
+
+        if (!confirmation_message_channel) return;
 
         setImmediate(async () => {
           await this.chatNotificationsService.sendClientChatMessageConfirmation({
@@ -623,25 +636,25 @@ export class ChatsService {
 
         try {
 
-          await this.creditsUsageService.preCheckCredits(providerAccount.uuid, CreditsEstimationCosts.chat);
+          // await this.creditsUsageService.preCheckCredits(providerAccount.uuid, CreditsEstimationCosts.chat);
 
-          const aiResponse = await this.aiChatService.generateResponse(providerAccount.uuid, existingChat.messages, content);
+          // const aiResponse = await this.aiChatService.generateResponse(providerAccount, existingChat.messages, content);
 
-          newMessage = await this.createMessage(existingChat.uuid, {
-            content: aiResponse.response,
-            type: ChatMessageType.AUTO_RESPONSE,
-          }, providerAccount.uuid);
+          // newMessage = await this.createMessage(existingChat.uuid, {
+          //   content: aiResponse.response,
+          //   type: ChatMessageType.AUTO_RESPONSE,
+          // }, providerAccount.uuid);
 
-          chat_agent_enabled = true;
+          // chat_agent_enabled = true;
 
-          setImmediate(async () => {
-            await this.creditsUsageService.useCredits(providerAccount.uuid, {
-              amount: aiResponse.usage?.totalCost ?? 0,
-              tokens: aiResponse.usage?.totalTokens ?? 0,
-              type: CreditsUsageType.AI,
-              context: CreditsUsageContext.CHAT,
-            });
-          });
+          // setImmediate(async () => {
+          //   await this.creditsUsageService.useCredits(providerAccount.uuid, {
+          //     amount: aiResponse.usage?.totalCost ?? 0,
+          //     tokens: aiResponse.usage?.totalTokens ?? 0,
+          //     type: CreditsUsageType.AI,
+          //     context: CreditsUsageContext.CHAT,
+          //   });
+          // });
 
         } catch (error) {
           chat_agent_enabled = false;

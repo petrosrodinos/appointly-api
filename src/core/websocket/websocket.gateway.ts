@@ -65,23 +65,21 @@ export class WebsocketGateway
             });
 
             (client as AuthenticatedSocket).user = {
-                user_uuid: payload.user_uuid,
                 account_uuid: payload.account_uuid,
                 email: payload.email,
                 role: payload.role,
             };
 
             this.websocketService.addConnection(client as AuthenticatedSocket);
-            this.websocketService.joinUserRoom(client as AuthenticatedSocket);
+            this.websocketService.joinAccountRoom(client as AuthenticatedSocket);
 
             client.emit('connected', {
                 socket_id: client.id,
-                user_uuid: payload.user_uuid,
                 account_uuid: payload.account_uuid,
             });
 
             this.logger.log(
-                `Client connected: ${client.id} (User: ${payload.user_uuid}, Account: ${payload.account_uuid})`,
+                `Client connected: ${client.id} (Account: ${payload.account_uuid})`,
             );
         } catch (error) {
             this.logger.warn(`Client ${client.id} connection failed: ${error.message}`);
