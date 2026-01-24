@@ -485,6 +485,7 @@ model ChatMessage {
   content        String?
   type   ChatMessageType      @default(MESSAGE)
   status         ChatMessageStatus    @default(SENT)
+  human_chat_request Boolean @default(false)
   metadata       Json?
   created_at     DateTime             @default(now())
   updated_at     DateTime             @updatedAt

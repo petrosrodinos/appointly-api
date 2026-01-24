@@ -3,9 +3,10 @@ import { Socket } from 'socket.io';
 export interface AuthenticatedSocket extends Socket {
     user: {
         account_uuid: string;
-        email: string;
-        role: string;
+        email?: string;
+        role?: string;
     };
+    is_landing_client?: boolean;
 }
 
 export interface WebsocketConnectionInfo {

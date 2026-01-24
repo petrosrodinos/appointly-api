@@ -24,6 +24,7 @@ export class ChatWebsocketService {
                 chat_uuid: chatUuid,
                 account_uuid: accountUuid,
                 is_typing: true,
+                timestamp: new Date().toISOString(),
             },
             excludeSocketId ? { exclude_sender: true, sender_socket_id: excludeSocketId } : undefined
         );
@@ -38,6 +39,7 @@ export class ChatWebsocketService {
                 chat_uuid: chatUuid,
                 account_uuid: accountUuid,
                 is_typing: false,
+                timestamp: new Date().toISOString(),
             },
             excludeSocketId ? { exclude_sender: true, sender_socket_id: excludeSocketId } : undefined
         );

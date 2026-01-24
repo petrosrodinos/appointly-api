@@ -37,6 +37,10 @@ export class CreateChatMessageDto {
     @IsOptional()
     @IsString()
     email_subject?: string;
+
+    @IsOptional()
+    @IsBoolean()
+    human_chat_request?: boolean;
 }
 
 export class CreateClientChatMessageDto {
@@ -47,6 +51,10 @@ export class CreateClientChatMessageDto {
     @IsEnum(ChatMessageType)
     @IsOptional()
     type?: ChatMessageType;
+
+    @IsOptional()
+    @IsBoolean()
+    human_chat_request?: boolean;
 
     @IsOptional()
     @IsString()
@@ -88,7 +96,7 @@ export class CreateLandingPageMessageDto {
 
     @IsOptional()
     @IsBoolean()
-    human_chat?: boolean;
+    human_chat_request?: boolean;
 
     @IsOptional()
     @IsString()

@@ -427,6 +427,7 @@ exports.Prisma.ChatMessageScalarFieldEnum = {
   content: 'content',
   type: 'type',
   status: 'status',
+  human_chat_request: 'human_chat_request',
   metadata: 'metadata',
   created_at: 'created_at',
   updated_at: 'updated_at'

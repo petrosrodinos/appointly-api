@@ -501,7 +501,14 @@ export class ChatsService {
           sender_uuid: account_uuid,
           type: messageData.type || ChatMessageType.MESSAGE,
           status: ChatMessageStatus.SENT,
-        }
+        },
+        include: {
+          sender: {
+            include: {
+              logo: true,
+            },
+          },
+        },
       });
 
       await this.prisma.chat.update({
@@ -546,9 +553,10 @@ export class ChatsService {
   }
 
   async createLandingPageMessage(createLandingPageMessageDto: CreateLandingPageMessageDto) {
+
     try {
 
-      const { first_name, last_name, email, phone, phone_country_code, content, provider_uuid, client_uuid, human_chat, confirmation_message_channel } = createLandingPageMessageDto;
+      const { first_name, last_name, email, phone, phone_country_code, content, provider_uuid, client_uuid, human_chat_request, confirmation_message_channel } = createLandingPageMessageDto;
 
       if ((!client_uuid || !provider_uuid) && (!first_name || !last_name || !email || !phone)) {
         throw new BadRequestException('Client UUID or name and email are required');
@@ -613,53 +621,57 @@ export class ChatsService {
       let newMessage = await this.createMessage(existingChat.uuid, {
         content: content,
         type: ChatMessageType.MESSAGE,
+        human_chat_request: human_chat_request,
       }, clientAccount.uuid);
 
       const providerAccount = existingChat.participants.find((p) => p.account_uuid === provider_uuid).account;
 
       let chat_agent_enabled = false;
 
-      if (human_chat) {
-
-        if (!confirmation_message_channel) return;
-
-        setImmediate(async () => {
-          await this.chatNotificationsService.sendClientChatMessageConfirmation({
-            content,
-            provider: providerAccount,
-            recipient: clientAccount,
-            confirmation_message_channel,
-          });
-        })
-
-      } else {
+      if (!human_chat_request) {
 
         try {
 
-          // await this.creditsUsageService.preCheckCredits(providerAccount.uuid, CreditsEstimationCosts.chat);
+          this.chatWebsocketService.emitTyping(existingChat.uuid, providerAccount.uuid);
 
-          // const aiResponse = await this.aiChatService.generateResponse(providerAccount, existingChat.messages, content);
+          setImmediate(async () => {
 
-          // newMessage = await this.createMessage(existingChat.uuid, {
-          //   content: aiResponse.response,
-          //   type: ChatMessageType.AUTO_RESPONSE,
-          // }, providerAccount.uuid);
+            setTimeout(async () => {
+              newMessage = await this.createMessage(existingChat.uuid, {
+                content: 'This is a simulated AI response',
+                type: ChatMessageType.AUTO_RESPONSE,
+              }, providerAccount.uuid);
+              this.chatWebsocketService.emitStopTyping(existingChat.uuid, providerAccount.uuid);
 
-          // chat_agent_enabled = true;
+            }, 4000);
 
-          // setImmediate(async () => {
-          //   await this.creditsUsageService.useCredits(providerAccount.uuid, {
-          //     amount: aiResponse.usage?.totalCost ?? 0,
-          //     tokens: aiResponse.usage?.totalTokens ?? 0,
-          //     type: CreditsUsageType.AI,
-          //     context: CreditsUsageContext.CHAT,
-          //   });
-          // });
+            // await this.creditsUsageService.preCheckCredits(providerAccount.uuid, CreditsEstimationCosts.chat);
+
+            // const aiResponse = await this.aiChatService.generateResponse(providerAccount, existingChat.messages, content);
+
+            // newMessage = await this.createMessage(existingChat.uuid, {
+            //   content: aiResponse.response,
+            //   type: ChatMessageType.AUTO_RESPONSE,
+            // }, providerAccount.uuid);
+
+            // chat_agent_enabled = true;
+
+            // setImmediate(async () => {
+            //   await this.creditsUsageService.useCredits(providerAccount.uuid, {
+            //     amount: aiResponse.usage?.totalCost ?? 0,
+            //     tokens: aiResponse.usage?.totalTokens ?? 0,
+            //     type: CreditsUsageType.AI,
+            //     context: CreditsUsageContext.CHAT,
+            //   });
+            // });
+
+          });
 
         } catch (error) {
           chat_agent_enabled = false;
         }
-
+        finally {
+        }
       }
 
 
@@ -667,6 +679,7 @@ export class ChatsService {
         client: clientAccount,
         message: newMessage,
         chat_agent_enabled,
+        human_chat_request,
       };
 
     } catch (error) {

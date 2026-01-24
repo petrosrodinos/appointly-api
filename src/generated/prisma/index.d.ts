@@ -27430,6 +27430,7 @@ export namespace Prisma {
     content: string | null
     type: $Enums.ChatMessageType | null
     status: $Enums.ChatMessageStatus | null
+    human_chat_request: boolean | null
     created_at: Date | null
     updated_at: Date | null
   }
@@ -27442,6 +27443,7 @@ export namespace Prisma {
     content: string | null
     type: $Enums.ChatMessageType | null
     status: $Enums.ChatMessageStatus | null
+    human_chat_request: boolean | null
     created_at: Date | null
     updated_at: Date | null
   }
@@ -27454,6 +27456,7 @@ export namespace Prisma {
     content: number
     type: number
     status: number
+    human_chat_request: number
     metadata: number
     created_at: number
     updated_at: number
@@ -27477,6 +27480,7 @@ export namespace Prisma {
     content?: true
     type?: true
     status?: true
+    human_chat_request?: true
     created_at?: true
     updated_at?: true
   }
@@ -27489,6 +27493,7 @@ export namespace Prisma {
     content?: true
     type?: true
     status?: true
+    human_chat_request?: true
     created_at?: true
     updated_at?: true
   }
@@ -27501,6 +27506,7 @@ export namespace Prisma {
     content?: true
     type?: true
     status?: true
+    human_chat_request?: true
     metadata?: true
     created_at?: true
     updated_at?: true
@@ -27601,6 +27607,7 @@ export namespace Prisma {
     content: string | null
     type: $Enums.ChatMessageType
     status: $Enums.ChatMessageStatus
+    human_chat_request: boolean
     metadata: JsonValue | null
     created_at: Date
     updated_at: Date
@@ -27633,6 +27640,7 @@ export namespace Prisma {
     content?: boolean
     type?: boolean
     status?: boolean
+    human_chat_request?: boolean
     metadata?: boolean
     created_at?: boolean
     updated_at?: boolean
@@ -27650,6 +27658,7 @@ export namespace Prisma {
     content?: boolean
     type?: boolean
     status?: boolean
+    human_chat_request?: boolean
     metadata?: boolean
     created_at?: boolean
     updated_at?: boolean
@@ -27665,6 +27674,7 @@ export namespace Prisma {
     content?: boolean
     type?: boolean
     status?: boolean
+    human_chat_request?: boolean
     metadata?: boolean
     created_at?: boolean
     updated_at?: boolean
@@ -27680,12 +27690,13 @@ export namespace Prisma {
     content?: boolean
     type?: boolean
     status?: boolean
+    human_chat_request?: boolean
     metadata?: boolean
     created_at?: boolean
     updated_at?: boolean
   }
 
-  export type ChatMessageOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "uuid" | "chat_uuid" | "sender_uuid" | "content" | "type" | "status" | "metadata" | "created_at" | "updated_at", ExtArgs["result"]["chatMessage"]>
+  export type ChatMessageOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "uuid" | "chat_uuid" | "sender_uuid" | "content" | "type" | "status" | "human_chat_request" | "metadata" | "created_at" | "updated_at", ExtArgs["result"]["chatMessage"]>
   export type ChatMessageInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     chat?: boolean | ChatDefaultArgs<ExtArgs>
     sender?: boolean | AccountDefaultArgs<ExtArgs>
@@ -27716,6 +27727,7 @@ export namespace Prisma {
       content: string | null
       type: $Enums.ChatMessageType
       status: $Enums.ChatMessageStatus
+      human_chat_request: boolean
       metadata: Prisma.JsonValue | null
       created_at: Date
       updated_at: Date
@@ -28152,6 +28164,7 @@ export namespace Prisma {
     readonly content: FieldRef<"ChatMessage", 'String'>
     readonly type: FieldRef<"ChatMessage", 'ChatMessageType'>
     readonly status: FieldRef<"ChatMessage", 'ChatMessageStatus'>
+    readonly human_chat_request: FieldRef<"ChatMessage", 'Boolean'>
     readonly metadata: FieldRef<"ChatMessage", 'Json'>
     readonly created_at: FieldRef<"ChatMessage", 'DateTime'>
     readonly updated_at: FieldRef<"ChatMessage", 'DateTime'>
@@ -43835,6 +43848,7 @@ export namespace Prisma {
     content: 'content',
     type: 'type',
     status: 'status',
+    human_chat_request: 'human_chat_request',
     metadata: 'metadata',
     created_at: 'created_at',
     updated_at: 'updated_at'
@@ -46618,6 +46632,7 @@ export namespace Prisma {
     content?: StringNullableFilter<"ChatMessage"> | string | null
     type?: EnumChatMessageTypeFilter<"ChatMessage"> | $Enums.ChatMessageType
     status?: EnumChatMessageStatusFilter<"ChatMessage"> | $Enums.ChatMessageStatus
+    human_chat_request?: BoolFilter<"ChatMessage"> | boolean
     metadata?: JsonNullableFilter<"ChatMessage">
     created_at?: DateTimeFilter<"ChatMessage"> | Date | string
     updated_at?: DateTimeFilter<"ChatMessage"> | Date | string
@@ -46634,6 +46649,7 @@ export namespace Prisma {
     content?: SortOrderInput | SortOrder
     type?: SortOrder
     status?: SortOrder
+    human_chat_request?: SortOrder
     metadata?: SortOrderInput | SortOrder
     created_at?: SortOrder
     updated_at?: SortOrder
@@ -46653,6 +46669,7 @@ export namespace Prisma {
     content?: StringNullableFilter<"ChatMessage"> | string | null
     type?: EnumChatMessageTypeFilter<"ChatMessage"> | $Enums.ChatMessageType
     status?: EnumChatMessageStatusFilter<"ChatMessage"> | $Enums.ChatMessageStatus
+    human_chat_request?: BoolFilter<"ChatMessage"> | boolean
     metadata?: JsonNullableFilter<"ChatMessage">
     created_at?: DateTimeFilter<"ChatMessage"> | Date | string
     updated_at?: DateTimeFilter<"ChatMessage"> | Date | string
@@ -46669,6 +46686,7 @@ export namespace Prisma {
     content?: SortOrderInput | SortOrder
     type?: SortOrder
     status?: SortOrder
+    human_chat_request?: SortOrder
     metadata?: SortOrderInput | SortOrder
     created_at?: SortOrder
     updated_at?: SortOrder
@@ -46690,6 +46708,7 @@ export namespace Prisma {
     content?: StringNullableWithAggregatesFilter<"ChatMessage"> | string | null
     type?: EnumChatMessageTypeWithAggregatesFilter<"ChatMessage"> | $Enums.ChatMessageType
     status?: EnumChatMessageStatusWithAggregatesFilter<"ChatMessage"> | $Enums.ChatMessageStatus
+    human_chat_request?: BoolWithAggregatesFilter<"ChatMessage"> | boolean
     metadata?: JsonNullableWithAggregatesFilter<"ChatMessage">
     created_at?: DateTimeWithAggregatesFilter<"ChatMessage"> | Date | string
     updated_at?: DateTimeWithAggregatesFilter<"ChatMessage"> | Date | string
@@ -50161,6 +50180,7 @@ export namespace Prisma {
     content?: string | null
     type?: $Enums.ChatMessageType
     status?: $Enums.ChatMessageStatus
+    human_chat_request?: boolean
     metadata?: NullableJsonNullValueInput | InputJsonValue
     created_at?: Date | string
     updated_at?: Date | string
@@ -50177,6 +50197,7 @@ export namespace Prisma {
     content?: string | null
     type?: $Enums.ChatMessageType
     status?: $Enums.ChatMessageStatus
+    human_chat_request?: boolean
     metadata?: NullableJsonNullValueInput | InputJsonValue
     created_at?: Date | string
     updated_at?: Date | string
@@ -50188,6 +50209,7 @@ export namespace Prisma {
     content?: NullableStringFieldUpdateOperationsInput | string | null
     type?: EnumChatMessageTypeFieldUpdateOperationsInput | $Enums.ChatMessageType
     status?: EnumChatMessageStatusFieldUpdateOperationsInput | $Enums.ChatMessageStatus
+    human_chat_request?: BoolFieldUpdateOperationsInput | boolean
     metadata?: NullableJsonNullValueInput | InputJsonValue
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -50204,6 +50226,7 @@ export namespace Prisma {
     content?: NullableStringFieldUpdateOperationsInput | string | null
     type?: EnumChatMessageTypeFieldUpdateOperationsInput | $Enums.ChatMessageType
     status?: EnumChatMessageStatusFieldUpdateOperationsInput | $Enums.ChatMessageStatus
+    human_chat_request?: BoolFieldUpdateOperationsInput | boolean
     metadata?: NullableJsonNullValueInput | InputJsonValue
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -50218,6 +50241,7 @@ export namespace Prisma {
     content?: string | null
     type?: $Enums.ChatMessageType
     status?: $Enums.ChatMessageStatus
+    human_chat_request?: boolean
     metadata?: NullableJsonNullValueInput | InputJsonValue
     created_at?: Date | string
     updated_at?: Date | string
@@ -50228,6 +50252,7 @@ export namespace Prisma {
     content?: NullableStringFieldUpdateOperationsInput | string | null
     type?: EnumChatMessageTypeFieldUpdateOperationsInput | $Enums.ChatMessageType
     status?: EnumChatMessageStatusFieldUpdateOperationsInput | $Enums.ChatMessageStatus
+    human_chat_request?: BoolFieldUpdateOperationsInput | boolean
     metadata?: NullableJsonNullValueInput | InputJsonValue
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -50241,6 +50266,7 @@ export namespace Prisma {
     content?: NullableStringFieldUpdateOperationsInput | string | null
     type?: EnumChatMessageTypeFieldUpdateOperationsInput | $Enums.ChatMessageType
     status?: EnumChatMessageStatusFieldUpdateOperationsInput | $Enums.ChatMessageStatus
+    human_chat_request?: BoolFieldUpdateOperationsInput | boolean
     metadata?: NullableJsonNullValueInput | InputJsonValue
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -53611,6 +53637,7 @@ export namespace Prisma {
     content?: SortOrder
     type?: SortOrder
     status?: SortOrder
+    human_chat_request?: SortOrder
     metadata?: SortOrder
     created_at?: SortOrder
     updated_at?: SortOrder
@@ -53628,6 +53655,7 @@ export namespace Prisma {
     content?: SortOrder
     type?: SortOrder
     status?: SortOrder
+    human_chat_request?: SortOrder
     created_at?: SortOrder
     updated_at?: SortOrder
   }
@@ -53640,6 +53668,7 @@ export namespace Prisma {
     content?: SortOrder
     type?: SortOrder
     status?: SortOrder
+    human_chat_request?: SortOrder
     created_at?: SortOrder
     updated_at?: SortOrder
   }
@@ -60182,6 +60211,7 @@ export namespace Prisma {
     content?: string | null
     type?: $Enums.ChatMessageType
     status?: $Enums.ChatMessageStatus
+    human_chat_request?: boolean
     metadata?: NullableJsonNullValueInput | InputJsonValue
     created_at?: Date | string
     updated_at?: Date | string
@@ -60196,6 +60226,7 @@ export namespace Prisma {
     content?: string | null
     type?: $Enums.ChatMessageType
     status?: $Enums.ChatMessageStatus
+    human_chat_request?: boolean
     metadata?: NullableJsonNullValueInput | InputJsonValue
     created_at?: Date | string
     updated_at?: Date | string
@@ -61438,6 +61469,7 @@ export namespace Prisma {
     content?: StringNullableFilter<"ChatMessage"> | string | null
     type?: EnumChatMessageTypeFilter<"ChatMessage"> | $Enums.ChatMessageType
     status?: EnumChatMessageStatusFilter<"ChatMessage"> | $Enums.ChatMessageStatus
+    human_chat_request?: BoolFilter<"ChatMessage"> | boolean
     metadata?: JsonNullableFilter<"ChatMessage">
     created_at?: DateTimeFilter<"ChatMessage"> | Date | string
     updated_at?: DateTimeFilter<"ChatMessage"> | Date | string
@@ -69580,6 +69612,7 @@ export namespace Prisma {
     content?: string | null
     type?: $Enums.ChatMessageType
     status?: $Enums.ChatMessageStatus
+    human_chat_request?: boolean
     metadata?: NullableJsonNullValueInput | InputJsonValue
     created_at?: Date | string
     updated_at?: Date | string
@@ -69594,6 +69627,7 @@ export namespace Prisma {
     content?: string | null
     type?: $Enums.ChatMessageType
     status?: $Enums.ChatMessageStatus
+    human_chat_request?: boolean
     metadata?: NullableJsonNullValueInput | InputJsonValue
     created_at?: Date | string
     updated_at?: Date | string
@@ -75349,6 +75383,7 @@ export namespace Prisma {
     content?: string | null
     type?: $Enums.ChatMessageType
     status?: $Enums.ChatMessageStatus
+    human_chat_request?: boolean
     metadata?: NullableJsonNullValueInput | InputJsonValue
     created_at?: Date | string
     updated_at?: Date | string
@@ -75364,6 +75399,7 @@ export namespace Prisma {
     content?: string | null
     type?: $Enums.ChatMessageType
     status?: $Enums.ChatMessageStatus
+    human_chat_request?: boolean
     metadata?: NullableJsonNullValueInput | InputJsonValue
     created_at?: Date | string
     updated_at?: Date | string
@@ -75956,6 +75992,7 @@ export namespace Prisma {
     content?: NullableStringFieldUpdateOperationsInput | string | null
     type?: EnumChatMessageTypeFieldUpdateOperationsInput | $Enums.ChatMessageType
     status?: EnumChatMessageStatusFieldUpdateOperationsInput | $Enums.ChatMessageStatus
+    human_chat_request?: BoolFieldUpdateOperationsInput | boolean
     metadata?: NullableJsonNullValueInput | InputJsonValue
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -75971,6 +76008,7 @@ export namespace Prisma {
     content?: NullableStringFieldUpdateOperationsInput | string | null
     type?: EnumChatMessageTypeFieldUpdateOperationsInput | $Enums.ChatMessageType
     status?: EnumChatMessageStatusFieldUpdateOperationsInput | $Enums.ChatMessageStatus
+    human_chat_request?: BoolFieldUpdateOperationsInput | boolean
     metadata?: NullableJsonNullValueInput | InputJsonValue
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -76520,6 +76558,7 @@ export namespace Prisma {
     content?: string | null
     type?: $Enums.ChatMessageType
     status?: $Enums.ChatMessageStatus
+    human_chat_request?: boolean
     metadata?: NullableJsonNullValueInput | InputJsonValue
     created_at?: Date | string
     updated_at?: Date | string
@@ -77600,6 +77639,7 @@ export namespace Prisma {
     content?: NullableStringFieldUpdateOperationsInput | string | null
     type?: EnumChatMessageTypeFieldUpdateOperationsInput | $Enums.ChatMessageType
     status?: EnumChatMessageStatusFieldUpdateOperationsInput | $Enums.ChatMessageStatus
+    human_chat_request?: BoolFieldUpdateOperationsInput | boolean
     metadata?: NullableJsonNullValueInput | InputJsonValue
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -77614,6 +77654,7 @@ export namespace Prisma {
     content?: NullableStringFieldUpdateOperationsInput | string | null
     type?: EnumChatMessageTypeFieldUpdateOperationsInput | $Enums.ChatMessageType
     status?: EnumChatMessageStatusFieldUpdateOperationsInput | $Enums.ChatMessageStatus
+    human_chat_request?: BoolFieldUpdateOperationsInput | boolean
     metadata?: NullableJsonNullValueInput | InputJsonValue
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -77627,6 +77668,7 @@ export namespace Prisma {
     content?: NullableStringFieldUpdateOperationsInput | string | null
     type?: EnumChatMessageTypeFieldUpdateOperationsInput | $Enums.ChatMessageType
     status?: EnumChatMessageStatusFieldUpdateOperationsInput | $Enums.ChatMessageStatus
+    human_chat_request?: BoolFieldUpdateOperationsInput | boolean
     metadata?: NullableJsonNullValueInput | InputJsonValue
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -79303,6 +79345,7 @@ export namespace Prisma {
     content?: string | null
     type?: $Enums.ChatMessageType
     status?: $Enums.ChatMessageStatus
+    human_chat_request?: boolean
     metadata?: NullableJsonNullValueInput | InputJsonValue
     created_at?: Date | string
     updated_at?: Date | string
@@ -79348,6 +79391,7 @@ export namespace Prisma {
     content?: NullableStringFieldUpdateOperationsInput | string | null
     type?: EnumChatMessageTypeFieldUpdateOperationsInput | $Enums.ChatMessageType
     status?: EnumChatMessageStatusFieldUpdateOperationsInput | $Enums.ChatMessageStatus
+    human_chat_request?: BoolFieldUpdateOperationsInput | boolean
     metadata?: NullableJsonNullValueInput | InputJsonValue
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -79362,6 +79406,7 @@ export namespace Prisma {
     content?: NullableStringFieldUpdateOperationsInput | string | null
     type?: EnumChatMessageTypeFieldUpdateOperationsInput | $Enums.ChatMessageType
     status?: EnumChatMessageStatusFieldUpdateOperationsInput | $Enums.ChatMessageStatus
+    human_chat_request?: BoolFieldUpdateOperationsInput | boolean
     metadata?: NullableJsonNullValueInput | InputJsonValue
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -79375,6 +79420,7 @@ export namespace Prisma {
     content?: NullableStringFieldUpdateOperationsInput | string | null
     type?: EnumChatMessageTypeFieldUpdateOperationsInput | $Enums.ChatMessageType
     status?: EnumChatMessageStatusFieldUpdateOperationsInput | $Enums.ChatMessageStatus
+    human_chat_request?: BoolFieldUpdateOperationsInput | boolean
     metadata?: NullableJsonNullValueInput | InputJsonValue
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string

@@ -3,6 +3,7 @@ import { JwtService } from '@nestjs/jwt';
 import { WsException } from '@nestjs/websockets';
 import { Socket } from 'socket.io';
 import type { AuthenticatedSocket } from '../interfaces/websocket-client.interface';
+import { isFromLandingUrl } from '../utils/websocket.utils';
 
 @Injectable()
 export class WsJwtGuard implements CanActivate {
@@ -13,6 +14,15 @@ export class WsJwtGuard implements CanActivate {
     async canActivate(context: ExecutionContext): Promise<boolean> {
         try {
             const client: Socket = context.switchToWs().getClient<Socket>();
+
+            if ((client as AuthenticatedSocket).is_landing_client) {
+                return true;
+            }
+
+            if (isFromLandingUrl(client)) {
+                return true;
+            }
+
             const token = this.extractTokenFromHandshake(client);
 
             if (!token) {

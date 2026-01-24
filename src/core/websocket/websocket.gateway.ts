@@ -21,6 +21,7 @@ import {
     WEBSOCKET_PING_TIMEOUT,
     WEBSOCKET_MAX_HTTP_BUFFER_SIZE,
 } from './websocket.constants';
+import { isFromLandingUrl } from './utils/websocket.utils';
 
 @WebSocketGateway({
     cors: {
@@ -51,6 +52,28 @@ export class WebsocketGateway
 
     async handleConnection(client: Socket): Promise<void> {
         try {
+            const isFromLanding = isFromLandingUrl(client);
+
+            if (isFromLanding) {
+                const clientUuid = client.handshake.auth?.client_uuid;
+                (client as AuthenticatedSocket).user = {
+                    account_uuid: clientUuid,
+                };
+                (client as AuthenticatedSocket).is_landing_client = true;
+
+                this.websocketService.addConnection(client as AuthenticatedSocket);
+
+                client.emit('connected', {
+                    socket_id: client.id,
+                    account_uuid: clientUuid,
+                });
+
+                this.logger.log(
+                    `Landing client connected: ${client.id} (Account UUID: ${clientUuid})`,
+                );
+                return;
+            }
+
             const token = this.extractToken(client);
 
             if (!token) {
