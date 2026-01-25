@@ -8,11 +8,9 @@ import { DocumentsService } from '../documents/documents.service';
 import { ChatMessageEmailService } from '@/shared/services/email/services/chat-message-email.service';
 import { ChatMessageSmsService } from '@/shared/services/sms/services/chat-message-sms.service';
 import { AiChatService } from '@/shared/services/ai/services/chat.service';
-import { BookingNotificationsService } from '@/shared/services/notifications/services/booking-notifications.service';
 import { CreditsUsageService } from '../credits-usage/credits-usage.service';
 import { CreditsCosts, CreditsEstimationCosts } from '@/shared/config/credits';
 import { ChatMessageCallService } from '@/shared/services/call/services/chat-message-call.service';
-import { ChatNotificationsService } from '@/shared/services/notifications/services/chat-notifications.service';
 import { ChatWebsocketService } from '@/core/websocket/domains/chat/chat-websocket.service';
 
 @Injectable()
@@ -23,7 +21,6 @@ export class ChatsService {
     private readonly chatMessageSmsService: ChatMessageSmsService,
     private readonly chatMessageEmailService: ChatMessageEmailService,
     private readonly aiChatService: AiChatService,
-    private readonly chatNotificationsService: ChatNotificationsService,
     private readonly creditsUsageService: CreditsUsageService,
     private readonly chatMessageCallService: ChatMessageCallService,
     private readonly chatWebsocketService: ChatWebsocketService,
@@ -41,8 +38,12 @@ export class ChatsService {
         where: {
           chat: {
             type: chatData.type || ChatType.DIRECT,
-            participants: {
+            participants: chatData.type === ChatType.DIRECT ? {
               every: {
+                account_uuid: { in: participant_uuids },
+              }
+            } : {
+              some: {
                 account_uuid: { in: participant_uuids },
               }
             }
@@ -50,7 +51,7 @@ export class ChatsService {
         },
       });
 
-      if (participant) {
+      if (chatData.type === ChatType.DIRECT && participant) {
         throw new BadRequestException('Chat already exists');
       }
 
@@ -186,7 +187,14 @@ export class ChatsService {
       const { page = 1, limit = 50 } = query;
 
       const chat = await this.prisma.chat.findUnique({
-        where: { uuid },
+        where: {
+          uuid,
+          participants: {
+            some: {
+              account_uuid: account_uuid,
+            },
+          },
+        },
         include: {
           participants: {
             include: {
@@ -217,13 +225,6 @@ export class ChatsService {
         throw new NotFoundException('Chat not found');
       }
 
-      const isParticipant = chat.participants.some(
-        (p) => p.account_uuid === account_uuid
-      );
-
-      if (!isParticipant) {
-        throw new ForbiddenException('You are not a participant in this chat');
-      }
 
       return chat;
     } catch (error) {
@@ -251,19 +252,6 @@ export class ChatsService {
       let chat = null;
 
       if (!existingChat) {
-
-        const accounts = await this.prisma.account.findMany({
-          where: {
-            OR: [
-              { uuid: client_uuid },
-              { uuid: provider_uuid },
-            ],
-          },
-        });
-
-        if (accounts.length !== 2) {
-          throw new BadRequestException('Accounts not found');
-        }
 
         const newChat = await this.create({
           participant_uuids: [client_uuid, provider_uuid],
@@ -417,22 +405,17 @@ export class ChatsService {
       }
 
       const chat = await this.prisma.chat.findUnique({
-        where: { uuid: chat_uuid },
-        include: {
-          participants: true,
+        where: {
+          uuid: chat_uuid, participants: {
+            some: {
+              account_uuid: account_uuid,
+            },
+          }
         },
       });
 
       if (!chat) {
         throw new NotFoundException('Chat not found');
-      }
-
-      const isParticipant = chat.participants.some(
-        (p) => p.account_uuid === account_uuid
-      );
-
-      if (!isParticipant) {
-        throw new ForbiddenException('You are not a participant in this chat');
       }
 
 
@@ -562,6 +545,7 @@ export class ChatsService {
         throw new BadRequestException('Client UUID or name and email are required');
       }
 
+
       let clientAccount = null;
 
       if (client_uuid) {
@@ -576,16 +560,36 @@ export class ChatsService {
 
       } else {
 
-        clientAccount = await this.prisma.account.findFirst({
+        const existingUser = await this.prisma.user.findFirst({
           where: {
             OR: [
               { email },
               { phone },
             ],
           },
+          include: {
+            accounts: {
+              where: {
+                account_type: {
+                  in: [AccountType.CUSTOMER, AccountType.VISITOR],
+                },
+              },
+              include: {
+                client_customer: true,
+              },
+            },
+          },
         });
 
-        if (!clientAccount) {
+        if (existingUser?.accounts?.length) {
+          const existingCustomerAccount = existingUser.accounts.find((account) => account.client_customer?.provider_uuid === provider_uuid);
+          if (existingCustomerAccount) {
+            clientAccount = existingCustomerAccount;
+          } else {
+            const visitorAccount = existingUser.accounts.find((account) => account.account_type === AccountType.VISITOR);
+            clientAccount = visitorAccount;
+          }
+        } else {
           const newUser = await this.prisma.user.create({
             data: {
               email,
@@ -599,7 +603,7 @@ export class ChatsService {
                   email,
                   phone,
                   phone_country_code,
-                  account_type: AccountType.CUSTOMER,
+                  account_type: AccountType.VISITOR,
                 },
               }
             },

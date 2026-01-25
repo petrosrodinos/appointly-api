@@ -23,7 +23,11 @@ async function bootstrap() {
 
   const enabledCors = isLocal
     ? ['*']
-    : [process.env.APP_URL, process.env.LANDING_URL];
+    : [
+      process.env.APP_URL,
+      process.env.LANDING_URL,
+      process.env.LANDING_URL.replace('://', '://www.'),
+    ].filter(Boolean);
 
 
   app.enableCors({

@@ -784,6 +784,7 @@ enum AccountType {
   SUB_PROVIDER
   CUSTOMER
   EMPLOYEE
+  VISITOR
 }
 
 enum LocationType {

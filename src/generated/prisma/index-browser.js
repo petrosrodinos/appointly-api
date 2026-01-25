@@ -666,7 +666,8 @@ exports.AccountType = exports.$Enums.AccountType = {
   PROVIDER: 'PROVIDER',
   SUB_PROVIDER: 'SUB_PROVIDER',
   CUSTOMER: 'CUSTOMER',
-  EMPLOYEE: 'EMPLOYEE'
+  EMPLOYEE: 'EMPLOYEE',
+  VISITOR: 'VISITOR'
 };
 
 exports.DurationUnit = exports.$Enums.DurationUnit = {

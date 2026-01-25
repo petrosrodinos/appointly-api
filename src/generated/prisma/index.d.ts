@@ -183,7 +183,8 @@ export const AccountType: {
   PROVIDER: 'PROVIDER',
   SUB_PROVIDER: 'SUB_PROVIDER',
   CUSTOMER: 'CUSTOMER',
-  EMPLOYEE: 'EMPLOYEE'
+  EMPLOYEE: 'EMPLOYEE',
+  VISITOR: 'VISITOR'
 };
 
 export type AccountType = (typeof AccountType)[keyof typeof AccountType]
