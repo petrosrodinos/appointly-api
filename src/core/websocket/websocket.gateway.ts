@@ -31,7 +31,7 @@ import { isFromLandingUrl } from './utils/websocket.utils';
     pingInterval: WEBSOCKET_PING_INTERVAL,
     pingTimeout: WEBSOCKET_PING_TIMEOUT,
     maxHttpBufferSize: WEBSOCKET_MAX_HTTP_BUFFER_SIZE,
-    transports: ['websocket', 'polling'],
+    transports: ['websocket'],
 })
 export class WebsocketGateway
     implements OnGatewayInit, OnGatewayConnection, OnGatewayDisconnect {
@@ -47,7 +47,6 @@ export class WebsocketGateway
 
     afterInit(server: Server): void {
         this.websocketService.setServer(server);
-        this.logger.log('WebSocket Gateway initialized');
     }
 
     async handleConnection(client: Socket): Promise<void> {
@@ -68,9 +67,6 @@ export class WebsocketGateway
                     account_uuid: clientUuid,
                 });
 
-                this.logger.log(
-                    `Landing client connected: ${client.id} (Account UUID: ${clientUuid})`,
-                );
                 return;
             }
 
@@ -101,11 +97,8 @@ export class WebsocketGateway
                 account_uuid: payload.account_uuid,
             });
 
-            this.logger.log(
-                `Client connected: ${client.id} (Account: ${payload.account_uuid})`,
-            );
+
         } catch (error) {
-            this.logger.warn(`Client ${client.id} connection failed: ${error.message}`);
             client.emit(WEBSOCKET_EVENTS.CONNECTION.ERROR, { message: 'Invalid authentication token' });
             client.disconnect();
         }
@@ -113,7 +106,6 @@ export class WebsocketGateway
 
     handleDisconnect(client: Socket): void {
         this.websocketService.removeConnection(client.id);
-        this.logger.log(`Client disconnected: ${client.id}`);
     }
 
     @UseGuards(WsJwtGuard)

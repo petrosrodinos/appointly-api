@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { Server } from 'socket.io';
+import { Server, Namespace, Socket } from 'socket.io';
 import { v4 as uuidv4 } from 'uuid';
 import { WEBSOCKET_ROOMS } from './interfaces/websocket-rooms.constants';
 import type { WebsocketPayload } from './interfaces/websocket-payloads.interface';
@@ -8,14 +8,14 @@ import type { WebsocketConnectionInfo, WebsocketEmitOptions, AuthenticatedSocket
 @Injectable()
 export class WebsocketService {
     private readonly logger = new Logger(WebsocketService.name);
-    private server: Server;
+    private server: Server | Namespace;
     private readonly connections: Map<string, WebsocketConnectionInfo> = new Map();
 
-    setServer(server: Server): void {
+    setServer(server: Server | Namespace): void {
         this.server = server;
     }
 
-    getServer(): Server {
+    getServer(): Server | Namespace {
         return this.server;
     }
 
@@ -49,8 +49,19 @@ export class WebsocketService {
         return this.connections.size;
     }
 
+    private getSocket(socketId: string): Socket | undefined {
+        if (!this.server) return undefined;
+
+        const sockets = this.server.sockets;
+        if (sockets instanceof Map) {
+            return sockets.get(socketId);
+        }
+
+        return sockets?.sockets?.get(socketId);
+    }
+
     joinRoom(socketId: string, room: string): void {
-        const socket = this.server?.sockets.sockets.get(socketId);
+        const socket = this.getSocket(socketId);
         if (socket) {
             socket.join(room);
             const connection = this.connections.get(socketId);
@@ -62,7 +73,7 @@ export class WebsocketService {
     }
 
     leaveRoom(socketId: string, room: string): void {
-        const socket = this.server?.sockets.sockets.get(socketId);
+        const socket = this.getSocket(socketId);
         if (socket) {
             socket.leave(room);
             const connection = this.connections.get(socketId);
