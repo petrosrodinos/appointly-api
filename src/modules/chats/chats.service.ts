@@ -3,7 +3,7 @@ import { PrismaService } from '../../core/databases/prisma/prisma.service';
 import { CreateChatDto, CreateChatMessageDto, CreateClientChatMessageDto, CreateLandingPageMessageDto, UpdateChatParticipantDto } from './dto/create-chat.dto';
 import { UpdateChatDto } from './dto/update-chat.dto';
 import { ChatQueryType, ChatMessageQueryType, ClientChatMessageQueryType } from './dto/chat-query.dto';
-import { ChatType, ChatParticipantRole, ChatMessageType, ChatMessageStatus, DocumentType, AccountType, MessageChannel, CreditsUsageType, CreditsUsageContext } from 'generated/prisma';
+import { ChatType, ChatParticipantRole, ChatMessageType, ChatMessageStatus, DocumentType, AccountType, MessageChannel, CreditsUsageType, CreditsUsageContext, Account } from 'generated/prisma';
 import { DocumentsService } from '../documents/documents.service';
 import { ChatMessageEmailService } from '@/shared/services/email/services/chat-message-email.service';
 import { ChatMessageSmsService } from '@/shared/services/sms/services/chat-message-sms.service';
@@ -546,7 +546,7 @@ export class ChatsService {
       }
 
 
-      let clientAccount = null;
+      let clientAccount: Account | null = null;
 
       if (client_uuid) {
 
@@ -581,13 +581,28 @@ export class ChatsService {
           },
         });
 
-        if (existingUser?.accounts?.length) {
-          const existingCustomerAccount = existingUser.accounts.find((account) => account.client_customer?.provider_uuid === provider_uuid);
-          if (existingCustomerAccount) {
-            clientAccount = existingCustomerAccount;
-          } else {
+
+        if (existingUser) {
+          if (existingUser?.accounts?.length) {
+            const existingCustomerAccount = existingUser.accounts.find((account) => account.client_customer?.provider_uuid === provider_uuid);
             const visitorAccount = existingUser.accounts.find((account) => account.account_type === AccountType.VISITOR);
-            clientAccount = visitorAccount;
+            if (existingCustomerAccount) {
+              clientAccount = existingCustomerAccount;
+            } else if (visitorAccount) {
+              clientAccount = visitorAccount;
+            }
+          } else {
+            clientAccount = await this.prisma.account.create({
+              data: {
+                user_uuid: existingUser.uuid,
+                first_name,
+                last_name,
+                email,
+                phone,
+                phone_country_code,
+                account_type: AccountType.VISITOR,
+              }
+            });
           }
         } else {
           const newUser = await this.prisma.user.create({
