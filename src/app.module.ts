@@ -42,6 +42,7 @@ import { BullBoardModule } from './core/queues/bull-board.module';
 import { FeatureFlagsModule } from './modules/feature-flags/feature-flags.module';
 import { AdminModule } from './modules/admin/admin.module';
 import { WebsocketModule } from './core/websocket/websocket.module';
+import { AiIntegrationModule } from './integrations/ai/ai.module';
 
 @Module({
   imports: [
@@ -54,6 +55,7 @@ import { WebsocketModule } from './core/websocket/websocket.module';
     BullBoardModule,
     WebsocketModule,
     RedisCacheModule,
+    AiIntegrationModule,
     // GraphQLModule,
     AuthModule,
     AccountModule,
@@ -86,7 +88,7 @@ import { WebsocketModule } from './core/websocket/websocket.module';
     MessageTemplatesModule,
     ProviderEmployeesModule,
     FeatureFlagsModule,
-    AdminModule
+    AdminModule,
   ],
   controllers: [AppController],
   providers: [AppService],

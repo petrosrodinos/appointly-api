@@ -49,8 +49,10 @@ export class FaqService {
 
       const generatedFaqs = await this.aiFaqService.generateFaqs(helperDocument.raw_text);
 
+      const faqItems = Array.isArray(generatedFaqs?.response) ? generatedFaqs.response : [];
+
       const faqs = await this.prisma.faq.createMany({
-        data: generatedFaqs?.response.map((faq: any) => ({
+        data: faqItems.map((faq: any) => ({
           account_uuid,
           question: faq.question,
           answer: faq.answer,

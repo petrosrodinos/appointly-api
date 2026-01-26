@@ -20,7 +20,7 @@ export interface AIGenerateTextResponse {
 }
 
 export interface AIGenerateObjectResponse {
-    response: z.ZodSchema[] | null;
+    response: unknown;
     usage?: AICostResponse
 }
 

@@ -8,7 +8,6 @@ import {
 } from '../interfaces/ai.interface';
 import { AiConfig } from '../utils/ai.config';
 import { z } from 'zod';
-import { openai } from '@ai-sdk/openai';
 import { calculateAiCost } from '../utils/ai-cost';
 
 @Injectable()
@@ -30,7 +29,7 @@ export class AiIntegrationService {
                 model: modelAdapter,
                 system: options?.system || 'You are a helpful assistant.',
                 temperature: options.temperature,
-                maxTokens: options.maxTokens,
+                maxOutputTokens: options.maxTokens,
                 topP: options.topP,
                 frequencyPenalty: options.frequencyPenalty,
                 presencePenalty: options.presencePenalty,
@@ -39,8 +38,8 @@ export class AiIntegrationService {
             const cost = calculateAiCost({
                 provider: options.provider,
                 model: options.model,
-                inputTokens: usage.promptTokens,
-                outputTokens: usage.completionTokens,
+                inputTokens: usage.inputTokens,
+                outputTokens: usage.outputTokens,
             });
 
             return {
@@ -48,7 +47,6 @@ export class AiIntegrationService {
                 usage: cost,
             };
         } catch (error) {
-            this.logger.error(`Error generating text: ${error.message}`);
             throw new Error(`Failed to generate text: ${error.message}`);
         }
     }
@@ -62,19 +60,20 @@ export class AiIntegrationService {
             try {
                 const modelAdapter = this.aiConfig.getModelAdapter(options.provider, options.model);
 
+                const schema = (options?.schema ?? z.any()) as z.ZodTypeAny;
                 const { object, usage } = await generateObject({
                     model: modelAdapter,
                     output: 'array',
-                    schema: options?.schema || z.any(),
+                    schema,
                     prompt: options.prompt,
                     system: options?.system || 'You are a helpful assistant.',
-                });
+                } as any);
 
                 const cost = calculateAiCost({
                     provider: options.provider,
                     model: options.model,
-                    inputTokens: usage.promptTokens,
-                    outputTokens: usage.completionTokens,
+                    inputTokens: usage.inputTokens,
+                    outputTokens: usage.outputTokens,
                 });
 
                 return {
@@ -110,7 +109,7 @@ export class AiIntegrationService {
                 system: options.system,
                 prompt: options.prompt,
                 temperature: options.temperature,
-                maxTokens: options.maxTokens,
+                maxOutputTokens: options.maxTokens,
                 topP: options.topP,
                 frequencyPenalty: options.frequencyPenalty,
                 presencePenalty: options.presencePenalty,
@@ -136,7 +135,7 @@ export class AiIntegrationService {
     }
 
     async embedText(text: string): Promise<number[]> {
-        const embeddingModel = openai.embedding('text-embedding-3-small');
+        const embeddingModel = this.aiConfig.getEmbeddingModel();
         const { embedding } = await embed({
             model: embeddingModel,
             value: text,
