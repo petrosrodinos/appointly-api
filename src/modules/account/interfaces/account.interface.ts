@@ -1,7 +1,14 @@
 
+
+
+export interface GenerateSeoOptions {
+    metadata?: boolean;
+    json_ld?: boolean;
+}
+
 export interface SeoResponse {
-    metatags: MetaTags;
-    jsonLd: JsonLd;
+    metatags?: MetaTags;
+    jsonLd?: JsonLd;
 }
 
 export interface MetaTags {

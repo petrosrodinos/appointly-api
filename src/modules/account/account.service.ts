@@ -8,7 +8,7 @@ import { CreateJwtService } from '@/shared/utils/jwt/jwt.service';
 import { DocumentsService } from '../documents/documents.service';
 import { groupBy } from 'lodash';
 import { AccountType, DocumentType, OpeningHour } from 'generated/prisma';
-import { SeoResponse, OnboardingStatus } from './interfaces/account.interface';
+import { SeoResponse, OnboardingStatus, GenerateSeoOptions } from './interfaces/account.interface';
 import { getBusinessType } from '@/shared/config/account/account-categories';
 import { ProviderdAnalytics } from '../provider-analytics/interfaces/provider-analytics.service';
 import { ProviderAnalyticsService } from '../provider-analytics/provider-analytics.service';
@@ -21,6 +21,7 @@ import { StripeAccountsService } from '@/integrations/stripe/services/stripe-acc
 import { ServicesService } from '../services/services.service';
 import { ProviderIndexingService } from '@/shared/services/provider-indexing/provider-indexing.service';
 import { ProviderEmployeesService } from '../provider-employees/provider-employees.service';
+import { ImageService } from '@/shared/services/image/image.service';
 
 @Injectable()
 export class AccountService {
@@ -36,6 +37,7 @@ export class AccountService {
     private readonly stripeCouponsService: StripeCouponsService,
     private readonly providerIndexingService: ProviderIndexingService,
     private readonly providerEmployeesService: ProviderEmployeesService,
+    private readonly imageService: ImageService,
   ) { }
 
   async create(user_uuid: string, createAccountDto: CreateAccountDto): Promise<AuthResponse> {
@@ -198,6 +200,7 @@ export class AccountService {
           closure_periods: true,
           logo: true,
           banner: true,
+          account_theme: true,
           images: {
             where: {
               type: DocumentType.ACCOUNT_IMAGE
@@ -217,7 +220,7 @@ export class AccountService {
         (account as any).oppening_hours = groupBy(account.oppening_hours, 'day');
       }
 
-      const seo = await this.generateSeo(account);
+      const seo = await this.generateSeo(account, { metadata: false, json_ld: true });
 
       (account as any).seo = seo;
 
@@ -519,7 +522,7 @@ export class AccountService {
         throw new NotFoundException('Account not found');
       }
 
-      const seo = await this.generateSeo(account);
+      const seo = await this.generateSeo(account, { metadata: true, json_ld: true });
 
       return seo;
 
@@ -626,137 +629,163 @@ export class AccountService {
   }
 
 
-  private async generateSeo(account: any): Promise<SeoResponse> {
+  private async generateSeo(account: any, options?: GenerateSeoOptions): Promise<SeoResponse> {
 
-    let averageRating = 0;
-    let reviewCount = 0;
+    const { metadata = true, json_ld = true } = options;
 
-    if (account.provider_ratings && account.provider_ratings.length > 0) {
-      const totalSum = account.provider_ratings.reduce(
-        (sum, r) => sum + r.total,
-        0
-      );
-      reviewCount = account.provider_ratings.length;
-      averageRating = parseFloat((totalSum / reviewCount).toFixed(1));
+    let metatags = undefined;
+    let jsonLd = undefined;
+
+    const { url } = account.logo;
+
+    if (metadata) {
+
+
+      const servicesTitles = account.services.map(service => service.name).join(', ');
+      const serviceDescriptions = account.services.map(service => service.description).join(', ');
+
+      let icons = undefined;
+      if (url) {
+        const [icon32, icon16, apple180] = await Promise.all([
+          this.imageService.resizeFromUrl(url, 32),
+          this.imageService.resizeFromUrl(url, 16),
+          this.imageService.resizeFromUrl(url, 180),
+        ]);
+
+        icons = {
+          icon: [
+            { url: icon32, type: 'image/png', sizes: '32x32' },
+            { url: icon16, type: 'image/png', sizes: '16x16' },
+          ],
+          apple: [
+            { url: apple180, type: 'image/png', sizes: '180x180' },
+          ],
+          shortcut: [
+            { url: icon32, type: 'image/png' },
+          ],
+        };
+      }
+
+      metatags = {
+        title: account.title,
+        description: account.description,
+        keywords: `${getBusinessType(account.category)}, ${account.city}, ${account.country}, appointment booking, ${account.first_name}, ${account.last_name}, ${account.title}, ${account.slug} ${servicesTitles ? `${servicesTitles}` : ""} ${serviceDescriptions ? `${serviceDescriptions}` : ""}`,
+        authors: [{ name: account.title }, { name: `${account.first_name} ${account.last_name}` }],
+        icons,
+        openGraph: {
+          title: account.title,
+          description: account.description,
+          type: "website",
+          locale: CountryLocales[account.country],
+          siteName: account.title,
+          images: url
+            ? [
+              {
+                url: url,
+                width: 1200,
+                height: 630,
+                alt: account.title,
+              },
+            ]
+            : [],
+        },
+        twitter: {
+          card: "summary_large_image",
+          title: account.title,
+          description: account.description,
+          images: url ? [url] : [],
+        },
+        alternates: {
+          canonical: `/${account.slug}`,
+        },
+        other: {
+          "business:contact_data:street_address": account.address,
+          "business:contact_data:locality": account.city,
+          "business:contact_data:postal_code": account.zip_code,
+          "business:contact_data:country_name": account.country,
+          "business:contact_data:email": account.email,
+          "business:contact_data:phone_number": `${account.phone_country_code} ${account.phone}`,
+        },
+      };
+
     }
 
-    const groupedOpeningHours = groupBy(account.oppening_hours, 'day');
 
-    const servicesTitles = account.services.map(service => service.name).join(', ');
-    const serviceDescriptions = account.services.map(service => service.description).join(', ');
+    if (json_ld) {
+      let averageRating = 0;
+      let reviewCount = 0;
 
-    const metatags = {
-      title: account.title,
-      description: account.description,
-      keywords: `${getBusinessType(account.category)}, ${account.city}, ${account.country}, appointment booking, ${account.first_name}, ${account.last_name}, ${account.title}, ${account.slug} ${servicesTitles ? `${servicesTitles}` : ""} ${serviceDescriptions ? `${serviceDescriptions}` : ""}`,
-      authors: [{ name: account.title }, { name: `${account.first_name} ${account.last_name}` }],
-      icons: {
-        icon: [
-          { url: `${account.logo?.url}?v=${Date.now()}`, type: "image/jpg" },
-        ],
-        apple: [
-          { url: `${account.logo?.url}?v=${Date.now()}`, type: "image/jpg" },
-        ],
-        shortcut: [
-          { url: `${account.logo?.url}?v=${Date.now()}`, type: "image/jpg" },
-        ],
-      },
-      openGraph: {
-        title: account.title,
+      const groupedOpeningHours = groupBy(account.oppening_hours, 'day');
+
+      if (account.provider_ratings && account.provider_ratings.length > 0) {
+        const totalSum = account.provider_ratings.reduce(
+          (sum, r) => sum + r.total,
+          0
+        );
+        reviewCount = account.provider_ratings.length;
+        averageRating = parseFloat((totalSum / reviewCount).toFixed(1));
+      }
+      jsonLd = {
+        "@context": "https://schema.org" as const,
+        "@type": getBusinessType(account.category),
+        name: account.title,
+        image: url,
+        address: {
+          "@type": "PostalAddress" as const,
+          addressLocality: account.city,
+          addressRegion: account.country,
+          streetAddress: account.address,
+          postalCode: account.zip_code,
+        },
+        telephone: account.phone,
+        url: AppUrls.provider_page(account.slug),
         description: account.description,
-        type: "website",
-        locale: CountryLocales[account.country],
-        siteName: account.title,
-        images: account.logo?.url
-          ? [
-            {
-              url: account.logo?.url,
-              width: 1200,
-              height: 630,
-              alt: account.title,
-            },
-          ]
-          : [],
-      },
-      twitter: {
-        card: "summary_large_image",
-        title: account.title,
-        description: account.description,
-        images: account.logo?.url ? [account.logo?.url] : [],
-      },
-      alternates: {
-        canonical: `/${account.slug}`,
-      },
-      other: {
-        "business:contact_data:street_address": account.address,
-        "business:contact_data:locality": account.city,
-        "business:contact_data:postal_code": account.zip_code,
-        "business:contact_data:country_name": account.country,
-        "business:contact_data:email": account.email,
-        "business:contact_data:phone_number": account.phone,
-      },
-    };
-
-    const jsonLd = {
-      "@context": "https://schema.org" as const,
-      "@type": getBusinessType(account.category),
-      name: account.title,
-      image: account.logo?.url,
-      address: {
-        "@type": "PostalAddress" as const,
-        addressLocality: account.city,
-        addressRegion: account.country,
-        streetAddress: account.address,
-        postalCode: account.zip_code,
-      },
-      telephone: account.phone,
-      url: AppUrls.provider_page(account.slug),
-      description: account.description,
-      priceRange: CountryData[account.country].currency_sumbol,
-      geo: account.coordinates
-        ? {
-          "@type": "GeoCoordinates" as const,
-          latitude: account.coordinates['lat'],
-          longitude: account.coordinates['lng'],
-        }
-        : undefined,
-      openingHoursSpecification: groupedOpeningHours
-        ? Object.entries(groupedOpeningHours).flatMap(([day, hoursArray]) =>
-          hoursArray.map((hours: OpeningHour) => ({
-            "@type": "OpeningHoursSpecification" as const,
-            dayOfWeek: day.charAt(0).toUpperCase() + day.slice(1),
-            opens: hours.open_time,
-            closes: hours.close_time,
-          }))
-        )
-        : undefined,
-      hasOfferCatalog:
-        account?.services?.length
+        priceRange: CountryData[account.country].currency_sumbol,
+        geo: account.coordinates
           ? {
-            "@type": "OfferCatalog" as const,
-            name: "Available Services",
-            itemListElement: account.services.map((service) => ({
-              "@type": "Offer" as const,
-              itemOffered: {
-                "@type": "Service" as const,
-                name: service.name,
-                description: service.description,
-              },
-              ...(service.price
-                ? {
-                  price: service.price,
-                  priceCurrency: CountryData[account.country].currency.toUpperCase(),
-                }
-                : {}),
-            })),
+            "@type": "GeoCoordinates" as const,
+            latitude: account.coordinates['lat'],
+            longitude: account.coordinates['lng'],
           }
           : undefined,
-      aggregateRating: {
-        "@type": "AggregateRating" as const,
-        ratingValue: averageRating || 5,
-        reviewCount: reviewCount || 25,
-      },
-    };
+        openingHoursSpecification: groupedOpeningHours
+          ? Object.entries(groupedOpeningHours).flatMap(([day, hoursArray]) =>
+            hoursArray.map((hours: OpeningHour) => ({
+              "@type": "OpeningHoursSpecification" as const,
+              dayOfWeek: day.charAt(0).toUpperCase() + day.slice(1),
+              opens: hours.open_time,
+              closes: hours.close_time,
+            }))
+          )
+          : undefined,
+        hasOfferCatalog:
+          account?.services?.length
+            ? {
+              "@type": "OfferCatalog" as const,
+              name: "Available Services",
+              itemListElement: account.services.map((service) => ({
+                "@type": "Offer" as const,
+                itemOffered: {
+                  "@type": "Service" as const,
+                  name: service.name,
+                  description: service.description,
+                },
+                ...(service.price
+                  ? {
+                    price: service.price,
+                    priceCurrency: CountryData[account.country].currency.toUpperCase(),
+                  }
+                  : {}),
+              })),
+            }
+            : undefined,
+        aggregateRating: {
+          "@type": "AggregateRating" as const,
+          ratingValue: averageRating || 5,
+          reviewCount: reviewCount || 25,
+        },
+      };
+    }
 
     return { metatags, jsonLd };
 

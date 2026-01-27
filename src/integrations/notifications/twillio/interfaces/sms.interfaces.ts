@@ -5,11 +5,11 @@ export interface CreateSms {
 }
 
 export interface ShortCode {
-    appointly: ShortCodeType;
+    app_name: ShortCodeType;
 }
 
 export const ShortCodeTypes = {
-    appointly: 'APPOINTLY',
+    app_name: 'APPOINTMY',
 } as const;
 
 export type ShortCodeType = (typeof ShortCodeTypes)[keyof typeof ShortCodeTypes];

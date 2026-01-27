@@ -20,7 +20,7 @@ export class SmsService {
     public async sendSms(create_sms: CreateSms) {
 
         try {
-            const shortcode = (create_sms.from || this.shortCodes.appointly).substring(0, 10);
+            const shortcode = (create_sms.from || this.shortCodes.app_name).substring(0, 10);
             const msg = {
                 to: create_sms.to,
                 from: shortcode,

@@ -616,7 +616,6 @@ export class ChatsService {
                   first_name,
                   last_name,
                   email,
-                  phone,
                   phone_country_code,
                   account_type: AccountType.VISITOR,
                 },
@@ -655,34 +654,32 @@ export class ChatsService {
 
           setImmediate(async () => {
 
-            setTimeout(async () => {
-              newMessage = await this.createMessage(existingChat.uuid, {
-                content: 'This is a simulated AI response',
-                type: ChatMessageType.AUTO_RESPONSE,
-              }, providerAccount.uuid);
-              this.chatWebsocketService.emitStopTyping(existingChat.uuid, providerAccount.uuid);
+            // setTimeout(async () => {
+            //   newMessage = await this.createMessage(existingChat.uuid, {
+            //     content: 'This is a simulated AI response',
+            //     type: ChatMessageType.AUTO_RESPONSE,
+            //   }, providerAccount.uuid);
+            //   this.chatWebsocketService.emitStopTyping(existingChat.uuid, providerAccount.uuid);
 
-            }, 4000);
+            // }, 4000);
 
-            // await this.creditsUsageService.preCheckCredits(providerAccount.uuid, CreditsEstimationCosts.chat);
+            await this.creditsUsageService.preCheckCredits(providerAccount.uuid, CreditsEstimationCosts.chat);
 
-            // const aiResponse = await this.aiChatService.generateResponse(providerAccount, existingChat.messages, content);
+            const aiResponse = await this.aiChatService.generateResponse(providerAccount, existingChat.messages, content);
 
-            // newMessage = await this.createMessage(existingChat.uuid, {
-            //   content: aiResponse.response,
-            //   type: ChatMessageType.AUTO_RESPONSE,
-            // }, providerAccount.uuid);
+            newMessage = await this.createMessage(existingChat.uuid, {
+              content: aiResponse.response,
+              type: ChatMessageType.AUTO_RESPONSE,
+            }, providerAccount.uuid);
 
-            // chat_agent_enabled = true;
+            chat_agent_enabled = true;
 
-            // setImmediate(async () => {
-            //   await this.creditsUsageService.useCredits(providerAccount.uuid, {
-            //     amount: aiResponse.usage?.totalCost ?? 0,
-            //     tokens: aiResponse.usage?.totalTokens ?? 0,
-            //     type: CreditsUsageType.AI,
-            //     context: CreditsUsageContext.CHAT,
-            //   });
-            // });
+            await this.creditsUsageService.useCredits(providerAccount.uuid, {
+              amount: aiResponse.usage?.totalCost ?? 0,
+              tokens: aiResponse.usage?.totalTokens ?? 0,
+              type: CreditsUsageType.AI,
+              context: CreditsUsageContext.CHAT,
+            });
 
           });
 

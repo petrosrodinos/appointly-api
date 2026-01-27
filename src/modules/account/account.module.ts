@@ -10,9 +10,10 @@ import { StripeIntegrationModule } from '@/integrations/stripe/stripe.module';
 import { ServicesModule } from '../services/services.module';
 import { HelperDocumentsModule } from '../helper-documents/helper-documents.module';
 import { ProviderIndexingModule } from '@/shared/services/provider-indexing/provider-indexing.module';
+import { ImageModule } from '@/shared/services/image/image.module';
 
 @Module({
-  imports: [PrismaModule, CreateJwtServiceModule, ProviderAnalyticsModule, HelperDocumentsModule, ProviderIndexingModule, DocumentsModule, ServicesModule, StripeIntegrationModule, ProviderEmployeesModule],
+  imports: [PrismaModule, CreateJwtServiceModule, ProviderAnalyticsModule, HelperDocumentsModule, ProviderIndexingModule, DocumentsModule, ServicesModule, StripeIntegrationModule, ProviderEmployeesModule, ImageModule],
   controllers: [AccountController],
   providers: [AccountService],
   exports: [AccountService],
