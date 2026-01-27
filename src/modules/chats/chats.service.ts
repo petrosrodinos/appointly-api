@@ -591,18 +591,6 @@ export class ChatsService {
             } else if (visitorAccount) {
               clientAccount = visitorAccount;
             }
-          } else {
-            clientAccount = await this.prisma.account.create({
-              data: {
-                user_uuid: existingUser.uuid,
-                first_name,
-                last_name,
-                email,
-                phone,
-                phone_country_code,
-                account_type: AccountType.VISITOR,
-              }
-            });
           }
         } else {
           const newUser = await this.prisma.user.create({
@@ -627,6 +615,20 @@ export class ChatsService {
           });
 
           clientAccount = newUser.accounts[0];
+        }
+
+        if (!clientAccount) {
+          clientAccount = await this.prisma.account.create({
+            data: {
+              user_uuid: existingUser.uuid,
+              first_name,
+              last_name,
+              email,
+              phone,
+              phone_country_code,
+              account_type: AccountType.VISITOR,
+            }
+          });
         }
 
       }
@@ -696,6 +698,7 @@ export class ChatsService {
         message: newMessage,
         chat_agent_enabled,
         human_chat_request,
+        chat_uuid: existingChat.uuid,
       };
 
     } catch (error) {
